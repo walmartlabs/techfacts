@@ -133,6 +133,22 @@ class TestWizardServer:
                 time.sleep(0.1)
         pytest.fail("Server did not start within 2 seconds")
 
+    def test_server_listens_without_a_reverse_dns_lookup(self, monkeypatch):
+        """http.server.HTTPServer looks up the FQDN of 127.0.0.1 before it listens.
+
+        On macOS that lookup is a DNS query: on a fresh CI runner it held the
+        first server start past 2 seconds, and offline it waits for the DNS
+        timeout.
+        """
+        import socket
+
+        def reverse_dns(name: str = "") -> str:
+            raise AssertionError(f"reverse DNS lookup of {name!r} before the server listens")
+
+        monkeypatch.setattr(socket, "getfqdn", reverse_dns)
+
+        self._start_server(18342)
+
     def test_serves_wizard_html(self):
         """GET / returns the wizard HTML with TF_CONNECTED flag."""
         port = 18321

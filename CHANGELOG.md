@@ -103,6 +103,8 @@ format 1.0 and need regenerating.
 - `tf-wizard` after a PyPI install printed "Wizard HTML not found" and exited with status 0. It
   now also looks for the page in the current directory, and without one exits with status 1 and
   points to the repository.
+- `tf-wizard` waited on a reverse DNS lookup of 127.0.0.1 before it started listening. On macOS
+  that lookup is a DNS query: seconds on a cold cache, longer with no network.
 - The wizard showed a value of 0 or false as blank.
 - `tf-init --help` named `--product-type`; the option is `--type`.
 - The minimal template from `tf-init` no longer declares `"format": "cyclonedx"` for an SBOM it
