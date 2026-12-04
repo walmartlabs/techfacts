@@ -116,6 +116,7 @@ select = [
 ignore = [
     "E501",  # line too long (handled by ruff format)
     "B008",  # do not perform function calls in argument defaults
+    "UP042", # StrEnum changes what str() and f-strings return for enum members
 ]
 fixable = [
     "W291",  # trailing whitespace
