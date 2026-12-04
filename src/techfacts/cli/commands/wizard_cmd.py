@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import socketserver
 import tempfile
 import webbrowser
 from functools import partial
@@ -649,6 +650,22 @@ def find_wizard_html(cwd: Path | None = None) -> Path | None:
     return None
 
 
+class _WizardHTTPServer(HTTPServer):
+    """HTTPServer that listens without a reverse DNS lookup.
+
+    HTTPServer.server_bind sets server_name from socket.getfqdn() on the bind
+    address, and the socket does not listen until that returns. On macOS the
+    lookup of 127.0.0.1 is a DNS query: seconds on a cold cache, and the full
+    DNS timeout on a machine with no network. Nothing here reads server_name.
+    """
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.socket.getsockname()[:2]
+        self.server_name = host
+        self.server_port = port
+
+
 def start_server(port: int = 8321, open_browser: bool = True) -> None:
     """Start the wizard HTTP server.
 
@@ -662,7 +679,7 @@ def start_server(port: int = 8321, open_browser: bool = True) -> None:
 
     wizard_html = _prepare_wizard_html(wizard_html_path)
     handler = partial(WizardHandler, wizard_html=wizard_html)
-    server = HTTPServer(("127.0.0.1", port), handler)
+    server = _WizardHTTPServer(("127.0.0.1", port), handler)
 
     url = f"http://localhost:{port}"
     console.print(f"\n[bold cyan]TechFacts Wizard[/bold cyan] running at [link={url}]{url}[/link]")
