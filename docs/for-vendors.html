@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFacts — Vendor Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#0071dc;
+  --blue-dark:#004f9a;
+  --blue-deep:#002f5f;
+  --blue-light:#e8f1ff;
+  --blue-mid:#cfe2ff;
+  --yellow:#ffc220;
+  --black:#111827;
+  --gray-900:#1f2937;
+  --gray-700:#374151;
+  --gray-500:#6b7280;
+  --gray-300:#d1d5db;
+  --gray-200:#e5e7eb;
+  --gray-100:#f3f4f6;
+  --gray-50:#f9fafb;
+  --white:#ffffff;
+  --green:#065f46;
+  --green-light:#d1fae5;
+  --red:#991b1b;
+  --red-light:#fee2e2;
+  --serif:"Source Serif 4",Georgia,serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:"IBM Plex Mono",Consolas,monospace;
+}
+
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);color:var(--black);background:var(--white);line-height:1.6;}
+
+/* NAV */
+.site-nav{
+  position:sticky;top:0;z-index:100;
+  background:var(--white);border-bottom:1px solid var(--gray-200);
+  padding:0 60px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-spark{
+  width:22px;height:22px;background:var(--blue);flex-shrink:0;
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+}
+.nav-name{font-size:16px;font-weight:700;color:var(--black);letter-spacing:-0.3px;}
+.nav-name em{font-style:normal;color:var(--blue);}
+.nav-doc-title{
+  font-size:13px;font-weight:500;color:var(--gray-500);
+  padding:3px 10px;border-radius:100px;
+  background:var(--gray-100);border:1px solid var(--gray-200);
+}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 60px);}
+
+/* SIDEBAR */
+.sidebar{
+  position:sticky;top:60px;height:calc(100vh - 60px);
+  overflow-y:auto;background:var(--gray-50);
+  border-right:1px solid var(--gray-200);
+  padding:28px 20px;
+}
+.sidebar-head{
+  font-size:10px;font-weight:700;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--gray-500);
+  margin-bottom:8px;padding-bottom:6px;
+  border-bottom:1px solid var(--gray-200);
+}
+.sidebar-links{display:flex;flex-direction:column;gap:2px;margin-bottom:24px;}
+.nav-link{
+  font-size:13px;font-weight:500;color:var(--gray-700);
+  text-decoration:none;padding:6px 10px;border-radius:6px;
+  display:flex;align-items:center;gap:8px;
+  transition:background 150ms,color 150ms;
+}
+.nav-link:hover{background:var(--gray-200);color:var(--black);}
+.nav-link.active{background:var(--blue-light);color:var(--blue-dark);font-weight:600;}
+.nav-link-num{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gray-200);color:var(--gray-500);
+  font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.nav-link.active .nav-link-num{background:var(--blue);color:white;}
+
+.sidebar-footer{
+  font-size:11px;color:var(--gray-500);line-height:1.6;
+  padding-top:20px;border-top:1px solid var(--gray-200);
+}
+
+/* CONTENT */
+.content{padding:56px 80px 120px 72px;max-width:860px;}
+
+/* SECTIONS */
+section{margin-bottom:80px;scroll-margin-top:80px;}
+
+.section-overline{
+  font-size:11px;font-weight:700;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--blue);margin-bottom:10px;
+}
+.section-h1{
+  font-family:var(--serif);
+  font-size:clamp(36px,4vw,48px);font-weight:700;
+  letter-spacing:-1px;line-height:1.1;
+  color:var(--black);margin-bottom:16px;
+}
+.section-h2{
+  font-family:var(--serif);
+  font-size:clamp(22px,3vw,28px);font-weight:700;
+  letter-spacing:-0.5px;line-height:1.2;
+  color:var(--black);margin-bottom:14px;
+  padding-top:24px;border-top:1px solid var(--gray-200);
+}
+.section-h2:first-of-type{border-top:none;padding-top:0;}
+.section-lead{
+  font-size:17px;color:var(--gray-700);line-height:1.7;
+  margin-bottom:24px;padding-bottom:20px;
+  border-bottom:1px solid var(--gray-200);
+}
+p{font-size:15px;color:var(--gray-700);line-height:1.75;margin-bottom:14px;}
+p:last-child{margin-bottom:0;}
+
+/* CALLOUT */
+.callout{
+  background:var(--blue-light);border:1px solid var(--blue-mid);
+  border-left:4px solid var(--blue);
+  border-radius:0 8px 8px 0;padding:14px 18px;
+  font-size:14px;color:var(--blue-deep);line-height:1.65;margin:20px 0;
+}
+.callout strong{font-weight:700;}
+
+/* TABLE */
+.tbl-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:10px;overflow:hidden;margin:20px 0;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{
+  padding:11px 16px;text-align:left;font-size:10px;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;color:var(--gray-500);
+  background:var(--gray-50);border-bottom:1px solid var(--gray-200);
+}
+td{padding:11px 16px;border-bottom:1px solid var(--gray-200);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--gray-50);}
+td:first-child{font-weight:600;}
+
+/* DO / DO-NOT GRID */
+.request-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;}
+.req-card{
+  background:var(--white);border:1px solid var(--gray-200);
+  border-radius:10px;padding:20px;
+}
+.req-card.do-not{border-color:#fca5a5;background:var(--red-light);}
+.req-card.do{border-color:#6ee7b7;background:var(--green-light);}
+.req-card-head{
+  font-size:11px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid;
+}
+.req-card.do .req-card-head{color:var(--green);border-color:#6ee7b7;}
+.req-card.do-not .req-card-head{color:var(--red);border-color:#fca5a5;}
+.req-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.req-list li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--gray-700);}
+.req-list li::before{
+  content:'';width:18px;height:18px;border-radius:50%;flex-shrink:0;margin-top:1px;
+  background-size:10px;background-position:center;background-repeat:no-repeat;
+}
+.req-card.do .req-list li::before{
+  background-color:var(--green);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath fill='white' d='M1 5l3.5 3.5L11 1'/%3E%3C/svg%3E");
+}
+.req-card.do-not .req-list li::before{
+  background-color:var(--red);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='white' d='M2 2l6 6M8 2l-6 6' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* DISTINCTION TABLE */
+.distinction-table .col-corp{background:#fef9c3;}
+.distinction-table .col-tf{background:var(--blue-light);}
+.distinction-table th.col-corp{background:#fef9c3;color:#92400e;}
+.distinction-table th.col-tf{background:var(--blue-light);color:var(--blue-dark);}
+
+/* OBJECTIONS (ACCORDION) */
+.objection{
+  border:1px solid var(--gray-200);border-radius:10px;overflow:hidden;margin-bottom:10px;
+}
+.objection-trigger{
+  width:100%;background:var(--white);border:none;cursor:pointer;
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--sans);font-size:14px;font-weight:600;color:var(--black);
+  text-align:left;gap:12px;
+}
+.objection-trigger:hover{background:var(--gray-50);}
+.objection-trigger.open{background:var(--blue-light);color:var(--blue-dark);}
+.objection-chevron{
+  width:20px;height:20px;border-radius:50%;background:var(--gray-100);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform 200ms;font-size:11px;color:var(--gray-500);
+}
+.objection-trigger.open .objection-chevron{transform:rotate(180deg);background:var(--blue);color:white;}
+.objection-body{
+  display:none;padding:0 20px 20px;border-top:1px solid var(--gray-200);
+}
+.objection-body.open{display:block;}
+.objection-quote{
+  background:var(--blue-light);border-radius:8px;padding:14px 18px;
+  font-size:14px;color:var(--blue-deep);line-height:1.7;margin:12px 0;
+}
+.objection-tip{font-size:12.5px;color:var(--gray-500);margin-top:8px;}
+.objection-tip strong{color:var(--gray-700);}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:0;}
+.step-row{
+  display:grid;grid-template-columns:44px 1fr;gap:20px;
+  padding:24px 0;border-bottom:1px solid var(--gray-200);align-items:start;
+}
+.step-row:last-child{border-bottom:none;}
+.step-num{
+  width:40px;height:40px;border-radius:50%;background:var(--blue);color:white;
+  font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;
+}
+.step-content h3{font-size:17px;font-weight:700;color:var(--black);margin-bottom:8px;}
+.step-content p{margin-bottom:10px;}
+
+/* PUBLISHING CARDS */
+.pub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0;}
+.pub-card{
+  background:var(--white);border:1px solid var(--gray-200);
+  border-radius:10px;padding:20px;
+}
+.pub-card-label{
+  font-size:10px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--blue);margin-bottom:6px;
+}
+.pub-card h3{font-size:15px;font-weight:700;color:var(--black);margin-bottom:6px;}
+.pub-card-best{
+  font-size:11px;color:var(--gray-500);margin-bottom:10px;
+  padding-bottom:10px;border-bottom:1px solid var(--gray-200);
+}
+.pub-card p{font-size:13px;color:var(--gray-700);margin-bottom:8px;}
+.pub-card p:last-child{margin-bottom:0;}
+
+/* BENEFIT ITEMS */
+.benefit-list{display:flex;flex-direction:column;gap:16px;margin:20px 0;}
+.benefit-item{
+  display:grid;grid-template-columns:32px 1fr;gap:14px;
+  padding:16px;background:var(--white);
+  border:1px solid var(--gray-200);border-radius:10px;align-items:start;
+}
+.benefit-icon{
+  width:32px;height:32px;border-radius:8px;background:var(--blue-light);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;margin-top:2px;
+}
+.benefit-item h3{font-size:14px;font-weight:700;color:var(--black);margin-bottom:4px;}
+.benefit-item p{font-size:13.5px;color:var(--gray-700);margin-bottom:0;}
+
+/* FAQ */
+.faq-item{
+  border:1px solid var(--gray-200);border-radius:10px;overflow:hidden;margin-bottom:10px;
+}
+.faq-trigger{
+  width:100%;background:var(--white);border:none;cursor:pointer;
+  padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--sans);font-size:14px;font-weight:600;color:var(--black);
+  text-align:left;gap:12px;
+}
+.faq-trigger:hover{background:var(--gray-50);}
+.faq-trigger.open{background:var(--blue-light);color:var(--blue-dark);}
+.faq-chevron{
+  width:20px;height:20px;border-radius:50%;background:var(--gray-100);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform 200ms;font-size:11px;color:var(--gray-500);
+}
+.faq-trigger.open .faq-chevron{transform:rotate(180deg);background:var(--blue);color:white;}
+.faq-body{
+  display:none;padding:14px 20px 18px;border-top:1px solid var(--gray-200);
+  font-size:14px;color:var(--gray-700);line-height:1.75;
+}
+.faq-body.open{display:block;}
+
+/* MONOSPACE INLINE */
+code{
+  font-family:var(--mono);font-size:0.85em;
+  background:var(--gray-100);padding:1px 5px;border-radius:4px;color:var(--blue-dark);
+}
+
+/* FOOTER */
+footer{
+  background:var(--gray-900);color:white;
+  padding:36px 40px;display:flex;align-items:center;justify-content:space-between;
+}
+.footer-brand{font-size:16px;font-weight:700;}
+.footer-brand em{font-style:normal;color:var(--yellow);}
+.footer-meta{font-size:11px;color:var(--gray-500);margin-top:4px;}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .content{padding:32px 24px 80px;}
+  .request-grid{grid-template-columns:1fr;}
+  .pub-grid{grid-template-columns:1fr;}
+}
+
+/* ── Tab nav additions ─────────────────── */
+.nav-left{display:flex;align-items:center;gap:40px;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-spark{width:24px;height:24px;background:var(--blue);flex-shrink:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+.logo-name{font-size:17px;font-weight:700;color:var(--black);letter-spacing:-0.3px;}
+.logo-name em{font-style:normal;color:var(--blue);}
+.nav-items{display:flex;}
+.nav-item{padding:0 16px;height:64px;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--gray-700);text-decoration:none;border-bottom:2px solid transparent;}
+.nav-item:hover,.nav-item.active{color:var(--blue);border-bottom-color:var(--blue);}
+.nav-right{display:flex;gap:12px;align-items:center;}
+.nav-cta{background:var(--blue);color:white;padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;}
+.nav-cta:hover{background:var(--blue-dark);}
+
+/* ── Comparison table ──────────────────── */
+.compare-cols{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;margin:24px 0;}
+.cmp-col{padding:0;}
+.cmp-head{padding:14px 24px;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;border-bottom:1px solid var(--gray-200);}
+.cmp-col:first-child .cmp-head{background:var(--red-light);color:var(--red);border-right:1px solid var(--gray-200);}
+.cmp-col:last-child .cmp-head{background:var(--green-light);color:var(--green);}
+.cmp-row{display:flex;align-items:flex-start;gap:10px;padding:12px 24px;font-size:13px;color:var(--gray-700);border-bottom:1px solid var(--gray-200);}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-col:first-child .cmp-row{border-right:1px solid var(--gray-200);}
+.cmp-icon{width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.ci-bad{background:var(--red-light);color:var(--red);}
+.ci-good{background:var(--green-light);color:var(--green);}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-spark"></div>
+      <span class="logo-name">Tech<em>Facts</em></span>
+    </a>
+    <div class="nav-items">
+      <a href="index.html"           class="nav-item">Overview</a>
+      <a href="for-vendors.html"    class="nav-item active">For Vendors</a>
+      <a href="for-procurement.html" class="nav-item">For Procurement</a>
+      <a href="documentation.html"  class="nav-item">Documentation</a>
+      <a href="schema.html"         class="nav-item">Schema</a>
+      <a href="wizard/"             class="nav-item">Wizard</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="documentation.html" class="nav-cta">Documentation</a>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <p class="sidebar-head">On this page</p>
+    <div class="sidebar-links">
+      <a href="#what-is-techfacts" class="nav-link active"><span class="nav-link-num">1</span>What is TechFacts?</a>
+      <a href="#vendor-benefits"   class="nav-link"><span class="nav-link-num">2</span>Why This Benefits You</a>
+      <a href="#concerns"          class="nav-link"><span class="nav-link-num">3</span>Common Concerns</a>
+      <a href="#how-to-complete"   class="nav-link"><span class="nav-link-num">4</span>How to Complete the Wizard</a>
+      <a href="#publishing"        class="nav-link"><span class="nav-link-num">5</span>Publishing &amp; Staying Current</a>
+      <a href="#faq"               class="nav-link"><span class="nav-link-num">6</span>FAQ</a>
+    </div>
+    <p class="sidebar-footer">
+      Questions? Contact your enterprise buyer's security team or open an issue on the <a href="https://github.com/walmartlabs/techfacts" style="color:var(--blue);">TechFacts repository</a>.
+    </p>
+  </aside>
+
+  <!-- Main content -->
+  <main class="content">
+
+    <!-- Section 1: What is TechFacts? -->
+    <section id="what-is-techfacts">
+      <p class="section-overline">Vendor Guide</p>
+      <h1 class="section-h1">What is TechFacts?</h1>
+      <p class="section-lead">
+        TechFacts turns a vendor template and your BOM files into a signed JSON artifact and an HTML label. You fill in the template with the <code>tf-wizard</code> browser wizard or by editing Markdown, and <code>tf-generate</code> builds the artifact. It records a product-centric security posture and references a machine-readable Software Bill of Materials (SBOM), so buyers can run their security checks during evaluation.
+      </p>
+
+      <h2 class="section-h2" style="border-top:none;padding-top:0;">The nutrition-label analogy</h2>
+      <p>Think of TechFacts as a nutrition label for software. A nutrition label lists ingredients and quantities; it says nothing about the recipe or the process that produced the product. TechFacts does the same thing: it lists open-source dependencies, the ports your product opens, and the encryption methods it uses. It does not ask for source code, internal architecture documents, or anything that could be characterized as a trade secret.</p>
+      <p>Enterprise security teams need to know what they are deploying on their networks. Without that information, they cannot configure firewalls, cannot monitor components against known vulnerability databases, and cannot grant deployment approval. TechFacts gives them that information with the product, before purchase.</p>
+
+      <div class="callout">
+        <strong>TechFacts is not an audit of your company.</strong> It is a declaration about one specific product's behavior on a buyer's network. Your SOC 2, ISO 27001, and other corporate certifications remain valid. The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a> (a draft) lists the template fields each certification can pre-fill.
+      </div>
+
+      <h2 class="section-h2">What TechFacts collects</h2>
+      <div class="request-grid">
+        <div class="req-card do-not">
+          <p class="req-card-head">Does not request</p>
+          <ul class="req-list">
+            <li>Source code or compiled binaries</li>
+            <li>Proprietary algorithms or trade secret logic</li>
+            <li>Internal architecture documents</li>
+            <li>Customer data or usage telemetry</li>
+            <li>Engineering credentials or internal access</li>
+          </ul>
+        </div>
+        <div class="req-card do">
+          <p class="req-card-head">Does request</p>
+          <ul class="req-list">
+            <li>Package names, version strings, open-source licenses (SBOM)</li>
+            <li>Which ports the product opens and which domains it contacts</li>
+            <li>Authentication methods, encryption, and update mechanisms</li>
+            <li>Governance attestation (your existing certifications map to some of these fields)</li>
+            <li>Documented justifications for any failed controls</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 class="section-h2">What TechFacts is not</h2>
+      <p>TechFacts is not a penetration test, a vulnerability audit of your company, or a request for source code or proprietary algorithms. The tooling produces two outputs: a signed JSON file and a human-readable HTML label. Both are yours to keep.</p>
+      <p>A documented deviation paired with a compensating control is better than a hidden gap. The artifact records a justification, a risk level and an optional mitigation for each deviation.</p>
+    </section>
+
+    <!-- Section 2: Why This Benefits You -->
+    <section id="vendor-benefits">
+      <p class="section-overline">Business Value</p>
+      <h1 class="section-h1">Why This Benefits You as a Vendor</h1>
+      <p class="section-lead">
+        Completing TechFacts once produces a reusable sales asset. The artifact travels with your product, and any buyer can check it with the same open-source tools.
+      </p>
+
+      <div class="compare-cols">
+        <div class="cmp-col">
+          <div class="cmp-head">&#x2717; Today's process</div>
+          <div class="cmp-row"><span class="cmp-icon ci-bad">&#x2717;</span>50-page SIG/CAIQ for every new customer</div>
+          <div class="cmp-row"><span class="cmp-icon ci-bad">&#x2717;</span>Sales engineer fills answers subjectively</div>
+          <div class="cmp-row"><span class="cmp-icon ci-bad">&#x2717;</span>Different format for every buyer</div>
+          <div class="cmp-row"><span class="cmp-icon ci-bad">&#x2717;</span>Data stale the moment it's submitted</div>
+          <div class="cmp-row"><span class="cmp-icon ci-bad">&#x2717;</span>Separate email chain for every port list</div>
+        </div>
+        <div class="cmp-col">
+          <div class="cmp-head">&#x2713; With TechFacts</div>
+          <div class="cmp-row"><span class="cmp-icon ci-good">&#x2713;</span>One template, validated against all baselines</div>
+          <div class="cmp-row"><span class="cmp-icon ci-good">&#x2713;</span>Ed25519 or RSA-4096 signature that buyers verify themselves</div>
+          <div class="cmp-row"><span class="cmp-icon ci-good">&#x2713;</span>Standardized JSON + HTML label for every buyer</div>
+          <div class="cmp-row"><span class="cmp-icon ci-good">&#x2713;</span>New artifact per firmware release</div>
+          <div class="cmp-row"><span class="cmp-icon ci-good">&#x2713;</span>Network intent declared once, machine-parsable</div>
+          <div class="cmp-row"><span class="cmp-icon ci-good">&#x2713;</span>Buyers check it with <code>tf-verify</code> and <code>tf-validate</code></div>
+        </div>
+      </div>
+
+      <div class="benefit-list">
+
+        <div class="benefit-item">
+          <div class="benefit-icon">&#9201;</div>
+          <div>
+            <h3>Accelerated sales cycles</h3>
+            <p>A buyer can run its security checks on your artifact during evaluation instead of after contract signing.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon">&#9854;</div>
+          <div>
+            <h3>Build once, reuse everywhere</h3>
+            <p>The signed JSON artifact is machine-readable and standardized. You do not re-answer the same questions for each customer; you generate once per release and distribute.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128260;</div>
+          <div>
+            <h3>CI/CD pipeline integration</h3>
+            <p><code>tf-generate --no-interactive</code> runs without prompts, so you can add it to your release pipeline. It reads the template and the BOM files, and signs with a key you supply.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128202;</div>
+          <div>
+            <h3>Regulatory relevance</h3>
+            <p>EO 14028 and the EU Cyber Resilience Act (CRA) both address SBOM disclosure and vulnerability handling. TechFacts artifacts reference your SBOM and VEX files, so one set of files serves those requests. TF_CORE_V1 checks SBOM and VEX publication.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128196;</div>
+          <div>
+            <h3>IEC 62443 capability scoring</h3>
+            <p>For OT and embedded products, the <code>TF_IEC62443_SL_V1</code> baseline scores IEC 62443-4-2 security level capability from the profile data you declare. It is an attestation-based assessment, not a lab-certified evaluation.</p>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <div class="benefit-icon">&#128270;</div>
+          <div>
+            <h3>Transparent deviations beat hidden risk</h3>
+            <p>A documented deviation with a compensating control is a clean disclosure. An undiscovered vulnerability that surfaces during production deployment is a contract crisis. TechFacts gives you the mechanism to declare known gaps, explain your mitigation, and use VEX statements to clear false positives from CVE monitoring. Visibility protects you as much as it protects the buyer.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 3: Common Concerns -->
+    <section id="concerns">
+      <p class="section-overline">Addressing Your Questions</p>
+      <h1 class="section-h1">Common Concerns</h1>
+      <p class="section-lead">
+        Common objections and the facts that answer them. Click any to expand the answer.
+      </p>
+
+      <div class="objection" id="obj1">
+        <button class="objection-trigger" onclick="toggleObj('obj1')">
+          "No one else asks for this."
+          <span class="objection-chevron">&#9660;</span>
+        </button>
+        <div class="objection-body">
+          <p style="margin-top:12px;">That may be accurate. It means other buyers deploy your product without verified knowledge of which ports it opens or which components it contains.</p>
+          <div class="objection-quote">A buyer without a port list cannot write firewall rules, and a buyer without a component inventory cannot match your product against vulnerability data. The artifact answers both. EO 14028 and the EU Cyber Resilience Act address SBOM disclosure and vulnerability handling, so buyers have reasons to ask.</div>
+        </div>
+      </div>
+
+      <div class="objection" id="obj2">
+        <button class="objection-trigger" onclick="toggleObj('obj2')">
+          "This exposes our IP / trade secrets."
+          <span class="objection-chevron">&#9660;</span>
+        </button>
+        <div class="objection-body">
+          <div class="objection-quote">An SBOM lists third-party package names, version strings, and open-source licenses — the same information visible in any open-source dependency file. It contains no source code, internal logic, or patentable algorithms.
+
+TechFacts runs on your machine and writes files to your disk. The artifact references your BOM files by path, and you choose which files to share and with whom. Confidentiality terms are between you and your buyer, and TechFacts does not enforce them.</div>
+        </div>
+      </div>
+
+      <div class="objection" id="obj3">
+        <button class="objection-trigger" onclick="toggleObj('obj3')">
+          "We have SOC 2 Type II. Isn't that enough?"
+          <span class="objection-chevron">&#9660;</span>
+        </button>
+        <div class="objection-body">
+          <p style="margin-top:12px;font-size:14px;color:var(--gray-700);">SOC 2 Type II is valuable. The certification mapping lists the governance and SDLC fields it can pre-fill, so you do not need to re-answer those questions.</p>
+          <div class="objection-quote">SOC 2 audits your company's operational policies. By design, it cannot declare which ports your software opens inside a buyer's network perimeter or which third-party libraries are compiled into your binary. A company can hold a SOC 2 Type II and still ship a product that opens unsecured ports on installation. Those two things operate in different domains. Your SOC 2 reduces your work on the template; it does not replace the product-specific data a buyer needs to configure firewalls.</div>
+          <div class="tbl-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>Dimension</th><th>Corporate Audit (SOC 2, ISO 27001)</th><th>TechFacts Attestation</th></tr></thead>
+              <tbody>
+                <tr><td>Audit target</td><td>Company policies, HR, physical access</td><td>One product build or firmware release</td></tr>
+                <tr><td>Network visibility</td><td>Your corporate firewall</td><td>Declared ports, protocols, outbound destinations</td></tr>
+                <tr><td>Vulnerability management</td><td>A patching policy on paper</td><td>Component inventory (SBOM) and VEX statements, checked by TF_VEX_VALIDATION_V1</td></tr>
+                <tr><td>Hardware and wireless</td><td>Out of scope</td><td>Wireless capabilities, debug interfaces, hardware certifications</td></tr>
+                <tr><td>Role in the template</td><td>Can pre-fill governance fields</td><td>Technical input for network integration</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="objection" id="obj4">
+        <button class="objection-trigger" onclick="toggleObj('obj4')">
+          "Our software updates weekly. This will be out of date instantly."
+          <span class="objection-chevron">&#9660;</span>
+        </button>
+        <div class="objection-body">
+          <p style="margin-top:12px;">Because the output is machine-readable JSON, you can generate it as part of your standard build process.</p>
+          <div class="objection-quote">Run <code>tf-generate --no-interactive</code> in your release pipeline with the template, the BOM files for that release, and a signing key from your CI secrets. Each release gets its own artifact.</div>
+          <p class="objection-tip"><strong>See Section 5</strong> for three ways to publish the artifact: OCI registry attachment, a <code>.well-known</code> URI, and artifact repositories.</p>
+        </div>
+      </div>
+
+      <div class="objection" id="obj5">
+        <button class="objection-trigger" onclick="toggleObj('obj5')">
+          "We're a startup. We don't have a compliance team."
+          <span class="objection-chevron">&#9660;</span>
+        </button>
+        <div class="objection-body">
+          <p style="margin-top:12px;">You do not need one. The wizard guides an engineer through each field without a compliance background.</p>
+          <div class="objection-quote"><code>tf-init --minimal</code> creates a 15-field starter template, and <code>tf-wizard</code> walks through the sections in a browser. The template asks for product-specific facts your engineering team already knows: the ports your product uses, the libraries it depends on, the encryption it applies. That information lives in your codebase, not in a compliance binder.</div>
+          <p class="objection-tip">If you get stuck on a specific section, open an issue on the TechFacts repository with the section name and the field that needs clarification.</p>
+        </div>
+      </div>
+
+      <div class="objection" id="obj6">
+        <button class="objection-trigger" onclick="toggleObj('obj6')">
+          "What if you find a vulnerability in our SBOM?"
+          <span class="objection-chevron">&#9660;</span>
+        </button>
+        <div class="objection-body">
+          <p style="margin-top:12px;">TechFacts asks for visibility, not perfection.</p>
+          <div class="objection-quote">If a known CVE affects a component in your product but is unreachable due to your architecture or mitigated by another control, you can reference a VEX (Vulnerability Exploitability eXchange) document alongside your SBOM. A VEX statement records that status for your product specifically. Without it, a buyer has to treat every CVE that touches any version of a common library as potentially active in your product. <code>TF_VEX_VALIDATION_V1</code> checks for known exploited vulnerabilities, critical unpatched CVEs, timely response, and VEX freshness.</div>
+          <p class="objection-tip">A documented, mitigated vulnerability is a deviation you can explain. An undiscovered one surfaces later, on the buyer's schedule.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Section 4: How to Complete the Wizard -->
+    <section id="how-to-complete">
+      <p class="section-overline">Step by Step</p>
+      <h1 class="section-h1">How to Complete the Wizard</h1>
+      <p class="section-lead">
+        Three steps from start to finished artifact. Gathering your inputs first shortens the work.
+      </p>
+
+      <div class="steps">
+
+        <div class="step-row">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Gather your certifications</h3>
+            <p>Before opening the wizard, collect any certifications your organization holds. Each one maps to a set of template fields, which reduces the number of questions you need to answer manually.</p>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Certification</th>
+                    <th>Sections pre-filled</th>
+                    <th>Still required from you</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>SOC 2 Type II</td>
+                    <td>SDLC attestation, background checks, vulnerability disclosure policy</td>
+                    <td>Network intent, component inventory, product-specific fields</td>
+                  </tr>
+                  <tr>
+                    <td>ISO 27001</td>
+                    <td>SDLC attestation, background checks</td>
+                    <td>Network intent, component inventory</td>
+                  </tr>
+                  <tr>
+                    <td>IEC 62443-4-1</td>
+                    <td>SDLC attestation, vulnerability disclosure policy</td>
+                    <td>Product-specific technical fields</td>
+                  </tr>
+                  <tr>
+                    <td>FIPS 140-2 or 140-3</td>
+                    <td>Cryptographic module validation, encryption status</td>
+                    <td>Network intent, SBOM, governance</td>
+                  </tr>
+                  <tr>
+                    <td>FCC Equipment Authorization</td>
+                    <td>Physical and wireless certifications, radio confirmation</td>
+                    <td>Network intent, SBOM, governance</td>
+                  </tr>
+                  <tr>
+                    <td>FedRAMP</td>
+                    <td>NIST 800-53 alignment, cloud security posture</td>
+                    <td>Network intent, product SBOM</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:12px;">The mapping is a draft; see the <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a> for the exact fields and confidence levels.</p>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>Open the TechFacts wizard and complete remaining sections</h3>
+            <p>The wizard guides you through each section with field-level explanations. Have the following ready before you start:</p>
+            <ul style="margin:10px 0 10px 20px;display:flex;flex-direction:column;gap:6px;">
+              <li style="font-size:14px;color:var(--gray-700);">Company name, product name, and version number</li>
+              <li style="font-size:14px;color:var(--gray-700);">A security contact email address for your product</li>
+              <li style="font-size:14px;color:var(--gray-700);">The ports and protocols your product uses (inbound and outbound)</li>
+              <li style="font-size:14px;color:var(--gray-700);">Whether the product includes wireless radios (Wi-Fi, BLE, Zigbee, LTE, etc.)</li>
+              <li style="font-size:14px;color:var(--gray-700);">Product end-of-life or end-of-support date</li>
+              <li style="font-size:14px;color:var(--gray-700);">Your SBOM file, if you have already generated one (CycloneDX or SPDX format)</li>
+            </ul>
+            <p>If you do not yet have an SBOM, generate one with an open-source tool such as Syft or cdxgen. The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/VENDOR_TOOLING_GUIDE.md">vendor tooling guide</a> compares the options.</p>
+          </div>
+        </div>
+
+        <div class="step-row">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Add BOM files and run tf-generate</h3>
+            <p>Export the completed template from the wizard, or let it bundle the template with your BOM files. List each BOM file under <code>bom_references</code> in the template (software, hardware, or both). SBOMs can be CycloneDX or SPDX JSON. If you have VEX statements for known CVEs, reference those too. Then run:</p>
+            <p><code>tf-generate --input techfacts-template.md --all-baselines --no-interactive --export-label label.html --output artifact.json</code></p>
+            <p>This produces two outputs:</p>
+            <ul style="margin:10px 0 10px 20px;display:flex;flex-direction:column;gap:6px;">
+              <li style="font-size:14px;color:var(--gray-700);"><strong>A signed JSON file:</strong> machine-readable, suitable for CI/CD pipeline distribution</li>
+              <li style="font-size:14px;color:var(--gray-700);"><strong>An HTML label:</strong> human-readable summary of your product's security posture</li>
+            </ul>
+            <p>Both are yours to keep. Share them through the channel your buyer specifies.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 5: Publishing and Staying Current -->
+    <section id="publishing">
+      <p class="section-overline">Automation</p>
+      <h1 class="section-h1">Publishing and Staying Current</h1>
+      <p class="section-lead">
+        The browser wizard is the right tool for the first template. For products under active development, run <code>tf-generate</code> in your CI/CD pipeline so every release gets a fresh artifact.
+      </p>
+
+      <p>TechFacts does not publish artifacts for you. Three common patterns fit existing infrastructure; choose the one that matches yours.</p>
+
+      <div class="pub-grid">
+
+        <div class="pub-card">
+          <p class="pub-card-label">Option 1</p>
+          <h3>OCI Registries</h3>
+          <p class="pub-card-best">Best for containerized workloads and microservices</p>
+          <p>A tool such as Sigstore's Cosign can attach the artifact file to a container image in an OCI registry. TechFacts does not include this integration. The pipeline generates the artifact, then pushes it to the registry alongside the image.</p>
+          <p>Storing the artifact next to the image keeps it with the release it describes.</p>
+        </div>
+
+        <div class="pub-card">
+          <p class="pub-card-label">Option 2</p>
+          <h3>.well-known URI</h3>
+          <p class="pub-card-best">Best for SaaS platforms and web applications</p>
+          <p>Similar to <code>security.txt</code>, host the machine-readable artifact at a predictable URL such as <code>https://example.com/.well-known/techfacts.json</code>. The pipeline pushes the updated file to this endpoint on every production release. Publish your public key under the same <code>.well-known/techfacts/</code> directory.</p>
+          <p>Buyers fetch the file with any HTTP client and check it with <code>tf-verify</code>. You need only a static file endpoint.</p>
+        </div>
+
+        <div class="pub-card">
+          <p class="pub-card-label">Option 3</p>
+          <h3>Artifact Repositories</h3>
+          <p class="pub-card-best">Best for on-premise enterprise software and traditional binaries</p>
+          <p>Treat the TechFacts artifact as a co-released asset in platforms like Cloudsmith, Sonatype Nexus, or JFrog Artifactory. During the release phase, the CI pipeline publishes both the primary software package and the corresponding compliance payload.</p>
+          <p>This uses your existing infrastructure for versioning and access control, providing a secure location to pull the exact version data needed for any release.</p>
+        </div>
+
+      </div>
+
+      <div class="callout">
+        <strong>First release:</strong> complete the wizard once to create your template. Then run <code>tf-generate</code> in your pipeline on each release, with the BOM files for that release.
+      </div>
+    </section>
+
+    <!-- Section 6: FAQ -->
+    <section id="faq">
+      <p class="section-overline">Frequently Asked Questions</p>
+      <h1 class="section-h1">FAQ</h1>
+      <p class="section-lead">
+        Short answers to the questions that come up most often after the initial overview.
+      </p>
+
+      <div class="faq-item" id="faq1">
+        <button class="faq-trigger" onclick="toggleFaq('faq1')">
+          How much work is the template?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          It depends on the product and how many fields you fill in. <code>tf-init --minimal</code> creates a 15-field Tier 1 starter template. Your certifications map to some governance fields, so you work through mainly the product-specific fields. Hardware products with wireless radios have more sections to complete.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq2">
+        <button class="faq-trigger" onclick="toggleFaq('faq2')">
+          Is our artifact shared externally?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          TechFacts does not upload anything. <code>tf-generate</code> writes the artifact and label to your disk, and you decide who receives them. What a buyer does with a file you hand over is governed by your agreement with that buyer.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq3">
+        <button class="faq-trigger" onclick="toggleFaq('faq3')">
+          What happens if a control fails?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          The artifact lists it as a deviation with a justification, a risk level, and an optional mitigation. Whether a buyer accepts the deviation is the buyer's decision. TechFacts does not block or approve products.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq4">
+        <button class="faq-trigger" onclick="toggleFaq('faq4')">
+          Can we update our artifact after submission?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          Generate a new artifact whenever the product changes. Each artifact is bound to one product version and carries its own signatures, so tell your buyers when a new release is available.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq5">
+        <button class="faq-trigger" onclick="toggleFaq('faq5')">
+          Does TechFacts replace our SOC 2 or ISO certification requirements?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          No, and it does not try to. SOC 2 and ISO 27001 evaluate your company's operational policies and governance. TechFacts describes one specific product's network behavior and component inventory. Both serve different purposes and neither replaces the other. If your procurement engagement requires corporate certifications, that requirement stands independently of TechFacts.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq6">
+        <button class="faq-trigger" onclick="toggleFaq('faq6')">
+          What SBOM format does TechFacts accept?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          <code>tf-generate</code> reads JSON SBOMs in CycloneDX 1.4 or later and SPDX 2.3 or 3.0. VEX files can be CycloneDX, CSAF, or OpenVEX. If your toolchain produces another format, convert it to CycloneDX or SPDX JSON first.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq7">
+        <button class="faq-trigger" onclick="toggleFaq('faq7')">
+          What if we don't have an SBOM yet?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          You can still complete the template. Generate an SBOM with an open-source tool such as Syft or cdxgen, or with your build system's native export, then add its path under <code>bom_references</code>. TF_CORE_V1 includes an SBOM publication control (TF-CORE-013), so a missing SBOM shows up in the validation results. The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/VENDOR_TOOLING_GUIDE.md">vendor tooling guide</a> helps you choose a tool.
+        </div>
+      </div>
+
+      <div class="faq-item" id="faq8">
+        <button class="faq-trigger" onclick="toggleFaq('faq8')">
+          We have known CVEs in our dependencies. Do we need to resolve them all first?
+          <span class="faq-chevron">&#9660;</span>
+        </button>
+        <div class="faq-body">
+          No. Generate the artifact as it is and include VEX statements for any CVEs that are unreachable or mitigated in your specific product. A VEX statement declares the status of a vulnerability (for example not affected, affected, under investigation, or fixed). <code>TF_VEX_VALIDATION_V1</code> reports known exploited vulnerabilities and critical unpatched CVEs as deviations, so resolve or document those. Visibility with documented status is the goal.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div>
+    <div class="footer-brand">Tech<em>Facts</em></div>
+    <p class="footer-meta">Vendor Guide &middot; TechFacts</p>
+  </div>
+</footer>
+
+<script>
+// Accordion for concerns
+function toggleObj(id) {
+  var el = document.getElementById(id);
+  var trigger = el.querySelector('.objection-trigger');
+  var body = el.querySelector('.objection-body');
+  var isOpen = body.classList.contains('open');
+  trigger.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+// Accordion for FAQ
+function toggleFaq(id) {
+  var el = document.getElementById(id);
+  var trigger = el.querySelector('.faq-trigger');
+  var body = el.querySelector('.faq-body');
+  var isOpen = body.classList.contains('open');
+  trigger.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+// Sidebar active state on scroll
+var sections = document.querySelectorAll('section[id]');
+var navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+var observer = new IntersectionObserver(function(entries) {
+  entries.forEach(function(entry) {
+    if (entry.isIntersecting) {
+      var id = entry.target.getAttribute('id');
+      navLinks.forEach(function(link) {
+        var matches = link.getAttribute('href') === '#' + id;
+        link.classList.toggle('active', matches);
+        if (matches) {
+          link.querySelector('.nav-link-num').style.background = 'var(--blue)';
+          link.querySelector('.nav-link-num').style.color = 'white';
+        } else {
+          link.querySelector('.nav-link-num').style.background = '';
+          link.querySelector('.nav-link-num').style.color = '';
+        }
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+sections.forEach(function(s) { observer.observe(s); });
+</script>
+</body>
+</html>

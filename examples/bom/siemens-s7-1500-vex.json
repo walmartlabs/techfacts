@@ -1,0 +1,293 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/csaf/master/csaf_2.0/json_schema/csaf_json_schema.json",
+  "document": {
+    "category": "csaf_vex",
+    "title": "Siemens SIMATIC S7-1500 Vulnerability Exploitability eXchange (VEX)",
+    "csaf_version": "2.0",
+    "publisher": {
+      "category": "vendor",
+      "name": "Siemens AG",
+      "namespace": "https://www.siemens.com/productcert"
+    },
+    "tracking": {
+      "id": "SSA-2025-001",
+      "status": "final",
+      "version": "1.0",
+      "revision_history": [
+        {
+          "number": "1.0",
+          "date": "2026-01-10T00:00:00Z",
+          "summary": "Initial VEX document for S7-1500 V2.9.4"
+        }
+      ],
+      "initial_release_date": "2026-01-10T00:00:00Z",
+      "current_release_date": "2026-01-10T00:00:00Z"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Siemens",
+        "branches": [
+          {
+            "category": "product_family",
+            "name": "SIMATIC S7-1500",
+            "branches": [
+              {
+                "category": "product_name",
+                "name": "SIMATIC S7-1500 CPU 1515-2 PN",
+                "branches": [
+                  {
+                    "category": "product_version",
+                    "name": "V2.9.4",
+                    "product": {
+                      "product_id": "CSAFPID-0001",
+                      "name": "SIMATIC S7-1500 CPU 1515-2 PN V2.9.4"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2023-49679",
+      "title": "PROFINET Discovery and Configuration Protocol (DCP) Denial of Service",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "An attacker with network access to Port 0/UDP could cause a denial of service condition by sending specially crafted PROFINET DCP packets.",
+          "date": "2023-12-12T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Update to V2.9.4 or later version. This vulnerability is fixed in the current firmware version.",
+          "date": "2024-01-15T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Apply cell protection concept and isolate PROFINET network from untrusted networks. Use VLANs to segment industrial control network.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2023-11-20T00:00:00Z",
+      "release_date": "2023-12-12T00:00:00Z",
+      "references": [
+        {
+          "summary": "Siemens ProductCERT Advisory",
+          "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-123456.pdf"
+        },
+        {
+          "summary": "ICS-CERT Advisory",
+          "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-23-346-01"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 0.04% (Low probability of exploitation in the wild)",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-23456",
+      "title": "OpenSSL Multiple Vulnerabilities (CVE-2024-0727, CVE-2023-5363)",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "Multiple vulnerabilities in the OpenSSL library could allow an attacker to cause denial of service or potentially execute arbitrary code.",
+          "date": "2024-02-01T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "baseScore": 8.1,
+            "baseSeverity": "HIGH"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Update to V2.9.4 or later version which includes OpenSSL 1.1.1w with all security patches applied.",
+          "date": "2024-03-01T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Restrict HTTPS access to trusted IP addresses only. Disable TLS 1.0 and TLS 1.1 (already disabled by default in V2.9+).",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-01-15T00:00:00Z",
+      "release_date": "2024-02-01T00:00:00Z",
+      "references": [
+        {
+          "summary": "OpenSSL Security Advisory",
+          "url": "https://www.openssl.org/news/secadv/20240115.txt"
+        },
+        {
+          "summary": "Siemens ProductCERT Advisory",
+          "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-234567.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 0.12% (Low to medium probability of exploitation)",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-34567",
+      "title": "OPC UA Server Certificate Validation Bypass",
+      "product_status": {
+        "known_not_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "An attacker could potentially bypass certificate validation in OPC UA communication if using SecurityPolicy 'None' (not recommended).",
+          "date": "2024-05-10T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+            "baseScore": 4.2,
+            "baseSeverity": "MEDIUM"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "no_fix_planned",
+          "details": "This vulnerability only affects configurations using OPC UA SecurityPolicy 'None'. All S7-1500 devices ship with SecurityPolicy 'Basic256Sha256' enforced by default. No fix required.",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Ensure OPC UA SecurityPolicy is set to 'Basic256Sha256' or 'Aes128Sha256RsaOaep' (default configuration). Never use SecurityPolicy 'None' in production.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-04-20T00:00:00Z",
+      "release_date": "2024-05-10T00:00:00Z",
+      "references": [
+        {
+          "summary": "OPC Foundation Security Bulletin",
+          "url": "https://opcfoundation.org/security-bulletins/2024-001/"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 0.01% (Very low probability of exploitation). S7-1500 default configuration is not vulnerable.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-45678",
+      "title": "VxWorks RTOS TCP/IP Stack Vulnerability (URGENT/11 variant)",
+      "product_status": {
+        "under_investigation": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A buffer overflow vulnerability in the VxWorks TCP/IP stack could allow remote code execution if an attacker sends specially crafted TCP packets.",
+          "date": "2024-08-15T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+            "baseScore": 9.8,
+            "baseSeverity": "CRITICAL"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Siemens is investigating this issue in coordination with Wind River. A firmware update is expected by Q2 2026. Subscribe to Siemens ProductCERT advisories for updates.",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "workaround",
+          "details": "IMMEDIATE ACTION: Enable integrated firewall and block all unnecessary TCP ports. Restrict network access to PLC to trusted IP addresses only. Apply ICS network segmentation per IEC 62443.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-08-01T00:00:00Z",
+      "release_date": "2024-08-15T00:00:00Z",
+      "references": [
+        {
+          "summary": "Wind River Security Advisory",
+          "url": "https://www.windriver.com/security/announcements/tcp-ip-urgent11-variant"
+        },
+        {
+          "summary": "Siemens ProductCERT Advisory (DRAFT)",
+          "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-345678.pdf"
+        },
+        {
+          "summary": "CISA ICS Advisory",
+          "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-24-227-01"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 2.3% (Medium probability of exploitation). Active exploitation NOT observed as of 2026-01-10. Mitigation via firewall is effective.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:7d3f5a2b-9c8e-4b1d-a7f3-2e6c9b4d8a1f",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Siemens AG",
+        "name": "Manufacturing BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "siemens-s7-1500-mbom",
+      "name": "SIMATIC S7-1500 Manufacturing BOM",
+      "version": "Production Rev. 4",
+      "description": "Manufacturing and assembly information for S7-1500 PLC production"
+    },
+    "manufacture": {
+      "name": "Siemens AG",
+      "address": {
+        "locality": "Amberg",
+        "region": "Bavaria",
+        "country": "Germany"
+      }
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "pcb-main",
+      "name": "Main CPU PCB Assembly",
+      "version": "Rev 4.2",
+      "supplier": {
+        "name": "Siemens Electronic Works Amberg"
+      },
+      "description": "12-layer FR4 PCB with CPU, memory, and PROFINET controller",
+      "properties": [
+        {"name": "part_number", "value": "6ES7515-2AM02-0AB0-PCB"},
+        {"name": "layers", "value": "12"},
+        {"name": "material", "value": "FR4 Tg170"},
+        {"name": "thickness", "value": "1.6 mm"},
+        {"name": "surface_finish", "value": "ENIG (Electroless Nickel Immersion Gold)"},
+        {"name": "copper_weight", "value": "2 oz inner layers, 1 oz outer"},
+        {"name": "trace_spacing", "value": "0.1 mm minimum"},
+        {"name": "via_type", "value": "Blind, buried, through-hole"},
+        {"name": "impedance_control", "value": "50 Ω single-ended, 100 Ω differential"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "assembly-cpu-module",
+      "name": "CPU Module Assembly",
+      "version": "ASM-001",
+      "supplier": {
+        "name": "Siemens Amberg Factory"
+      },
+      "description": "Surface mount technology (SMT) assembly of CPU module",
+      "properties": [
+        {"name": "assembly_process", "value": "SMT + selective wave soldering"},
+        {"name": "solder_paste", "value": "SAC305 (Sn96.5/Ag3.0/Cu0.5)"},
+        {"name": "reflow_profile", "value": "RoHS compliant, peak 245°C"},
+        {"name": "component_count", "value": "847"},
+        {"name": "placement_accuracy", "value": "±25 μm"},
+        {"name": "aoi_inspection", "value": "100% automated optical inspection"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "conformal-coating",
+      "name": "Conformal Coating Application",
+      "version": "CC-ACRYLIC-UR",
+      "supplier": {
+        "name": "Electrolube"
+      },
+      "description": "Acrylic-urethane conformal coating for environmental protection",
+      "properties": [
+        {"name": "coating_type", "value": "Acrylic-urethane hybrid"},
+        {"name": "thickness", "value": "50-100 μm"},
+        {"name": "application_method", "value": "Selective spray coating"},
+        {"name": "cure_time", "value": "24 hours @ 23°C"},
+        {"name": "ipc_standard", "value": "IPC-CC-830C Type AR"},
+        {"name": "dielectric_strength", "value": "2000 V"},
+        {"name": "fungus_resistance", "value": "MIL-STD-810 Method 508.7"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "housing-assembly",
+      "name": "Plastic Housing and Enclosure",
+      "version": "ENC-S7-1500",
+      "supplier": {
+        "name": "Siemens Plastics Division"
+      },
+      "description": "Injection-molded polycarbonate housing with DIN rail clip",
+      "properties": [
+        {"name": "material", "value": "PC+ABS blend (UL94 V-0)"},
+        {"name": "color", "value": "RAL 7035 Light Gray"},
+        {"name": "thickness", "value": "2.5 mm"},
+        {"name": "molding_process", "value": "Injection molding, 2-cavity mold"},
+        {"name": "cycle_time", "value": "45 seconds"},
+        {"name": "tolerances", "value": "±0.1 mm"},
+        {"name": "flame_rating", "value": "UL94 V-0"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "din-rail-clip",
+      "name": "DIN Rail Mounting Clip",
+      "version": "DIN-35-SS",
+      "supplier": {
+        "name": "Phoenix Contact"
+      },
+      "description": "Stainless steel spring clip for DIN rail mounting",
+      "properties": [
+        {"name": "material", "value": "Stainless steel 301"},
+        {"name": "rail_standard", "value": "DIN EN 60715 (35mm)"},
+        {"name": "spring_force", "value": "150 N retention"},
+        {"name": "release_mechanism", "value": "Orange button actuator"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "thermal-test",
+      "name": "Thermal Cycling Test",
+      "version": "TEST-THERMAL-001",
+      "description": "Environmental stress screening for thermal reliability",
+      "properties": [
+        {"name": "test_standard", "value": "IEC 60068-2-14"},
+        {"name": "temperature_range", "value": "-40°C to +70°C"},
+        {"name": "cycles", "value": "10 cycles"},
+        {"name": "ramp_rate", "value": "5°C/minute"},
+        {"name": "dwell_time", "value": "30 minutes at extremes"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "functional-test",
+      "name": "Final Functional Test",
+      "version": "TEST-FUNC-002",
+      "description": "Automated functional testing of CPU module",
+      "properties": [
+        {"name": "test_duration", "value": "12 minutes"},
+        {"name": "test_steps", "value": "147"},
+        {"name": "profinet_validation", "value": "Loopback test, 1000 packets"},
+        {"name": "memory_test", "value": "March C- algorithm"},
+        {"name": "calibration", "value": "RTC ±5ppm, power supply ±1%"},
+        {"name": "pass_criteria", "value": "Zero defects"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "burn-in-test",
+      "name": "Burn-In Test",
+      "version": "TEST-BURNIN-003",
+      "description": "Extended operation at elevated temperature for infant mortality screening",
+      "properties": [
+        {"name": "duration", "value": "48 hours"},
+        {"name": "temperature", "value": "60°C ambient"},
+        {"name": "workload", "value": "Continuous PLC program execution"},
+        {"name": "monitoring", "value": "Power consumption, thermal sensors"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "calibration-cert",
+      "name": "Factory Calibration Certificate",
+      "version": "CAL-CERT-001",
+      "description": "Traceable calibration for analog I/O and RTC",
+      "properties": [
+        {"name": "standard", "value": "ISO/IEC 17025:2017"},
+        {"name": "accreditation", "value": "DAkkS (German Accreditation Body)"},
+        {"name": "traceability", "value": "NIST/PTB standards"},
+        {"name": "uncertainty", "value": "RTC: ±2ppm, ADC: ±0.05%"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "label-printing",
+      "name": "Product Labeling",
+      "version": "LABEL-001",
+      "description": "Laser-etched product labels and QR codes",
+      "properties": [
+        {"name": "label_type", "value": "Anodized aluminum"},
+        {"name": "content", "value": "Part number, serial number, MAC address, QR code"},
+        {"name": "qr_format", "value": "DataMatrix 2D barcode"},
+        {"name": "durability", "value": "IP67 rated, UV resistant"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "assembly-cpu-module"
+      ],
+      "dependencies": [
+        "pcb-main",
+        "conformal-coating",
+        "housing-assembly",
+        "din-rail-clip",
+        "thermal-test",
+        "functional-test",
+        "burn-in-test",
+        "calibration-cert",
+        "label-printing"
+      ]
+    }
+  ]
+}

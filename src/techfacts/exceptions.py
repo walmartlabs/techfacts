@@ -1,0 +1,62 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""Custom exceptions for TechFacts framework."""
+
+
+class TechFactsError(Exception):
+    """Base exception for all TechFacts errors."""
+
+    pass
+
+
+class ValidationError(TechFactsError):
+    """Raised when validation fails (schema, baseline, or control checks)."""
+
+    pass
+
+
+class SignatureError(TechFactsError):
+    """Raised when cryptographic signature operations fail."""
+
+    pass
+
+
+class BaselineError(TechFactsError):
+    """Raised when baseline loading or resolution fails."""
+
+    pass
+
+
+class SchemaError(TechFactsError):
+    """Raised when JSON schema validation fails."""
+
+    pass
+
+
+class PlatformError(TechFactsError):
+    """Raised when platform-specific operations are not supported."""
+
+    pass
+
+
+class ControlCheckError(TechFactsError):
+    """Raised when a specific control check fails to execute."""
+
+    pass
+
+
+class TemplateError(TechFactsError, ValueError):
+    """Raised when a vendor template lacks a required section or holds one of the wrong type.
+
+    Subclasses ValueError, which callers caught before this class existed.
+    """
+
+
+class BomError(TechFactsError, ValueError):
+    """Raised when no BOM file is given or a BOM file cannot be read as a known BOM type.
+
+    Subclasses ValueError, which callers caught before this class existed.
+    """

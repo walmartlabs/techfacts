@@ -1,0 +1,108 @@
+name: Bug Report
+description: Report incorrect behavior in TechFacts
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report bugs with specific, reproducible details. Include the command you ran, the input you used, and the output you received.
+
+  - type: input
+    id: version
+    attributes:
+      label: TechFacts Version
+      description: Output of `tf-generate --version` or `pip show techfacts`
+      placeholder: "1.0.0rc1"
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python Version
+      description: Output of `python --version`
+      placeholder: "3.13.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of TechFacts is affected?
+      options:
+        - CLI (tf-generate)
+        - Schema / Pydantic Models
+        - BOM Parsers (SBOM, CBOM, VEX, HBOM, MBOM, SaaSBOM, OBOM)
+        - Validation Engine / Checkers
+        - Baseline Registry
+        - HTML Label Generator
+        - Cryptographic Signing
+        - Vendor Template
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened? What did you expect to happen?
+      placeholder: |
+        Expected: tf-generate produces a valid artifact with 5 baseline results
+        Actual: ValidationError on line 42 of artifact.py — "field 'x' is required"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Exact commands and inputs to reproduce the bug.
+      placeholder: |
+        1. Create template with bom_references pointing to ./bom/sbom.json
+        2. Run: tf-generate --input template.json --all-baselines --no-interactive
+        3. Observe error on stdout
+    validations:
+      required: true
+
+  - type: textarea
+    id: input-files
+    attributes:
+      label: Input Files
+      description: Paste relevant JSON snippets (template, BOM) or attach files. Redact any sensitive data.
+      render: json
+    validations:
+      required: false
+
+  - type: textarea
+    id: error-output
+    attributes:
+      label: Error Output
+      description: Full error message, traceback, or unexpected output.
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS
+        - Linux (Ubuntu/Debian)
+        - Linux (RHEL/CentOS)
+        - Linux (Other)
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Any other information that might help diagnose the issue.
+    validations:
+      required: false

@@ -1,0 +1,147 @@
+{
+  "Document": {
+    "spdxVersion": "SPDX-2.3",
+    "dataLicense": "CC0-1.0",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "Rockwell Automation FactoryTalk View SE SBOM",
+    "documentNamespace": "https://rockwellautomation.com/sbom/factorytalk-view-se-13.00.00",
+    "creationInfo": {
+      "created": "2026-01-09T00:00:00Z",
+      "creators": [
+        "Organization: Rockwell Automation, Inc.",
+        "Tool: FactoryTalk SBOM Generator v1.0"
+      ],
+      "licenseListVersion": "3.21"
+    },
+    "packages": [
+      {
+        "SPDXID": "SPDXRef-Package-FactoryTalkViewSE",
+        "name": "FactoryTalk View SE",
+        "versionInfo": "13.00.00",
+        "supplier": "Organization: Rockwell Automation, Inc.",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "Proprietary",
+        "licenseDeclared": "Proprietary",
+        "copyrightText": "Copyright (c) 2025 Rockwell Automation, Inc."
+      },
+      {
+        "SPDXID": "SPDXRef-Package-WindowsServer",
+        "name": "Microsoft Windows Server",
+        "versionInfo": "2022 (20348)",
+        "supplier": "Organization: Microsoft Corporation",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "Proprietary",
+        "licenseDeclared": "Proprietary",
+        "copyrightText": "Copyright (c) Microsoft Corporation"
+      },
+      {
+        "SPDXID": "SPDXRef-Package-SQLServer",
+        "name": "Microsoft SQL Server",
+        "versionInfo": "2019 Express (15.0.4365.2)",
+        "supplier": "Organization: Microsoft Corporation",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "Proprietary",
+        "licenseDeclared": "Proprietary",
+        "copyrightText": "Copyright (c) Microsoft Corporation"
+      },
+      {
+        "SPDXID": "SPDXRef-Package-DotNetFramework",
+        "name": ".NET Framework",
+        "versionInfo": "4.8",
+        "supplier": "Organization: Microsoft Corporation",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT",
+        "licenseDeclared": "MIT",
+        "copyrightText": "Copyright (c) Microsoft Corporation"
+      },
+      {
+        "SPDXID": "SPDXRef-Package-OpenOPCUA",
+        "name": "OPC Foundation UA .NET Standard Stack",
+        "versionInfo": "1.4.368.58",
+        "supplier": "Organization: OPC Foundation",
+        "downloadLocation": "https://github.com/OPCFoundation/UA-.NETStandard",
+        "filesAnalyzed": false,
+        "licenseConcluded": "MIT OR OPL-1.0",
+        "licenseDeclared": "MIT OR OPL-1.0",
+        "copyrightText": "Copyright (c) OPC Foundation",
+        "externalRefs": [
+          {
+            "referenceCategory": "PACKAGE-MANAGER",
+            "referenceType": "purl",
+            "referenceLocator": "pkg:nuget/OPCFoundation.NetStandard.Opc.Ua@1.4.368.58"
+          }
+        ]
+      },
+      {
+        "SPDXID": "SPDXRef-Package-EtherNetIP",
+        "name": "Rockwell EtherNet/IP .NET Library",
+        "versionInfo": "5.2.0",
+        "supplier": "Organization: Rockwell Automation, Inc.",
+        "downloadLocation": "NOASSERTION",
+        "filesAnalyzed": false,
+        "licenseConcluded": "Proprietary",
+        "licenseDeclared": "Proprietary",
+        "copyrightText": "Copyright (c) Rockwell Automation, Inc."
+      },
+      {
+        "SPDXID": "SPDXRef-Package-OpenSSL",
+        "name": "OpenSSL",
+        "versionInfo": "1.1.1w",
+        "supplier": "Organization: OpenSSL Software Foundation",
+        "downloadLocation": "https://www.openssl.org/source/openssl-1.1.1w.tar.gz",
+        "filesAnalyzed": false,
+        "licenseConcluded": "OpenSSL",
+        "licenseDeclared": "OpenSSL",
+        "copyrightText": "Copyright (c) OpenSSL Software Foundation",
+        "externalRefs": [
+          {
+            "referenceCategory": "SECURITY",
+            "referenceType": "cpe23Type",
+            "referenceLocator": "cpe:2.3:a:openssl:openssl:1.1.1w:*:*:*:*:*:*:*"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "SPDXRef-DOCUMENT",
+        "relatedSpdxElement": "SPDXRef-Package-FactoryTalkViewSE",
+        "relationshipType": "DESCRIBES"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-FactoryTalkViewSE",
+        "relatedSpdxElement": "SPDXRef-Package-WindowsServer",
+        "relationshipType": "DEPENDS_ON"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-FactoryTalkViewSE",
+        "relatedSpdxElement": "SPDXRef-Package-SQLServer",
+        "relationshipType": "DEPENDS_ON"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-FactoryTalkViewSE",
+        "relatedSpdxElement": "SPDXRef-Package-DotNetFramework",
+        "relationshipType": "DEPENDS_ON"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-FactoryTalkViewSE",
+        "relatedSpdxElement": "SPDXRef-Package-OpenOPCUA",
+        "relationshipType": "DEPENDS_ON"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-FactoryTalkViewSE",
+        "relatedSpdxElement": "SPDXRef-Package-EtherNetIP",
+        "relationshipType": "DEPENDS_ON"
+      },
+      {
+        "spdxElementId": "SPDXRef-Package-FactoryTalkViewSE",
+        "relatedSpdxElement": "SPDXRef-Package-OpenSSL",
+        "relationshipType": "DEPENDS_ON"
+      }
+    ]
+  }
+}

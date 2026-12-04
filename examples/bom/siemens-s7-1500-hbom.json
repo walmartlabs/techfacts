@@ -1,0 +1,216 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:2c4e8f9a-1b3d-4a7e-9c2f-6d5b8a3e7f1c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Siemens AG",
+        "name": "Hardware BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "siemens-s7-1500-hbom",
+      "name": "SIMATIC S7-1500 Hardware BOM",
+      "version": "CPU 1515-2 PN",
+      "description": "Hardware inventory for S7-1500 PLC including CPU, memory, I/O modules, and components"
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "cpu-module",
+      "name": "CPU 1515-2 PN",
+      "version": "6ES7515-2AM02-0AB0",
+      "supplier": {
+        "name": "Siemens AG"
+      },
+      "description": "Main CPU module with dual-core ARM Cortex-A9 processor",
+      "properties": [
+        {"name": "processor", "value": "Dual-core ARM Cortex-A9 @ 1.2 GHz"},
+        {"name": "work_memory", "value": "500 KB"},
+        {"name": "load_memory", "value": "8 MB"},
+        {"name": "retain_memory", "value": "700 KB"},
+        {"name": "ethernet_ports", "value": "2x RJ45 Gigabit with integrated switch"},
+        {"name": "profinet_io", "value": "IRT capable, 256 devices"},
+        {"name": "power_supply", "value": "24 VDC"},
+        {"name": "form_factor", "value": "S7-1500 DIN rail mount"},
+        {"name": "operating_temp", "value": "-25°C to +60°C"},
+        {"name": "ip_rating", "value": "IP20"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "memory-card",
+      "name": "SIMATIC Memory Card",
+      "version": "6ES7954-8LC03-0AA0",
+      "supplier": {
+        "name": "Siemens AG"
+      },
+      "description": "32GB industrial-grade SD card for program storage and data logging",
+      "properties": [
+        {"name": "capacity", "value": "32 GB"},
+        {"name": "type", "value": "SDHC Class 10"},
+        {"name": "wear_leveling", "value": "true"},
+        {"name": "operating_temp", "value": "-25°C to +85°C"},
+        {"name": "endurance", "value": "100,000 write/erase cycles"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "tpm-module",
+      "name": "Trusted Platform Module 2.0",
+      "version": "TPM20-ST33",
+      "supplier": {
+        "name": "STMicroelectronics"
+      },
+      "description": "Hardware root of trust for secure boot and cryptographic operations",
+      "properties": [
+        {"name": "spec_version", "value": "TPM 2.0"},
+        {"name": "chip", "value": "ST33TPHF2ESPI"},
+        {"name": "rng", "value": "True RNG (NIST SP 800-90B compliant)"},
+        {"name": "key_storage", "value": "RSA 2048/4096, ECC P-256/P-384"},
+        {"name": "fips_140_2", "value": "Level 2 certified"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ethernet-phy",
+      "name": "Ethernet PHY Transceiver",
+      "version": "DP83867IR",
+      "supplier": {
+        "name": "Texas Instruments"
+      },
+      "description": "Dual Gigabit Ethernet physical layer transceivers",
+      "properties": [
+        {"name": "speed", "value": "10/100/1000 Mbps"},
+        {"name": "interface", "value": "RGMII"},
+        {"name": "ports", "value": "2"},
+        {"name": "esd_protection", "value": "IEC 61000-4-2 Level 4"},
+        {"name": "industrial_temp", "value": "-40°C to +105°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "power-supply-internal",
+      "name": "DC/DC Converter Module",
+      "version": "PTN78060WAH",
+      "supplier": {
+        "name": "Texas Instruments"
+      },
+      "description": "Internal 24VDC to 5V/3.3V/1.8V power conversion",
+      "properties": [
+        {"name": "input_voltage", "value": "19.2V - 28.8V DC"},
+        {"name": "output_voltages", "value": "5V, 3.3V, 1.8V"},
+        {"name": "efficiency", "value": "92%"},
+        {"name": "max_power", "value": "35W"},
+        {"name": "protection", "value": "Overcurrent, overvoltage, thermal shutdown"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "rtc",
+      "name": "Real-Time Clock",
+      "version": "DS3231SN",
+      "supplier": {
+        "name": "Maxim Integrated"
+      },
+      "description": "High-accuracy RTC with temperature-compensated crystal oscillator",
+      "properties": [
+        {"name": "accuracy", "value": "±2 ppm (±1 minute/year)"},
+        {"name": "battery_backup", "value": "Supercapacitor, 7-day retention"},
+        {"name": "interface", "value": "I2C"},
+        {"name": "operating_temp", "value": "-40°C to +85°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "tamper-switch",
+      "name": "Tamper Detection Switch",
+      "version": "D2F-5L",
+      "supplier": {
+        "name": "Omron"
+      },
+      "description": "Mechanical switch for physical tamper detection",
+      "properties": [
+        {"name": "type", "value": "Microswitch"},
+        {"name": "contact_rating", "value": "0.1A @ 30VDC"},
+        {"name": "operating_force", "value": "0.98 N"},
+        {"name": "life_expectancy", "value": "10 million operations"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "profinet-asic",
+      "name": "PROFINET ASIC",
+      "version": "ERTEC 200P",
+      "supplier": {
+        "name": "Siemens AG"
+      },
+      "description": "Dedicated PROFINET IO controller ASIC for real-time communication",
+      "properties": [
+        {"name": "cycle_time", "value": "1 ms minimum"},
+        {"name": "io_devices", "value": "256 max"},
+        {"name": "topology", "value": "Line, star, ring with MRP"},
+        {"name": "irt_support", "value": "true"},
+        {"name": "sync_accuracy", "value": "< 1 μs"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "backplane-connector",
+      "name": "S7-1500 Backplane Connector",
+      "version": "BUS-BAR-40P",
+      "supplier": {
+        "name": "Siemens AG"
+      },
+      "description": "40-pin gold-plated backplane connector for I/O module communication",
+      "properties": [
+        {"name": "pins", "value": "40"},
+        {"name": "current_rating", "value": "1A per pin"},
+        {"name": "plating", "value": "Gold 30 μin"},
+        {"name": "insertion_cycles", "value": "100 min"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "status-leds",
+      "name": "Status Indicator LEDs",
+      "version": "SMD-LED-3MM",
+      "supplier": {
+        "name": "Wurth Elektronik"
+      },
+      "description": "Multi-color LEDs for RUN, ERROR, MAINT, and network status indication",
+      "properties": [
+        {"name": "colors", "value": "Green, Yellow, Red"},
+        {"name": "brightness", "value": "20 mcd"},
+        {"name": "viewing_angle", "value": "120°"},
+        {"name": "life_expectancy", "value": "100,000 hours"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "cpu-module"
+      ],
+      "dependencies": [
+        "memory-card",
+        "tpm-module",
+        "ethernet-phy",
+        "power-supply-internal",
+        "rtc",
+        "tamper-switch",
+        "profinet-asic",
+        "backplane-connector",
+        "status-leds"
+      ]
+    }
+  ]
+}

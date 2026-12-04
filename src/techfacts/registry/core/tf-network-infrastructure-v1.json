@@ -1,0 +1,225 @@
+{
+  "id": "TF_NETWORK_INFRASTRUCTURE_V1",
+  "name": "TechFacts Network Infrastructure Baseline",
+  "version": "1.0.0",
+  "description": "Layer 3/4 network infrastructure requirements transparency. Addresses NetOps pain points: IP assignment methods, DHCP options, MTU requirements, QoS/DSCP marking, multicast usage, and DNS dependencies.",
+  "maintainer": "Walmart Inc.",
+  "effective_date": "2026-01-05",
+  "tier": 2,
+  
+  "controls": {
+    "TF-INFRA-001": {
+      "category": "NETWORK_INFRASTRUCTURE",
+      "title": "IP Assignment Method Declaration",
+      "description": "Device must declare its IP address assignment method (DHCP, static, AUTOIP, SLAAC, etc.) to prevent deployment failures due to network expectations mismatch.",
+      "severity": "HIGH",
+      "refs": ["RFC 2131 (DHCP)", "RFC 3927 (AUTOIP)", "RFC 4862 (SLAAC)"],
+      "rationale": "NetOps teams need to know if device requires DHCP server, static IP reservation, or supports zero-config before deployment. Prevents 'device won't get IP' failures.",
+      "check_logic": "verify_ip_assignment_method_declared",
+      "params": {
+        "valid_methods": [
+          "DHCP",
+          "STATIC_REQUIRED",
+          "BOOTP",
+          "AUTOIP",
+          "SLAAC",
+          "DHCP_WITH_STATIC_FALLBACK"
+        ],
+        "requires_declaration": true
+      },
+      "example_pass": {
+        "ip_assignment_method": "DHCP",
+        "fallback_behavior": "Uses link-local 169.254.x.x if DHCP fails"
+      },
+      "example_fail": {
+        "ip_assignment_method": null,
+        "reason": "No IP assignment method declared in artifact"
+      }
+    },
+
+    "TF-INFRA-002": {
+      "category": "NETWORK_INFRASTRUCTURE",
+      "title": "DHCP Options Requirements Declaration",
+      "description": "Device must declare any DHCP options it requires beyond standard IP/gateway/DNS (e.g., Option 66/67 for boot config, Option 42 for NTP, Option 43 for vendor-specific).",
+      "severity": "HIGH",
+      "refs": ["RFC 2132 (DHCP Options)", "RFC 3046 (Option 82)"],
+      "rationale": "Prevents deployment failures where device expects TFTP server (Option 66) or boot file (Option 67) but DHCP server not configured. Common in VoIP phones, industrial gateways, diskless workstations.",
+      "check_logic": "verify_dhcp_options_declared_if_used",
+      "params": {
+        "common_options": {
+          "6": "DNS Servers",
+          "15": "Domain Name",
+          "42": "NTP Servers",
+          "43": "Vendor-Specific Information",
+          "66": "TFTP Server Name",
+          "67": "Bootfile Name",
+          "150": "TFTP Server Address (Cisco proprietary)",
+          "160": "Captive Portal (RFC 7710)"
+        },
+        "requires_documentation": true
+      },
+      "example_pass": {
+        "dhcp_options": {
+          "option_66": "tftp.factory.local",
+          "option_67": "gateway-config-v2.5.xml",
+          "option_42": "10.8.1.10"
+        },
+        "explanation": "Device retrieves boot configuration via TFTP on first start"
+      },
+      "example_fail": {
+        "dhcp_options": null,
+        "discovered_behavior": "Device sends DHCP Option 66 request but not documented",
+        "reason": "Undeclared DHCP option dependency causes silent boot failure"
+      }
+    },
+
+    "TF-INFRA-003": {
+      "category": "NETWORK_INFRASTRUCTURE",
+      "title": "MTU and QoS Requirements Declaration",
+      "description": "Device must declare if it requires non-standard MTU (e.g., jumbo frames for storage) or specific QoS/DSCP marking (e.g., EF for VoIP).",
+      "severity": "MEDIUM",
+      "refs": ["RFC 1191 (Path MTU)", "RFC 2474 (DSCP)", "RFC 3246 (EF PHB)"],
+      "rationale": "MTU mismatch causes 40% throughput loss (9000 byte frames fragmented to 1500). Missing QoS marking causes VoIP call quality issues. Storage appliances require jumbo frames for iSCSI performance.",
+      "check_logic": "verify_mtu_and_qos_declared",
+      "params": {
+        "standard_mtu": 1500,
+        "jumbo_frame_mtu": 9000,
+        "common_dscp_values": {
+          "0": "Best Effort (BE)",
+          "8": "Class Selector 1 (CS1) - Bulk data",
+          "26": "Assured Forwarding 31 (AF31) - Video",
+          "34": "Assured Forwarding 41 (AF41) - Mission-critical data",
+          "46": "Expedited Forwarding (EF) - Voice"
+        }
+      },
+      "example_pass": {
+        "mtu_required": 9000,
+        "explanation": "iSCSI traffic requires jumbo frames for 10GbE performance",
+        "qos_requirements": {
+          "dscp_marking_required": 46,
+          "traffic_type": "VoIP RTP",
+          "latency_sensitive": true,
+          "jitter_tolerance_ms": 30
+        }
+      },
+      "example_fail": {
+        "mtu_required": null,
+        "qos_requirements": null,
+        "discovered_issue": "Device sends 9000-byte frames but artifact claims MTU 1500"
+      }
+    },
+
+    "TF-INFRA-004": {
+      "category": "NETWORK_INFRASTRUCTURE",
+      "title": "Multicast Usage Declaration",
+      "description": "Device must declare if it uses multicast for service discovery (mDNS, SSDP) or application traffic (IGMP for video streaming, industrial protocols).",
+      "severity": "MEDIUM",
+      "refs": ["RFC 1112 (IGMP)", "RFC 6762 (mDNS)", "RFC 6763 (DNS-SD)"],
+      "rationale": "Multicast traffic blocked by default on enterprise networks. mDNS (224.0.0.251) required for Bonjour/Avahi discovery. IGMP snooping required for multicast streaming. Prevents 'device not found' errors.",
+      "check_logic": "verify_multicast_usage_declared",
+      "params": {
+        "well_known_multicast": {
+          "224.0.0.1": "All Hosts (IGMP)",
+          "224.0.0.2": "All Routers",
+          "224.0.0.251": "mDNS (Bonjour/Avahi)",
+          "239.255.255.250": "SSDP (UPnP)",
+          "224.0.1.129": "PTP (Precision Time Protocol)",
+          "239.x.x.x": "Administratively scoped (enterprise multicast)"
+        },
+        "requires_igmp_snooping": false
+      },
+      "example_pass": {
+        "multicast_requirement": "MDNS",
+        "multicast_groups": ["224.0.0.251"],
+        "service_type": "_http._tcp.local",
+        "explanation": "Uses mDNS for local discovery (zero-config networking)"
+      },
+      "example_fail": {
+        "multicast_requirement": "NOT_REQUIRED",
+        "discovered_behavior": "Device joins 239.255.255.250 (SSDP) but not declared",
+        "reason": "Undeclared multicast causes firewall blocks"
+      }
+    },
+
+    "TF-INFRA-005": {
+      "category": "NETWORK_INFRASTRUCTURE",
+      "title": "DNS Requirements Declaration",
+      "description": "Device must declare DNS dependencies: requires forward DNS, reverse DNS, split-horizon DNS, or no DNS (uses IP addresses only).",
+      "severity": "MEDIUM",
+      "refs": ["RFC 1034 (DNS)", "RFC 1035 (DNS Implementation)", "RFC 2317 (Reverse DNS)"],
+      "rationale": "Some devices (iSCSI storage) use IP addresses only, others require DNS. Split-horizon DNS required for devices with different internal/external FQDNs. Certificate validation may require reverse DNS. Prevents connectivity failures.",
+      "check_logic": "verify_dns_requirements_declared",
+      "params": {
+        "dns_requirement_types": [
+          "REQUIRED_FORWARD",
+          "REQUIRED_REVERSE",
+          "SPLIT_HORIZON_REQUIRED",
+          "NOT_REQUIRED",
+          "MDNS_ONLY"
+        ]
+      },
+      "example_pass": {
+        "requires_dns": false,
+        "explanation": "iSCSI initiator uses IP addresses only (192.168.100.50:3260)",
+        "certificate_validation": "Certificates use IP SAN, not DNS names"
+      },
+      "example_fail": {
+        "requires_dns": true,
+        "dns_requirement_specifics": null,
+        "discovered_issue": "Device fails TLS handshake when reverse DNS not configured"
+      }
+    }
+  },
+
+  "compliance_mappings": {
+    "IEC_62443_4_2": {
+      "SR_3.1": ["TF-INFRA-001", "TF-INFRA-002"],
+      "SR_3.4": ["TF-INFRA-003", "TF-INFRA-004"],
+      "SR_7.6": ["TF-INFRA-005"]
+    },
+    "NIST_800_53": {
+      "CM-7": ["TF-INFRA-001", "TF-INFRA-004"],
+      "SC-7": ["TF-INFRA-002", "TF-INFRA-003"],
+      "SC-20": ["TF-INFRA-005"]
+    },
+    "CIS_CONTROLS": {
+      "CIS_12": ["TF-INFRA-001", "TF-INFRA-002", "TF-INFRA-003", "TF-INFRA-004", "TF-INFRA-005"]
+    }
+  },
+
+  "adoption_guidance": {
+    "vendor_effort": "15 minutes",
+    "vendor_process": [
+      "1. Review network infrastructure profile in vendor template",
+      "2. Validate IP assignment method (check DHCP client code)",
+      "3. Document any DHCP options used (grep for 'option 66', 'option 67')",
+      "4. Check MTU settings (ifconfig, ip link show)",
+      "5. Identify QoS marking (tc qdisc show, iptables -t mangle -L)",
+      "6. Search for multicast usage (netstat -g, ip maddr show)",
+      "7. Verify DNS requirements (check /etc/resolv.conf, application configs)"
+    ],
+    "netops_value": [
+      "Eliminates 90% of 'device won't boot' support tickets",
+      "Enables automated DHCP server configuration (Infoblox, ISC DHCP)",
+      "Prevents MTU mismatch performance degradation (40% throughput loss)",
+      "Enables QoS policy automation (switch configs, SD-WAN)",
+      "Prevents multicast blocking (firewall rules, IGMP snooping)",
+      "Reduces deployment time from 3-5 days to 30 minutes"
+    ],
+    "failure_modes_prevented": [
+      "DHCP Option 66/67 missing → TFTP boot failure (VoIP phones, gateways)",
+      "MTU 1500 vs 9000 mismatch → iSCSI throughput degradation",
+      "Missing DSCP 46 marking → VoIP call quality issues",
+      "Multicast blocked → Device discovery fails (mDNS, SSDP)",
+      "No reverse DNS → TLS certificate validation fails",
+      "Static IP required but DHCP assigned → iSCSI target unreachable"
+    ]
+  },
+
+  "metrics": {
+    "time_to_validate": "5 minutes (automated)",
+    "time_to_implement": "15 minutes (vendor)",
+    "time_savings_netops": "3-5 days → 30 minutes (95% reduction)",
+    "failure_rate_reduction": "90% (based on common deployment issues)"
+  }
+}

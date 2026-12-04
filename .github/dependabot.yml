@@ -1,0 +1,55 @@
+# Copyright (c) Walmart Inc.
+# SPDX-License-Identifier: Apache-2.0
+
+# Dependabot configuration for automated dependency updates.
+# Monitors pip dependencies and GitHub Actions for security patches
+# and version updates.
+
+version: 2
+updates:
+  # Python pip dependencies
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "techfacts/maintainers"
+    labels:
+      - "dependencies"
+      - "automated"
+    # Group minor/patch updates to reduce PR noise
+    groups:
+      dev-dependencies:
+        patterns:
+          - "pytest*"
+          - "ruff"
+          - "black"
+          - "mypy"
+          - "pre-commit"
+        update-types:
+          - "minor"
+          - "patch"
+      runtime-dependencies:
+        patterns:
+          - "pydantic*"
+          - "cryptography"
+          - "jsonschema"
+          - "click"
+          - "rich"
+          - "pyyaml"
+          - "python-dateutil"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "techfacts/maintainers"
+    labels:
+      - "ci"
+      - "automated"

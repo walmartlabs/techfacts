@@ -1,0 +1,15 @@
+# TechFacts Private Keys
+*.pem
+*-private.*
+
+# Sensitive Artifacts
+*.p12
+*.pfx
+
+# Temporary Files
+*.tmp
+*.bak
+
+# Environment Files
+.env
+.env.local

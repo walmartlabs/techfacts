@@ -1,0 +1,179 @@
+{
+  "id": "TF_IEC62443_SL_V1",
+  "name": "IEC 62443-4-2 Security Level Capability Assessment",
+  "version": "1.0.0",
+  "description": "Maps TechFacts security profile data to IEC 62443-4-2 Component Requirements (CRs) across 7 Foundational Requirements (FRs). Computes a modified SL-C (Security Level Capability) score from SL 0-4 per FR. Overall SL-C is the minimum across all FRs. This is an attestation-based assessment, not a lab-certified evaluation.",
+  "maintainer": "Walmart Inc.",
+  "effective_date": "2026-04-22",
+  "standard_reference": "IEC 62443-4-2:2019 (Edition 1.0)",
+  "scoring_mode": "sl_capability",
+
+  "controls": {
+    "TF-SL-FR1-CR1.1": {
+      "category": "FR1_IAC",
+      "title": "Human User Identification and Authentication",
+      "description": "Component shall provide the capability to identify and authenticate all human users. SL 1: password auth. SL 2: unique per-device credentials, no defaults. SL 3: multi-factor authentication. SL 4: hardware-backed certificate auth.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 1.1", "NIST IA-2"],
+      "fr": "FR1",
+      "cr": "CR1.1",
+      "validation_method": "security_profile",
+      "sl_requirements": {
+        "SL1": ["authentication.methods_present"],
+        "SL2": ["authentication.no_default_passwords", "authentication.unique_credentials"],
+        "SL3": ["authentication.mfa_supported"],
+        "SL4": ["authentication.certificate_auth", "authentication.hardware_key_storage"]
+      }
+    },
+    "TF-SL-FR1-CR1.2": {
+      "category": "FR1_IAC",
+      "title": "Software Process and Device Identification",
+      "description": "Component shall provide the capability to identify itself and authenticate to other components. SL 1: device identity present. SL 2: SBOM with supplier metadata. SL 3: signed firmware. SL 4: hardware root of trust.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 1.2", "NIST IA-3"],
+      "fr": "FR1",
+      "cr": "CR1.2",
+      "validation_method": "lifecycle_profile",
+      "sl_requirements": {
+        "SL1": ["product_identity.firmware_version_present"],
+        "SL2": ["lifecycle.sbom_provided", "lifecycle.supplier_metadata"],
+        "SL3": ["signature.artifact_signed"],
+        "SL4": ["security.secure_boot_enabled", "security.hardware_root_of_trust"]
+      }
+    },
+
+    "TF-SL-FR2-CR2.1": {
+      "category": "FR2_UC",
+      "title": "Authorization Enforcement",
+      "description": "Component shall enforce assigned privileges for all interfaces. SL 1: access controls exist. SL 2: role-based access. SL 3: least-privilege model. SL 4: mandatory access control.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 2.1", "NIST AC-3"],
+      "fr": "FR2",
+      "cr": "CR2.1",
+      "validation_method": "security_profile",
+      "sl_requirements": {
+        "SL1": ["authentication.access_controls_present"],
+        "SL2": ["authentication.rbac_supported"],
+        "SL3": ["authentication.least_privilege"],
+        "SL4": ["authentication.mandatory_access_control"]
+      }
+    },
+
+    "TF-SL-FR3-CR3.1": {
+      "category": "FR3_SI",
+      "title": "Communication Integrity",
+      "description": "Component shall protect the integrity of transmitted information. SL 1: checksums on data. SL 2: cryptographic integrity (HMAC/TLS). SL 3: mutual TLS. SL 4: TLS 1.3 with strong cipher suites.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 3.1", "NIST SC-8"],
+      "fr": "FR3",
+      "cr": "CR3.1",
+      "validation_method": "crypto_profile",
+      "sl_requirements": {
+        "SL1": ["encryption.transport_encryption_present"],
+        "SL2": ["encryption.tls_supported"],
+        "SL3": ["encryption.mutual_tls"],
+        "SL4": ["encryption.tls_1_3", "crypto.no_weak_ciphers"]
+      }
+    },
+    "TF-SL-FR3-CR3.2": {
+      "category": "FR3_SI",
+      "title": "System Integrity During Operation",
+      "description": "Component shall protect its software and configuration integrity. SL 1: firmware version tracked. SL 2: secure boot. SL 3: signed updates + integrity monitoring. SL 4: measured boot with TPM.",
+      "severity": "CRITICAL",
+      "refs": ["IEC 62443-4-2 CR 3.2", "NIST SI-7"],
+      "fr": "FR3",
+      "cr": "CR3.2",
+      "validation_method": "security_profile",
+      "sl_requirements": {
+        "SL1": ["lifecycle.firmware_version_tracked"],
+        "SL2": ["security.secure_boot_enabled"],
+        "SL3": ["lifecycle.signed_updates", "security.integrity_monitoring"],
+        "SL4": ["security.measured_boot", "security.tpm_present"]
+      }
+    },
+
+    "TF-SL-FR4-CR4.1": {
+      "category": "FR4_DC",
+      "title": "Information Confidentiality",
+      "description": "Component shall protect the confidentiality of information at rest and in transit. SL 1: transport encryption. SL 2: AES-128+ at rest. SL 3: AES-256 + encrypted storage. SL 4: hardware-backed encryption + quantum-safe.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 4.1", "NIST SC-12", "NIST SC-28"],
+      "fr": "FR4",
+      "cr": "CR4.1",
+      "validation_method": "crypto_profile",
+      "sl_requirements": {
+        "SL1": ["encryption.transport_encryption_present"],
+        "SL2": ["encryption.at_rest_encryption", "crypto.min_key_size_128"],
+        "SL3": ["crypto.aes_256", "encryption.encrypted_storage"],
+        "SL4": ["crypto.hardware_backed_encryption", "crypto.quantum_safe_algorithms"]
+      }
+    },
+
+    "TF-SL-FR5-CR5.1": {
+      "category": "FR5_RDF",
+      "title": "Network Segmentation",
+      "description": "Component shall declare all network connectivity requirements for firewall policy generation. SL 1: ports documented. SL 2: no wildcard rules + egress controlled. SL 3: management ports scoped + data classification. SL 4: fail-closed + all network controls pass.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 5.1", "NIST SC-7"],
+      "fr": "FR5",
+      "cr": "CR5.1",
+      "validation_method": "network_profile",
+      "sl_requirements": {
+        "SL1": ["connectivity.ports_documented"],
+        "SL2": ["connectivity.no_wildcard_egress", "connectivity.no_any_source_mgmt"],
+        "SL3": ["connectivity.management_ports_scoped", "connectivity.data_classification_present"],
+        "SL4": ["connectivity.fail_closed", "connectivity.all_network_controls_pass"]
+      }
+    },
+
+    "TF-SL-FR6-CR6.1": {
+      "category": "FR6_TRE",
+      "title": "Audit Log Accessibility and Timely Response",
+      "description": "Component shall provide the capability to generate audit records and support timely response to events. SL 1: logging present. SL 2: syslog/structured logging. SL 3: log integrity + alerting. SL 4: tamper-proof audit + automated incident response.",
+      "severity": "MEDIUM",
+      "refs": ["IEC 62443-4-2 CR 6.1", "NIST AU-2", "NIST AU-3"],
+      "fr": "FR6",
+      "cr": "CR6.1",
+      "validation_method": "observability_profile",
+      "sl_requirements": {
+        "SL1": ["observability.logging_present"],
+        "SL2": ["observability.structured_logging", "observability.syslog_support"],
+        "SL3": ["observability.log_integrity", "observability.alerting_configured"],
+        "SL4": ["observability.tamper_proof_audit", "observability.automated_response"]
+      }
+    },
+    "TF-SL-FR6-CR6.2": {
+      "category": "FR6_TRE",
+      "title": "Vulnerability Disclosure and Patch Management",
+      "description": "Vendor shall provide timely vulnerability disclosure and patch delivery. Read from the compliance profile, VEX data and the lifecycle profile. SL 1: security contact or disclosure policy URL. SL 2: CVE publication process, disclosure policy URL or patch SLA. SL 3: VEX published, no KEV vulnerabilities. SL 4: coordinated disclosure (ISO 29147 or a disclosure window) + automated updates.",
+      "severity": "HIGH",
+      "refs": ["IEC 62443-4-2 CR 6.2", "ISO 29147", "CISA BOD 22-01"],
+      "fr": "FR6",
+      "cr": "CR6.2",
+      "validation_method": "compliance_profile",
+      "sl_requirements": {
+        "SL1": ["compliance.security_contact_or_policy_url"],
+        "SL2": ["compliance.cve_publication_policy_url_or_patch_sla"],
+        "SL3": ["vex.vex_published", "vex.no_kev_vulnerabilities"],
+        "SL4": ["compliance.coordinated_disclosure", "lifecycle.automated_updates"]
+      }
+    },
+
+    "TF-SL-FR7-CR7.1": {
+      "category": "FR7_RA",
+      "title": "Resource Availability and Denial of Service Protection",
+      "description": "Component shall support resource availability under degraded conditions. SL 1: EOL date defined. SL 2: connection limits + fallback behavior. SL 3: rate limiting + graceful degradation. SL 4: redundancy + physical tamper detection.",
+      "severity": "MEDIUM",
+      "refs": ["IEC 62443-4-2 CR 7.1", "NIST SC-5"],
+      "fr": "FR7",
+      "cr": "CR7.1",
+      "validation_method": "mixed_profile",
+      "sl_requirements": {
+        "SL1": ["lifecycle.eol_date_defined"],
+        "SL2": ["connectivity.connection_limits_defined", "connectivity.fallback_behavior_defined"],
+        "SL3": ["security.rate_limiting", "connectivity.graceful_degradation"],
+        "SL4": ["physical.tamper_detection", "physical.redundancy_support"]
+      }
+    }
+  }
+}

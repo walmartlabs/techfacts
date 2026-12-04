@@ -1,0 +1,83 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""Data models for TechFacts artifacts and components."""
+
+from techfacts.models.artifact import (
+    AITransparencyProfile,
+    AssuranceLevel,
+    CloudProfile,
+    ComplianceProfile,
+    ComplianceStatus,
+    Component,
+    ComponentType,
+    ConnectivityProfile,
+    Deviation,
+    DeviationStatus,
+    DHCPOptions,
+    DNSRequirements,
+    EgressRule,
+    IngressRule,
+    IPAssignmentMethod,
+    IPProtocolSupport,
+    LifecycleProfile,
+    Meta,
+    Mitigation,
+    MulticastRequirement,
+    NATCompatibility,
+    NetworkInfrastructure,
+    ObservabilityProfile,
+    PhysicalProfile,
+    ProductIdentity,
+    Protocol,
+    QoSRequirements,
+    RiskLevel,
+    SecurityProfile,
+    SecurityProfiles,
+    Signature,
+    SignatureAlgorithm,
+    TechFactsArtifact,
+    VendorGovernance,
+)
+
+__all__ = [
+    "TechFactsArtifact",
+    "Meta",
+    "Signature",
+    "ProductIdentity",
+    "VendorGovernance",
+    "Component",
+    "SecurityProfiles",
+    # v1.0 Consolidated Profiles (8 total)
+    "ConnectivityProfile",
+    "SecurityProfile",
+    "PhysicalProfile",
+    "ObservabilityProfile",
+    "LifecycleProfile",
+    "CloudProfile",
+    "AITransparencyProfile",
+    "ComplianceProfile",
+    # Supporting Models
+    "Deviation",
+    "Mitigation",
+    "IngressRule",
+    "EgressRule",
+    "NetworkInfrastructure",
+    "DHCPOptions",
+    "DNSRequirements",
+    "QoSRequirements",
+    "IPAssignmentMethod",
+    "IPProtocolSupport",
+    "MulticastRequirement",
+    "NATCompatibility",
+    # Enums
+    "AssuranceLevel",
+    "SignatureAlgorithm",
+    "ComponentType",
+    "ComplianceStatus",
+    "DeviationStatus",
+    "RiskLevel",
+    "Protocol",
+]

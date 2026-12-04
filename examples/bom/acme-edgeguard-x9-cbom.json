@@ -1,0 +1,384 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-04-15T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Acme Industrial Systems",
+        "name": "Acme BOM Generator",
+        "version": "2.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "acme-edgeguard-x9-cbom",
+      "name": "Acme EdgeGuard X9 Cryptography BOM",
+      "version": "5.4.2",
+      "description": "Cryptographic inventory for EdgeGuard X9 including certificates, keys, and encryption algorithms"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-device-identity",
+      "name": "Device Identity Certificate (ECDSA P-256)",
+      "description": "Factory-provisioned X.509 certificate for device authentication using ECDSA P-256",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=edgeguard-x9-001a2b3c4d5e, OU=EdgeGuard X9, O=Acme Industrial Systems, C=US",
+          "issuerName": "CN=Acme Manufacturing CA",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2036-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-ecdsa-sha256",
+          "subjectPublicKeyRef": "key-ecc-p256-identity",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-tls-server",
+      "name": "TLS Server Certificate (ECDSA P-256)",
+      "description": "X.509 certificate for HTTPS management interface and API endpoints",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=edgeguard-x9.local",
+          "issuerName": "CN=Acme EdgeGuard Self-Signed CA",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2027-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-ecdsa-sha256",
+          "subjectPublicKeyRef": "key-ecc-p256-tls",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-code-signing",
+      "name": "Code Signing Certificate (RSA-4096)",
+      "description": "RSA-4096 certificate for firmware image signature verification",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Acme Firmware Signing, OU=Engineering, O=Acme Industrial Systems, C=US",
+          "issuerName": "CN=Acme Code Signing CA",
+          "notValidBefore": "2025-06-01T00:00:00Z",
+          "notValidAfter": "2028-06-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-rsa-sha256-4096",
+          "subjectPublicKeyRef": "key-rsa-4096-codesign",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-secure-boot",
+      "name": "Secure Boot Key (RSA-4096)",
+      "description": "RSA-4096 key for UEFI Secure Boot chain verification, stored in TPM 2.0",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "4096",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-tpm-endorsement",
+      "name": "TPM Endorsement Key (RSA-2048)",
+      "description": "TPM 2.0 endorsement key for platform identity attestation",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM (non-exportable)"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "2048",
+          "cryptoFunctions": [
+            "sign",
+            "decrypt"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-disk-encryption",
+      "name": "Disk Encryption Key (AES-256-XTS)",
+      "description": "Full-disk encryption key for eMMC storage, sealed to TPM 2.0 PCR state",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM (sealed storage)"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "symmetric-key",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256",
+          "mode": "xts",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-opcua-app",
+      "name": "OPC UA Application Certificate (RSA-2048)",
+      "description": "X.509 certificate for OPC UA server identity and secure channel establishment",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=EdgeGuard X9 OPC UA Server, OU=EdgeGuard, O=Acme Industrial Systems, C=US",
+          "issuerName": "CN=Acme OPC UA CA",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2029-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-rsa-sha256-2048",
+          "subjectPublicKeyRef": "key-rsa-2048-opcua",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".der"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-mqtt-client",
+      "name": "MQTT Client Certificate (ECDSA P-256)",
+      "description": "X.509 certificate for MQTT over TLS to Acme CloudBridge",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=edgeguard-x9-mqtt-client",
+          "issuerName": "CN=Acme CloudBridge CA",
+          "notValidBefore": "2026-01-01T00:00:00Z",
+          "notValidAfter": "2031-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-ecdsa-sha256",
+          "subjectPublicKeyRef": "key-ecc-p256-mqtt",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-ecc-p256-identity",
+      "name": "ECC P-256 Private Key (Device Identity)",
+      "description": "Private key for device identity certificate, stored in TPM 2.0 secure storage",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-ecc-p256-tls",
+      "name": "ECC P-256 Private Key (TLS Server)",
+      "description": "Private key for TLS server certificate, stored in TPM 2.0 secure storage",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-4096-codesign",
+      "name": "RSA 4096-bit Private Key (Code Signing)",
+      "description": "Private key for code signing certificate used in firmware image signature verification",
+      "properties": [
+        {"name": "keyStorage", "value": "HSM"},
+        {"name": "storageDevice", "value": "Acme Code Signing HSM"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "4096",
+          "cryptoFunctions": [
+            "sign"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-2048-opcua",
+      "name": "RSA 2048-bit Private Key (OPC UA)",
+      "description": "Private key for OPC UA application certificate, stored in TPM 2.0",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "2048",
+          "cryptoFunctions": [
+            "sign",
+            "decrypt"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-ecc-p256-mqtt",
+      "name": "ECC P-256 Private Key (MQTT)",
+      "description": "Private key for MQTT client certificate, stored in TPM 2.0",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-ecdsa-sha256",
+      "name": "ECDSA with SHA-256",
+      "description": "Signature algorithm used by device identity, TLS server, and MQTT client certificates",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-rsa-sha256-4096",
+      "name": "RSA-4096 with SHA-256",
+      "description": "Signature algorithm used by the code signing certificate",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "RSA-4096-SHA256",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 140,
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-rsa-sha256-2048",
+      "name": "RSA-2048 with SHA-256",
+      "description": "Signature algorithm used by the OPC UA application certificate",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "RSA-2048-SHA256",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "cert-device-identity",
+      "dependsOn": [
+        "key-ecc-p256-identity",
+        "alg-ecdsa-sha256"
+      ]
+    },
+    {
+      "ref": "cert-tls-server",
+      "dependsOn": [
+        "key-ecc-p256-tls",
+        "alg-ecdsa-sha256"
+      ]
+    },
+    {
+      "ref": "cert-code-signing",
+      "dependsOn": [
+        "key-rsa-4096-codesign",
+        "alg-rsa-sha256-4096"
+      ]
+    },
+    {
+      "ref": "cert-opcua-app",
+      "dependsOn": [
+        "key-rsa-2048-opcua",
+        "alg-rsa-sha256-2048"
+      ]
+    },
+    {
+      "ref": "cert-mqtt-client",
+      "dependsOn": [
+        "key-ecc-p256-mqtt",
+        "alg-ecdsa-sha256"
+      ]
+    }
+  ]
+}

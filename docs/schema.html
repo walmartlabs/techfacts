@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFacts — Schema Reference</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ── Schema layout ─── */
+  .schema-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  .schema-sidebar {
+    position: sticky; top: 64px; height: calc(100vh - 64px);
+    overflow-y: auto;
+    background: var(--gray-50); border-right: 1px solid var(--gray-200);
+    padding: 28px 20px;
+  }
+
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-heading {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gray-500);
+    margin-bottom: 6px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .sidebar-links { display: flex; flex-direction: column; gap: 2px; }
+  .sidebar-link {
+    font-size: 13px; font-weight: 500; color: var(--gray-700);
+    text-decoration: none; padding: 4px 8px; border-radius: 6px;
+  }
+  .sidebar-link:hover { background: var(--gray-200); color: var(--black); }
+  .sidebar-link.active { background: var(--blue-light); color: var(--blue-dark); font-weight: 600; }
+  .sidebar-link-mono {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    color: var(--blue-dark); text-decoration: none;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .sidebar-link-mono:hover { background: var(--blue-light); }
+
+  /* ── Schema content ─── */
+  .schema-content {
+    padding: 56px 80px;
+    max-width: 900px;
+  }
+
+  .schema-content h1 {
+    font-family: var(--serif);
+    font-size: 40px; font-weight: 700; letter-spacing: -1px;
+    color: var(--black); margin-bottom: 12px; line-height: 1.1;
+  }
+
+  .schema-content h2 {
+    font-family: var(--serif);
+    font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: var(--black);
+    margin-top: 56px; margin-bottom: 16px;
+    padding-top: 24px; border-top: 1px solid var(--gray-200);
+  }
+  .schema-content h2:first-of-type { border-top: none; padding-top: 0; margin-top: 40px; }
+
+  .schema-content h3 {
+    font-size: 18px; font-weight: 700; color: var(--black);
+    margin-top: 32px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .schema-content p {
+    font-size: 15px; color: var(--gray-700); line-height: 1.75; margin-bottom: 16px;
+  }
+
+  .docs-lead {
+    font-size: 17px; color: var(--gray-700); line-height: 1.7;
+    margin-bottom: 32px; padding-bottom: 24px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  /* ── Root structure diagram ─── */
+  .root-diagram {
+    background: var(--gray-900); border-radius: 10px;
+    padding: 24px 28px; margin: 20px 0;
+    font-family: var(--mono); font-size: 13px; line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .d-key   { color: #79c0ff; }
+  .d-type  { color: #8b949e; }
+  .d-req   { color: #3fb950; }
+  .d-opt   { color: #484f58; }
+  .d-str   { color: #a5d6ff; }
+  .d-brace { color: #e6edf3; }
+
+  /* ── Profile cards ─── */
+  .profile-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 16px; margin-top: 24px;
+  }
+
+  .profile-card {
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: 12px; overflow: hidden;
+  }
+
+  .profile-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .profile-emoji { font-size: 18px; }
+
+  .profile-head h4 {
+    font-size: 15px; font-weight: 700; color: var(--black); margin: 0;
+    margin-bottom: 2px;
+  }
+
+  .profile-id {
+    font-family: var(--mono); font-size: 10px; color: var(--gray-500);
+    font-weight: 600;
+  }
+
+  .profile-body { padding: 16px 20px; }
+  .profile-body p { font-size: 13px; color: var(--gray-700); line-height: 1.65; margin: 0 0 10px; }
+
+  .profile-tiers {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+
+  .tier-chip {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 4px; white-space: nowrap;
+  }
+  .t1 { background: #dbeafe; color: #1e40af; }
+  .t2 { background: #dcfce7; color: #166534; }
+  .t3 { background: #fef9c3; color: #854d0e; }
+
+  .profile-fields {
+    margin-top: 10px; display: flex; gap: 4px; flex-wrap: wrap;
+  }
+
+  .field-tag {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    background: var(--gray-100); color: var(--gray-500);
+    padding: 2px 6px; border-radius: 3px;
+  }
+
+  /* ── Baseline table ─── */
+  .baseline-id {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    background: var(--blue-light); color: var(--blue-dark);
+    padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+  }
+
+  /* ── Assurance levels ─── */
+  .assurance-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 20px;
+  }
+
+  .assurance-card {
+    padding: 20px; border-radius: 10px;
+    border: 1px solid var(--gray-200);
+  }
+
+  .al-self     { background: var(--gray-50); }
+  .al-lab      { background: var(--blue-light); border-color: var(--blue-mid); }
+  .al-third    { background: #f0fdf4; border-color: #bbf7d0; }
+
+  .al-name {
+    font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--black);
+  }
+  .al-id {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    color: var(--gray-500); margin-bottom: 10px;
+  }
+  .al-desc { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+
+  /* ── Example JSON ─── */
+  .callout-tip {
+    background: var(--blue-light); border-left: 4px solid var(--blue);
+    border-radius: 0 8px 8px 0; padding: 14px 16px;
+    font-size: 14px; color: var(--blue-dark); line-height: 1.65;
+    margin: 16px 0;
+  }
+  .callout-tip strong { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-spark"></div>
+      <span class="logo-name">Tech<em>Facts</em></span>
+    </a>
+    <div class="nav-items">
+      <a href="index.html"           class="nav-item">Overview</a>
+      <a href="for-vendors.html"    class="nav-item">For Vendors</a>
+      <a href="for-procurement.html" class="nav-item">For Procurement</a>
+      <a href="documentation.html"  class="nav-item">Documentation</a>
+      <a href="schema.html"         class="nav-item active">Schema</a>
+      <a href="wizard/"             class="nav-item">Wizard</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="documentation.html" class="nav-cta">Documentation</a>
+  </div>
+</nav>
+
+<div class="schema-layout">
+
+  <!-- Sidebar -->
+  <aside class="schema-sidebar">
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Overview</p>
+      <div class="sidebar-links">
+        <a href="#overview"    class="sidebar-link active">Introduction</a>
+        <a href="#root"        class="sidebar-link">Root Object</a>
+        <a href="#assurance"   class="sidebar-link">Assurance Levels</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Core Objects</p>
+      <div class="sidebar-links">
+        <a href="#meta"                  class="sidebar-link-mono">Meta</a>
+        <a href="#product-identity"      class="sidebar-link-mono">ProductIdentity</a>
+        <a href="#vendor-governance"     class="sidebar-link-mono">VendorGovernance</a>
+        <a href="#component"             class="sidebar-link-mono">Component</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Security Profiles</p>
+      <div class="sidebar-links">
+        <a href="#profiles-overview"   class="sidebar-link">All 8 Profiles</a>
+        <a href="#connectivity"        class="sidebar-link-mono">Connectivity</a>
+        <a href="#security-profile"    class="sidebar-link-mono">Security</a>
+        <a href="#physical"            class="sidebar-link-mono">Physical</a>
+        <a href="#observability"       class="sidebar-link-mono">Observability</a>
+        <a href="#lifecycle"           class="sidebar-link-mono">Lifecycle</a>
+        <a href="#cloud"               class="sidebar-link-mono">Cloud</a>
+        <a href="#ai-transparency"     class="sidebar-link-mono">AITransparency</a>
+        <a href="#compliance-profile"  class="sidebar-link-mono">Compliance</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Reference</p>
+      <div class="sidebar-links">
+        <a href="#baselines"     class="sidebar-link">Baselines</a>
+        <a href="#bom-types"     class="sidebar-link">BOM Types</a>
+        <a href="#enumerations"  class="sidebar-link">Enumerations</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <main class="schema-content">
+
+    <section id="overview">
+      <h1>Schema Reference</h1>
+      <p class="docs-lead">The TechFacts schema is a machine-readable security attestation format for IT/OT/IoT devices. A TechFacts artifact is a JSON document, signed with Ed25519 or RSA-4096, that declares a device's security characteristics, network requirements, and compliance posture. This page covers artifact format 1.0. The generated field reference is <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/SCHEMA.md">docs/SCHEMA.md</a>, and the JSON Schema is <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json">docs/schemas/v1.0/artifact.json</a>.</p>
+
+      <h3>Key principles</h3>
+      <ul>
+        <li><strong>Exception-based reporting</strong> — only deviations from baselines are listed ("Silence is Compliance")</li>
+        <li><strong>Fractal resolution</strong> — readable at Executive, NetOps, and Security levels from one artifact</li>
+        <li><strong>Multi-baseline validation</strong> — devices inherit multiple compliance frameworks simultaneously</li>
+        <li><strong>Signed</strong>: one or more Ed25519 or RSA-4096 signatures in <code>meta.signatures</code></li>
+        <li><strong>BOM-first</strong> — aggregates pre-generated BOM files; does not inspect running systems</li>
+      </ul>
+    </section>
+
+    <!-- Root object -->
+    <section id="root">
+      <h2>Root Object: TechFactsArtifact</h2>
+      <p>The root model representing a signed, machine-readable security attestation for a hardware or software product.</p>
+
+      <div class="root-diagram">
+        <div><span class="d-brace">{</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"$schema"</span><span class="d-type">: string,</span>    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: format version reference</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"meta"</span><span class="d-type">: Meta,</span>           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required — signatures, timestamps, assurance level</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"product_identity"</span><span class="d-type">: ProductIdentity,</span>  <span class="d-req">// required — vendor, product, version, CPE</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"vendor_governance"</span><span class="d-type">: VendorGovernance,</span> <span class="d-req">// required — certifications, SDLC attestation</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"components"</span><span class="d-type">: Component[],</span>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required — at least one component</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"iec62443_sl_capability"</span><span class="d-type">: IEC62443SLScore,</span> <span class="d-req">// optional: present with TF_IEC62443_SL_V1</span></div>
+        <div><span class="d-brace">}</span></div>
+      </div>
+
+      <div class="callout-tip">
+        <strong>Components are flat, not nested.</strong> The <code>Component</code> model represents logical system layers (OS, application, firmware, hardware, AI model) in a single-level list. For deep dependency graphs, reference an external SBOM through <code>security_profiles.lifecycle.bom_references</code>. The vulnerability disclosure data that older drafts kept in a top-level <code>vulnerability_disclosure</code> object now lives in <code>security_profiles.compliance</code>.
+      </div>
+    </section>
+
+    <!-- Assurance levels -->
+    <section id="assurance">
+      <h2>Assurance Levels</h2>
+      <p>Every artifact carries an assurance level that declares the rigor applied to its generation. The vendor sets it with <code>tf-generate --assurance-level</code>. Buyers can require a minimum level in procurement contracts.</p>
+
+      <div class="assurance-grid">
+        <div class="assurance-card al-self">
+          <div class="al-name">Self-Attested</div>
+          <div class="al-id">SELF_ATTESTED</div>
+          <div class="al-desc">Vendor generates and signs the artifact using their own tooling and data. Not independently verified.</div>
+        </div>
+        <div class="assurance-card al-lab">
+          <div class="al-name">Lab Verified</div>
+          <div class="al-id">LAB_VERIFIED</div>
+          <div class="al-desc">Runtime scans confirm the declarations in the vendor template.</div>
+        </div>
+        <div class="assurance-card al-third">
+          <div class="al-name">Third-Party Audited</div>
+          <div class="al-id">THIRD_PARTY_AUDITED</div>
+          <div class="al-desc">An independent auditor validated the artifact. The auditor can add a signature with <code>role</code> set to <code>auditor</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Meta -->
+    <section id="meta">
+      <h2>Meta</h2>
+      <p>Metadata and verification information. Contains the signatures, timestamp, assurance level, and baseline identifiers.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>report_uuid</code></td><td>UUID</td><td><span class="badge badge-gray">optional</span></td><td>Unique identifier for this artifact</td></tr>
+            <tr><td><code>generated_at</code></td><td>datetime (UTC)</td><td><span class="badge badge-gray">optional</span></td><td>Timestamp when the artifact was generated</td></tr>
+            <tr><td><code>assurance_level</code></td><td>AssuranceLevel</td><td><span class="badge badge-green">required</span></td><td>Level of verification rigor applied</td></tr>
+            <tr><td><code>baseline_standards</code></td><td>string[]</td><td><span class="badge badge-green">required</span></td><td>IDs of all baselines the artifact was validated against</td></tr>
+            <tr><td><code>signatures</code></td><td>Signature[]</td><td><span class="badge badge-gray">optional</span></td><td>One entry per signer. Add entries with <code>tf-sign</code> or <code>tf-generate --sign</code></td></tr>
+            <tr><td><code>source_image</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Source image reference, if any</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Signature</h3>
+      <p>Each entry signs the RFC 8785 canonical JSON of the artifact without <code>meta.signatures</code>, a fixed context string, and the entry without its <code>value</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>algorithm</code></td><td>SignatureAlgorithm</td><td><span class="badge badge-green">required</span></td><td><code>Ed25519</code> or <code>RSA-4096</code></td></tr>
+            <tr><td><code>value</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>The signature</td></tr>
+            <tr><td><code>public_key_ref</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Where verifiers get the public key, such as a <code>.well-known</code> URL or a <code>sha256:</code> fingerprint</td></tr>
+            <tr><td><code>role</code></td><td>SignerRole</td><td><span class="badge badge-green">required</span></td><td><code>vendor</code>, <code>auditor</code>, <code>buyer</code>, <code>integrator</code> or <code>third_party</code></td></tr>
+            <tr><td><code>signer_identity</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Name of the signing party</td></tr>
+            <tr><td><code>timestamp</code></td><td>datetime</td><td><span class="badge badge-green">required</span></td><td>When the entry was signed</td></tr>
+            <tr><td><code>public_key_fingerprint</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Fingerprint of the signing key</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ProductIdentity -->
+    <section id="product-identity">
+      <h2>ProductIdentity</h2>
+      <p>Product identification bound to the artifact. Ties the attestation to a specific product version.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>vendor</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Vendor or manufacturer name</td></tr>
+            <tr><td><code>product_name</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Product model name or identifier</td></tr>
+            <tr><td><code>version</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Software or firmware version</td></tr>
+            <tr><td><code>cpe</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Common Platform Enumeration identifier</td></tr>
+            <tr><td><code>swid</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Software Identification (SWID) tag reference</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VendorGovernance -->
+    <section id="vendor-governance">
+      <h2>VendorGovernance</h2>
+      <p>Vendor-level security practices.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>sdlc_attestation</code></td><td>boolean</td><td><span class="badge badge-green">required</span></td><td>The vendor attests to a secure development lifecycle</td></tr>
+            <tr><td><code>certifications</code></td><td>string[]</td><td><span class="badge badge-gray">optional</span></td><td>Organizational certifications such as ISO 27001 or SOC 2 Type II</td></tr>
+            <tr><td><code>privacy_policy</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Privacy policy reference</td></tr>
+            <tr><td><code>background_checks</code></td><td>boolean</td><td><span class="badge badge-gray">optional</span></td><td>Personnel background checks are performed</td></tr>
+            <tr><td><code>sdlc_practices</code></td><td>string[]</td><td><span class="badge badge-gray">optional</span></td><td>Secure development practices in use</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Component -->
+    <section id="component">
+      <h2>Component</h2>
+      <p>A logical system layer of the product, such as the OS, an application or the firmware.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>name</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Component name</td></tr>
+            <tr><td><code>type</code></td><td>ComponentType</td><td><span class="badge badge-green">required</span></td><td>See Enumerations</td></tr>
+            <tr><td><code>inheritance</code></td><td>string[]</td><td><span class="badge badge-green">required</span></td><td>Baseline IDs the component inherits</td></tr>
+            <tr><td><code>security_profiles</code></td><td>SecurityProfiles</td><td><span class="badge badge-green">required</span></td><td>The profiles described below</td></tr>
+            <tr><td><code>baseline_compliance</code></td><td>object</td><td><span class="badge badge-gray">optional</span></td><td>Compliance score per baseline</td></tr>
+            <tr><td><code>deviations</code></td><td>Deviation[]</td><td><span class="badge badge-gray">optional</span></td><td>FAIL, MANUAL, ERROR and vendor-disclosed results. Each has <code>id</code>, <code>requirement</code>, <code>status</code>, <code>justification</code>, <code>risk_level</code> and an optional <code>mitigation</code></td></tr>
+            <tr><td><code>description</code>, <code>use_case</code>, <code>deployment_environment</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Descriptive context</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Security Profiles -->
+    <section id="profiles-overview">
+      <h2>Security Profiles</h2>
+      <p>Security profiles live in <code>components[].security_profiles</code>. Each profile is optional and should only be present if the device has the relevant capability. The container also holds <code>data_classification</code>, <code>vulnerability_assessment</code>, <code>client_services</code> and <code>network_infrastructure</code>. See <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/SCHEMA.md">docs/SCHEMA.md</a> for those.</p>
+
+      <div class="profile-grid">
+        <div class="profile-card" id="connectivity">
+          <div class="profile-head">
+            <span class="profile-emoji">🌐</span>
+            <div>
+              <h4>ConnectivityProfile</h4>
+              <div class="profile-id">connectivity</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Network and communication requirements. Covers wired/wireless connectivity, industrial protocols, firewall zone recommendations, and wildcard access policy. Machine-parsable by firewall orchestrators.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Basic ports</span>
+              <span class="tier-chip t2">T2: Wireless, detailed rules</span>
+              <span class="tier-chip t3">T3: Industrial protocols</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">network_required</span>
+              <span class="field-tag">network_requirements</span>
+              <span class="field-tag">wireless_capabilities</span>
+              <span class="field-tag">allows_unrestricted_outbound</span>
+              <span class="field-tag">industrial_protocols</span>
+              <span class="field-tag">firewall_zone_recommendation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="security-profile">
+          <div class="profile-head">
+            <span class="profile-emoji">🔐</span>
+            <div>
+              <h4>SecurityProfile</h4>
+              <div class="profile-id">security</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Authentication, encryption, and system hardening. Covers how users authenticate, how data is protected at rest and in transit, and which hardening features (secure boot, LSMs) are enabled.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Auth, encryption status</span>
+              <span class="tier-chip t2">T2: Certs, MFA, hardening</span>
+              <span class="tier-chip t3">T3: FIPS, kernel params</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">authentication_methods</span>
+              <span class="field-tag">authentication_required</span>
+              <span class="field-tag">default_credentials_exist</span>
+              <span class="field-tag">session_timeout_minutes</span>
+              <span class="field-tag">encryption_capabilities</span>
+              <span class="field-tag">secure_boot_enabled</span>
+              <span class="field-tag">tls_enforced</span>
+              <span class="field-tag">tls_versions</span>
+              <span class="field-tag">firewall_enabled</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="physical">
+          <div class="profile-head">
+            <span class="profile-emoji">🏭</span>
+            <div>
+              <h4>PhysicalProfile</h4>
+              <div class="profile-id">physical</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Physical security features, power requirements, and environmental specifications. Relevant for OT/ICS deployments and regulatory certifications that cover physical tamper resistance.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Physical security basics</span>
+              <span class="tier-chip t2">T2: Environmental specs</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">has_tamper_detection</span>
+              <span class="field-tag">power_requirements</span>
+              <span class="field-tag">environmental_specs</span>
+              <span class="field-tag">regulatory_certifications</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="observability">
+          <div class="profile-head">
+            <span class="profile-emoji">📊</span>
+            <div>
+              <h4>ObservabilityProfile</h4>
+              <div class="profile-id">observability</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Logging capabilities, management interfaces, time synchronization, and monitoring features. Enables SOC teams to assess whether a device integrates with their SIEM and monitoring stack.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Log support</span>
+              <span class="tier-chip t2">T2: Syslog config, NTP</span>
+              <span class="tier-chip t3">T3: SIEM rules</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">supports_remote_logging</span>
+              <span class="field-tag">log_destinations</span>
+              <span class="field-tag">time_sync_config</span>
+              <span class="field-tag">management_interfaces</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="lifecycle">
+          <div class="profile-head">
+            <span class="profile-emoji">🔄</span>
+            <div>
+              <h4>LifecycleProfile</h4>
+              <div class="profile-id">lifecycle</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Software update mechanisms, end-of-life policy, and references to the BOM files. Captures how updates reach the device and when security support ends. <code>bom_references</code> maps a BOM type to its file, for example <code>{"sbom": {"path": "sbom.json", "format": "cyclonedx"}}</code>.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Update mechanism, EOL</span>
+              <span class="tier-chip t2">T2: BOM references, update frequency</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">bom_references</span>
+              <span class="field-tag">update_mechanism</span>
+              <span class="field-tag">eol_date</span>
+              <span class="field-tag">update_frequency</span>
+              <span class="field-tag">rollback_supported</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="cloud">
+          <div class="profile-head">
+            <span class="profile-emoji">☁️</span>
+            <div>
+              <h4>CloudProfile</h4>
+              <div class="profile-id">cloud</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Cloud service dependencies, data residency requirements, and offline behavior. Determines whether the device can operate without cloud connectivity and where data is stored.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Cloud dependency</span>
+              <span class="tier-chip t2">T2: Data residency, offline</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">requires_cloud_connectivity</span>
+              <span class="field-tag">offline_graceful_degradation</span>
+              <span class="field-tag">data_residency_regions</span>
+              <span class="field-tag">cloud_services_used</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="ai-transparency">
+          <div class="profile-head">
+            <span class="profile-emoji">🤖</span>
+            <div>
+              <h4>AITransparencyProfile</h4>
+              <div class="profile-id">ai_transparency</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>AI/ML model transparency, training data sources, and bias testing. Include it for products that use artificial intelligence or machine learning.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t2">T2: Model disclosure</span>
+              <span class="tier-chip t3">T3: Training data, bias</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">model_purpose</span>
+              <span class="field-tag">model_card_ref</span>
+              <span class="field-tag">training_data_source</span>
+              <span class="field-tag">bias_testing_performed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="compliance-profile">
+          <div class="profile-head">
+            <span class="profile-emoji">✅</span>
+            <div>
+              <h4>ComplianceProfile</h4>
+              <div class="profile-id">compliance</div>
+            </div>
+          </div>
+          <div class="profile-body">
+            <p>Security certifications, compliance standards, and vulnerability disclosure policies. Covers regulatory certifications the device holds and frameworks it has been validated against.</p>
+            <div class="profile-tiers">
+              <span class="tier-chip t1">T1: Certifications</span>
+              <span class="tier-chip t2">T2: Standards mapping</span>
+            </div>
+            <div class="profile-fields">
+              <span class="field-tag">regulatory_certifications</span>
+              <span class="field-tag">security_standards_compliance</span>
+              <span class="field-tag">security_contact</span>
+              <span class="field-tag">vulnerability_disclosure_policy_url</span>
+              <span class="field-tag">pgp_key_id</span>
+              <span class="field-tag">iso_29147_compliant</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Baselines -->
+    <section id="baselines">
+      <h2>Baselines</h2>
+      <p>Baselines are versioned control sets bundled with the package and loaded at validation time: 8 baselines, 50 controls. Run <code>tf-baselines list</code> to list them and <code>tf-baselines show &lt;ID&gt;</code> to see the controls.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Baseline</th>
+              <th>Version</th>
+              <th>Controls</th>
+              <th>Primary Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="baseline-id">TF_CORE_V1</span></td>
+              <td>3.0.0</td>
+              <td>5</td>
+              <td>Update mechanism, vulnerability disclosure policy, SBOM, VEX and CBOM publication</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_CRYPTO_ASSURANCE_V1</span></td>
+              <td>1.0.0</td>
+              <td>5</td>
+              <td>Weak ciphers, key sizes, certificate expiry, quantum-safe awareness, key storage</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_VEX_VALIDATION_V1</span></td>
+              <td>1.0.0</td>
+              <td>4</td>
+              <td>KEV detection, critical unpatched CVEs, timely response, VEX freshness</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_NETWORK_INTENT_V1</span></td>
+              <td>1.0.0</td>
+              <td>9</td>
+              <td>Ingress declaration, wildcard egress, business purpose, protocol validity</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_NETWORK_INFRASTRUCTURE_V1</span></td>
+              <td>1.0.0</td>
+              <td>5</td>
+              <td>IP assignment, DHCP options, MTU and QoS, multicast, DNS declarations</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_IEC62443_SL_V1</span></td>
+              <td>1.0.0</td>
+              <td>10</td>
+              <td>IEC 62443-4-2 SL-C scoring for OT/ICS devices (attestation-based, not lab-certified)</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_IDENTITY_ACCESS_V1</span></td>
+              <td>1.0.0</td>
+              <td>6</td>
+              <td>Default credentials, MFA, authentication method, session timeout, incident notification SLA, secure boot</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-id">TF_LIFECYCLE_V1</span></td>
+              <td>1.0.0</td>
+              <td>6</td>
+              <td>EOL date, backup encryption, log retention, cloud dependency, supplier transparency, encryption at rest</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BOM Types -->
+    <section id="bom-types">
+      <h2>BOM Types</h2>
+      <p>TechFacts recognizes seven BOM types. All are optional, so include the types relevant to your device. Artifacts that reference more BOM types give the baselines more data to validate and give buyers more visibility.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>BOM Type</th><th>Format</th><th>What It Covers</th></tr></thead>
+          <tbody>
+            <tr><td><strong>SBOM</strong></td><td>CycloneDX, SPDX</td><td>Software components, packages, versions, licenses, and dependency graph</td></tr>
+            <tr><td><strong>CBOM</strong></td><td>CycloneDX</td><td>Cryptographic assets: algorithms, keys, certificates, quantum-safe status</td></tr>
+            <tr><td><strong>VEX</strong></td><td>CycloneDX, CSAF, OpenVEX</td><td>Vulnerability exploitability — which CVEs apply and why, KEV tracking</td></tr>
+            <tr><td><strong>HBOM</strong></td><td>CycloneDX</td><td>Hardware components — processors, chips, sensors, country of origin</td></tr>
+            <tr><td><strong>MBOM</strong></td><td>CycloneDX</td><td>Manufacturing BOM: suppliers and manufacturing processes</td></tr>
+            <tr><td><strong>SaaSBOM</strong></td><td>CycloneDX</td><td>Cloud service dependencies and data residency</td></tr>
+            <tr><td><strong>OBOM</strong></td><td>CycloneDX</td><td>Operations BOM: deployed configuration</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Enumerations -->
+    <section id="enumerations">
+      <h2>Enumerations</h2>
+
+      <h3>AssuranceLevel</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Value</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>SELF_ATTESTED</code></td><td>Vendor-generated, vendor-signed, no independent verification</td></tr>
+            <tr><td><code>LAB_VERIFIED</code></td><td>Runtime scans confirm the template declarations</td></tr>
+            <tr><td><code>THIRD_PARTY_AUDITED</code></td><td>Independent auditor validated the artifact</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ComponentType</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Value</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>OPERATING_SYSTEM</code></td><td>OS layer — Linux distro, RTOS, Windows</td></tr>
+            <tr><td><code>APPLICATION</code></td><td>Application software running on the device</td></tr>
+            <tr><td><code>FIRMWARE</code></td><td>Firmware layer — typically for embedded/IoT devices</td></tr>
+            <tr><td><code>HARDWARE</code></td><td>Physical hardware component</td></tr>
+            <tr><td><code>AI_MODEL</code></td><td>AI or machine-learning model</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>DeviationStatus</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Value</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>NON_COMPLIANT</code></td><td>The check ran and the control failed</td></tr>
+            <tr><td><code>PARTIAL</code></td><td>The vendor states the control is partly met</td></tr>
+            <tr><td><code>UNVERIFIED</code></td><td>Nobody confirmed the control: it needs manual verification or its check raised an error</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>RiskLevel</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td><code>INFO</code>, <code>ACCEPTED_LOW</code>, <code>ACCEPTED_MEDIUM</code>, <code>CRITICAL</code>, <code>UNASSESSED</code> (nobody rated the risk)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>SignatureAlgorithm and SignerRole</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Enumeration</th><th>Values</th></tr></thead>
+          <tbody>
+            <tr><td>SignatureAlgorithm</td><td><code>Ed25519</code>, <code>RSA-4096</code></td></tr>
+            <tr><td>SignerRole</td><td><code>vendor</code>, <code>auditor</code>, <code>buyer</code>, <code>integrator</code>, <code>third_party</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div>
+    <div class="footer-brand">Tech<em>Facts</em></div>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · 1.0.0-rc1</p>
+  </div>
+  <div class="footer-links">
+    <a href="index.html">Overview</a>
+    <a href="for-vendors.html">For Vendors</a>
+    <a href="documentation.html">Documentation</a>
+  </div>
+</footer>
+
+</body>
+</html>

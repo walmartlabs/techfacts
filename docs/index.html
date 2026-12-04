@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFacts: Security Nutrition Labels for Connected Devices</title>
+<meta name="description" content="TechFacts generates signed, machine-verifiable security attestations for IT, OT and IoT devices from vendor templates and BOM files. Open source, Apache 2.0.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:       #0071dc;
+    --blue-dark:  #004f9a;
+    --blue-deep:  #002f5f;
+    --blue-light: #e8f1ff;
+    --blue-mid:   #cfe2ff;
+    --yellow:     #ffc220;
+    --black:      #111827;
+    --gray-900:   #1f2937;
+    --gray-700:   #374151;
+    --gray-500:   #6b7280;
+    --gray-300:   #d1d5db;
+    --gray-200:   #e5e7eb;
+    --gray-100:   #f3f4f6;
+    --gray-50:    #f9fafb;
+    --white:      #ffffff;
+    --green:      #065f46;
+    --green-light:#d1fae5;
+    --red:        #991b1b;
+    --red-light:  #fee2e2;
+    --label-black:#0a0a0a;   /* the label's own ink color */
+    --label-green:#1a7a3e;
+    --label-red:  #c0392b;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--black);
+    background: var(--white);
+    line-height: 1.6;
+  }
+
+  /* ═══════════════════════════════════════
+     NAV
+  ═══════════════════════════════════════ */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 60px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 40px; }
+
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-spark {
+    width: 24px; height: 24px;
+    background: var(--blue);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .logo-name { font-size: 17px; font-weight: 700; color: var(--black); letter-spacing: -0.3px; }
+  .logo-name em { font-style: normal; color: var(--blue); }
+
+  .nav-items { display: flex; }
+  .nav-item {
+    padding: 0 16px; height: 64px;
+    display: flex; align-items: center;
+    font-size: 14px; font-weight: 500;
+    color: var(--gray-700); text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  .nav-item:hover, .nav-item.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  .nav-right { display: flex; gap: 12px; align-items: center; }
+  .nav-ghost {
+    font-size: 14px; font-weight: 500; color: var(--gray-700);
+    text-decoration: none; padding: 8px 16px;
+  }
+  .nav-ghost:hover { color: var(--blue); }
+  .nav-cta {
+    background: var(--blue); color: white;
+    padding: 9px 20px; font-size: 14px; font-weight: 600;
+    text-decoration: none; border-radius: 6px;
+  }
+  .nav-cta:hover { background: var(--blue-dark); }
+
+  /* ═══════════════════════════════════════
+     HERO — C layout + A label product shot
+  ═══════════════════════════════════════ */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    gap: 0;
+    min-height: calc(100vh - 64px);
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .hero-copy {
+    padding: 80px 60px 80px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--gray-200);
+    background: linear-gradient(160deg, var(--blue-light) 0%, var(--white) 55%);
+  }
+
+  .hero-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: 100px; padding: 5px 14px 5px 8px;
+    font-size: 13px; font-weight: 500; color: var(--gray-700);
+    margin-bottom: 28px; width: fit-content;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .pill-badge {
+    background: var(--blue); color: white;
+    font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 100px; letter-spacing: 0.06em;
+  }
+
+  .hero-h1 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(40px, 5.5vw, 64px);
+    font-weight: 700; line-height: 1.08; letter-spacing: -1.5px;
+    color: var(--black); margin-bottom: 24px;
+  }
+  .hero-h1 .hl { color: var(--blue); }
+
+  .hero-sub {
+    font-size: 18px; line-height: 1.65; color: var(--gray-700);
+    max-width: 480px; margin-bottom: 36px; font-weight: 400;
+  }
+  .hero-sub strong { color: var(--black); font-weight: 600; }
+
+  .hero-actions { display: flex; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--blue); color: white;
+    padding: 12px 24px; font-size: 14px; font-weight: 600;
+    text-decoration: none; border-radius: 7px;
+    box-shadow: 0 2px 8px rgba(0,113,220,0.25);
+  }
+  .btn-primary:hover { background: var(--blue-dark); }
+
+  .btn-secondary {
+    background: white; color: var(--gray-700);
+    padding: 12px 24px; font-size: 14px; font-weight: 600;
+    text-decoration: none; border-radius: 7px;
+    border: 1px solid var(--gray-300);
+  }
+  .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+  .hero-standards {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    padding-top: 20px; border-top: 1px solid var(--gray-200);
+  }
+  .std-chip {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 5px; padding: 4px 10px;
+    font-size: 11px; font-weight: 600; color: var(--gray-500);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ── Label panel (right side of hero) ── */
+  .hero-label-panel {
+    background: var(--gray-50);
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 36px;
+  }
+
+  /* The label card wrapper — C's polish around A's label */
+  .label-card {
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 20px 48px rgba(0,0,0,0.1);
+    overflow: hidden;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .label-card-chrome {
+    background: var(--gray-100);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .chrome-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .chrome-title {
+    font-size: 11px; font-weight: 600; color: var(--gray-500);
+    font-family: 'IBM Plex Mono', monospace; margin-left: 4px;
+  }
+
+  /* FDA-style label inside the card */
+  .tf-label {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    padding: 0;
+    font-size: 12px;
+    border-top: 3px solid var(--label-black);
+  }
+
+  .tf-header { padding: 8px 12px 4px; }
+  .tf-header h2 {
+    font-size: 30px; font-weight: 900; line-height: 1;
+    letter-spacing: -1px; margin: 0; color: var(--label-black);
+  }
+  .tf-tagline { font-size: 9px; font-weight: 700; color: #555; margin: 2px 0 0; text-transform: uppercase; letter-spacing: 0.06em; }
+  .tf-product { font-size: 13px; font-weight: 800; margin: 6px 0 2px; color: var(--label-black); }
+  .tf-meta { font-size: 9px; color: #777; line-height: 1.4; }
+
+  .lf-thick  { height: 8px;  background: var(--label-black); margin: 4px 0; }
+  .lf-medium { height: 4px;  background: var(--label-black); margin: 2px 0; }
+  .lf-thin   { height: 1px;  background: #bbb; margin: 2px 10px; }
+
+  .lf-section-head {
+    padding: 3px 10px; font-size: 9px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    background: var(--label-black); color: white;
+  }
+
+  .lf-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 10px; font-size: 10.5px;
+  }
+  .lf-row .lbl { font-weight: 700; color: var(--label-black); }
+  .lf-row .val {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
+  }
+  .val-pass { color: var(--label-green); font-weight: 700; }
+  .val-fail { color: var(--label-red);   font-weight: 700; }
+  .val-mono { color: #444; }
+
+  .lf-big {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 5px 10px;
+  }
+  .lf-big .lbl { font-size: 11px; font-weight: 900; color: var(--label-black); }
+  .lf-big .score { font-size: 26px; font-weight: 900; color: var(--label-black); }
+
+  .lf-footer {
+    padding: 6px 10px; font-size: 8px; color: #666;
+    border-top: 1px solid #ddd; line-height: 1.5;
+  }
+
+  /* ═══════════════════════════════════════
+     QUOTE BANNER
+  ═══════════════════════════════════════ */
+  .quote-banner {
+    background: var(--black);
+    padding: 52px 80px;
+    text-align: center;
+    border-bottom: 1px solid #000;
+  }
+
+  .quote-text {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(22px, 3.5vw, 36px);
+    font-weight: 600; font-style: italic;
+    color: var(--white);
+    line-height: 1.4; letter-spacing: -0.5px;
+    max-width: 840px; margin: 0 auto;
+  }
+
+  .quote-text strong {
+    font-style: normal; font-weight: 700; color: var(--yellow);
+  }
+
+  /* ═══════════════════════════════════════
+     STATS BAR
+  ═══════════════════════════════════════ */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .stat-cell {
+    padding: 36px 40px;
+    border-right: 1px solid var(--gray-200);
+    position: relative;
+  }
+  .stat-cell:last-child { border-right: none; }
+
+  .stat-cell::before {
+    content: '';
+    position: absolute; top: 0; left: 40px; right: 40px;
+    height: 3px; background: var(--blue);
+  }
+
+  .stat-num {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 44px; font-weight: 700; letter-spacing: -1.5px;
+    color: var(--black); line-height: 1; margin-bottom: 8px;
+  }
+  .stat-num span { color: var(--blue); }
+
+  .stat-label { font-size: 14px; font-weight: 600; color: var(--black); }
+  .stat-sub   { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+
+  /* ═══════════════════════════════════════
+     PROBLEM / SOLUTION
+  ═══════════════════════════════════════ */
+  .split {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .split-col { padding: 72px 64px; }
+  .split-col:first-child { border-right: 1px solid var(--gray-200); }
+  .split-col.tinted { background: var(--gray-50); }
+
+  .split-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 10px;
+    border-radius: 4px; margin-bottom: 20px;
+  }
+  .tag-problem { background: var(--red-light);  color: var(--red); }
+  .tag-solution{ background: var(--green-light); color: var(--green); }
+
+  .split-h2 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(28px, 3vw, 38px); font-weight: 700;
+    letter-spacing: -0.5px; line-height: 1.15;
+    margin-bottom: 20px; color: var(--black);
+  }
+
+  .split-lead {
+    font-size: 15px; color: var(--gray-700); line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .item-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .item-list li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 14px; color: var(--gray-700); line-height: 1.5;
+  }
+  .item-list li strong { color: var(--black); }
+
+  .i-icon {
+    width: 20px; height: 20px; border-radius: 50%;
+    font-size: 10px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .i-bad  { background: var(--red-light);   color: var(--red); }
+  .i-good { background: var(--green-light);  color: var(--green); }
+
+  /* Mini timeline cards */
+  .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+
+  .tl-card { padding: 16px; border-radius: 8px; }
+  .tl-card.old { background: var(--red-light); }
+  .tl-card.new { background: var(--green-light); }
+
+  .tl-card h4 {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .tl-card.old h4 { color: var(--red); }
+  .tl-card.new h4 { color: var(--green); }
+
+  .tl-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--gray-700);
+    padding: 3px 0;
+  }
+  .tl-row .t { font-weight: 700; }
+
+  .tl-total {
+    font-size: 13px; font-weight: 700;
+    display: flex; justify-content: space-between;
+    padding-top: 8px; margin-top: 4px;
+    border-top: 1px solid;
+  }
+  .tl-card.old .tl-total { border-color: #fca5a5; color: var(--red); }
+  .tl-card.new .tl-total { border-color: #6ee7b7; color: var(--green); }
+
+  /* ═══════════════════════════════════════
+     LABEL ANATOMY SHOWCASE
+  ═══════════════════════════════════════ */
+  .anatomy-section {
+    padding: 80px;
+    background: var(--blue-deep);
+    border-bottom: 1px solid var(--gray-200);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .anatomy-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(255,255,255,0.02) 0px,
+      rgba(255,255,255,0.02) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  }
+
+  .anatomy-inner {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .anatomy-overline {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--yellow); margin-bottom: 12px;
+  }
+
+  .anatomy-title {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 700;
+    letter-spacing: -1px; color: white;
+    margin-bottom: 12px; line-height: 1.15;
+  }
+
+  .anatomy-sub {
+    font-size: 16px; color: rgba(255,255,255,0.65);
+    max-width: 560px; margin-bottom: 60px; line-height: 1.6;
+  }
+
+  .anatomy-body {
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 64px; align-items: start;
+  }
+
+  /* Large label in anatomy */
+  .anatomy-label-wrap {
+    position: sticky; top: 80px;
+  }
+
+  .anatomy-label {
+    background: white;
+    border: 2px solid var(--label-black);
+    box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 24px 64px rgba(0,0,0,0.5);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 12px;
+  }
+
+  .al-header { padding: 10px 14px 6px; }
+  .al-header h2 { font-size: 40px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; margin: 0; }
+  .al-header .sub { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #555; margin: 3px 0 0; }
+  .al-product { font-size: 14px; font-weight: 800; margin: 8px 14px 2px; }
+  .al-meta { font-size: 9px; color: #666; padding: 0 14px 8px; line-height: 1.5; }
+
+  .al-thick  { height: 10px; background: var(--label-black); }
+  .al-medium { height: 5px;  background: var(--label-black); margin: 4px 0; }
+  .al-thin   { height: 1px;  background: #ccc; margin: 3px 14px; }
+
+  .al-section-title {
+    padding: 4px 14px;
+    font-size: 11px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    background: var(--label-black); color: white;
+  }
+
+  .al-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3.5px 14px;
+  }
+  .al-row .l { font-weight: 700; font-size: 11px; }
+  .al-row .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 600;
+  }
+  .al-v-pass { color: #1a7a3e; }
+  .al-v-fail { color: #c0392b; }
+  .al-v-mono { color: #444; }
+
+  .al-big {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 14px;
+  }
+  .al-big .l { font-size: 12px; font-weight: 900; }
+  .al-big .s { font-size: 32px; font-weight: 900; }
+
+  .al-footer { padding: 8px 14px; font-size: 8.5px; color: #555; line-height: 1.6; border-top: 2px solid var(--label-black); }
+
+  /* Callout annotations */
+  .callouts { display: flex; flex-direction: column; gap: 20px; }
+
+  .callout {
+    display: flex; gap: 16px;
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    backdrop-filter: blur(4px);
+  }
+
+  .callout-num {
+    width: 32px; height: 32px;
+    background: var(--blue); color: white;
+    border-radius: 50%;
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .callout-body {}
+  .callout-title { font-size: 15px; font-weight: 700; color: white; margin-bottom: 6px; }
+  .callout-desc  { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+
+  /* ═══════════════════════════════════════
+     HOW IT WORKS
+  ═══════════════════════════════════════ */
+  .how-section {
+    padding: 80px;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--gray-50);
+  }
+
+  .section-overline {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 12px;
+  }
+
+  .section-h2 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(28px, 3.5vw, 40px); font-weight: 700;
+    letter-spacing: -0.8px; color: var(--black);
+    margin-bottom: 48px; line-height: 1.2;
+  }
+
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--gray-200);
+    border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden;
+  }
+
+  .step-card {
+    background: white; padding: 28px 24px;
+    position: relative;
+  }
+
+  .step-num {
+    font-size: 11px; font-weight: 700; color: var(--gray-300);
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  .step-icon {
+    width: 36px; height: 36px;
+    background: var(--blue-light); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; margin-bottom: 14px;
+  }
+
+  .step-card h4 { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 6px; line-height: 1.3; }
+  .step-card p  { font-size: 12px; color: var(--gray-500); line-height: 1.65; }
+
+  .step-card.step-result { background: var(--blue-light); }
+  .step-card.step-result .step-num { color: var(--blue); }
+
+  /* ═══════════════════════════════════════
+     PRINCIPLES
+  ═══════════════════════════════════════ */
+  .principles-section {
+    padding: 80px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .principles-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; margin-top: 48px;
+  }
+
+  .principle-card {
+    border: 1px solid var(--gray-200); border-radius: 12px; padding: 32px;
+  }
+
+  .principle-num {
+    width: 36px; height: 36px;
+    background: var(--blue-light); color: var(--blue-dark);
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; margin-bottom: 16px;
+  }
+
+  .principle-card h3 { font-size: 19px; font-weight: 700; color: var(--black); margin-bottom: 10px; line-height: 1.2; }
+  .principle-card p  { font-size: 14px; color: var(--gray-700); line-height: 1.7; }
+
+  .principle-pull {
+    background: var(--blue-light); border-radius: 6px;
+    padding: 12px 16px; margin-top: 16px;
+    font-size: 13px; font-style: italic; color: var(--blue-dark); line-height: 1.5;
+  }
+
+  /* ═══════════════════════════════════════
+     STAKEHOLDERS
+  ═══════════════════════════════════════ */
+  .stakeholders-section {
+    padding: 80px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .stakeholders-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 20px; margin-top: 48px;
+  }
+
+  .s-card {
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: 12px; overflow: hidden;
+  }
+
+  .s-head {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .s1 .s-head { background: #f0fdf4; }
+  .s2 .s-head { background: var(--blue-light); }
+  .s3 .s-head { background: #fefce8; }
+  .s4 .s-head { background: #fdf4ff; }
+
+  .s-role {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 5px;
+  }
+  .s1 .s-role { color: #065f46; }
+  .s2 .s-role { color: var(--blue-dark); }
+  .s3 .s-role { color: #92400e; }
+  .s4 .s-role { color: #6b21a8; }
+
+  .s-head h3 { font-size: 18px; font-weight: 700; color: var(--black); line-height: 1.2; }
+
+  .s-body { padding: 20px 24px; }
+  .s-challenge {
+    font-size: 12px; color: var(--gray-500); font-style: italic;
+    margin-bottom: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--gray-200); line-height: 1.5;
+  }
+  .s-benefit { font-size: 13px; color: var(--gray-700); line-height: 1.65; margin-bottom: 16px; }
+  .roi-chip {
+    display: inline-flex; align-items: center;
+    background: var(--blue-light); color: var(--blue-dark);
+    font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 6px;
+  }
+
+  /* ═══════════════════════════════════════
+     COMPLIANCE TABLE
+  ═══════════════════════════════════════ */
+  .compliance-section {
+    padding: 80px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .compliance-wrap {
+    background: white; border: 1px solid var(--gray-200);
+    border-radius: 12px; overflow: hidden; margin-top: 40px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+  th {
+    padding: 12px 20px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--gray-500);
+    background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
+  }
+
+  td {
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--gray-200); vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+  td:first-child { font-weight: 700; }
+
+  .cov-wrap { display: flex; align-items: center; gap: 8px; }
+  .cov-bar {
+    width: 72px; height: 6px;
+    background: var(--gray-200); border-radius: 3px; overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cov-fill { height: 100%; background: var(--blue); border-radius: 3px; }
+  .cov-num { font-size: 13px; font-weight: 600; color: var(--black); }
+
+  /* ═══════════════════════════════════════
+     CTA
+  ═══════════════════════════════════════ */
+  .cta-section {
+    background: var(--blue);
+    padding: 80px 60px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 60% 50%, rgba(255,255,255,0.06) 0%, transparent 70%);
+  }
+
+  .cta-inner { position: relative; z-index: 1; }
+
+  .cta-h2 {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: clamp(32px, 4.5vw, 52px); font-weight: 700;
+    letter-spacing: -1px; color: white; line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .cta-sub {
+    font-size: 18px; color: rgba(255,255,255,0.8);
+    max-width: 520px; margin: 0 auto 36px; line-height: 1.6;
+  }
+
+  .cta-actions { display: flex; justify-content: center; gap: 12px; }
+
+  .btn-white {
+    background: white; color: var(--blue);
+    padding: 13px 28px; font-size: 15px; font-weight: 600;
+    text-decoration: none; border-radius: 8px;
+  }
+  .btn-white:hover { background: rgba(255,255,255,0.92); }
+
+  .btn-ghost-white {
+    background: transparent; color: white;
+    padding: 13px 28px; font-size: 15px; font-weight: 600;
+    text-decoration: none; border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.45);
+  }
+  .btn-ghost-white:hover { border-color: white; }
+
+  /* ═══════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════ */
+  footer {
+    background: var(--gray-900); color: white;
+    padding: 48px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .footer-brand { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .footer-brand em { font-style: normal; color: var(--yellow); }
+  .footer-meta { font-size: 12px; color: var(--gray-500); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--gray-500); text-decoration: none; font-size: 13px; }
+  .footer-links a:hover { color: white; }
+</style>
+</head>
+<body>
+
+<!-- ── Nav ───────────────────────────────────── -->
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-spark"></div>
+      <span class="logo-name">Tech<em>Facts</em></span>
+    </a>
+    <div class="nav-items">
+      <a href="index.html" class="nav-item active">Overview</a>
+      <a href="for-vendors.html" class="nav-item">For Vendors</a>
+      <a href="for-procurement.html" class="nav-item">For Procurement</a>
+      <a href="documentation.html" class="nav-item">Documentation</a>
+      <a href="schema.html" class="nav-item">Schema</a>
+      <a href="wizard/" class="nav-item">Wizard</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="documentation.html" class="nav-cta">Documentation</a>
+  </div>
+</nav>
+
+<!-- ── Hero ──────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-copy">
+    <div class="hero-pill">
+      <span class="pill-badge">1.0.0-rc1</span>
+      Release candidate · Apache 2.0 open source
+    </div>
+    <h1 class="hero-h1">
+      Security Nutrition Labels<br>
+      for <span class="hl">Every Connected Device</span>
+    </h1>
+    <p class="hero-sub">
+      TechFacts transforms IT/OT/IoT procurement from <strong>subjective questionnaires</strong> to <strong>cryptographically signed, machine-verifiable attestations</strong> generated from a vendor template and the device's BOM files.
+    </p>
+    <div class="hero-actions">
+      <a href="documentation.html" class="btn-primary">View Documentation</a>
+      <a href="documentation.html#tf-generate" class="btn-secondary">CLI Guide →</a>
+    </div>
+    <div class="hero-standards">
+      <span class="std-chip">NIS2</span>
+      <span class="std-chip">IEC 62443</span>
+      <span class="std-chip">NIST 800-53</span>
+      <span class="std-chip">CRA</span>
+      <span class="std-chip">CISA BOD 22-01</span>
+      <span class="std-chip">ETSI EN 303 645</span>
+    </div>
+  </div>
+
+  <!-- Label as product hero shot -->
+  <div class="hero-label-panel">
+    <div class="label-card">
+      <div class="label-card-chrome">
+        <span class="chrome-dot" style="background:#ff5f57"></span>
+        <span class="chrome-dot" style="background:#febc2e;margin-left:4px"></span>
+        <span class="chrome-dot" style="background:#28c840;margin-left:4px"></span>
+        <span class="chrome-title">warehouse-bot-x1.json — TechFacts Label</span>
+      </div>
+      <div class="tf-label">
+        <div class="tf-header">
+          <h2>TechFacts</h2>
+          <p class="tf-tagline">Device Security Facts</p>
+        </div>
+        <div class="lf-thick"></div>
+        <p class="tf-product" style="padding:0 12px">Warehouse-Bot X1</p>
+        <p class="tf-meta" style="padding:2px 12px 8px">Acme Robotics Inc. · Firmware v4.2.0 · Ed25519 Signed<br>Assurance: SELF_ATTESTED · Baseline: TF_CORE_V1</p>
+        <div class="lf-thick"></div>
+        <div class="lf-section-head">Security Controls</div>
+        <div class="lf-row"><span class="lbl">Vulnerability Disclosure</span><span class="val val-pass">PUBLISHED ✓</span></div>
+        <div class="lf-thin"></div>
+        <div class="lf-row"><span class="lbl">SBOM Publication</span><span class="val val-pass">PUBLISHED ✓</span></div>
+        <div class="lf-thin"></div>
+        <div class="lf-row"><span class="lbl">VEX Publication</span><span class="val val-pass">PUBLISHED ✓</span></div>
+        <div class="lf-thin"></div>
+        <div class="lf-row"><span class="lbl">CBOM Transparency</span><span class="val val-pass">PUBLISHED ✓</span></div>
+        <div class="lf-thin"></div>
+        <div class="lf-row"><span class="lbl">Software Update Mechanism</span><span class="val val-fail">DEVIATED ✗</span></div>
+        <div class="lf-medium"></div>
+        <div class="lf-section-head">Network Exposure</div>
+        <div class="lf-row"><span class="lbl">Inbound Ports</span><span class="val val-mono">1 (TCP/443)</span></div>
+        <div class="lf-thin"></div>
+        <div class="lf-row"><span class="lbl">Outbound Destinations</span><span class="val val-mono">2 declared</span></div>
+        <div class="lf-thin"></div>
+        <div class="lf-row"><span class="lbl">Wildcard Egress</span><span class="val val-pass">REJECTED ✓</span></div>
+        <div class="lf-medium"></div>
+        <div class="lf-big">
+          <span class="lbl">Declared Exceptions</span>
+          <span class="score">1</span>
+        </div>
+        <div class="lf-thick"></div>
+        <div class="lf-footer">
+          <strong>LOW risk:</strong> Air-gapped deployment. Updates arrive by USB with dual-signature verification.<br>
+          Signature: ed25519:a3f7b2c9... · Issued 2026-07-15
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Quote Banner ───────────────────────────── -->
+<div class="quote-banner">
+  <p class="quote-text">
+    "You wouldn't eat food without a Nutrition Label.<br>
+    <strong>Stop connecting devices without TechFacts.</strong>"
+  </p>
+</div>
+
+<!-- ── Stats Bar ──────────────────────────────── -->
+<div class="stats-bar">
+  <div class="stat-cell">
+    <div class="stat-num">8</div>
+    <div class="stat-label">Active baselines</div>
+    <div class="stat-sub">50 controls in total</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">7</div>
+    <div class="stat-label">BOM types</div>
+    <div class="stat-sub">SBOM · CBOM · VEX · HBOM · MBOM · SaaSBOM · OBOM</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">11</div>
+    <div class="stat-label">CLI commands</div>
+    <div class="stat-sub">tf-generate · tf-validate · tf-sign · tf-verify</div>
+  </div>
+  <div class="stat-cell">
+    <div class="stat-num">8</div>
+    <div class="stat-label">Security profiles</div>
+    <div class="stat-sub">Connectivity · Security · Lifecycle · AI</div>
+  </div>
+</div>
+
+<!-- ── Problem / Solution ─────────────────────── -->
+<section class="split">
+  <div class="split-col">
+    <span class="split-tag tag-problem">The Problem</span>
+    <h2 class="split-h2">Procurement<br>in the Dark</h2>
+    <p class="split-lead">Organizations connect billions of dollars of hardware to mission-critical networks with less transparency than purchasing a candy bar. We buy devices based on trust, not truth.</p>
+    <ul class="item-list">
+      <li><div class="i-icon i-bad">✗</div><span><strong>50-page questionnaires</strong> filled subjectively by sales engineers</span></li>
+      <li><div class="i-icon i-bad">✗</div><span><strong>Manual validation</strong> of claims no one can verify</span></li>
+      <li><div class="i-icon i-bad">✗</div><span><strong>Network Ops guesses</strong> at firewall rules — "just open everything"</span></li>
+      <li><div class="i-icon i-bad">✗</div><span><strong>SBOMs buried</strong> in ZIP files on vendor portals, never validated</span></li>
+      <li><div class="i-icon i-bad">✗</div><span><strong>Data stale</strong> the moment it's submitted — no continuous monitoring</span></li>
+    </ul>
+  </div>
+  <div class="split-col tinted">
+    <span class="split-tag tag-solution">The Solution</span>
+    <h2 class="split-h2">Objective, Cryptographic<br>Attestation</h2>
+    <p class="split-lead">TechFacts generates signed "Nutrition Labels" directly from device BOMs — transforming raw inventory into security intelligence that any stakeholder can verify.</p>
+    <ul class="item-list">
+      <li><div class="i-icon i-good">✓</div><span><strong>Automated BOM validation</strong> against 8 baselines, including IEC 62443-4-2 SL-C scoring</span></li>
+      <li><div class="i-icon i-good">✓</div><span><strong>Ed25519 or RSA-4096 signatures</strong> that make the artifact tamper-evident and tie it to a vendor key</span></li>
+      <li><div class="i-icon i-good">✓</div><span><strong>Network rules export</strong> of declared ingress and egress as JSON for firewall tooling</span></li>
+      <li><div class="i-icon i-good">✓</div><span><strong>Silence is Compliance</strong>: report deviations only, not every passed check</span></li>
+      <li><div class="i-icon i-good">✓</div><span><strong>Per-firmware-release artifacts</strong> that track each release</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── Label Anatomy ──────────────────────────── -->
+<section class="anatomy-section">
+  <div class="anatomy-inner">
+    <p class="anatomy-overline">The TechFacts Label</p>
+    <h2 class="anatomy-title">What you get from<br>every vendor, every device</h2>
+    <p class="anatomy-sub">The JSON artifact renders into a standardized "Device Security Facts" label. Executives read the badge. NetOps reads the port table. Security reads the JSON. One artifact serves them all.</p>
+
+    <div class="anatomy-body">
+      <!-- Full label -->
+      <div class="anatomy-label-wrap">
+        <div class="anatomy-label">
+          <div class="al-header">
+            <h2>TechFacts</h2>
+            <p class="sub">Device Security Facts</p>
+          </div>
+          <div class="al-thick"></div>
+          <p class="al-product">EdgeGuard X9 Industrial Controller</p>
+          <p class="al-meta">Acme Robotics Inc. · Firmware v4.2.0 · Ed25519 Signed<br>Issued: 2026-07-15 · Assurance: SELF_ATTESTED</p>
+          <div class="al-thick"></div>
+          <div class="al-section-title">Security Controls — TF_CORE_V1</div>
+          <div class="al-row"><span class="l">Vulnerability Disclosure</span><span class="v al-v-pass">PUBLISHED ✓</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">SBOM Publication</span><span class="v al-v-pass">PUBLISHED ✓</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">VEX Publication</span><span class="v al-v-pass">PUBLISHED ✓</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">CBOM Transparency</span><span class="v al-v-pass">PUBLISHED ✓</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">Software Update Mechanism</span><span class="v al-v-fail">DEVIATED ✗</span></div>
+          <div class="al-medium"></div>
+          <div class="al-section-title">Network Intent — TF_NETWORK_INTENT_V1</div>
+          <div class="al-row"><span class="l">Inbound Ports</span><span class="v al-v-mono">TCP/443 (Admin UI)</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">Outbound Destinations</span><span class="v al-v-mono">api.example.com · ntp.org</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">Wildcard Egress</span><span class="v al-v-pass">REJECTED ✓</span></div>
+          <div class="al-medium"></div>
+          <div class="al-section-title">Cryptographic Posture — TF_CRYPTO_ASSURANCE_V1</div>
+          <div class="al-row"><span class="l">Weak Ciphers</span><span class="v al-v-pass">NONE ✓</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">Minimum Key Sizes</span><span class="v al-v-pass">MET ✓</span></div>
+          <div class="al-thin"></div>
+          <div class="al-row"><span class="l">Quantum-Safe Awareness</span><span class="v al-v-fail">NOT YET ✗</span></div>
+          <div class="al-medium"></div>
+          <div class="al-big">
+            <span class="l">Total Exceptions</span>
+            <span class="s">2</span>
+          </div>
+          <div class="al-thick"></div>
+          <div class="al-footer">
+            <strong>MEDIUM:</strong> No online update mechanism. Air-gapped deployment, USB dual-signature update process.<br>
+            <strong>LOW:</strong> Quantum-safe cryptography planned for firmware v5.0.<br>
+            Signature: ed25519:a3f7b2c9e1d4... · Tamper-evident
+          </div>
+        </div>
+      </div>
+
+      <!-- Callouts -->
+      <div class="callouts">
+        <div class="callout">
+          <div class="callout-num">1</div>
+          <div class="callout-body">
+            <p class="callout-title">Product Identity &amp; Assurance Level</p>
+            <p class="callout-desc">Every artifact is bound to a specific firmware version and assurance tier: Self-Attested, Lab-Verified, or Third-Party Audited. Signature ties the artifact to vendor identity — any modification invalidates it.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <div class="callout-num">2</div>
+          <div class="callout-body">
+            <p class="callout-title">Security Controls — Silence is Compliance</p>
+            <p class="callout-desc">Only deviations are listed: FAIL, MANUAL, ERROR and vendor-disclosed results. A control that passes is implied by the baseline ID. Procurement teams see risk without reading a full checklist.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <div class="callout-num">3</div>
+          <div class="callout-body">
+            <p class="callout-title">Network Intent — Machine-Actionable</p>
+            <p class="callout-desc">Declared ports and destinations are structured JSON. NetOps reads them from the artifact or exports them with <code>tf-generate --export-network-rules</code>. No email threads. No "just open everything."</p>
+          </div>
+        </div>
+        <div class="callout">
+          <div class="callout-num">4</div>
+          <div class="callout-body">
+            <p class="callout-title">Cryptographic Posture</p>
+            <p class="callout-desc">Weak ciphers, minimum key sizes, certificate expiry, quantum-safe awareness, and key storage, validated from the vendor's CBOM.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <div class="callout-num">5</div>
+          <div class="callout-body">
+            <p class="callout-title">Documented Exceptions — Transparent Deviation</p>
+            <p class="callout-desc">Each deviation records the requirement, a status, a justification, a risk level, and an optional mitigation. Procurement teams make informed risk decisions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────── -->
+<section class="how-section">
+  <p class="section-overline">How It Works</p>
+  <h2 class="section-h2">From vendor template to signed artifact</h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">📄</div>
+      <h4>Vendor prepares attestation</h4>
+      <p>References existing BOMs — SBOM, CBOM, VEX. No new tooling required.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">🌐</div>
+      <h4>Declares network intent</h4>
+      <p>Explicitly states required ports, protocols, and remote behaviors.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">⚙️</div>
+      <h4>Validation engine runs</h4>
+      <p>BOM data is checked against the selected baselines.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon">📋</div>
+      <h4>Exceptions documented</h4>
+      <p>Each deviation carries a justification, a risk level, and an optional mitigation.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">05</div>
+      <div class="step-icon">🔐</div>
+      <h4>Cryptographic signature</h4>
+      <p>An Ed25519 or RSA-4096 signature ties the artifact to the vendor's key. Auditors and buyers can add their own.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">06</div>
+      <div class="step-icon">🌍</div>
+      <h4>Vendor publishes the artifact</h4>
+      <p>Host the artifact and the public key, for example under <code style="font-size:11px">/.well-known/techfacts/</code>.</p>
+    </div>
+    <div class="step-card step-result">
+      <div class="step-num" style="color:var(--blue-dark)">07</div>
+      <div class="step-icon" style="background:var(--blue);color:white">✓</div>
+      <h4>Buyer verifies</h4>
+      <p><code style="font-size:11px">tf-verify</code> checks the signature and <code style="font-size:11px">tf-validate</code> checks the schema and baselines.</p>
+    </div>
+    <div class="step-card step-result">
+      <div class="step-num" style="color:var(--blue-dark)">∞</div>
+      <div class="step-icon" style="background:var(--blue);color:white">🔄</div>
+      <h4>Repeat per release</h4>
+      <p>Vendors generate a new artifact for each firmware release.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Principles ─────────────────────────────── -->
+<section class="principles-section">
+  <p class="section-overline">Core Principles</p>
+  <h2 class="section-h2">What makes TechFacts different</h2>
+  <div class="principles-grid">
+    <div class="principle-card">
+      <div class="principle-num">01</div>
+      <h3>Silence is Compliance</h3>
+      <p>Vendors declare only their deviations from a baseline, not a list of every control that passed. Procurement teams see risk immediately rather than parsing compliance theater.</p>
+      <div class="principle-pull">"We meet TF_CORE_V1 with 2 documented exceptions" — security teams immediately see the gaps, risk levels, and vendor strategy.</div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">02</div>
+      <h3>BOM Aggregation, Not Generation</h3>
+      <p>TechFacts doesn't replace syft, trivy, or cdxgen. It validates and attests what those tools produce — transforming raw inventory into security intelligence with answers BOMs cannot provide.</p>
+      <div class="principle-pull">"Is this crypto stack quantum-safe?" "Is this VEX document fresh?" "Which KEVs are unaddressed?"</div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">03</div>
+      <h3>Cryptographic Attestation</h3>
+      <p>Every artifact carries one or more Ed25519 or RSA-4096 signatures over its RFC 8785 canonical JSON, so any change breaks verification. Buyers and auditors can add their own signatures.</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">04</div>
+      <h3>Progressive Disclosure</h3>
+      <p>Three field tiers, selected with <code>tf-generate --tier-level</code>: 1 is Core, 2 is Core plus Extended, 3 is all fields. Small vendors can start with Tier 1 and add detail later.</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">05</div>
+      <h3>Transparent Deviation</h3>
+      <p>Unlike pass/fail frameworks, TechFacts requires vendors to document why they deviate and how they mitigate. Deviations are justified and auditable, not hidden or ignored.</p>
+    </div>
+    <div class="principle-card">
+      <div class="principle-num">06</div>
+      <h3>Open Standard</h3>
+      <p>Apache 2.0. No vendor lock-in. Custom baselines are supported. Open JSON Schema and open-source validation logic. Works with existing CycloneDX, SPDX, CSAF and OpenVEX files.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stakeholders ───────────────────────────── -->
+<section class="stakeholders-section">
+  <p class="section-overline">Who Benefits</p>
+  <h2 class="section-h2">Built for every stakeholder<br>in the procurement chain</h2>
+  <div class="stakeholders-grid">
+    <div class="s-card s1">
+      <div class="s-head">
+        <p class="s-role">For</p>
+        <h3>Procurement<br>Teams</h3>
+      </div>
+      <div class="s-body">
+        <p class="s-challenge">"Managing security reviews for 1,000+ vendors manually"</p>
+        <p class="s-benefit">Automated baseline validation. A standard format replaces spreadsheets. Signatures tie each artifact to a vendor key. Exception-based reporting focuses attention on actual gaps.</p>
+        <span class="roi-chip">↑ Review gaps, not checklists</span>
+      </div>
+    </div>
+    <div class="s-card s2">
+      <div class="s-head">
+        <p class="s-role">For</p>
+        <h3>Network<br>Operations</h3>
+      </div>
+      <div class="s-body">
+        <p class="s-challenge">"What ports does this device need?" → "Just open everything"</p>
+        <p class="s-benefit">Read ingress and egress rules directly from JSON, or export them with <code>--export-network-rules</code>. Baseline controls check declared ports, protocols, and wildcard destinations.</p>
+        <span class="roi-chip">↑ Eliminate firewall guesswork</span>
+      </div>
+    </div>
+    <div class="s-card s3">
+      <div class="s-head">
+        <p class="s-role">For</p>
+        <h3>Information<br>Security</h3>
+      </div>
+      <div class="s-body">
+        <p class="s-challenge">"Zero visibility into vendor crypto, EOL timelines, vulnerability responsiveness"</p>
+        <p class="s-benefit">CBOM cipher validation, quantum-safe awareness, VEX freshness checks, KEV detection, and validation against several baselines at once.</p>
+        <span class="roi-chip">↑ Visible crypto and vulnerability data</span>
+      </div>
+    </div>
+    <div class="s-card s4">
+      <div class="s-head">
+        <p class="s-role">For</p>
+        <h3>Device<br>Vendors</h3>
+      </div>
+      <div class="s-body">
+        <p class="s-challenge">"Questionnaire fatigue across hundreds of customers each quarter"</p>
+        <p class="s-benefit">Generate one artifact per release and share it with every buyer. Buyers verify the signature themselves.</p>
+        <span class="roi-chip">↑ One artifact for every buyer</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Compliance ─────────────────────────────── -->
+<section class="compliance-section">
+  <p class="section-overline">Regulatory Alignment</p>
+  <h2 class="section-h2">Baselines that map to regulatory requirements</h2>
+  <div class="compliance-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Framework</th>
+          <th>Alignment</th>
+          <th>TechFacts Mechanism</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>NIS2 Directive (EU)</td>
+          <td>Articles 21 and 23, as cited in control references</td>
+          <td>TF-CORE-009, TF-CORE-013, TF-IAM-001, TF-IAM-002, TF-IAM-003, TF-IAM-005, TF-LIFE-001, TF-LIFE-004, TF-LIFE-005, TF-LIFE-006, TF-VEX-002, TF-VEX-004</td>
+        </tr>
+        <tr>
+          <td>Cyber Resilience Act</td>
+          <td>Articles 6(1), 6(3), 6(4) and Annex I, as cited in control references</td>
+          <td>TF-CORE-007, TF-CORE-013, TF-IAM-001, TF-IAM-006, TF-LIFE-001, TF-LIFE-002, TF-LIFE-005, TF-LIFE-006</td>
+        </tr>
+        <tr>
+          <td>IEC 62443-4-2</td>
+          <td>Component requirements across 7 foundational requirements</td>
+          <td>The 10 TF_IEC62443_SL_V1 controls (attestation-based SL-C scoring, not a lab-certified evaluation) and TF-CRYPTO-001, TF-CRYPTO-002, TF-CRYPTO-003, TF-CRYPTO-005</td>
+        </tr>
+        <tr>
+          <td>NIST 800-53</td>
+          <td>Reference citation</td>
+          <td>TF-IAM-004 cites NIST 800-53 AC-12</td>
+        </tr>
+        <tr>
+          <td>CISA BOD 22-01</td>
+          <td>Known Exploited Vulnerabilities</td>
+          <td>TF-VEX-001, TF-SL-FR6-CR6.2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="split-lead" style="margin-top:20px">This table is a mapping, not a certification. docs/CONTROL_AUDIT.md in the repository lists the controls that cover each requirement and the gaps that remain.</p>
+</section>
+
+<!-- ── CTA ───────────────────────────────────── -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2 class="cta-h2">Stop connecting devices<br>without TechFacts.</h2>
+    <p class="cta-sub">Start requiring cryptographic attestation from your vendors. One signed artifact per release, verifiable by every buyer.</p>
+    <div class="cta-actions">
+      <a href="documentation.html" class="btn-white">View Documentation</a>
+      <a href="schema.html" class="btn-ghost-white">Read the Schema</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────── -->
+<footer>
+  <div>
+    <div class="footer-brand">Tech<em>Facts</em></div>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · 1.0.0-rc1</p>
+  </div>
+  <div class="footer-links">
+    <a href="documentation.html">Documentation</a>
+    <a href="https://github.com/walmartlabs/techfacts">GitHub</a>
+    <a href="documentation.html#tf-generate">CLI Guide</a>
+    <a href="schema.html">Schema Reference</a>
+    <a href="for-vendors.html">For Vendors</a>
+  </div>
+</footer>
+
+</body>
+</html>

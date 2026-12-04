@@ -1,0 +1,206 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:f6a7b8c9-d0e1-4f2a-3b4c-5d6e7f8a9b0c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-04-15T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Acme Industrial Systems",
+        "name": "Acme BOM Generator",
+        "version": "2.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "acme-edgeguard-x9-saasbom",
+      "name": "Acme EdgeGuard X9 SaaS BOM",
+      "version": "Cloud Services v1.0",
+      "description": "Cloud services, APIs, and external dependencies for EdgeGuard X9"
+    }
+  },
+  "services": [
+    {
+      "bom-ref": "service-cloudbridge-telemetry",
+      "provider": {
+        "name": "Acme Industrial Systems",
+        "url": ["https://www.example.com/cloudbridge"]
+      },
+      "name": "Acme CloudBridge Telemetry Service",
+      "version": "3.0",
+      "description": "Industrial IoT cloud platform for device telemetry ingestion, visualization, and analytics",
+      "endpoints": [
+        "https://cloudbridge.example.com/api/v3/telemetry",
+        "mqtts://cloudbridge.example.com:8883"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "iot-telemetry"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS + MQTT over TLS 1.3"},
+        {"name": "authentication", "value": "Device certificate (mTLS) + API token"},
+        {"name": "data_residency", "value": "AWS US-West-2 (Oregon)"},
+        {"name": "data_sent", "value": "Sensor data, OPC UA values, MQTT messages, alarms, GPS location"},
+        {"name": "data_received", "value": "Configuration updates, commands, alert thresholds"},
+        {"name": "update_frequency", "value": "Every 5 seconds (configurable)"}
+      ]
+    },
+    {
+      "bom-ref": "service-firmware-cdn",
+      "provider": {
+        "name": "Acme Industrial Systems",
+        "url": ["https://www.example.com/support/firmware"]
+      },
+      "name": "Acme Firmware Update CDN",
+      "version": "2.0",
+      "description": "Content delivery network for secure over-the-air firmware distribution",
+      "endpoints": [
+        "https://cdn.example.com/firmware/edgeguard-x9/",
+        "https://cdn.example.com/api/v2/updates"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "inbound",
+          "classification": "firmware-updates"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS (TLS 1.3)"},
+        {"name": "authentication", "value": "Device serial number + HMAC-SHA256 signature"},
+        {"name": "signature_verification", "value": "RSA-4096 + SHA-256"},
+        {"name": "update_check", "value": "Daily automatic check"},
+        {"name": "download_size", "value": "50-200 MB"},
+        {"name": "rollback_support", "value": "true (A/B partition scheme)"},
+        {"name": "cdn_provider", "value": "CloudFront (multi-region)"}
+      ]
+    },
+    {
+      "bom-ref": "service-acme-ca",
+      "provider": {
+        "name": "Acme Industrial Systems",
+        "url": ["https://www.example.com/pki"]
+      },
+      "name": "Acme Certificate Authority (ACME Protocol)",
+      "version": "1.0",
+      "description": "Automated certificate management using ACME protocol for device certificate issuance and renewal",
+      "endpoints": [
+        "https://ca.example.com/acme/directory",
+        "https://ca.example.com/acme/new-order"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "certificate-management"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "ACME (RFC 8555) over HTTPS"},
+        {"name": "authentication", "value": "Device identity certificate + TPM attestation"},
+        {"name": "certificate_types", "value": "TLS server, MQTT client, OPC UA application"},
+        {"name": "validity_period", "value": "90 days (auto-renewal at 60 days)"},
+        {"name": "key_type", "value": "ECDSA P-256"},
+        {"name": "crl_endpoint", "value": "https://ca.example.com/crl"}
+      ]
+    },
+    {
+      "bom-ref": "service-ntp-pool",
+      "provider": {
+        "name": "Acme Industrial Systems",
+        "url": ["https://www.example.com"]
+      },
+      "name": "NTP Pool Service",
+      "version": "NTPv4",
+      "description": "Network Time Protocol service for precise clock synchronization",
+      "endpoints": [
+        "ntp.example.com:123",
+        "pool.ntp.org:123"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "NTP (UDP port 123)"},
+        {"name": "accuracy", "value": "\u00b110 ms over Internet"},
+        {"name": "update_frequency", "value": "Adaptive (64-1024 seconds)"},
+        {"name": "fallback", "value": "Hardware RTC if NTP unavailable"},
+        {"name": "nts_support", "value": "true (Network Time Security, RFC 8915)"}
+      ]
+    },
+    {
+      "bom-ref": "service-dns",
+      "provider": {
+        "name": "Cloudflare / Google Public DNS",
+        "url": ["https://1.1.1.1", "https://developers.google.com/speed/public-dns"]
+      },
+      "name": "DNS Resolution Service",
+      "version": "DNS-over-HTTPS",
+      "description": "Domain name resolution for cloud services and external endpoints",
+      "endpoints": [
+        "1.1.1.1:53",
+        "8.8.8.8:53",
+        "https://cloudflare-dns.com/dns-query"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "DNS (UDP/TCP port 53), DoH (HTTPS port 443)"},
+        {"name": "dnssec_validation", "value": "true"},
+        {"name": "doh_enabled", "value": "true (optional, configurable)"},
+        {"name": "cache_ttl", "value": "300 seconds"}
+      ]
+    },
+    {
+      "bom-ref": "service-support-portal",
+      "provider": {
+        "name": "Acme Industrial Systems",
+        "url": ["https://support.example.com"]
+      },
+      "name": "Acme Support Portal",
+      "version": "2.0",
+      "description": "Customer support portal for device registration, diagnostics, and remote troubleshooting",
+      "endpoints": [
+        "https://support.example.com/api/v2/devices",
+        "https://support.example.com/api/v2/diagnostics"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "support-diagnostics"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS (TLS 1.3)"},
+        {"name": "authentication", "value": "Device certificate + customer account token"},
+        {"name": "data_sent", "value": "Diagnostic logs, hardware status, crash reports"},
+        {"name": "data_received", "value": "Support commands, configuration recommendations"},
+        {"name": "remote_access", "value": "Optional (requires explicit customer consent)"}
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "documentation",
+      "url": "https://docs.example.com/edgeguard-x9/user-manual-v5.4.pdf"
+    },
+    {
+      "type": "support",
+      "url": "https://support.example.com"
+    },
+    {
+      "type": "security-contact",
+      "url": "mailto:security@example.com"
+    }
+  ]
+}

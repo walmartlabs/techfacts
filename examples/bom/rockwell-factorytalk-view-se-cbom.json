@@ -1,0 +1,280 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3b5e9f2a-7c1d-4e8b-a9f4-6d3c8b2e5a7f",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Rockwell Automation",
+        "name": "CBOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "rockwell-factorytalk-cbom",
+      "name": "FactoryTalk View SE Cryptography BOM",
+      "version": "13.00.00",
+      "description": "Cryptographic inventory for FactoryTalk View Site Edition SCADA system"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-code-signing",
+      "name": "Rockwell Automation Code Signing Certificate",
+      "description": "Authenticode certificate for signed executables and ActiveX controls",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Rockwell Automation, Inc., OU=Digital ID Class 3 - Microsoft Software Validation v2, O=Rockwell Automation, Inc., L=Milwaukee, S=Wisconsin, C=US",
+          "issuerName": "CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US",
+          "notValidBefore": "2023-06-01T00:00:00Z",
+          "notValidAfter": "2026-06-01T23:59:59Z",
+          "signatureAlgorithmRef": "alg-rsa-sha256",
+          "subjectPublicKeyRef": "key-rsa-code-signing",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".cer"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-tls-web",
+      "name": "FactoryTalk Web Server TLS Certificate",
+      "description": "X.509 certificate for HTTPS web interface (port 443)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=factorytalk-hmi.company.local",
+          "issuerName": "CN=Company Internal CA",
+          "notValidBefore": "2025-01-01T00:00:00Z",
+          "notValidAfter": "2027-01-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-rsa-sha256",
+          "subjectPublicKeyRef": "key-rsa-2048-tls",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pfx"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-code-signing",
+      "name": "RSA 4096-bit Private Key (Code Signing)",
+      "description": "Private key for Authenticode signatures",
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "4096",
+          "cryptoFunctions": [
+            "sign"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-2048-tls",
+      "name": "RSA 2048-bit Private Key (TLS)",
+      "description": "Private key for HTTPS server certificate",
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "2048",
+          "cryptoFunctions": [
+            "keygen",
+            "sign"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-rsa-sha256",
+      "name": "RSA with SHA-256",
+      "description": "Signature algorithm for certificates and code signing",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "RSA-2048-SHA256",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-aes-256-cbc",
+      "name": "AES-256-CBC",
+      "description": "Symmetric encryption for SQL Server TDE and credential storage",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256",
+          "mode": "cbc",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "dpapi-master-key",
+      "name": "Windows DPAPI Master Key",
+      "description": "Data Protection API for encrypting stored credentials",
+      "cryptoProperties": {
+        "assetType": "secret-key",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "cryptoFunctions": [
+            "derive"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol-tls-1.2",
+      "name": "TLS 1.2",
+      "description": "Transport Layer Security for HTTPS and FTPS connections",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cipherSuites": [
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+              "algorithms": [
+                "alg-aes-256-cbc",
+                "alg-rsa-sha256"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+              "algorithms": [
+                "alg-aes-256-cbc"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol-kerberos",
+      "name": "Kerberos V5",
+      "description": "Windows Active Directory authentication protocol",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "authentication",
+          "version": "5",
+          "cipherSuites": [
+            {
+              "name": "AES256-CTS-HMAC-SHA1-96",
+              "algorithms": [
+                "alg-aes-256-cbc"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "sql-tde-certificate",
+      "name": "SQL Server TDE Certificate",
+      "description": "Certificate for Transparent Data Encryption of FactoryTalk database",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=FactoryTalk_TDE_Certificate",
+          "issuerName": "CN=SQL Server Database Master Key",
+          "notValidBefore": "2025-06-01T00:00:00Z",
+          "notValidAfter": "2035-06-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-rsa-sha256",
+          "certificateFormat": "SQL Server Certificate",
+          "certificateExtension": ".cer"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-sql-tde",
+      "name": "SQL Server Database Encryption Key",
+      "description": "AES-256 key for encrypting database files",
+      "cryptoProperties": {
+        "assetType": "symmetric-key",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "rng-windows-cryptoapi",
+      "name": "Windows CryptoAPI RNG",
+      "description": "Operating system random number generator via CryptGenRandom",
+      "cryptoProperties": {
+        "assetType": "random-number-generator",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "cert-code-signing",
+      "dependsOn": [
+        "key-rsa-code-signing",
+        "alg-rsa-sha256"
+      ]
+    },
+    {
+      "ref": "cert-tls-web",
+      "dependsOn": [
+        "key-rsa-2048-tls",
+        "alg-rsa-sha256"
+      ]
+    },
+    {
+      "ref": "protocol-tls-1.2",
+      "dependsOn": [
+        "cert-tls-web",
+        "alg-aes-256-cbc"
+      ]
+    },
+    {
+      "ref": "sql-tde-certificate",
+      "dependsOn": [
+        "key-sql-tde",
+        "alg-aes-256-cbc"
+      ]
+    }
+  ]
+}

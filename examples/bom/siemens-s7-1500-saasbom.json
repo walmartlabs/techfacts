@@ -1,0 +1,252 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:1a4f7c8d-2e9b-4a6c-b3d5-8f7e2a9c6b1d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Siemens AG",
+        "name": "SaaS BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "siemens-s7-1500-saasbom",
+      "name": "SIMATIC S7-1500 SaaS BOM",
+      "version": "Cloud Services v1.0",
+      "description": "Cloud services, APIs, and external dependencies for S7-1500 PLC"
+    }
+  },
+  "services": [
+    {
+      "bom-ref": "service-mindsphere",
+      "provider": {
+        "name": "Siemens AG",
+        "url": ["https://www.mindsphere.io"]
+      },
+      "name": "Siemens MindSphere",
+      "version": "2024.10",
+      "description": "Industrial IoT platform for edge-to-cloud data analytics and predictive maintenance",
+      "endpoints": [
+        "https://gateway.eu1.mindsphere.io/api/agentmanagement/v3",
+        "https://gateway.eu1.mindsphere.io/api/iottimeseries/v3",
+        "https://gateway.eu1.mindsphere.io/api/eventmanagement/v3"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "operational-telemetry"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS (TLS 1.2+)"},
+        {"name": "authentication", "value": "OAuth 2.0 with JWT"},
+        {"name": "data_residency", "value": "EU (Frankfurt, Germany)"},
+        {"name": "uptime_sla", "value": "99.9%"},
+        {"name": "data_sent", "value": "Cycle time, error codes, I/O status, production counters"},
+        {"name": "update_frequency", "value": "Every 5 seconds"}
+      ]
+    },
+    {
+      "bom-ref": "service-tia-portal-cloud",
+      "provider": {
+        "name": "Siemens AG",
+        "url": ["https://www.siemens.com/tia-portal"]
+      },
+      "name": "TIA Portal Cloud Connector",
+      "version": "V18.0",
+      "description": "Remote engineering and diagnostics via TIA Portal",
+      "endpoints": [
+        "https://cloud.tia-portal.siemens.com/api/v1/remote-access",
+        "https://cloud.tia-portal.siemens.com/api/v1/diagnostics"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "engineering-data"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS + WebSocket (wss://)"},
+        {"name": "authentication", "value": "Siemens ID + 2FA"},
+        {"name": "encryption", "value": "TLS 1.3 with AES-256-GCM"},
+        {"name": "access_control", "value": "Role-based (Engineer, Operator, Viewer)"},
+        {"name": "session_duration", "value": "4 hours max"}
+      ]
+    },
+    {
+      "bom-ref": "service-ntp",
+      "provider": {
+        "name": "NTP Pool Project",
+        "url": ["https://www.ntppool.org"]
+      },
+      "name": "NTP Time Synchronization",
+      "version": "NTPv4",
+      "description": "Network Time Protocol for precise clock synchronization",
+      "endpoints": [
+        "pool.ntp.org:123",
+        "time.nist.gov:123"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "NTP (UDP port 123)"},
+        {"name": "accuracy", "value": "±10 ms over Internet"},
+        {"name": "update_frequency", "value": "Every 64 seconds"},
+        {"name": "fallback", "value": "Internal RTC if NTP unavailable"}
+      ]
+    },
+    {
+      "bom-ref": "service-firmware-update",
+      "provider": {
+        "name": "Siemens AG",
+        "url": ["https://support.industry.siemens.com"]
+      },
+      "name": "Siemens Firmware Update Service",
+      "version": "1.0",
+      "description": "Secure firmware download and update service",
+      "endpoints": [
+        "https://support.industry.siemens.com/cs/api/firmware/s7-1500",
+        "https://support.industry.siemens.com/cs/api/security-advisories"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "inbound",
+          "classification": "firmware-updates"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS (TLS 1.2+)"},
+        {"name": "authentication", "value": "Product key + MAC address"},
+        {"name": "signature_verification", "value": "RSA-4096 code signing"},
+        {"name": "update_check", "value": "Weekly automatic check"},
+        {"name": "download_size", "value": "50-150 MB typical"},
+        {"name": "rollback_support", "value": "true"}
+      ]
+    },
+    {
+      "bom-ref": "service-dns",
+      "provider": {
+        "name": "Corporate DNS / Google Public DNS",
+        "url": ["https://developers.google.com/speed/public-dns"]
+      },
+      "name": "DNS Resolution Service",
+      "version": "DNS-over-HTTPS",
+      "description": "Domain name resolution for cloud services",
+      "endpoints": [
+        "192.168.1.1:53",
+        "8.8.8.8:53",
+        "8.8.4.4:53"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "DNS (UDP/TCP port 53)"},
+        {"name": "dnssec_validation", "value": "true"},
+        {"name": "cache_ttl", "value": "300 seconds"}
+      ]
+    },
+    {
+      "bom-ref": "service-syslog",
+      "provider": {
+        "name": "Internal SIEM",
+        "url": []
+      },
+      "name": "Syslog Event Aggregation",
+      "version": "RFC 5424",
+      "description": "Centralized logging for security events and diagnostics",
+      "endpoints": [
+        "10.100.1.50:514"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": false,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "security-logs"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "Syslog (UDP port 514)"},
+        {"name": "format", "value": "RFC 5424 (structured)"},
+        {"name": "log_level", "value": "Warning and above"},
+        {"name": "rate_limit", "value": "1000 messages/second"}
+      ]
+    },
+    {
+      "bom-ref": "service-snmp-monitoring",
+      "provider": {
+        "name": "Internal Network Monitoring System",
+        "url": []
+      },
+      "name": "SNMP Monitoring Agent",
+      "version": "SNMPv3",
+      "description": "Simple Network Management Protocol for device monitoring",
+      "endpoints": [
+        "10.100.1.60:161"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": false,
+      "properties": [
+        {"name": "protocol", "value": "SNMP (UDP port 161)"},
+        {"name": "version", "value": "SNMPv3"},
+        {"name": "security_level", "value": "authPriv (authentication + encryption)"},
+        {"name": "authentication", "value": "SHA-256"},
+        {"name": "encryption", "value": "AES-128"},
+        {"name": "monitored_oids", "value": "System uptime, CPU load, memory, network traffic"}
+      ]
+    },
+    {
+      "bom-ref": "service-modbus-tcp-cloud",
+      "provider": {
+        "name": "Azure IoT Hub",
+        "url": ["https://azure.microsoft.com/en-us/services/iot-hub/"]
+      },
+      "name": "Azure IoT Hub Modbus Gateway",
+      "version": "2024.1",
+      "description": "Optional cloud gateway for Modbus TCP data forwarding",
+      "endpoints": [
+        "plc-production.azure-devices.net:8883"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "industrial-telemetry"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "MQTT over TLS (port 8883)"},
+        {"name": "authentication", "value": "X.509 client certificate"},
+        {"name": "data_format", "value": "JSON (Modbus register values)"},
+        {"name": "qos", "value": "1 (at least once delivery)"},
+        {"name": "enabled_by_default", "value": "false"}
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "documentation",
+      "url": "https://support.industry.siemens.com/cs/document/109798355"
+    },
+    {
+      "type": "support",
+      "url": "https://support.industry.siemens.com/cs/products?search=S7-1500"
+    },
+    {
+      "type": "security-contact",
+      "url": "https://www.siemens.com/cert/en/cert-security-advisories.htm"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "TF_IDENTITY_ACCESS_V1",
+  "name": "TechFacts Identity & Access Baseline",
+  "version": "1.0.0",
+  "description": "Validates access control, authentication, and incident response declarations. Enforces that vendor templates explicitly declare security-critical fields rather than allowing silent omission.",
+  "maintainer": "Walmart Inc.",
+  "effective_date": "2026-05-06",
+
+  "controls": {
+    "TF-IAM-001": {
+      "category": "ACCESS_CONTROL",
+      "title": "Default Credential Declaration",
+      "description": "The vendor must explicitly declare whether default credentials exist. A None/omitted value is ambiguous and fails this control. Reviewers cannot distinguish 'not answered' from 'no defaults exist'.",
+      "severity": "CRITICAL",
+      "refs": ["CRA Art.6(1)", "NIS2 Art.21(h)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.default_credentials_present"
+      ],
+      "expected_values": {
+        "default_credentials_present": "explicitly set to true or false"
+      },
+      "failure_conditions": [
+        "Field is None or missing from vendor template",
+        "Field is an empty string"
+      ]
+    },
+
+    "TF-IAM-002": {
+      "category": "ACCESS_CONTROL",
+      "title": "MFA Declaration",
+      "description": "The vendor must explicitly declare whether multi-factor authentication is supported. Silent omission is treated as non-compliance.",
+      "severity": "HIGH",
+      "refs": ["NIS2 Art.21(i)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.mfa_supported"
+      ],
+      "expected_values": {
+        "mfa_supported": "explicitly set to true or false"
+      },
+      "failure_conditions": [
+        "Field is None or missing from vendor template"
+      ]
+    },
+
+    "TF-IAM-003": {
+      "category": "ACCESS_CONTROL",
+      "title": "Authentication Method Presence",
+      "description": "The vendor must declare at least one authentication method in the authentication_methods table. An empty list means no authentication mechanism is documented.",
+      "severity": "HIGH",
+      "refs": ["NIS2 Art.21(h)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.authentication_methods (table)"
+      ],
+      "expected_values": {
+        "authentication_methods": "list with at least one entry"
+      },
+      "failure_conditions": [
+        "authentication_methods is empty, None, or missing"
+      ]
+    },
+
+    "TF-IAM-004": {
+      "category": "SESSION",
+      "title": "Session Timeout Configured",
+      "description": "The vendor must declare a session timeout value of 30 minutes or less. Long or absent timeouts allow unattended sessions to persist.",
+      "severity": "MEDIUM",
+      "refs": ["NIST 800-53 AC-12"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.session_timeout_minutes"
+      ],
+      "expected_values": {
+        "session_timeout_minutes": "<= 30"
+      },
+      "failure_conditions": [
+        "session_timeout_minutes is None or missing",
+        "session_timeout_minutes > 30",
+        "session_timeout_minutes is not a valid number"
+      ]
+    },
+
+    "TF-IAM-005": {
+      "category": "INCIDENT_RESPONSE",
+      "title": "Incident Notification SLA",
+      "description": "The vendor must declare an incident notification window of 72 hours or less. NIS2 Art.23 requires notification within 72 hours; GDPR Art.33 requires 72 hours for personal data breaches.",
+      "severity": "HIGH",
+      "refs": ["NIS2 Art.23", "GDPR Art.33"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.compliance.incident_notification_hours"
+      ],
+      "expected_values": {
+        "incident_notification_hours": "<= 72"
+      },
+      "failure_conditions": [
+        "incident_notification_hours is None or missing",
+        "incident_notification_hours > 72",
+        "incident_notification_hours is not a valid number"
+      ]
+    },
+
+    "TF-IAM-006": {
+      "category": "ACCESS_CONTROL",
+      "title": "Secure Boot Declaration",
+      "description": "For IoT devices and appliances, the vendor must explicitly declare whether secure boot is enabled. For SaaS and software products, this control returns INFO (not applicable).",
+      "severity": "MEDIUM",
+      "refs": ["CRA Art.6(1)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.secure_boot_enabled",
+        "Vendor template: product_identity.product_type (for conditionality)"
+      ],
+      "expected_values": {
+        "secure_boot_enabled": "explicitly set to true or false (IoT/appliance only)"
+      },
+      "failure_conditions": [
+        "Field is None or missing for IoT/appliance product types",
+        "Not applicable for SaaS/software (returns INFO)"
+      ],
+      "params": {
+        "applicable_product_types": ["iot", "appliance"]
+      }
+    }
+  }
+}

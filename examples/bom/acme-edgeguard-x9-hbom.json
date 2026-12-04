@@ -1,0 +1,229 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-04-15T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Acme Industrial Systems",
+        "name": "Acme BOM Generator",
+        "version": "2.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "acme-edgeguard-x9-hbom",
+      "name": "Acme EdgeGuard X9 Hardware BOM",
+      "version": "X9 Rev A",
+      "description": "Hardware inventory for EdgeGuard X9 including CPU, memory, storage, communications, and mechanical assemblies"
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "cpu-arm-cortex-a72",
+      "name": "ARM Cortex-A72 Processor",
+      "version": "Broadcom BCM2711",
+      "supplier": {
+        "name": "Broadcom Inc."
+      },
+      "description": "Quad-core ARM Cortex-A72 SoC for high-performance edge computing",
+      "properties": [
+        {"name": "cores", "value": "4"},
+        {"name": "architecture", "value": "ARMv8-A (ARM64)"},
+        {"name": "frequency", "value": "1.5 GHz"},
+        {"name": "cache_l1", "value": "48 KB instruction + 32 KB data per core"},
+        {"name": "cache_l2", "value": "1 MB shared"},
+        {"name": "neon_simd", "value": "Supported"},
+        {"name": "cryptographic_extensions", "value": "ARMv8 Crypto Extensions"},
+        {"name": "tdp", "value": "< 6W"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ram-ddr4",
+      "name": "DDR4 SDRAM",
+      "version": "4GB",
+      "supplier": {
+        "name": "Micron Technology"
+      },
+      "description": "Industrial-grade DDR4 memory for edge workloads",
+      "properties": [
+        {"name": "capacity", "value": "4 GB"},
+        {"name": "type", "value": "DDR4 SDRAM"},
+        {"name": "speed", "value": "2400 MHz"},
+        {"name": "voltage", "value": "1.2V"},
+        {"name": "operating_temp", "value": "-40\u00b0C to +85\u00b0C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "emmc-storage",
+      "name": "eMMC Flash Storage",
+      "version": "64GB",
+      "supplier": {
+        "name": "Samsung Semiconductor"
+      },
+      "description": "Industrial eMMC flash for OS, container images, and application storage",
+      "properties": [
+        {"name": "capacity", "value": "64 GB"},
+        {"name": "interface", "value": "eMMC 5.1"},
+        {"name": "sequential_read", "value": "300 MB/s"},
+        {"name": "sequential_write", "value": "150 MB/s"},
+        {"name": "wear_leveling", "value": "true"},
+        {"name": "operating_temp", "value": "-40\u00b0C to +85\u00b0C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "tpm-module",
+      "name": "TPM 2.0 Security Module",
+      "version": "Infineon SLB9670",
+      "supplier": {
+        "name": "Infineon Technologies"
+      },
+      "description": "Trusted Platform Module for secure key storage, attestation, and measured boot",
+      "properties": [
+        {"name": "standard", "value": "TCG TPM 2.0"},
+        {"name": "interface", "value": "SPI"},
+        {"name": "rng", "value": "Hardware TRNG"},
+        {"name": "key_storage", "value": "RSA-2048, ECC P-256"},
+        {"name": "pcr_banks", "value": "SHA-256"},
+        {"name": "operating_temp", "value": "-40\u00b0C to +85\u00b0C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "wifi-module",
+      "name": "WiFi 6E Module",
+      "version": "Qualcomm QCA6696",
+      "supplier": {
+        "name": "Qualcomm Technologies"
+      },
+      "description": "Tri-band WiFi 6E module with 2.4 GHz, 5 GHz, and 6 GHz support",
+      "properties": [
+        {"name": "wifi_standard", "value": "802.11ax (WiFi 6E)"},
+        {"name": "frequency", "value": "2.4 GHz + 5 GHz + 6 GHz"},
+        {"name": "max_speed", "value": "2.4 Gbps (2x2 MIMO)"},
+        {"name": "wpa3", "value": "Supported"},
+        {"name": "interface", "value": "PCIe 3.0"},
+        {"name": "operating_temp", "value": "-40\u00b0C to +85\u00b0C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "cellular-5g-modem",
+      "name": "5G NR Cellular Modem",
+      "version": "Quectel RM520N",
+      "supplier": {
+        "name": "Quectel Wireless Solutions"
+      },
+      "description": "5G NR Sub-6 GHz modem with LTE fallback for wide-area connectivity",
+      "properties": [
+        {"name": "category", "value": "5G NR Sub-6 + LTE Cat 20"},
+        {"name": "downlink_5g", "value": "2.1 Gbps"},
+        {"name": "uplink_5g", "value": "900 Mbps"},
+        {"name": "bands_nr", "value": "n1/n3/n5/n7/n8/n20/n28/n38/n40/n41/n77/n78/n79"},
+        {"name": "bands_lte", "value": "B1/B3/B5/B7/B8/B20/B28/B38/B40/B41"},
+        {"name": "interface", "value": "M.2 (Key B)"},
+        {"name": "gnss", "value": "GPS/GLONASS/BeiDou/Galileo"},
+        {"name": "sim_slots", "value": "2 (dual SIM with failover)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ethernet-phy",
+      "name": "Gigabit Ethernet PHY Transceiver",
+      "version": "Broadcom BCM5421",
+      "supplier": {
+        "name": "Broadcom Inc."
+      },
+      "description": "Dual Gigabit Ethernet physical layer transceivers for industrial networking",
+      "properties": [
+        {"name": "speed", "value": "10/100/1000 Mbps"},
+        {"name": "interface", "value": "RGMII"},
+        {"name": "ports", "value": "2"},
+        {"name": "auto_negotiation", "value": "true"},
+        {"name": "auto_mdix", "value": "true"},
+        {"name": "esd_protection", "value": "IEC 61000-4-2 Level 4"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "power-mgmt-ic",
+      "name": "Power Management IC",
+      "version": "TI TPS65988",
+      "supplier": {
+        "name": "Texas Instruments"
+      },
+      "description": "Wide input voltage PMIC with multiple regulated outputs for board power distribution",
+      "properties": [
+        {"name": "input_voltage", "value": "9-48 VDC"},
+        {"name": "output_voltages", "value": "5V, 3.3V, 1.8V, 1.1V"},
+        {"name": "max_power", "value": "25W"},
+        {"name": "efficiency", "value": "92%"},
+        {"name": "protection", "value": "Overcurrent, overvoltage, thermal shutdown, reverse polarity"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "din-rail-enclosure",
+      "name": "DIN Rail Enclosure",
+      "version": "EG-X9-ENCL-001",
+      "supplier": {
+        "name": "Acme Industrial Systems"
+      },
+      "description": "IP50-rated aluminum enclosure with DIN rail mount and passive thermal management",
+      "properties": [
+        {"name": "material", "value": "6063-T5 aluminum alloy"},
+        {"name": "finish", "value": "Black anodized (Type II)"},
+        {"name": "ip_rating", "value": "IP50"},
+        {"name": "mounting", "value": "DIN rail clip (35mm standard)"},
+        {"name": "thermal_dissipation", "value": "Integrated heat spreader, passive cooling"},
+        {"name": "dimensions", "value": "145 x 100 x 45 mm"},
+        {"name": "operating_temp", "value": "-40\u00b0C to +70\u00b0C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "antenna-assembly",
+      "name": "Antenna Assembly",
+      "version": "EG-X9-ANT-001",
+      "supplier": {
+        "name": "Taoglas"
+      },
+      "description": "Multi-band antenna assembly for 5G NR, WiFi 6E, and GNSS reception",
+      "properties": [
+        {"name": "type", "value": "MIMO (4x4 5G + 2x2 WiFi + 1x GNSS)"},
+        {"name": "frequency_5g", "value": "600-6000 MHz"},
+        {"name": "frequency_wifi", "value": "2.4-6 GHz"},
+        {"name": "frequency_gnss", "value": "1575.42 MHz (L1)"},
+        {"name": "gain", "value": "5 dBi (5G), 3 dBi (WiFi)"},
+        {"name": "connector", "value": "3x SMA female"},
+        {"name": "ip_rating", "value": "IP67"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "din-rail-enclosure"
+      ],
+      "dependencies": [
+        "cpu-arm-cortex-a72",
+        "ram-ddr4",
+        "emmc-storage",
+        "tpm-module",
+        "wifi-module",
+        "cellular-5g-modem",
+        "ethernet-phy",
+        "power-mgmt-ic",
+        "antenna-assembly"
+      ]
+    }
+  ]
+}

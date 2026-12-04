@@ -1,0 +1,193 @@
+# Changelog
+
+All notable changes to the TechFacts project are documented in this file.
+
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0-rc1] - Unreleased
+
+First public release candidate. Artifact format 1.0 is frozen at the final 1.0.0 release; see
+[docs/VERSIONING.md](docs/VERSIONING.md). Artifacts made with 0.1.0 do not validate against
+format 1.0 and need regenerating.
+
+### Breaking changes to the artifact format
+
+- `meta.baseline_standard` (one string, IDs joined with `+`) is now `meta.baseline_standards`,
+  a list. `components[].inheritance` is a list of baseline IDs in place of a `+`-joined string,
+  and `components[].inheritance_baselines` is gone. tf-generate output with more than one
+  baseline used to fail tf-validate.
+- `meta.signature` is gone. `meta.signatures` is a list of independent entries. Each entry signs
+  the RFC 8785 canonical JSON of the artifact without `meta.signatures`, a context string
+  (`techfacts-artifact-signature-v1`) and the entry without its value.
+- Signing algorithms are Ed25519 (default) and RSA-4096 with RSASSA-PSS. RSA-2048 and ECDSA are
+  gone.
+- The top-level `vulnerability_disclosure` object is gone. Its fields live in
+  `security_profiles.compliance`. tf-generate, tf-convert and the wizard move old templates and
+  say what they moved.
+- LifecycleProfile `sbom_ref`, `cbom_ref`, `vex_ref` and the other `*_ref` / `*_format` fields
+  are gone; use `lifecycle.bom_references`. `AuthenticationMethodEnum` is gone.
+- Certificate `issuer`, `key_size`, `not_before`, `not_after` and `signature_algorithm` are
+  optional. tf-generate records only what the CBOM states; it used to fill in defaults.
+- `$schema` is `https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json`,
+  one JSON Schema generated from the models (`docs/schemas/v1.0/artifact.json`). The v4.1 schema
+  file is gone.
+- Deviation `status` adds `UNVERIFIED`. A MANUAL control and a check that raised an error now
+  give `UNVERIFIED`; they used to give `PARTIAL` or `NON_COMPLIANT`. `NON_COMPLIANT` means the
+  check ran and failed. `PARTIAL` is for vendors who state partial compliance.
+- Deviation `risk_level` adds `UNASSESSED`. tf-generate records it for every deviation nobody
+  rated: `--no-interactive` runs, deviations you skip in interactive mode, auto-accepted MANUAL
+  controls and vendor disclosures. These used to read as `INFO` or `ACCEPTED_MEDIUM`.
+
+### Added
+
+- `tf-sign` and `tf-verify`. Role-bound keys (`-k ROLE=PATH`). tf-validate verifies
+  `meta.signatures` with `--public-key`.
+- SecurityProfile `authentication_required`, `session_timeout_minutes`, `tls_enforced`,
+  `tls_versions` and `firewall_enabled`; LifecycleProfile `rollback_supported`; connectivity
+  `supports_802_1x`, `supports_macsec` and `supports_ipsec`; Certificate `curve`.
+- Wizard Compliance fields: Incident Response Plan URL, Critical and High Patch SLA (hours),
+  Third Party Attestations, CVE Publication Process, Coordinated Disclosure Window.
+- `docs/VERSIONING.md`.
+- `docs/CLI_GUIDE.md` covers all 11 commands.
+- `docs/wizard/pyodide/THIRD_PARTY_NOTICES.md` with the Pyodide (MPL-2.0) and CPython license
+  texts the vendored runtime lacked. `wizard/vendor_pyodide_runtime.py` writes them, and a test
+  fails when they go stale.
+
+### Changed
+
+- Python 3.11 or later. ruff format replaces black. mypy reports no errors in `src/techfacts`.
+- Deviations: a check that raised (ERROR) and a vendor-disclosed failure (DISCLOSED) each leave
+  a deviation and count against compliance. Before, both read as passed controls.
+- TODO, TBD, TBA, "to be determined" and "unknown" answers never become claims. A yes/no field
+  reads only a clear yes or no ("Planned" used to claim the feature). Negated or deferred
+  answers ("Not certified", "IEC 62443 (pending)") give no claim.
+- Checkers read the profiles the artifact stores, so a value the schema drops earns no credit.
+- `tf-validate-template` reads Markdown templates, checks what tf-generate builds, changes its
+  `--json` output and drops `--explain`.
+- tf-generate prints input errors (missing BOM file, missing required section) on one line and
+  names the file.
+- BOM timestamps compare in UTC. This exposed TF-VEX-004 and TF-CRYPTO-003 results that used to
+  raise and pass silently.
+- `tf-generate --auto-discover` loads the first matching file by name and names the files it
+  left out.
+- All project links point to `github.com/walmartlabs/techfacts`. Documentation links point into
+  `docs/` in the repository; there is no separate documentation site.
+- Examples, templates, help text and field examples use the reserved names `example.com` and
+  `example.org` in place of placeholder domains such as `vendor.com` and `acme-industrial.com`.
+- The bundled baseline files are plain JSON. The registry no longer strips `//` comments, so a
+  custom baseline that contains them fails to load with "Invalid JSON".
+- The interactive risk-level prompt has no default. Pressing Enter used to record
+  `ACCEPTED_MEDIUM`.
+
+### Removed
+
+- `tf-validate-input` and `cli/input_schema.py`.
+- Stale documents: RFC drafts, vendor outreach material, design demos, `integrations/`, and
+  pages that described an OpenAPI spec, Makefile.docs and container scanning that do not exist.
+- `techfacts-course.html`, which named baselines that do not exist, and 6.5 MB of generated
+  scan output under `tests/output/` that no test read.
+- Internal CI configuration (`.looper.yml`, `sonar-project.properties`).
+- Invented data: MBOM manufacturing steps, compliance framework mappings, certificate key sizes
+  and dates the BOM does not state, supplier locations, package counts and protocol ports.
+
+### Fixed
+
+- SaaSBOM endpoints no longer count as listening ports (#10).
+- `tf-generate --export-cyclonedx` crashed on every example; it now writes real baseline
+  versions and counts.
+- TF-CRYPTO-002 gave RSA keys the 128-bit symmetric minimum, so RSA-1024 passed.
+- The vulnerability badge showed "None Critical" for artifacts with critical CVEs; the badge,
+  summary card, decision gate and label now read the fields the artifact has.
+- A filled Kernel Hardening table dropped the whole security profile.
+- The executive dashboard crashed for a product with no VEX.
+- `tf-wizard` after a PyPI install printed "Wizard HTML not found" and exited with status 0. It
+  now also looks for the page in the current directory, and without one exits with status 1 and
+  points to the repository.
+- The wizard showed a value of 0 or false as blank.
+- `tf-init --help` named `--product-type`; the option is `--type`.
+- The minimal template from `tf-init` no longer declares `"format": "cyclonedx"` for an SBOM it
+  has not seen. tf-generate detects CycloneDX or SPDX from the file.
+- The docs use `syft scan` in place of the deprecated `syft packages`.
+
+### Security
+
+- The HTML label, executive dashboard, summary card, tf-diff HTML report, SVG badge and wizard
+  BOM cards escape vendor values. Before, a template or BOM could put script into a label that
+  a buyer opened. The label and dashboard carry a Content Security Policy that blocks script.
+- The wizard page carries a Content Security Policy: scripts and fetches come from the page's
+  own origin or the jsDelivr Pyodide fallback, with no `eval` beyond WebAssembly compilation.
+- The tf-wizard local server rejects requests from other sites (Origin and Host checks), sends
+  no `Access-Control-Allow-Origin: *`, and requires `application/json` on its JSON endpoints.
+- New private keys are written with mode 0600.
+- Terminal output strips control and bidirectional characters from artifact text.
+
+### Fixed before 1.0.0-rc1 (on main after 0.1.0)
+
+- **Wizard label expands every uploaded BOM.** Both wizard paths (`tf-wizard` and the offline
+  Pyodide page) called `generate_html_label` without the uploaded BOMs, so the label had no BOM
+  breakdown and showed only the SBOM details that reach the artifact. `generate_html_label` now
+  accepts `bom_documents`, and the wizard passes every upload classified by content
+  (`techfacts.reporting.bom_breakdown.load_bom_documents`). The label shows a panel for each of
+  SBOM, VEX, CBOM, HBOM, MBOM, OBOM and SaaSBOM, as the CLI label does.
+- **BOM references follow file content.** `build_inventory_from_multiple_boms` chose `sbom_ref`,
+  `vex_ref` and `cbom_ref` by searching the file path for "sbom", "vex" or "cbom". The connected
+  wizard (`tf-wizard`) stores uploads under temp names, so the SBOM, VEX and crypto checks lost
+  their data and returned different results than the CLI for the same BOMs (for example MANUAL
+  or FAIL in place of PASS). The inventory now selects each reference by the type detected in the
+  file content.
+- **BOM breakdown escapes BOM values.** Component names, versions and other values from uploaded
+  BOMs went into the label HTML unescaped. The breakdown now escapes them with `html.escape`.
+
+## [0.1.0] - 2026-04-02
+
+Internal release. Not published to PyPI or a public repository.
+
+### Added
+
+- **Schema (v1.0)**: Consolidated Pydantic model with 8 security profiles
+  - ConnectivityProfile: network requirements, wireless, industrial protocols, infrastructure
+  - SecurityProfile: authentication, encryption, certificates, system hardening
+  - PhysicalProfile: hardware components, tamper detection, environmental specs
+  - ObservabilityProfile: logging, management interfaces, monitoring, vulnerability summary
+  - LifecycleProfile: EOL, update mechanism, BOM references, supply chain
+  - CloudProfile: cloud services, data residency, backup and disaster recovery
+  - AITransparencyProfile: model purpose, training data, bias testing (EU AI Act)
+  - ComplianceProfile: standards, certifications, vulnerability disclosure, incident response
+
+- **Validation engine** with 5 active baselines (26 total controls):
+  - TF_CORE_V1: 5 universal safety controls
+  - TF_CRYPTO_ASSURANCE_V1: 5 cryptographic posture controls
+  - TF_VEX_VALIDATION_V1: 4 vulnerability management controls
+  - TF_NETWORK_INTENT_V1: 7 network transparency controls
+  - TF_NETWORK_INFRASTRUCTURE_V1: 5 Layer 3/4 infrastructure controls
+
+- **BOM support** for 7 types: SBOM, CBOM, VEX, HBOM, MBOM, SaaSBOM, OBOM
+  - CycloneDX and SPDX format parsing
+  - Auto-scan from vendor template `bom_references`
+
+- **CLI** (`tf-generate`): template-driven artifact generation
+  - `--input template.json` as primary workflow
+  - `--all-baselines` for full validation
+  - `--export-label` for HTML nutrition label
+  - `--sign` / `--key-file` for Ed25519/RSA-2048 signing
+  - Interactive deviation collection
+
+- **HTML nutrition label**: all 8 security profiles rendered
+  - Progressive disclosure tiers (Core, Extended, Advanced)
+  - Color-coded risk indicators
+  - Compliance badges and patch SLA visualization
+
+- **Cryptographic signing**: Ed25519 (default), RSA-2048
+  - Sign over canonical JSON
+
+- **Vendor template**: structured JSON covering all schema profiles
+  - `bom_references` for automated BOM file discovery
+  - SKILL.md for AI-assisted template generation
+
+- **Examples**: 3 complete OT vendor templates with 27 BOM files
+  - Moxa IoT Gateway
+  - Rockwell FactoryTalk HMI
+  - Siemens S7-1500 PLC
+
+- **GitHub Actions CI**: lint, test (Python 3.11-3.13), type check
+- **Contributor governance**: CONTRIBUTING.md, issue templates, PR template, CODEOWNERS, SECURITY.md

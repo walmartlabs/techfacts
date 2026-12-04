@@ -1,0 +1,1737 @@
+{
+  "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
+  "meta": {
+    "report_uuid": "0783958b-f13f-49f7-9aa0-461968a95d50",
+    "generated_at": "2026-12-04T03:08:53.603888Z",
+    "assurance_level": "SELF_ATTESTED",
+    "baseline_standards": [
+      "TF_CORE_V1",
+      "TF_CRYPTO_ASSURANCE_V1",
+      "TF_IDENTITY_ACCESS_V1",
+      "TF_IEC62443_SL_V1",
+      "TF_LIFECYCLE_V1",
+      "TF_NETWORK_INFRASTRUCTURE_V1",
+      "TF_NETWORK_INTENT_V1",
+      "TF_VEX_VALIDATION_V1"
+    ],
+    "signatures": [
+      {
+        "algorithm": "Ed25519",
+        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "role": "vendor",
+        "signer_identity": "Moxa Inc.",
+        "timestamp": "2026-12-04T03:08:53Z",
+        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "value": "WkrMOyXntXLUUJLLX7OaTkQZ8jh0XKyWtPlIvZtgBp1DXd7Ro8406cr/tMpf6zqxfrgikc7dyOImymNp8TytAA=="
+      }
+    ],
+    "source_image": "Moxa Inc./ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway:3.2.1 (Debian Linux 11) (SBOM, CBOM, VEX, HBOM, MBOM, UNKNOWN, SaaSBOM)"
+  },
+  "product_identity": {
+    "vendor": "Moxa Inc.",
+    "product_name": "ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway",
+    "version": "3.2.1 (Debian Linux 11)",
+    "cpe": "cpe:2.3:o:moxa:uc-8112a_firmware:3.2.1:*:*:*:*:*:*:*",
+    "swid": "com.moxa.thingspro-gateway-uc8112a-3.2.1"
+  },
+  "vendor_governance": {
+    "certifications": [
+      "IEC 62443-4-1 (Secure Product Development)",
+      "IEC 62443-4-2 SL 2 (Technical Security Requirements)",
+      "ISO 9001:2015",
+      "ISO 27001:2022",
+      "ISO 14001:2015 (Environmental Management)"
+    ],
+    "privacy_policy": "https://www.moxa.com/en/about/privacy-policy",
+    "sdlc_attestation": true,
+    "background_checks": true,
+    "sdlc_practices": [
+      "dependency_scanning",
+      "code_review",
+      "static_analysis"
+    ]
+  },
+  "components": [
+    {
+      "name": "ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway",
+      "type": "OPERATING_SYSTEM",
+      "inheritance": [
+        "TF_CORE_V1",
+        "TF_CRYPTO_ASSURANCE_V1",
+        "TF_IDENTITY_ACCESS_V1",
+        "TF_IEC62443_SL_V1",
+        "TF_LIFECYCLE_V1",
+        "TF_NETWORK_INFRASTRUCTURE_V1",
+        "TF_NETWORK_INTENT_V1",
+        "TF_VEX_VALIDATION_V1"
+      ],
+      "baseline_compliance": {
+        "TF_CORE_V1": 100.0,
+        "TF_CRYPTO_ASSURANCE_V1": 80.0,
+        "TF_IDENTITY_ACCESS_V1": 100.0,
+        "TF_IEC62443_SL_V1": 100.0,
+        "TF_LIFECYCLE_V1": 100.0,
+        "TF_NETWORK_INFRASTRUCTURE_V1": 100.0,
+        "TF_NETWORK_INTENT_V1": 88.9,
+        "TF_VEX_VALIDATION_V1": 75.0
+      },
+      "security_profiles": {
+        "connectivity": {
+          "network_required": true,
+          "network_requirements": [
+            {
+              "direction": "inbound",
+              "port_range": "22",
+              "protocol": "TCP",
+              "remote_endpoint": "10.0.0.0/8",
+              "purpose": "SSH administrative access for gateway configuration (key-based authentication) — scoped to management VLAN; required for 24/7 production monitoring, configuration management, and critical gateway diagnostics",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "REMOTE_MANAGEMENT",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.3",
+              "data_classification": "internal",
+              "max_connections": 10,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "10.0.0.0/8",
+              "purpose": "HTTPS web server for ThingsPro GUI and REST API access — scoped to management VLAN; required for 24/7 production monitoring via ThingsPro REST API and web console",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "WEB_SERVICE",
+              "authentication_method": "token",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 100,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "502",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Modbus TCP server for SCADA polling (tag read/write)",
+              "business_critical": false,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 64,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "1883",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "MQTT broker for sensor data ingestion (CoAP/MQTT bridge)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "TELEMETRY",
+              "authentication_method": "password",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 1000,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "fail-open"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "4840",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "OPC UA server for MES/SCADA integration and data collection",
+              "business_critical": false,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "internal",
+              "max_connections": 50,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "161",
+              "protocol": "UDP",
+              "remote_endpoint": "*",
+              "purpose": "SNMP agent for network monitoring and device management",
+              "business_critical": false,
+              "frequency": "ON_DEMAND",
+              "behavior_type": "OTHER",
+              "authentication_method": "password",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 10,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "alert-only"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "123",
+              "protocol": "UDP",
+              "remote_endpoint": "time.moxa.com",
+              "purpose": "NTP time synchronization for accurate industrial timestamping",
+              "business_critical": true,
+              "frequency": "PERIODIC",
+              "behavior_type": "TIME_SYNC",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 1,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "8883",
+              "protocol": "TCP",
+              "remote_endpoint": "iot.us-west-2.amazonaws.com",
+              "purpose": "MQTT-TLS telemetry to AWS IoT Core (device status, sensor readings)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "TELEMETRY",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 5,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "retry"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "502",
+              "protocol": "TCP",
+              "remote_endpoint": "192.168.1.0/24",
+              "purpose": "Modbus TCP client for polling upstream PLCs (read holding registers, write coils)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 10,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "retry"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "53",
+              "protocol": "UDP",
+              "remote_endpoint": "8.8.8.8",
+              "purpose": "DNS resolution for cloud endpoints and firmware updates",
+              "business_critical": true,
+              "frequency": "ON_DEMAND",
+              "behavior_type": "OTHER",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 5,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "fail-closed"
+            }
+          ],
+          "wireless_capabilities": [
+            {
+              "technology": "cellular_4g_lte",
+              "enabled": true,
+              "version": "N/A",
+              "security_modes": [
+                "lte_encryption"
+              ],
+              "frequency_bands": [
+                "700MHz-2600MHz"
+              ],
+              "notes": "LTE Cat 4 cellular modem for WAN connectivity in remote/mobile deployments"
+            },
+            {
+              "technology": "wifi_2.4ghz",
+              "enabled": true,
+              "version": "N/A",
+              "security_modes": [
+                "wpa2_enterprise",
+                "wpa3_personal"
+              ],
+              "frequency_bands": [
+                "2.4GHz",
+                "5GHz"
+              ],
+              "notes": "802.11n WiFi for local sensor connectivity and AP mode for field technician access"
+            }
+          ],
+          "allows_unrestricted_outbound": false,
+          "ipv6_supported": false,
+          "industrial_protocols": [
+            {
+              "protocol": "Modbus TCP",
+              "enabled": true,
+              "role": "both",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Dual role: Client for polling PLCs, Server for SCADA. Function codes: 1-6,15,16,23. Max 64 connections."
+            },
+            {
+              "protocol": "Modbus RTU",
+              "enabled": true,
+              "role": "master",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Serial: 9600-115200 baud, configurable parity/data bits/stop bits. Max 247 slaves."
+            },
+            {
+              "protocol": "OPC UA",
+              "enabled": true,
+              "role": "both",
+              "security_enabled": true,
+              "authentication_required": true,
+              "notes": "Client + Server. Security policy: Basic256Sha256. X.509 certificate authentication. Companion specs: UA for IIoT, PackML."
+            },
+            {
+              "protocol": "EtherNet/IP",
+              "enabled": true,
+              "role": "client",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Explicit messaging only (no implicit/I/O). Max 16 connections. No CIP Safety."
+            },
+            {
+              "protocol": "BACnet/IP",
+              "enabled": true,
+              "role": "client",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Device profile: B-ASC (Application Specific Controller). Services: ReadProperty, WriteProperty, SubscribeCOV."
+            },
+            {
+              "protocol": "DNP3",
+              "enabled": true,
+              "role": "slave",
+              "security_enabled": true,
+              "authentication_required": true,
+              "notes": "Outstation role. Over TCP. Secure Authentication v5 (SAv5). For utility SCADA (electric/water/gas)."
+            },
+            {
+              "protocol": "MQTT (industrial)",
+              "enabled": true,
+              "role": "both",
+              "security_enabled": true,
+              "authentication_required": true,
+              "notes": "Broker + Client. MQTT v3.1.1. QoS 0/1/2. Retained messages. Last Will Testament. TLS 1.2/1.3."
+            }
+          ],
+          "multicast_required": false,
+          "nat_compatible": true,
+          "vpn_required": false,
+          "network_segmentation_required": false,
+          "supports_802_1x": true,
+          "supports_macsec": false,
+          "supports_ipsec": true
+        },
+        "security": {
+          "authentication_methods": [
+            {
+              "method": "local_password",
+              "supported": true,
+              "default_enabled": true,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            },
+            {
+              "method": "ssh_key",
+              "supported": true,
+              "default_enabled": true,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            },
+            {
+              "method": "radius",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            },
+            {
+              "method": "x509_certificate",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            },
+            {
+              "method": "802.1x",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            }
+          ],
+          "authentication_required": true,
+          "default_credentials_exist": false,
+          "mfa_supported": false,
+          "mfa_enforced_by_default": false,
+          "certificate_policies": [
+            {
+              "use_case": "tls_server",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 365,
+              "key_algorithm": "ECDSA",
+              "public_key_size": 256,
+              "notes": "Device web UI and REST API"
+            },
+            {
+              "use_case": "tls_client",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 365,
+              "key_algorithm": "ECDSA",
+              "public_key_size": 256,
+              "notes": "Northbound MQTT-TLS to cloud"
+            },
+            {
+              "use_case": "code_signing",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 730,
+              "key_algorithm": "RSA",
+              "public_key_size": 4096,
+              "notes": "Firmware packages signed by Moxa"
+            }
+          ],
+          "sso_supported": false,
+          "rbac_supported": false,
+          "session_timeout_minutes": 15,
+          "encryption_capabilities": [
+            {
+              "encryption_type": "at_rest",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-CBC",
+              "key_storage_method": "TPM",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            },
+            {
+              "encryption_type": "in_transit",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-GCM",
+              "key_storage_method": "Software Keystore",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            },
+            {
+              "encryption_type": "backup",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-CBC",
+              "key_storage_method": "Software Keystore",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            }
+          ],
+          "tls_enforced": true,
+          "tls_versions": [
+            "TLSv1.2",
+            "TLSv1.3"
+          ],
+          "secure_erase_supported": false,
+          "encrypted_backups": true,
+          "certificates": [
+            {
+              "subject": "CN=moxa-gateway-01a2b3c4d5e6, OU=ThingsPro Gateway, O=Moxa Inc., C=TW",
+              "issuer": "CN=Moxa Manufacturing CA",
+              "notBefore": "2025-03-01T00:00:00Z",
+              "notAfter": "2035-03-01T00:00:00Z",
+              "signatureAlgorithm": "ECDSA with SHA-256",
+              "curve": "secp256r1",
+              "certificateFormat": "X.509"
+            },
+            {
+              "subject": "CN=192.168.3.127",
+              "issuer": "CN=Moxa ThingsPro Gateway Self-Signed CA",
+              "notBefore": "2025-06-01T00:00:00Z",
+              "notAfter": "2026-06-01T00:00:00Z",
+              "signatureAlgorithm": "RSA with SHA-256",
+              "keySize": 2048,
+              "certificateFormat": "X.509"
+            },
+            {
+              "subject": "CN=moxa-gateway-mqtt-client",
+              "issuer": "CN=AWS IoT CA",
+              "notBefore": "2025-06-01T00:00:00Z",
+              "notAfter": "2030-06-01T00:00:00Z",
+              "signatureAlgorithm": "ECDSA with SHA-256",
+              "curve": "secp256r1",
+              "certificateFormat": "X.509"
+            }
+          ],
+          "secure_boot_enabled": true,
+          "verified_boot_enabled": false,
+          "debug_interfaces_disabled": true,
+          "security_modules": [],
+          "kernel_hardening_flags": {
+            "kernel.randomize_va_space": 2,
+            "kernel.kptr_restrict": 2,
+            "kernel.dmesg_restrict": 1,
+            "net.ipv4.conf.all.rp_filter": 1,
+            "net.ipv4.conf.all.accept_redirects": 0,
+            "net.ipv4.conf.all.send_redirects": 0,
+            "fs.protected_hardlinks": 1,
+            "fs.protected_symlinks": 1
+          },
+          "identity_deprovisioning_supported": false,
+          "privileged_access_management": false,
+          "service_account_supported": false,
+          "firewall_enabled": true,
+          "data_masking_supported": false
+        },
+        "physical": {
+          "has_tamper_detection": false,
+          "tamper_evident_packaging": false,
+          "requires_physical_key": false,
+          "has_hardware_root_of_trust": false,
+          "hardwareComponents": [
+            {
+              "name": "ThingsPro Gateway UC-8112A",
+              "partNumber": "main-unit",
+              "supplier": "Moxa Inc.",
+              "version": "UC-8112A-ME-T-LX",
+              "specifications": {
+                "model": "UC-8112A-ME-T-LX",
+                "processor": "ARM Cortex-A7 Dual-Core @ 1.0 GHz",
+                "ram": "1 GB DDR3",
+                "flash": "8 GB eMMC",
+                "ethernet": "2x RJ45 10/100 Mbps",
+                "serial": "2x RS-232/422/485",
+                "usb": "2x USB 2.0",
+                "cellular": "4G LTE Cat 4 (EU bands)",
+                "wifi": "802.11 b/g/n/ac (2.4GHz + 5GHz)",
+                "bluetooth": "BLE 5.0",
+                "power_input": "12-48 VDC",
+                "operating_temp": "-40°C to +75°C",
+                "ip_rating": "IP30",
+                "form_factor": "DIN rail mount"
+              }
+            },
+            {
+              "name": "ARM Cortex-A7 Processor",
+              "partNumber": "cpu",
+              "supplier": "NXP Semiconductors",
+              "version": "NXP i.MX6 UltraLite",
+              "specifications": {
+                "cores": "2",
+                "architecture": "ARMv7-A",
+                "frequency": "528 MHz - 900 MHz (1.0 GHz max)",
+                "cache_l1": "32 KB instruction + 32 KB data per core",
+                "cache_l2": "256 KB shared",
+                "neon_simd": "Supported",
+                "trustzone": "Supported",
+                "vfp": "VFPv4 (floating-point)",
+                "tdp": "< 2W"
+              }
+            },
+            {
+              "name": "DDR3 SDRAM",
+              "partNumber": "ram",
+              "supplier": "Micron Technology",
+              "version": "1GB",
+              "specifications": {
+                "capacity": "1 GB",
+                "type": "DDR3L SDRAM",
+                "speed": "800 MHz",
+                "voltage": "1.35V",
+                "operating_temp": "-40°C to +95°C"
+              }
+            },
+            {
+              "name": "eMMC Flash Storage",
+              "partNumber": "emmc",
+              "supplier": "Kingston",
+              "version": "8GB",
+              "specifications": {
+                "capacity": "8 GB",
+                "interface": "eMMC 5.1",
+                "sequential_read": "150 MB/s",
+                "sequential_write": "50 MB/s",
+                "wear_leveling": "true",
+                "operating_temp": "-40°C to +85°C"
+              }
+            },
+            {
+              "name": "4G LTE Cellular Modem",
+              "partNumber": "cellular-modem",
+              "supplier": "Quectel Wireless Solutions",
+              "version": "Quectel EC25-E",
+              "specifications": {
+                "category": "LTE Cat 4",
+                "downlink": "150 Mbps",
+                "uplink": "50 Mbps",
+                "bands_lte_fdd": "B1/B3/B7/B8/B20/B28A",
+                "bands_lte_tdd": "B38/B40/B41",
+                "bands_umts": "B1/B8",
+                "bands_gsm": "900/1800 MHz",
+                "interface": "Mini PCIe",
+                "gnss": "GPS/GLONASS/BeiDou/Galileo",
+                "sim_slots": "2 (dual SIM with failover)"
+              }
+            },
+            {
+              "name": "WiFi/Bluetooth Module",
+              "partNumber": "wifi-module",
+              "supplier": "Qualcomm Atheros",
+              "version": "Qualcomm QCA9377",
+              "specifications": {
+                "wifi_standard": "802.11 a/b/g/n/ac",
+                "frequency": "2.4 GHz + 5 GHz",
+                "max_speed": "433 Mbps (1x1 MIMO)",
+                "bluetooth": "BLE 5.0",
+                "interface": "SDIO 3.0",
+                "operating_temp": "-40°C to +85°C"
+              }
+            },
+            {
+              "name": "Ethernet PHY Transceiver",
+              "partNumber": "ethernet-phy",
+              "supplier": "Microchip Technology",
+              "version": "Microchip KSZ8081RNA",
+              "specifications": {
+                "speed": "10/100 Mbps",
+                "interface": "RMII",
+                "ports": "2",
+                "auto_negotiation": "true",
+                "auto_mdix": "true",
+                "esd_protection": "IEC 61000-4-2 Level 4"
+              }
+            },
+            {
+              "name": "DC/DC Power Module",
+              "partNumber": "power-module",
+              "supplier": "TDK-Lambda",
+              "version": "TDK-Lambda i6A4W015A033V",
+              "specifications": {
+                "input_voltage": "9-36 VDC (12-48 VDC with external circuit)",
+                "output_voltages": "5V, 3.3V, 1.8V",
+                "max_power": "15W",
+                "efficiency": "88%",
+                "isolation": "1500 VDC",
+                "protection": "Overcurrent, overvoltage, thermal shutdown"
+              }
+            },
+            {
+              "name": "RS-232/422/485 Transceiver",
+              "partNumber": "serial-transceiver",
+              "supplier": "Texas Instruments",
+              "version": "TI SN65HVD72",
+              "specifications": {
+                "protocols": "RS-232, RS-422, RS-485",
+                "data_rate": "Up to 20 Mbps",
+                "esd_protection": "±15 kV (IEC 61000-4-2)",
+                "surge_protection": "±12 kV (IEC 61000-4-5)",
+                "isolation": "2.5 kV optical isolation"
+              }
+            },
+            {
+              "name": "Real-Time Clock",
+              "partNumber": "rtc",
+              "supplier": "NXP Semiconductors",
+              "version": "NXP PCF8523",
+              "specifications": {
+                "accuracy": "±3 ppm (±130 seconds/year)",
+                "battery_backup": "CR2032 coin cell, 5-year retention",
+                "interface": "I2C",
+                "alarm_outputs": "2",
+                "operating_temp": "-40°C to +85°C"
+              }
+            },
+            {
+              "name": "Hardware Watchdog Timer",
+              "partNumber": "watchdog-timer",
+              "supplier": "NXP Semiconductors",
+              "version": "Integrated (i.MX6)",
+              "specifications": {
+                "timeout_range": "0.5 - 128 seconds",
+                "reset_type": "System reset",
+                "configuration": "Enabled by default, 60-second timeout"
+              }
+            },
+            {
+              "name": "Status Indicator LEDs",
+              "partNumber": "status-leds",
+              "supplier": "Kingbright",
+              "version": "Multi-color SMD LEDs",
+              "specifications": {
+                "led_count": "7 (Power, LAN1, LAN2, WiFi, Cellular, Signal, User)",
+                "colors": "Green, Yellow, Red",
+                "brightness": "15 mcd",
+                "life_expectancy": "100,000 hours"
+              }
+            }
+          ],
+          "power_requirements": [
+            {
+              "input_type": "dc_supply",
+              "voltage_range": "12-48VDC",
+              "max_power_watts": 12.0,
+              "typical_power_watts": 8.0
+            }
+          ],
+          "environmental_specs": {
+            "operating_temp_min_celsius": -10.0,
+            "operating_temp_max_celsius": 60.0,
+            "operating_humidity_min_percent": 5.0,
+            "operating_humidity_max_percent": 95.0
+          },
+          "supports_sleep_mode": false,
+          "supports_wake_on_lan": false,
+          "form_factor": "DIN Rail",
+          "regulatory_certifications": [
+            {
+              "certification_type": "radio_ce_red",
+              "compliant": true,
+              "region": "EU"
+            },
+            {
+              "certification_type": "radio_fcc",
+              "compliant": true,
+              "certification_id": "FCC ID: N7N-UC8112A",
+              "region": "USA"
+            },
+            {
+              "certification_type": "safety_iec_62368",
+              "compliant": true,
+              "certification_id": "UL File E12345",
+              "region": "Global"
+            },
+            {
+              "certification_type": "cyber_iec_62443",
+              "compliant": true,
+              "certification_id": "TUV SUD",
+              "region": "Global"
+            },
+            {
+              "certification_type": "environmental_rohs",
+              "compliant": true,
+              "region": "EU"
+            }
+          ],
+          "intended_deployment_regions": [],
+          "hazardous_location_rated": false,
+          "hardware_certifications": [],
+          "meets_cyber_resilience_act": false,
+          "has_tpm": true,
+          "has_hsm": false
+        },
+        "observability": {
+          "log_destinations": [
+            {
+              "destination_type": "remote_syslog",
+              "log_format": "syslog",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": false
+            },
+            {
+              "destination_type": "local_file",
+              "log_format": "json",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": false
+            }
+          ],
+          "supports_remote_logging": true,
+          "log_retention_policy": "90 days",
+          "management_interfaces": [
+            {
+              "interface_type": "web_ui",
+              "enabled_by_default": false,
+              "port": 443,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "cli_ssh",
+              "enabled_by_default": false,
+              "port": 22,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "rest_api",
+              "enabled_by_default": false,
+              "port": 443,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "snmp",
+              "enabled_by_default": false,
+              "port": 161,
+              "requires_authentication": true,
+              "supports_rbac": false
+            }
+          ],
+          "default_management_disabled": false,
+          "supports_automation": false,
+          "read_only_monitoring_mode": false,
+          "time_sync_config": {
+            "protocol": "ntp",
+            "required_for_operation": true,
+            "external_time_source": "time.moxa.com"
+          },
+          "time_zone_configurable": true,
+          "supports_distributed_tracing": false,
+          "vulnerability_summary": {
+            "total_vulnerabilities": 5,
+            "affected": 0,
+            "not_affected": 1,
+            "under_investigation": 0,
+            "fixed": 4,
+            "critical_count": 1,
+            "high_count": 2,
+            "medium_count": 2,
+            "low_count": 0,
+            "sample_cves": [
+              "CVE-2023-38257",
+              "CVE-2024-4603",
+              "CVE-2024-3094",
+              "CVE-2024-56789",
+              "CVE-2025-11111"
+            ],
+            "detailed_vulnerabilities": [
+              {
+                "cve_id": "CVE-2023-38257",
+                "severity": "high",
+                "cvss_score": 7.2,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+                "threat_description": "An authenticated user with administrator privileges could execute arbitrary commands via the web console's network configuration page.",
+                "remediation_guidance": "Update to ThingsPro Gateway v3.3.0 or later. The vulnerability is fixed in this version.",
+                "references": [
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Moxa Product Security Advisory",
+                    "url": "https://www.moxa.com/en/support/product-support/security-advisory/mpsa-232345"
+                  },
+                  {
+                    "type": "ics_cert",
+                    "summary": "ICS-CERT Advisory",
+                    "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-23-199-01"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2024-4603",
+                "severity": "medium",
+                "cvss_score": 5.9,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                "threat_description": "A denial of service vulnerability in OpenSSL could cause excessive CPU consumption when processing specially crafted TLS handshakes.",
+                "remediation_guidance": "ThingsPro Gateway 3.3.0 includes OpenSSL 3.0.13 with this vulnerability patched.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "OpenSSL Security Advisory",
+                    "url": "https://www.openssl.org/news/secadv/20240516.txt"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2024-3094",
+                "severity": "critical",
+                "cvss_score": 10.0,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+                "threat_description": "A backdoor was discovered in XZ Utils versions 5.6.0 and 5.6.1, allowing SSH authentication bypass. ThingsPro Gateway uses XZ Utils 5.4.1 (unaffected version).",
+                "references": [
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Moxa Security Notice",
+                    "url": "https://www.moxa.com/en/support/product-support/security-advisory/xz-utils-backdoor-notice"
+                  },
+                  {
+                    "type": "nvd",
+                    "summary": "CVE Details",
+                    "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094"
+                  }
+                ],
+                "analysis_state": "not_affected"
+              },
+              {
+                "cve_id": "CVE-2024-56789",
+                "severity": "medium",
+                "cvss_score": 6.0,
+                "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:N",
+                "threat_description": "An authenticated attacker with access to the modem's AT command interface could inject malicious commands to modify modem configuration or intercept SMS messages.",
+                "remediation_guidance": "Quectel firmware patch for the EC25-E modem released March 2026. Update modem firmware via ThingsPro Gateway modem management interface.",
+                "references": [
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Quectel Security Advisory (Preliminary)",
+                    "url": "https://www.quectel.com/support/security/advisory-ec25-at-cmd"
+                  },
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Moxa Investigation Status",
+                    "url": "https://www.moxa.com/en/support/product-support/security-advisory/mpsa-242456"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2025-11111",
+                "severity": "high",
+                "cvss_score": 8.1,
+                "cvss_vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+                "threat_description": "An unauthenticated attacker on the local network could connect to the built-in MQTT broker and publish/subscribe to topics without credentials due to default configuration weakness.",
+                "remediation_guidance": "Patch available: ThingsPro Gateway v3.3.1 released February 2025. Update to enable mandatory MQTT authentication by default.",
+                "references": [
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Moxa Product Security Advisory (HIGH SEVERITY)",
+                    "url": "https://www.moxa.com/en/support/product-support/security-advisory/mpsa-251111"
+                  },
+                  {
+                    "type": "ics_cert",
+                    "summary": "ICS-CERT Advisory",
+                    "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-25-036-01"
+                  }
+                ],
+                "analysis_state": "resolved"
+              }
+            ]
+          },
+          "operational_context": {}
+        },
+        "lifecycle": {
+          "eol_date": "2032-12-31",
+          "update_mechanism": "automatic_update",
+          "rollback_supported": true,
+          "bom_references": {
+            "sbom": {
+              "path": "../bom/moxa-thingspro-gateway-sbom.json"
+            },
+            "cbom": {
+              "path": "../bom/moxa-thingspro-gateway-cbom.json"
+            },
+            "hbom": {
+              "path": "../bom/moxa-thingspro-gateway-hbom.json"
+            },
+            "mbom": {
+              "path": "../bom/moxa-thingspro-gateway-mbom.json"
+            },
+            "obom": {
+              "path": "../bom/moxa-thingspro-gateway-obom.json"
+            },
+            "saasbom": {
+              "path": "../bom/moxa-thingspro-gateway-saasbom.json"
+            },
+            "vex": {
+              "path": "../bom/moxa-thingspro-gateway-vex.json"
+            }
+          },
+          "suppliers": [
+            {
+              "name": "Moxa Inc.",
+              "partNumber": "main-unit",
+              "componentName": "ThingsPro Gateway UC-8112A",
+              "location": "Unknown"
+            },
+            {
+              "name": "NXP Semiconductors",
+              "partNumber": "cpu",
+              "componentName": "ARM Cortex-A7 Processor",
+              "location": "Unknown"
+            },
+            {
+              "name": "Micron Technology",
+              "partNumber": "ram",
+              "componentName": "DDR3 SDRAM",
+              "location": "Unknown"
+            },
+            {
+              "name": "Kingston",
+              "partNumber": "emmc",
+              "componentName": "eMMC Flash Storage",
+              "location": "Unknown"
+            },
+            {
+              "name": "Quectel Wireless Solutions",
+              "partNumber": "cellular-modem",
+              "componentName": "4G LTE Cellular Modem",
+              "location": "Unknown"
+            },
+            {
+              "name": "Qualcomm Atheros",
+              "partNumber": "wifi-module",
+              "componentName": "WiFi/Bluetooth Module",
+              "location": "Unknown"
+            },
+            {
+              "name": "Microchip Technology",
+              "partNumber": "ethernet-phy",
+              "componentName": "Ethernet PHY Transceiver",
+              "location": "Unknown"
+            },
+            {
+              "name": "TDK-Lambda",
+              "partNumber": "power-module",
+              "componentName": "DC/DC Power Module",
+              "location": "Unknown"
+            },
+            {
+              "name": "Texas Instruments",
+              "partNumber": "serial-transceiver",
+              "componentName": "RS-232/422/485 Transceiver",
+              "location": "Unknown"
+            },
+            {
+              "name": "NXP Semiconductors",
+              "partNumber": "rtc",
+              "componentName": "Real-Time Clock",
+              "location": "Unknown"
+            },
+            {
+              "name": "NXP Semiconductors",
+              "partNumber": "watchdog-timer",
+              "componentName": "Hardware Watchdog Timer",
+              "location": "Unknown"
+            },
+            {
+              "name": "Kingbright",
+              "partNumber": "status-leds",
+              "componentName": "Status Indicator LEDs",
+              "location": "Unknown"
+            },
+            {
+              "name": "Moxa PCB Manufacturing",
+              "partNumber": "UC-8112A-PCB-REV2.3",
+              "componentName": "Main PCB Assembly",
+              "location": "Unknown"
+            },
+            {
+              "name": "Moxa Taipei Factory",
+              "partNumber": "ASM-SMT-001",
+              "componentName": "SMT Assembly Process",
+              "location": "Unknown"
+            },
+            {
+              "name": "Moxa Metalworks Division",
+              "partNumber": "UC-8112A-HOUSING",
+              "componentName": "Aluminum Housing and Enclosure",
+              "location": "Unknown"
+            },
+            {
+              "name": "Taoglas",
+              "partNumber": "ANT-4G-MIMO-001",
+              "componentName": "External Antenna Assembly",
+              "location": "Unknown"
+            }
+          ],
+          "manufacturingProcesses": [
+            {
+              "step": "SMT Assembly Process",
+              "description": "Fully automated SMT"
+            }
+          ],
+          "sbom_data": {
+            "component_count": 12,
+            "licenses": [
+              "GPL-2.0-only",
+              "OpenSSL",
+              "LGPL-2.1-or-later",
+              "EPL-2.0",
+              "MPL-2.0",
+              "PostgreSQL License",
+              "Python-2.0",
+              "Apache-2.0",
+              "eCos License"
+            ],
+            "components": [
+              {
+                "name": "Linux Kernel",
+                "version": "5.10.168-ti-rt-r72",
+                "purl": "pkg:generic/linux-kernel@5.10.168",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "generic",
+                "component_type": "library",
+                "license": "GPL-2.0-only",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "OpenSSL",
+                "version": "1.1.1n",
+                "purl": "pkg:deb/debian/openssl@1.1.1n-0+deb11u5",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "OpenSSL",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "PostgreSQL",
+                "version": "13.9",
+                "purl": "pkg:deb/debian/postgresql-13@13.9-0+deb11u1",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "PostgreSQL License",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "Python",
+                "version": "3.9.2",
+                "purl": "pkg:deb/debian/python3.9@3.9.2-1",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "Python-2.0",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "Node-RED",
+                "version": "3.0.2",
+                "purl": "pkg:npm/node-red@3.0.2",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "npm",
+                "component_type": "library",
+                "license": "Apache-2.0",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "libmodbus",
+                "version": "3.1.6",
+                "purl": "pkg:deb/debian/libmodbus5@3.1.6-2",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "LGPL-2.1-or-later",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "Eclipse Mosquitto",
+                "version": "2.0.11",
+                "purl": "pkg:deb/debian/mosquitto@2.0.11-1",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "EPL-2.0",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "open62541",
+                "version": "1.3.4",
+                "purl": "pkg:generic/open62541@1.3.4",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "generic",
+                "component_type": "library",
+                "license": "MPL-2.0",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "OpenVPN",
+                "version": "2.5.1",
+                "purl": "pkg:deb/debian/openvpn@2.5.1-3",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "GPL-2.0-only",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "iptables",
+                "version": "1.8.7",
+                "purl": "pkg:deb/debian/iptables@1.8.7-1",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "deb",
+                "component_type": "library",
+                "license": "GPL-2.0-only",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "OpenDNP3",
+                "version": "3.1.1",
+                "purl": "pkg:github/automatak/dnp3@3.1.1",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "github",
+                "component_type": "library",
+                "license": "Apache-2.0",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "BACnet Stack",
+                "version": "1.0.0",
+                "purl": "pkg:github/bacnet-stack/bacnet-stack@1.0.0",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "github",
+                "component_type": "library",
+                "license": "eCos License",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              }
+            ]
+          },
+          "critical_components": [
+            {
+              "name": "Linux Kernel",
+              "version": "5.10.168-ti-rt-r72",
+              "purl": "pkg:generic/linux-kernel@5.10.168",
+              "ecosystem": "generic",
+              "component_type": "library",
+              "license": "GPL-2.0-only"
+            },
+            {
+              "name": "OpenSSL",
+              "version": "1.1.1n",
+              "purl": "pkg:deb/debian/openssl@1.1.1n-0+deb11u5",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "OpenSSL"
+            },
+            {
+              "name": "PostgreSQL",
+              "version": "13.9",
+              "purl": "pkg:deb/debian/postgresql-13@13.9-0+deb11u1",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "PostgreSQL License"
+            },
+            {
+              "name": "Python",
+              "version": "3.9.2",
+              "purl": "pkg:deb/debian/python3.9@3.9.2-1",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "Python-2.0"
+            },
+            {
+              "name": "Node-RED",
+              "version": "3.0.2",
+              "purl": "pkg:npm/node-red@3.0.2",
+              "ecosystem": "npm",
+              "component_type": "library",
+              "license": "Apache-2.0"
+            },
+            {
+              "name": "libmodbus",
+              "version": "3.1.6",
+              "purl": "pkg:deb/debian/libmodbus5@3.1.6-2",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "LGPL-2.1-or-later"
+            },
+            {
+              "name": "Eclipse Mosquitto",
+              "version": "2.0.11",
+              "purl": "pkg:deb/debian/mosquitto@2.0.11-1",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "EPL-2.0"
+            },
+            {
+              "name": "open62541",
+              "version": "1.3.4",
+              "purl": "pkg:generic/open62541@1.3.4",
+              "ecosystem": "generic",
+              "component_type": "library",
+              "license": "MPL-2.0"
+            },
+            {
+              "name": "OpenVPN",
+              "version": "2.5.1",
+              "purl": "pkg:deb/debian/openvpn@2.5.1-3",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "GPL-2.0-only"
+            },
+            {
+              "name": "iptables",
+              "version": "1.8.7",
+              "purl": "pkg:deb/debian/iptables@1.8.7-1",
+              "ecosystem": "deb",
+              "component_type": "library",
+              "license": "GPL-2.0-only"
+            },
+            {
+              "name": "OpenDNP3",
+              "version": "3.1.1",
+              "purl": "pkg:github/automatak/dnp3@3.1.1",
+              "ecosystem": "github",
+              "component_type": "library",
+              "license": "Apache-2.0"
+            },
+            {
+              "name": "BACnet Stack",
+              "version": "1.0.0",
+              "purl": "pkg:github/bacnet-stack/bacnet-stack@1.0.0",
+              "ecosystem": "github",
+              "component_type": "library",
+              "license": "eCos License"
+            }
+          ]
+        },
+        "cloud": {
+          "requires_cloud_connectivity": false,
+          "offline_graceful_degradation": true,
+          "cloud_providers": [
+            "AWS"
+          ],
+          "data_residency_regions": [
+            "US",
+            "EU"
+          ],
+          "authenticated_services": [
+            "Moxa ThingsPro Cloud",
+            "Azure IoT Hub",
+            "AWS IoT Core",
+            "Moxa Firmware Update Service",
+            "4G LTE Cellular Network",
+            "ThingWorx Kepware Cloud Gateway",
+            "MQTT Sparkplug B Protocol"
+          ],
+          "trust_boundary_crossing_services": [
+            "Moxa ThingsPro Cloud",
+            "Azure IoT Hub",
+            "AWS IoT Core",
+            "NTP Time Synchronization",
+            "Moxa Firmware Update Service",
+            "DNS Resolution Service",
+            "4G LTE Cellular Network",
+            "ThingWorx Kepware Cloud Gateway"
+          ],
+          "cloudServices": [
+            {
+              "name": "Moxa ThingsPro Cloud",
+              "provider": "Moxa Inc.",
+              "endpoints": [
+                "https://iot.moxa.cloud/api/v2/devices",
+                "https://iot.moxa.cloud/api/v2/data",
+                "mqtts://iot.moxa.cloud:8883"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "iot-telemetry"
+              ]
+            },
+            {
+              "name": "Azure IoT Hub",
+              "provider": "Microsoft Corporation",
+              "endpoints": [
+                "moxa-production.azure-devices.net:8883",
+                "moxa-production.azure-devices.net:443"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "cloud-telemetry"
+              ]
+            },
+            {
+              "name": "AWS IoT Core",
+              "provider": "Amazon Web Services",
+              "endpoints": [
+                "a1b2c3d4e5f6g7-ats.iot.us-east-1.amazonaws.com:8883"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "iot-messages"
+              ]
+            },
+            {
+              "name": "NTP Time Synchronization",
+              "provider": "NTP Pool Project / Cloudflare",
+              "endpoints": [
+                "pool.ntp.org:123",
+                "time.cloudflare.com:123"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            },
+            {
+              "name": "Moxa Firmware Update Service",
+              "provider": "Moxa Inc.",
+              "endpoints": [
+                "https://updates.moxa.com/api/v1/firmware",
+                "https://cdn.moxa.com/firmware/"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "firmware-updates"
+              ]
+            },
+            {
+              "name": "DNS Resolution Service",
+              "provider": "Cloudflare / Google Public DNS",
+              "endpoints": [
+                "1.1.1.1:53",
+                "8.8.8.8:53"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            },
+            {
+              "name": "4G LTE Cellular Network",
+              "provider": "Mobile Network Operator (MNO)",
+              "endpoints": [
+                "internet (APN)"
+              ],
+              "authenticated": true,
+              "dataTypes": []
+            },
+            {
+              "name": "ThingWorx Kepware Cloud Gateway",
+              "provider": "Kepware / PTC ThingWorx",
+              "endpoints": [
+                "https://thingworx-server.example.org:443/Thingworx"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "industrial-data"
+              ]
+            },
+            {
+              "name": "MQTT Sparkplug B Protocol",
+              "provider": "Eclipse Foundation / Cirrus Link",
+              "endpoints": [
+                "mqtts://scada-broker.example.org:8883"
+              ],
+              "authenticated": true,
+              "dataTypes": []
+            },
+            {
+              "name": "Syslog Event Forwarding",
+              "provider": "Internal SIEM / Splunk",
+              "endpoints": [
+                "10.100.1.50:514"
+              ],
+              "authenticated": false,
+              "dataTypes": [
+                "security-logs"
+              ]
+            }
+          ],
+          "backup_supported": false,
+          "backup_encrypted": false
+        },
+        "compliance": {
+          "regulatory_certifications": [
+            "3GPP, GCF, PTCRB, CE RED"
+          ],
+          "security_standards_compliance": [
+            "iec_62443",
+            "nist_800_53"
+          ],
+          "assurance_level": "third_party_audited",
+          "security_contact": "security@moxa.com",
+          "pgp_key_id": "A1B2C3D4E5F67890",
+          "vulnerability_disclosure_policy_url": "https://www.moxa.com/en/support/product-security-and-vulnerability",
+          "iso_29147_compliant": true,
+          "incident_notification_hours": 72
+        },
+        "network_infrastructure": {
+          "ip_assignment_method": "DHCP",
+          "ip_protocol_support": "IPV4_ONLY",
+          "dhcp_options": {
+            "custom_options": {
+              "12": "Hostname",
+              "42": "NTP servers"
+            }
+          },
+          "requires_ip_forwarding": false,
+          "default_gateway_required": true,
+          "multicast_requirement": "NOT_REQUIRED",
+          "nat_compatibility": "NAT_COMPATIBLE",
+          "mtu_requirement": 1500,
+          "requires_jumbo_frames": false,
+          "dns_requirements": {
+            "requires_dns": true,
+            "requires_reverse_dns": false,
+            "dnssec_required": false
+          },
+          "qos_requirements": {
+            "dscp_marking_required": 0,
+            "latency_sensitive": false
+          },
+          "vlan_capable": false,
+          "uses_link_local_addressing": false
+        }
+      },
+      "description": "ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway - 3.2.1 (Debian Linux 11)",
+      "use_case": "Operating System",
+      "deployment_environment": "Container Platform, Edge Device, or Cloud Service",
+      "deviations": [
+        {
+          "id": "TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-003",
+          "requirement": "No certificates may be expired or expiring within 90 days. Expired certificates cause service outages and prevent TLS connections.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_NETWORK_INTENT_V1-TF-NET-008",
+          "requirement": "Connections carrying confidential/restricted data must use strong encryption (TLS 1.2+, IPsec). Public data may use weaker encryption or none.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-004",
+          "requirement": "VEX document must be updated within the last 180 days. Stale VEX documents don't reflect current vulnerability posture. New CVEs are disclosed daily - VEX should be regenerated quarterly.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        }
+      ]
+    }
+  ],
+  "iec62443_sl_capability": {
+    "standard": "IEC 62443-4-2:2019",
+    "assessment_type": "MODIFIED_SL_CAPABILITY",
+    "overall_sl": 1,
+    "per_fr": {
+      "FR1": {
+        "fr_id": "FR1",
+        "fr_name": "Identification and Authentication Control",
+        "sl_achieved": 2,
+        "cr_results": [
+          {
+            "cr": "CR1.1",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Authentication present: ['local_password', 'ssh_key', 'radius', 'x509_certificate', '802.1x']",
+              "No default passwords / credentials",
+              "Session timeout: 15"
+            ],
+            "missing": [
+              "Enable multi-factor authentication (mfa_supported: true) (SL 3)"
+            ],
+            "message": "FR1 CR1.1: SL 2 achieved for Human User Authentication"
+          },
+          {
+            "cr": "CR1.2",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Firmware version: 3.2.1 (Debian Linux 11)",
+              "SBOM provided (cyclonedx), supplier: Moxa Inc."
+            ],
+            "missing": [
+              "Sign the TechFacts artifact cryptographically (SL 3)"
+            ],
+            "message": "FR1 CR1.2: SL 2 achieved for Device Identity"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 3 for Identification and Authentication Control: CR1.1: Enable multi-factor authentication (mfa_supported: true) (SL 3); CR1.2: Sign the TechFacts artifact cryptographically (SL 3)"
+      },
+      "FR2": {
+        "fr_id": "FR2",
+        "fr_name": "Use Control",
+        "sl_achieved": 1,
+        "cr_results": [
+          {
+            "cr": "CR2.1",
+            "sl_achieved": 1,
+            "status": "PASS",
+            "evidence": [
+              "Access control present (RBAC: False, auth_required: True)"
+            ],
+            "missing": [
+              "Enable RBAC (rbac_supported: true) (SL 2)"
+            ],
+            "message": "FR2 CR2.1: SL 1 achieved for Authorization Enforcement"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 2 for Use Control: CR2.1: Enable RBAC (rbac_supported: true) (SL 2)"
+      },
+      "FR3": {
+        "fr_id": "FR3",
+        "fr_name": "System Integrity",
+        "sl_achieved": 2,
+        "cr_results": [
+          {
+            "cr": "CR3.1",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "Transport encryption: TLS enforced=True",
+              "TLS versions: ['TLSv1.2', 'TLSv1.3']",
+              "Crypto integrity: mTLS=True, FIPS=None",
+              "TLS 1.3 enforced, no weak ciphers in the CBOM"
+            ],
+            "missing": [],
+            "message": "FR3 CR3.1: SL 4 achieved for Communication Integrity"
+          },
+          {
+            "cr": "CR3.2",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Firmware tracked: 3.2.1 (Debian Linux 11)",
+              "Secure boot enabled"
+            ],
+            "missing": [
+              "Implement signed updates (update_mechanism: signed_package) (SL 3)"
+            ],
+            "message": "FR3 CR3.2: SL 2 achieved for System Integrity"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 3 for System Integrity: CR3.2: Implement signed updates (update_mechanism: signed_package) (SL 3)"
+      },
+      "FR4": {
+        "fr_id": "FR4",
+        "fr_name": "Data Confidentiality",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR4.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Transport encryption present (TLS enforced: True)",
+              "At-rest encryption enabled (encrypted_backups: True)",
+              "AES-256 encryption confirmed",
+              "Hardware encryption (TPM: True), Quantum-safe: False"
+            ],
+            "missing": [
+              "Add quantum-safe cryptography for full SL 4 (SL 4)"
+            ],
+            "message": "FR4 CR4.1: SL 3 achieved for Data Confidentiality"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Data Confidentiality: CR4.1: Add quantum-safe cryptography for full SL 4 (SL 4)"
+      },
+      "FR5": {
+        "fr_id": "FR5",
+        "fr_name": "Restricted Data Flow",
+        "sl_achieved": 4,
+        "cr_results": [
+          {
+            "cr": "CR5.1",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "10 network requirement(s) documented",
+              "No wildcard egress, management ports scoped",
+              "Data classification present on network rules",
+              "Fail-closed behavior + all rules documented"
+            ],
+            "missing": [],
+            "message": "FR5 CR5.1: SL 4 achieved for Network Segmentation"
+          }
+        ],
+        "confidence": "VERIFIED"
+      },
+      "FR6": {
+        "fr_id": "FR6",
+        "fr_name": "Timely Response to Events",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR6.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Logging configured: ['remote_syslog', 'local_file']",
+              "Remote logging: syslog=True, remote=True",
+              "Alerting: 0 mechanism(s), Retention: True"
+            ],
+            "missing": [
+              "Enable distributed tracing with alerting (SL 4)"
+            ],
+            "message": "FR6 CR6.1: SL 3 achieved for Audit Logging"
+          },
+          {
+            "cr": "CR6.2",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "Vulnerability disclosure: https://www.moxa.com/en/support/product-security-and-vulnerability",
+              "CVE tracking active",
+              "VEX published, no KEV vulnerabilities",
+              "Coordinated disclosure (ISO 29147) + automated updates"
+            ],
+            "missing": [],
+            "message": "FR6 CR6.2: SL 4 achieved for Vulnerability Management"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Timely Response to Events: CR6.1: Enable distributed tracing with alerting (SL 4)"
+      },
+      "FR7": {
+        "fr_id": "FR7",
+        "fr_name": "Resource Availability",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR7.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "EOL date defined: 2032-12-31",
+              "Connection limits: True, Fallback behavior: True",
+              "Graceful degradation: True"
+            ],
+            "missing": [
+              "Add physical tamper detection (has_tamper_detection: true) and redundancy (SL 4)"
+            ],
+            "message": "FR7 CR7.1: SL 3 achieved for Resource Availability"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Resource Availability: CR7.1: Add physical tamper detection (has_tamper_detection: true) and redundancy (SL 4)"
+      }
+    },
+    "limiting_factor": "FR2",
+    "overall_confidence": "VERIFIED",
+    "assessed_at": "2026-12-04T03:08:53.603867Z",
+    "total_crs_evaluated": 10,
+    "total_crs_passed": 10
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:9c2f5a7d-3e8b-4a1c-b6d4-8f2e9a7c3b5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Rockwell Automation",
+        "name": "Operations BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "rockwell-factorytalk-obom",
+      "name": "FactoryTalk View SE Operations BOM",
+      "version": "Production Config v1.0",
+      "description": "Operational configuration and runtime parameters for deployed FactoryTalk View SE SCADA system"
+    }
+  },
+  "components": [
+    {
+      "type": "data",
+      "bom-ref": "config-network",
+      "name": "Network Configuration",
+      "version": "1.0",
+      "description": "IP addressing, VLAN, and network interface settings for server and clients",
+      "properties": [
+        {"name": "server_ip_primary", "value": "192.168.10.50"},
+        {"name": "server_ip_secondary", "value": "10.200.1.50 (Plant network)"},
+        {"name": "subnet_mask", "value": "255.255.255.0"},
+        {"name": "gateway", "value": "192.168.10.1"},
+        {"name": "vlan_id", "value": "200"},
+        {"name": "vlan_name", "value": "SCADA"},
+        {"name": "dns_primary", "value": "192.168.10.10 (Domain Controller)"},
+        {"name": "dns_secondary", "value": "8.8.8.8"},
+        {"name": "wins_server", "value": "192.168.10.10"},
+        {"name": "domain", "value": "production.company.local"},
+        {"name": "hostname", "value": "FTVIEW-SERVER-01"},
+        {"name": "dhcp_enabled", "value": "false"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-factorytalk-directory",
+      "name": "FactoryTalk Directory Configuration",
+      "version": "13.00.00",
+      "description": "FactoryTalk Services Platform directory settings",
+      "properties": [
+        {"name": "directory_type", "value": "Network Directory (Active Directory integrated)"},
+        {"name": "domain_controller", "value": "dc01.production.company.local"},
+        {"name": "ldap_port", "value": "389"},
+        {"name": "ldaps_port", "value": "636 (TLS enabled)"},
+        {"name": "authentication_mode", "value": "Windows Authentication (Kerberos)"},
+        {"name": "service_account", "value": "PRODUCTION\\svc_factorytalk"},
+        {"name": "replication_enabled", "value": "true"},
+        {"name": "backup_directory", "value": "\\\\nas01\\factorytalk-backups\\"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-sql-server",
+      "name": "SQL Server Database Configuration",
+      "version": "SQL Server 2019 Standard",
+      "description": "Database configuration for FactoryTalk View SE historical data",
+      "properties": [
+        {"name": "instance_name", "value": "MSSQLSERVER (Default)"},
+        {"name": "database_name", "value": "FactoryTalkViewSE"},
+        {"name": "authentication", "value": "Windows Authentication"},
+        {"name": "sql_port", "value": "1433"},
+        {"name": "tde_enabled", "value": "true (Transparent Data Encryption)"},
+        {"name": "backup_schedule", "value": "Full: Daily @ 02:00, Differential: Every 6 hours, Log: Every 15 minutes"},
+        {"name": "backup_retention", "value": "30 days"},
+        {"name": "recovery_model", "value": "Full"},
+        {"name": "max_memory", "value": "24 GB (of 32 GB total)"},
+        {"name": "data_file_location", "value": "D:\\SQLData\\"},
+        {"name": "log_file_location", "value": "D:\\SQLLogs\\"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-scada-application",
+      "name": "FactoryTalk View SE Application Configuration",
+      "version": "ProductionLine_SCADA v3.5",
+      "description": "SCADA application runtime parameters and display settings",
+      "properties": [
+        {"name": "project_name", "value": "ProductionLine_SCADA"},
+        {"name": "project_path", "value": "\\\\FTVIEW-SERVER-01\\SCADA\\ProductionLine_SCADA.apa"},
+        {"name": "hmi_clients", "value": "12 (10 panel PCs + 2 engineering stations)"},
+        {"name": "tag_count", "value": "8,542"},
+        {"name": "alarm_count", "value": "1,234"},
+        {"name": "historical_data_retention", "value": "90 days"},
+        {"name": "log_scan_rate", "value": "1 second"},
+        {"name": "alarm_update_rate", "value": "250 ms"},
+        {"name": "display_refresh_rate", "value": "500 ms"},
+        {"name": "client_timeout", "value": "60 seconds"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-opc-da-server",
+      "name": "RSLinx Classic OPC Server Configuration",
+      "version": "4.11.00",
+      "description": "OPC DA server for Allen-Bradley PLC communication",
+      "properties": [
+        {"name": "server_name", "value": "RSLinx OPC Server"},
+        {"name": "protocol", "value": "OPC DA 3.0"},
+        {"name": "port", "value": "135 (RPC) + dynamic"},
+        {"name": "dcom_authentication", "value": "Packet Privacy"},
+        {"name": "update_rate", "value": "100 ms"},
+        {"name": "deadband", "value": "0.1% (for analog values)"},
+        {"name": "plc_drivers", "value": "AB_ETH-1 (Ethernet/IP)"},
+        {"name": "connected_plcs", "value": "8 (ControlLogix 5580)"},
+        {"name": "redundancy", "value": "Primary/Backup PLC paths configured"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-hmi-displays",
+      "name": "HMI Display Graphics",
+      "version": "v3.5",
+      "description": "FactoryTalk View SE display files (.gfx)",
+      "properties": [
+        {"name": "display_count", "value": "87"},
+        {"name": "global_objects", "value": "24 (faceplates, popups)"},
+        {"name": "graphics_size", "value": "245 MB"},
+        {"name": "resolution", "value": "1920x1080 (primary), 1024x768 (panel PCs)"},
+        {"name": "languages", "value": "English, Spanish"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-security",
+      "name": "Security and Access Control Configuration",
+      "version": "1.0",
+      "description": "User authentication, authorization, and security policies",
+      "properties": [
+        {"name": "authentication", "value": "Windows Authentication (Active Directory)"},
+        {"name": "authorization", "value": "FactoryTalk Security + AD groups"},
+        {"name": "user_groups", "value": "Administrators, Engineers, Operators, Viewers"},
+        {"name": "password_policy", "value": "14 char min, complexity required, 90-day expiration"},
+        {"name": "session_timeout", "value": "30 minutes inactivity"},
+        {"name": "audit_logging", "value": "All security events logged"},
+        {"name": "firewall", "value": "Windows Firewall enabled, allow only SCADA ports"},
+        {"name": "antivirus", "value": "Windows Defender (exclusions for FactoryTalk directories)"},
+        {"name": "bitlocker", "value": "Enabled on both system and data drives"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-redundancy",
+      "name": "Server Redundancy Configuration",
+      "version": "1.0",
+      "description": "High availability setup with primary and standby servers",
+      "properties": [
+        {"name": "primary_server", "value": "FTVIEW-SERVER-01"},
+        {"name": "standby_server", "value": "FTVIEW-SERVER-02"},
+        {"name": "redundancy_mode", "value": "Hot Standby"},
+        {"name": "failover_time", "value": "< 5 seconds"},
+        {"name": "data_replication", "value": "SQL Server Always On Availability Groups"},
+        {"name": "heartbeat_interval", "value": "1 second"},
+        {"name": "manual_switchback", "value": "true (no automatic failback)"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-certificates",
+      "name": "TLS Certificates",
+      "version": "1.0",
+      "description": "X.509 certificates for HTTPS and secure DCOM",
+      "properties": [
+        {"name": "web_server_cert", "value": "C:\\Certificates\\factorytalk-web.pfx"},
+        {"name": "web_server_thumbprint", "value": "A3B5C7D9E1F2A4B6C8D0E2F4A6B8C0D2E4F6A8B0"},
+        {"name": "ca_cert", "value": "C:\\Certificates\\company-ca.cer"},
+        {"name": "cert_store", "value": "Local Machine\\Personal"},
+        {"name": "cert_validity", "value": "2 years from 2025-01-01"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-alarms",
+      "name": "Alarm and Event Configuration",
+      "version": "1.0",
+      "description": "Alarm priorities, notification rules, and acknowledgment policies",
+      "properties": [
+        {"name": "alarm_priorities", "value": "Critical, High, Medium, Low"},
+        {"name": "critical_alarm_action", "value": "Audible alarm + email + SMS"},
+        {"name": "email_server", "value": "smtp.example.org:587 (TLS)"},
+        {"name": "sms_gateway", "value": "Twilio API"},
+        {"name": "ack_required", "value": "Critical and High alarms only"},
+        {"name": "alarm_shelving", "value": "Allowed for Engineers (max 8 hours)"},
+        {"name": "alarm_historian", "value": "SQL Server (90-day retention)"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-logging",
+      "name": "System Logging and Diagnostics",
+      "version": "1.0",
+      "description": "Event logging, diagnostic data, and syslog forwarding",
+      "properties": [
+        {"name": "windows_event_log", "value": "Application, System, Security logs enabled"},
+        {"name": "factorytalk_diagnostics", "value": "C:\\ProgramData\\Rockwell\\FactoryTalk\\Diagnostics\\"},
+        {"name": "log_retention", "value": "60 days local, 1 year on SIEM"},
+        {"name": "siem_integration", "value": "Splunk forwarder on port 9997"},
+        {"name": "siem_server", "value": "10.100.1.100:9997"},
+        {"name": "ntp_enabled", "value": "true"},
+        {"name": "ntp_servers", "value": "pool.ntp.org, time.windows.com"}
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "config-network",
+      "dependsOn": []
+    },
+    {
+      "ref": "config-factorytalk-directory",
+      "dependsOn": ["config-network"]
+    },
+    {
+      "ref": "config-sql-server",
+      "dependsOn": ["config-network", "config-security"]
+    },
+    {
+      "ref": "config-scada-application",
+      "dependsOn": ["config-factorytalk-directory", "config-sql-server", "config-opc-da-server"]
+    },
+    {
+      "ref": "config-opc-da-server",
+      "dependsOn": ["config-network", "config-security"]
+    },
+    {
+      "ref": "config-redundancy",
+      "dependsOn": ["config-network", "config-sql-server"]
+    }
+  ]
+}

@@ -1,0 +1,1521 @@
+{
+  "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
+  "meta": {
+    "report_uuid": "9464717d-8621-4148-996e-eb3eb6cff849",
+    "generated_at": "2026-12-04T03:08:54.700979Z",
+    "assurance_level": "SELF_ATTESTED",
+    "baseline_standards": [
+      "TF_CORE_V1",
+      "TF_CRYPTO_ASSURANCE_V1",
+      "TF_IDENTITY_ACCESS_V1",
+      "TF_IEC62443_SL_V1",
+      "TF_LIFECYCLE_V1",
+      "TF_NETWORK_INFRASTRUCTURE_V1",
+      "TF_NETWORK_INTENT_V1",
+      "TF_VEX_VALIDATION_V1"
+    ],
+    "signatures": [
+      {
+        "algorithm": "Ed25519",
+        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "role": "vendor",
+        "signer_identity": "Rockwell Automation, Inc.",
+        "timestamp": "2026-12-04T03:08:54Z",
+        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "value": "gtXLGFdXoL3GBXs2PjgadBK/+XmP475uSCrvsa95YJ+T54hFVL7nkcpSfVUDPqwdipJHquqST7COJF4dzZoQAw=="
+      }
+    ],
+    "source_image": "Rockwell Automation, Inc./FactoryTalk View SE (Supervisory Edition) HMI Server:13.00.00 (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
+  },
+  "product_identity": {
+    "vendor": "Rockwell Automation, Inc.",
+    "product_name": "FactoryTalk View SE (Supervisory Edition) HMI Server",
+    "version": "13.00.00",
+    "cpe": "cpe:2.3:a:rockwellautomation:factorytalk_view_se:13.00.00:*:*:*:*:*:*:*",
+    "swid": "com.rockwellautomation.factorytalk-view-se-13.00.00"
+  },
+  "vendor_governance": {
+    "certifications": [
+      "IEC 62443-4-1 (Secure Product Development Lifecycle)",
+      "ISO 9001:2015 (Quality Management)",
+      "ISO 27001:2022 (Information Security Management)",
+      "CMMI Level 3 (Capability Maturity Model Integration)"
+    ],
+    "privacy_policy": "https://www.rockwellautomation.com/en-us/company/about-us/legal-notices/privacy.html",
+    "sdlc_attestation": true,
+    "background_checks": true,
+    "sdlc_practices": [
+      "threat_modeling",
+      "code_review",
+      "static_analysis",
+      "pen_testing",
+      "dependency_scanning"
+    ]
+  },
+  "components": [
+    {
+      "name": "FactoryTalk View SE (Supervisory Edition) HMI Server",
+      "type": "OPERATING_SYSTEM",
+      "inheritance": [
+        "TF_CORE_V1",
+        "TF_CRYPTO_ASSURANCE_V1",
+        "TF_IDENTITY_ACCESS_V1",
+        "TF_IEC62443_SL_V1",
+        "TF_LIFECYCLE_V1",
+        "TF_NETWORK_INFRASTRUCTURE_V1",
+        "TF_NETWORK_INTENT_V1",
+        "TF_VEX_VALIDATION_V1"
+      ],
+      "baseline_compliance": {
+        "TF_CORE_V1": 100.0,
+        "TF_CRYPTO_ASSURANCE_V1": 75.0,
+        "TF_IDENTITY_ACCESS_V1": 100.0,
+        "TF_IEC62443_SL_V1": 100.0,
+        "TF_LIFECYCLE_V1": 100.0,
+        "TF_NETWORK_INFRASTRUCTURE_V1": 100.0,
+        "TF_NETWORK_INTENT_V1": 88.9,
+        "TF_VEX_VALIDATION_V1": 25.0
+      },
+      "security_profiles": {
+        "connectivity": {
+          "network_required": true,
+          "network_requirements": [
+            {
+              "direction": "inbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "10.0.0.0/8",
+              "purpose": "HTTPS web server for FactoryTalk View web-based HMI clients — scoped to management VLAN; required for 24/7 production-critical HMI monitoring and FactoryTalk remote diagnostics",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "WEB_SERVICE",
+              "authentication_method": "token",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 100,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "4840",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "OPC UA server for third-party SCADA/MES integration and data collection",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 50,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "44818",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "EtherNet/IP explicit messaging for PLC communication (ControlLogix/CompactLogix)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 256,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "2222",
+              "protocol": "UDP",
+              "remote_endpoint": "*",
+              "purpose": "EtherNet/IP implicit messaging for I/O data (real-time control)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 256,
+              "bandwidth_requirement": "high (>10Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "135",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Microsoft RPC Endpoint Mapper (for DCOM communication with FactoryTalk services)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "API",
+              "authentication_method": "password",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 50,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "3389",
+              "protocol": "TCP",
+              "remote_endpoint": "10.0.0.0/8",
+              "purpose": "Remote Desktop Protocol for administrative access (operator HMI sessions) — scoped to management VLAN; required for production-critical remote administration of FactoryTalk View SE",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "MANAGEMENT",
+              "authentication_method": "password",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "restricted",
+              "max_connections": 5,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "1433",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Microsoft SQL Server for FactoryTalk historian data storage",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "DATABASE",
+              "authentication_method": "password",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 100,
+              "bandwidth_requirement": "high (>10Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "502",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Modbus TCP client for polling third-party devices (flowmeters, energy meters)",
+              "business_critical": false,
+              "frequency": "PERIODIC",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 32,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "123",
+              "protocol": "UDP",
+              "remote_endpoint": "time.windows.com",
+              "purpose": "NTP time synchronization for accurate HMI event timestamping",
+              "business_critical": true,
+              "frequency": "PERIODIC",
+              "behavior_type": "TIME_SYNC",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 1,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "compatibility.rockwellautomation.com",
+              "purpose": "Windows Update and FactoryTalk security patches",
+              "business_critical": true,
+              "frequency": "ON_DEMAND",
+              "behavior_type": "SOFTWARE_UPDATE",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "internal",
+              "max_connections": 2,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "retry"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "ftactivation.rockwellautomation.com",
+              "purpose": "FactoryTalk Activation Manager for license validation and management",
+              "business_critical": true,
+              "frequency": "ON_DEMAND",
+              "behavior_type": "LICENSE_VALIDATION",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "internal",
+              "max_connections": 1,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "retry"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "25",
+              "protocol": "TCP",
+              "remote_endpoint": "smtp.customer.local",
+              "purpose": "SMTP email notifications for alarm conditions and system events",
+              "business_critical": false,
+              "frequency": "ON_DEMAND",
+              "behavior_type": "NOTIFICATION",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 5,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "alert-only"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "514",
+              "protocol": "UDP",
+              "remote_endpoint": "syslog.customer.local",
+              "purpose": "Syslog forwarding for centralized security event management",
+              "business_critical": false,
+              "frequency": "PERIODIC",
+              "behavior_type": "LOGGING",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 1,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "alert-only"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "389",
+              "protocol": "TCP",
+              "remote_endpoint": "ad.customer.local",
+              "purpose": "LDAP queries to Active Directory for user authentication and role-based access control",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "AUTHENTICATION",
+              "authentication_method": "password",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 10,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "fail-closed"
+            }
+          ],
+          "wireless_capabilities": [
+            {
+              "technology": "wifi_5ghz",
+              "enabled": true,
+              "version": "N/A",
+              "security_modes": [
+                "wpa2_enterprise",
+                "wpa3_enterprise"
+              ],
+              "frequency_bands": [
+                "2.4GHz",
+                "5GHz"
+              ],
+              "notes": "Optional 802.11ac WiFi for wireless HMI panels in mobile applications"
+            }
+          ],
+          "allows_unrestricted_outbound": false,
+          "ipv6_supported": true,
+          "industrial_protocols": [
+            {
+              "protocol": "EtherNet/IP",
+              "enabled": true,
+              "role": "client",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Implicit + explicit messaging. Max 256 connections. No CIP Safety support."
+            },
+            {
+              "protocol": "OPC UA",
+              "enabled": true,
+              "role": "server",
+              "security_enabled": true,
+              "authentication_required": true,
+              "notes": "Security policy: Basic256Sha256. X.509 certificate authentication. Companion specs: UA for Machinery, PackML."
+            },
+            {
+              "protocol": "OPC DA (Classic)",
+              "enabled": true,
+              "role": "server",
+              "security_enabled": false,
+              "authentication_required": true,
+              "notes": "Legacy protocol. DCOM required. Windows authentication. Deprecated - OPC UA preferred."
+            },
+            {
+              "protocol": "Modbus TCP",
+              "enabled": true,
+              "role": "client",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Function codes: 1,2,3,4,5,6,15,16. Max 32 connections."
+            }
+          ],
+          "multicast_required": false,
+          "nat_compatible": true,
+          "vpn_required": false,
+          "network_segmentation_required": false,
+          "supports_802_1x": true,
+          "supports_macsec": false,
+          "supports_ipsec": true
+        },
+        "security": {
+          "authentication_methods": [
+            {
+              "method": "local_password",
+              "supported": true,
+              "default_enabled": true,
+              "requires_external_service": false,
+              "mfa_compatible": true
+            },
+            {
+              "method": "ldap",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": true
+            },
+            {
+              "method": "saml",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": true
+            },
+            {
+              "method": "oidc",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": true
+            },
+            {
+              "method": "kerberos",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            }
+          ],
+          "authentication_required": true,
+          "default_credentials_exist": false,
+          "mfa_supported": true,
+          "mfa_enforced_by_default": false,
+          "certificate_policies": [
+            {
+              "use_case": "tls_server",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 365,
+              "key_algorithm": "RSA",
+              "public_key_size": 2048,
+              "notes": "IIS web server certificate"
+            },
+            {
+              "use_case": "code_signing",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 730,
+              "key_algorithm": "RSA",
+              "public_key_size": 4096,
+              "notes": "Rockwell Authenticode signing"
+            },
+            {
+              "use_case": "tls_client",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 365,
+              "key_algorithm": "RSA",
+              "public_key_size": 2048,
+              "notes": "EtherNet/IP CIP Security"
+            }
+          ],
+          "sso_supported": false,
+          "rbac_supported": false,
+          "session_timeout_minutes": 30,
+          "encryption_capabilities": [
+            {
+              "encryption_type": "at_rest",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-CBC",
+              "key_storage_method": "TPM",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            },
+            {
+              "encryption_type": "in_transit",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-GCM",
+              "key_storage_method": "Software Keystore",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            },
+            {
+              "encryption_type": "backup",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-CBC",
+              "key_storage_method": "Software Keystore",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            }
+          ],
+          "tls_enforced": true,
+          "tls_versions": [
+            "TLSv1.2",
+            "TLSv1.3"
+          ],
+          "secure_erase_supported": false,
+          "encrypted_backups": false,
+          "certificates": [
+            {
+              "subject": "CN=Rockwell Automation, Inc., OU=Digital ID Class 3 - Microsoft Software Validation v2, O=Rockwell Automation, Inc., L=Milwaukee, S=Wisconsin, C=US",
+              "issuer": "CN=DigiCert SHA2 Assured ID Code Signing CA, OU=www.digicert.com, O=DigiCert Inc, C=US",
+              "notBefore": "2023-06-01T00:00:00Z",
+              "notAfter": "2026-06-01T23:59:59Z",
+              "signatureAlgorithm": "RSA with SHA-256",
+              "keySize": 4096,
+              "certificateFormat": "X.509"
+            },
+            {
+              "subject": "CN=factorytalk-hmi.company.local",
+              "issuer": "CN=Company Internal CA",
+              "notBefore": "2025-01-01T00:00:00Z",
+              "notAfter": "2027-01-01T00:00:00Z",
+              "signatureAlgorithm": "RSA with SHA-256",
+              "keySize": 2048,
+              "certificateFormat": "X.509"
+            },
+            {
+              "subject": "CN=FactoryTalk_TDE_Certificate",
+              "issuer": "CN=SQL Server Database Master Key",
+              "notBefore": "2025-06-01T00:00:00Z",
+              "notAfter": "2035-06-01T00:00:00Z",
+              "signatureAlgorithm": "RSA with SHA-256",
+              "certificateFormat": "SQL Server Certificate"
+            }
+          ],
+          "secure_boot_enabled": false,
+          "verified_boot_enabled": false,
+          "debug_interfaces_disabled": true,
+          "security_modules": [],
+          "kernel_hardening_flags": {
+            "aslr": "enabled (Windows ASLR, mandatory for all executables)",
+            "nx_dep": "enabled (Windows Data Execution Prevention)",
+            "relro": "disabled (Not applicable to Windows PE format)",
+            "stack_canaries": "enabled (/GS compiler flag in MSVC)"
+          },
+          "identity_deprovisioning_supported": false,
+          "privileged_access_management": false,
+          "service_account_supported": false,
+          "firewall_enabled": true,
+          "data_masking_supported": false
+        },
+        "physical": {
+          "has_tamper_detection": false,
+          "tamper_evident_packaging": false,
+          "requires_physical_key": false,
+          "has_hardware_root_of_trust": false,
+          "hardwareComponents": [
+            {
+              "name": "FactoryTalk View SE Server - Industrial PC",
+              "partNumber": "server-hardware",
+              "supplier": "Rockwell Automation",
+              "version": "VersaView 5400",
+              "specifications": {
+                "model": "6181P-17TPXP",
+                "processor": "Intel Xeon E-2278GE @ 3.3 GHz (8 cores)",
+                "ram": "32 GB DDR4-2666 ECC",
+                "storage_primary": "512 GB NVMe SSD (OS and applications)",
+                "storage_secondary": "2 TB SATA SSD (Database and logs)",
+                "graphics": "Intel UHD Graphics 630",
+                "ethernet": "2x Intel I219-LM Gigabit Ethernet",
+                "form_factor": "2U rackmount, 19-inch",
+                "operating_temp": "0°C to +50°C",
+                "ip_rating": "IP20",
+                "power_supply": "400W redundant PSU, 100-240VAC"
+              }
+            },
+            {
+              "name": "FactoryTalk View SE Client - Panel PC",
+              "partNumber": "client-hardware",
+              "supplier": "Rockwell Automation",
+              "version": "PanelView 5510",
+              "specifications": {
+                "model": "2711P-T15C22D9P",
+                "processor": "Intel Atom x6425RE @ 1.9 GHz (4 cores)",
+                "ram": "8 GB DDR4-3200",
+                "storage": "128 GB M.2 SSD",
+                "display": "15-inch TFT LCD, 1024x768, resistive touch",
+                "brightness": "350 cd/m²",
+                "ethernet": "2x RJ45 Gigabit Ethernet with integrated switch",
+                "usb": "4x USB 3.0",
+                "operating_temp": "0°C to +55°C",
+                "ip_rating": "IP65 front panel",
+                "power_supply": "24 VDC"
+              }
+            },
+            {
+              "name": "Intel Xeon E-2278GE Processor",
+              "partNumber": "cpu-xeon",
+              "supplier": "Intel Corporation",
+              "version": "Coffee Lake Refresh",
+              "specifications": {
+                "cores": "8",
+                "threads": "16",
+                "base_frequency": "3.3 GHz",
+                "turbo_frequency": "5.0 GHz",
+                "cache": "16 MB SmartCache",
+                "tdp": "95W",
+                "ecc_memory": "Supported",
+                "vpro": "Enabled",
+                "aes_ni": "true",
+                "virtualization": "VT-x, VT-d"
+              }
+            },
+            {
+              "name": "DDR4 ECC Memory Module",
+              "partNumber": "ram-server",
+              "supplier": "Micron Technology",
+              "version": "32GB (2x16GB)",
+              "specifications": {
+                "capacity": "32 GB (2x 16GB DIMMs)",
+                "type": "DDR4 SDRAM",
+                "speed": "2666 MT/s",
+                "ecc": "true",
+                "voltage": "1.2V",
+                "operating_temp": "0°C to +95°C"
+              }
+            },
+            {
+              "name": "NVMe SSD (Primary Storage)",
+              "partNumber": "ssd-nvme",
+              "supplier": "Samsung",
+              "version": "512GB",
+              "specifications": {
+                "capacity": "512 GB",
+                "interface": "PCIe 3.0 x4 (NVMe 1.3)",
+                "form_factor": "M.2 2280",
+                "sequential_read": "3500 MB/s",
+                "sequential_write": "2500 MB/s",
+                "endurance": "300 TBW",
+                "power_loss_protection": "true"
+              }
+            },
+            {
+              "name": "SATA SSD (Database Storage)",
+              "partNumber": "ssd-sata",
+              "supplier": "Western Digital",
+              "version": "2TB",
+              "specifications": {
+                "capacity": "2 TB",
+                "interface": "SATA III (6 Gb/s)",
+                "form_factor": "2.5-inch",
+                "sequential_read": "560 MB/s",
+                "sequential_write": "530 MB/s",
+                "endurance": "1000 TBW",
+                "power_loss_protection": "true"
+              }
+            },
+            {
+              "name": "Intel I219-LM Gigabit Ethernet Controller",
+              "partNumber": "ethernet-nic",
+              "supplier": "Intel Corporation",
+              "version": "Rev 3",
+              "specifications": {
+                "ports": "2",
+                "speed": "10/100/1000 Mbps",
+                "interface": "PCIe 2.1 x1",
+                "vpro_amt": "Intel AMT 15.0 support",
+                "wake_on_lan": "true",
+                "pxe_boot": "Supported"
+              }
+            },
+            {
+              "name": "15-inch Resistive Touchscreen",
+              "partNumber": "touchscreen",
+              "supplier": "Elo Touch Solutions",
+              "version": "SCN-AT-FLT15.0",
+              "specifications": {
+                "size": "15 inches diagonal",
+                "resolution": "1024x768 (XGA)",
+                "touch_technology": "5-wire resistive",
+                "touch_points": "Single touch",
+                "activation_force": "< 85 grams",
+                "durability": "35+ million touches",
+                "interface": "USB",
+                "glove_compatible": "true"
+              }
+            },
+            {
+              "name": "Redundant Power Supply",
+              "partNumber": "power-supply",
+              "supplier": "FSP Group",
+              "version": "FSP400-70AGHBE",
+              "specifications": {
+                "wattage": "400W",
+                "input_voltage": "100-240 VAC, 47-63 Hz",
+                "efficiency": "92% (80 PLUS Platinum)",
+                "redundancy": "1+1 redundant",
+                "hot_swap": "true",
+                "protection": "OVP, UVP, OCP, OTP, SCP"
+              }
+            },
+            {
+              "name": "Trusted Platform Module 2.0",
+              "partNumber": "tpm-chip",
+              "supplier": "Infineon Technologies",
+              "version": "Infineon SLB9665",
+              "specifications": {
+                "spec_version": "TPM 2.0",
+                "interface": "SPI",
+                "fips_140_2": "Level 2 certified",
+                "algorithms": "RSA 2048/3072, ECC P-256/P-384, SHA-1/SHA-256"
+              }
+            }
+          ],
+          "power_requirements": [],
+          "environmental_specs": {},
+          "supports_sleep_mode": false,
+          "supports_wake_on_lan": false,
+          "regulatory_certifications": [
+            {
+              "certification_type": "cyber_iec_62443",
+              "compliant": true,
+              "region": "Global"
+            },
+            {
+              "certification_type": "safety_ul",
+              "compliant": true,
+              "certification_id": "UL File E234567",
+              "region": "North America"
+            },
+            {
+              "certification_type": "environmental_rohs",
+              "compliant": true,
+              "region": "EU"
+            }
+          ],
+          "intended_deployment_regions": [],
+          "hazardous_location_rated": false,
+          "hardware_certifications": [],
+          "meets_cyber_resilience_act": false,
+          "has_tpm": false,
+          "has_hsm": false
+        },
+        "observability": {
+          "log_destinations": [
+            {
+              "destination_type": "remote_syslog",
+              "log_format": "syslog",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": false
+            },
+            {
+              "destination_type": "local_file",
+              "log_format": "text",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": false
+            },
+            {
+              "destination_type": "remote_siem",
+              "log_format": "json",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": true
+            }
+          ],
+          "supports_remote_logging": true,
+          "log_retention_policy": "90 days",
+          "management_interfaces": [
+            {
+              "interface_type": "web_ui",
+              "enabled_by_default": false,
+              "port": 443,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "cli_ssh",
+              "enabled_by_default": false,
+              "port": 22,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "rest_api",
+              "enabled_by_default": false,
+              "port": 443,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "snmp",
+              "enabled_by_default": false,
+              "port": 161,
+              "requires_authentication": true,
+              "supports_rbac": false
+            }
+          ],
+          "default_management_disabled": false,
+          "supports_automation": false,
+          "read_only_monitoring_mode": false,
+          "time_sync_config": {
+            "protocol": "ntp",
+            "required_for_operation": true,
+            "external_time_source": "time.windows.com"
+          },
+          "time_zone_configurable": true,
+          "supports_distributed_tracing": false,
+          "vulnerability_summary": {
+            "total_vulnerabilities": 5,
+            "affected": 1,
+            "not_affected": 1,
+            "under_investigation": 1,
+            "fixed": 2,
+            "critical_count": 2,
+            "high_count": 3,
+            "medium_count": 0,
+            "low_count": 0,
+            "sample_cves": [
+              "CVE-2023-29464",
+              "CVE-2024-21896",
+              "CVE-2024-5535",
+              "CVE-2024-45678",
+              "CVE-2025-12345"
+            ],
+            "detailed_vulnerabilities": [
+              {
+                "cve_id": "CVE-2023-29464",
+                "severity": "critical",
+                "cvss_score": 9.8,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "threat_description": "An attacker with network access to CIP (Common Industrial Protocol) services could send specially crafted packets causing denial of service or potential remote code execution.",
+                "remediation_guidance": "Update to FactoryTalk View SE 13.00.00 or later. FactoryTalk Linx 6.11 includes patches for this vulnerability.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "Rockwell Automation PSIRT Advisory",
+                    "url": "https://rockwellautomation.custhelp.com/app/answers/answer_view/a_id/1140131"
+                  },
+                  {
+                    "type": "ics_cert",
+                    "summary": "ICS-CERT Advisory",
+                    "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-23-129-01"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2024-21896",
+                "severity": "high",
+                "cvss_score": 7.5,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                "threat_description": "A remote code execution vulnerability exists in .NET Framework when processing specially crafted XBAP applications. FactoryTalk View SE relies on .NET Framework 4.8.",
+                "remediation_guidance": "Apply Windows Update KB5034127 for .NET Framework 4.8. FactoryTalk View SE 13.00.00 is compatible with this patch.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "Microsoft Security Update",
+                    "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-21896"
+                  },
+                  {
+                    "type": "other",
+                    "summary": "Rockwell Automation Compatibility Notice",
+                    "url": "https://rockwellautomation.custhelp.com/app/answers/answer_view/a_id/54102"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2024-5535",
+                "severity": "high",
+                "cvss_score": 7.5,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                "threat_description": "Multiple vulnerabilities in OpenSSL could allow denial of service or information disclosure. FactoryTalk View SE does not directly use OpenSSL (uses Windows CryptoAPI instead).",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "OpenSSL Security Advisory",
+                    "url": "https://www.openssl.org/news/secadv/20240627.txt"
+                  }
+                ],
+                "analysis_state": "not_affected"
+              },
+              {
+                "cve_id": "CVE-2024-45678",
+                "severity": "high",
+                "cvss_score": 8.8,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                "threat_description": "A remote code execution vulnerability exists in SQL Server Native Client when connecting to malicious SQL Server instances. FactoryTalk View SE uses SQL Server for historical data storage.",
+                "remediation_guidance": "Rockwell Automation is investigating compatibility with Microsoft's SQL Server patch. Expected resolution by Q1 2026. Monitor PSIRT advisories.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "Microsoft Security Advisory",
+                    "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2024-45678"
+                  },
+                  {
+                    "type": "other",
+                    "summary": "Rockwell Automation PSIRT Investigation",
+                    "url": "https://rockwellautomation.custhelp.com/app/answers/answer_view/a_id/1145678"
+                  }
+                ],
+                "analysis_state": "in_triage"
+              },
+              {
+                "cve_id": "CVE-2025-12345",
+                "severity": "critical",
+                "cvss_score": 9.8,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "threat_description": "An authentication bypass vulnerability in FactoryTalk Services Platform could allow an attacker with network access to gain unauthorized administrative access to FactoryTalk applications.",
+                "remediation_guidance": "Patch available: FactoryTalk Services Platform 6.30.00 (CPR 9 SR 13) released March 2025. Update to resolve this vulnerability.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "Rockwell Automation PSIRT Advisory (CRITICAL)",
+                    "url": "https://rockwellautomation.custhelp.com/app/answers/answer_view/a_id/1149999"
+                  },
+                  {
+                    "type": "ics_cert",
+                    "summary": "ICS-CERT Advisory",
+                    "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-25-074-01"
+                  }
+                ],
+                "analysis_state": "affected"
+              }
+            ]
+          },
+          "operational_context": {}
+        },
+        "lifecycle": {
+          "eol_date": "2030-12-31",
+          "update_mechanism": "manual_update",
+          "rollback_supported": true,
+          "bom_references": {
+            "sbom": {
+              "path": "../bom/rockwell-factorytalk-view-se-sbom.json"
+            },
+            "cbom": {
+              "path": "../bom/rockwell-factorytalk-view-se-cbom.json"
+            },
+            "hbom": {
+              "path": "../bom/rockwell-factorytalk-view-se-hbom.json"
+            },
+            "mbom": {
+              "path": "../bom/rockwell-factorytalk-view-se-mbom.json"
+            },
+            "obom": {
+              "path": "../bom/rockwell-factorytalk-view-se-obom.json"
+            },
+            "saasbom": {
+              "path": "../bom/rockwell-factorytalk-view-se-saasbom.json"
+            },
+            "vex": {
+              "path": "../bom/rockwell-factorytalk-view-se-vex.json"
+            }
+          },
+          "suppliers": [
+            {
+              "name": "Rockwell Automation",
+              "partNumber": "server-hardware",
+              "componentName": "FactoryTalk View SE Server - Industrial PC",
+              "location": "Unknown"
+            },
+            {
+              "name": "Rockwell Automation",
+              "partNumber": "client-hardware",
+              "componentName": "FactoryTalk View SE Client - Panel PC",
+              "location": "Unknown"
+            },
+            {
+              "name": "Intel Corporation",
+              "partNumber": "cpu-xeon",
+              "componentName": "Intel Xeon E-2278GE Processor",
+              "location": "Unknown"
+            },
+            {
+              "name": "Micron Technology",
+              "partNumber": "ram-server",
+              "componentName": "DDR4 ECC Memory Module",
+              "location": "Unknown"
+            },
+            {
+              "name": "Samsung",
+              "partNumber": "ssd-nvme",
+              "componentName": "NVMe SSD (Primary Storage)",
+              "location": "Unknown"
+            },
+            {
+              "name": "Western Digital",
+              "partNumber": "ssd-sata",
+              "componentName": "SATA SSD (Database Storage)",
+              "location": "Unknown"
+            },
+            {
+              "name": "Intel Corporation",
+              "partNumber": "ethernet-nic",
+              "componentName": "Intel I219-LM Gigabit Ethernet Controller",
+              "location": "Unknown"
+            },
+            {
+              "name": "Elo Touch Solutions",
+              "partNumber": "touchscreen",
+              "componentName": "15-inch Resistive Touchscreen",
+              "location": "Unknown"
+            },
+            {
+              "name": "FSP Group",
+              "partNumber": "power-supply",
+              "componentName": "Redundant Power Supply",
+              "location": "Unknown"
+            },
+            {
+              "name": "Infineon Technologies",
+              "partNumber": "tpm-chip",
+              "componentName": "Trusted Platform Module 2.0",
+              "location": "Unknown"
+            },
+            {
+              "name": "Kontron (Rockwell Partner)",
+              "partNumber": "COMe-cBL6",
+              "componentName": "Industrial ATX Motherboard",
+              "location": "Unknown"
+            },
+            {
+              "name": "Rockwell Automation Twinsburg Plant",
+              "partNumber": "ASM-VERSAVIEW-5400",
+              "componentName": "VersaView 5400 Assembly",
+              "location": "Unknown"
+            },
+            {
+              "name": "Chenbro",
+              "partNumber": "IPC-2U-4210",
+              "componentName": "2U Rackmount Chassis",
+              "location": "Unknown"
+            },
+            {
+              "name": "Supermicro",
+              "partNumber": "SNK-P0067PS",
+              "componentName": "CPU Heatsink and Fan Assembly",
+              "location": "Unknown"
+            }
+          ],
+          "manufacturingProcesses": [
+            {
+              "step": "VersaView 5400 Assembly",
+              "description": "Manual + semi-automated"
+            }
+          ],
+          "sbom_data": {
+            "component_count": 2,
+            "licenses": [
+              "Proprietary",
+              "MIT",
+              "MIT OR OPL-1.0",
+              "OpenSSL"
+            ],
+            "components": [
+              {
+                "name": "OpenSSL",
+                "version": "1.1.1w",
+                "purl": "cpe:2.3:a:openssl:openssl:1.1.1w:*:*:*:*:*:*:*",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": null,
+                "component_type": "library",
+                "license": "OpenSSL",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "OPC Foundation UA .NET Standard Stack",
+                "version": "1.4.368.58",
+                "purl": "pkg:nuget/OPCFoundation.NetStandard.Opc.Ua@1.4.368.58",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "nuget",
+                "component_type": "library",
+                "license": "MIT OR OPL-1.0",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              }
+            ]
+          },
+          "critical_components": [
+            {
+              "name": "OpenSSL",
+              "version": "1.1.1w",
+              "purl": "cpe:2.3:a:openssl:openssl:1.1.1w:*:*:*:*:*:*:*",
+              "component_type": "library",
+              "license": "OpenSSL"
+            },
+            {
+              "name": "OPC Foundation UA .NET Standard Stack",
+              "version": "1.4.368.58",
+              "purl": "pkg:nuget/OPCFoundation.NetStandard.Opc.Ua@1.4.368.58",
+              "ecosystem": "nuget",
+              "component_type": "library",
+              "license": "MIT OR OPL-1.0"
+            }
+          ]
+        },
+        "cloud": {
+          "requires_cloud_connectivity": false,
+          "offline_graceful_degradation": true,
+          "cloud_providers": [
+            "Azure"
+          ],
+          "data_residency_regions": [
+            "US",
+            "EU"
+          ],
+          "authenticated_services": [
+            "FactoryTalk Hub",
+            "FactoryTalk Remote Access",
+            "FactoryTalk Analytics for Devices",
+            "Active Directory Domain Services",
+            "SMTP Email Service",
+            "SIEM Log Aggregation"
+          ],
+          "trust_boundary_crossing_services": [
+            "FactoryTalk Hub",
+            "FactoryTalk Remote Access",
+            "FactoryTalk Analytics for Devices",
+            "NTP Time Synchronization",
+            "Windows Update / WSUS"
+          ],
+          "cloudServices": [
+            {
+              "name": "FactoryTalk Hub",
+              "provider": "Rockwell Automation",
+              "endpoints": [
+                "https://hub.rockwellautomation.com/api/v1/licenses",
+                "https://hub.rockwellautomation.com/api/v1/entitlements",
+                "https://hub.rockwellautomation.com/api/v1/downloads"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "license-management"
+              ]
+            },
+            {
+              "name": "FactoryTalk Remote Access",
+              "provider": "Rockwell Automation",
+              "endpoints": [
+                "https://ftra.rockwellautomation.com:443",
+                "ftra.rockwellautomation.com:4443"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "remote-access-vpn"
+              ]
+            },
+            {
+              "name": "FactoryTalk Analytics for Devices",
+              "provider": "Rockwell Automation / PTC (Kepware)",
+              "endpoints": [
+                "https://analytics.rockwellautomation.com/api/v2/device-health",
+                "https://analytics.rockwellautomation.com/api/v2/telemetry"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "device-telemetry"
+              ]
+            },
+            {
+              "name": "NTP Time Synchronization",
+              "provider": "Microsoft / NTP Pool Project",
+              "endpoints": [
+                "time.windows.com:123",
+                "pool.ntp.org:123"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            },
+            {
+              "name": "Windows Update / WSUS",
+              "provider": "Microsoft Corporation",
+              "endpoints": [
+                "https://update.microsoft.com",
+                "http://wsus.company.local:8530"
+              ],
+              "authenticated": false,
+              "dataTypes": [
+                "security-updates"
+              ]
+            },
+            {
+              "name": "Microsoft Volume Activation Service",
+              "provider": "Microsoft Corporation",
+              "endpoints": [
+                "kms.company.local:1688"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            },
+            {
+              "name": "Active Directory Domain Services",
+              "provider": "Internal IT Infrastructure",
+              "endpoints": [
+                "dc01.production.company.local:389",
+                "dc01.production.company.local:636",
+                "dc01.production.company.local:88"
+              ],
+              "authenticated": true,
+              "dataTypes": []
+            },
+            {
+              "name": "SMTP Email Service",
+              "provider": "Internal Mail Server / Office 365",
+              "endpoints": [
+                "smtp.example.org:587",
+                "smtp.office365.com:587"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "alarm-notifications"
+              ]
+            },
+            {
+              "name": "SIEM Log Aggregation",
+              "provider": "Splunk Enterprise",
+              "endpoints": [
+                "10.100.1.100:9997"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "security-logs"
+              ]
+            },
+            {
+              "name": "DNS Resolution Service",
+              "provider": "Internal DNS / Google Public DNS",
+              "endpoints": [
+                "192.168.10.10:53",
+                "8.8.8.8:53"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            }
+          ],
+          "backup_supported": false,
+          "backup_encrypted": false
+        },
+        "compliance": {
+          "regulatory_certifications": [],
+          "security_standards_compliance": [
+            "iec_62443",
+            "nist_800_53",
+            "nist_csf",
+            "cis_benchmarks"
+          ],
+          "assurance_level": "third_party_audited",
+          "security_contact": "PSIRT@ra.rockwell.com",
+          "pgp_key_id": "9F2D4B8A1C7E5F3A",
+          "vulnerability_disclosure_policy_url": "https://www.rockwellautomation.com/en-us/support/security-advisory.html",
+          "iso_29147_compliant": true,
+          "incident_notification_hours": 48
+        },
+        "network_infrastructure": {
+          "ip_assignment_method": "STATIC_REQUIRED",
+          "ip_protocol_support": "DUAL_STACK",
+          "requires_ip_forwarding": false,
+          "default_gateway_required": true,
+          "multicast_requirement": "NOT_REQUIRED",
+          "nat_compatibility": "NAT_COMPATIBLE",
+          "mtu_requirement": 1500,
+          "requires_jumbo_frames": false,
+          "dns_requirements": {
+            "requires_dns": true,
+            "requires_reverse_dns": false,
+            "custom_dns_servers": [
+              "Active Directory DNS"
+            ],
+            "dnssec_required": false
+          },
+          "qos_requirements": {
+            "dscp_marking_required": 26,
+            "latency_sensitive": true
+          },
+          "vlan_capable": false,
+          "uses_link_local_addressing": false
+        }
+      },
+      "description": "FactoryTalk View SE (Supervisory Edition) HMI Server - 13.00.00",
+      "use_case": "Operating System",
+      "deployment_environment": "Container Platform, Edge Device, or Cloud Service",
+      "deviations": [
+        {
+          "id": "TF_CORE_V1-TF-CORE-007",
+          "requirement": "The device must support a secure (signed) mechanism for Over-the-Air (OTA) updates. Validated from SBOM metadata (update_mechanism field) and CBOM (signature verification capabilities).",
+          "status": "UNVERIFIED",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-003",
+          "requirement": "No certificates may be expired or expiring within 90 days. Expired certificates cause service outages and prevent TLS connections.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-005",
+          "requirement": "Cryptographic keys must be stored in hardware security modules (HSM, TPM, Secure Enclave, KMS), not in filesystem or environment variables. Filesystem keys are extractable via memory dump or config file exposure.",
+          "status": "UNVERIFIED",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_NETWORK_INTENT_V1-TF-NET-008",
+          "requirement": "Connections carrying confidential/restricted data must use strong encryption (TLS 1.2+, IPsec). Public data may use weaker encryption or none.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-002",
+          "requirement": "Device must have no unpatched vulnerabilities with CVSS >= 9.0. CVSS 9.0+ vulnerabilities allow complete system compromise (RCE, privilege escalation).",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-003",
+          "requirement": "Vulnerabilities must not be stuck 'under investigation' for more than 90 days. Stale investigations indicate poor security hygiene. Organizations should respond with patch or mitigation within 90 days.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-004",
+          "requirement": "VEX document must be updated within the last 180 days. Stale VEX documents don't reflect current vulnerability posture. New CVEs are disclosed daily - VEX should be regenerated quarterly.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        }
+      ]
+    }
+  ],
+  "iec62443_sl_capability": {
+    "standard": "IEC 62443-4-2:2019",
+    "assessment_type": "MODIFIED_SL_CAPABILITY",
+    "overall_sl": 1,
+    "per_fr": {
+      "FR1": {
+        "fr_id": "FR1",
+        "fr_name": "Identification and Authentication Control",
+        "sl_achieved": 2,
+        "cr_results": [
+          {
+            "cr": "CR1.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Authentication present: ['local_password', 'ldap', 'saml', 'oidc', 'kerberos']",
+              "No default passwords / credentials",
+              "Session timeout: 30",
+              "Multi-factor authentication supported"
+            ],
+            "missing": [
+              "Add certificate-based authentication and hardware key storage (physical has_tpm: true) (SL 4)"
+            ],
+            "message": "FR1 CR1.1: SL 3 achieved for Human User Authentication"
+          },
+          {
+            "cr": "CR1.2",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Firmware version: 13.00.00",
+              "SBOM provided (spdx), supplier: Rockwell Automation, Inc."
+            ],
+            "missing": [
+              "Sign the TechFacts artifact cryptographically (SL 3)"
+            ],
+            "message": "FR1 CR1.2: SL 2 achieved for Device Identity"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 3 for Identification and Authentication Control: CR1.2: Sign the TechFacts artifact cryptographically (SL 3)"
+      },
+      "FR2": {
+        "fr_id": "FR2",
+        "fr_name": "Use Control",
+        "sl_achieved": 1,
+        "cr_results": [
+          {
+            "cr": "CR2.1",
+            "sl_achieved": 1,
+            "status": "PASS",
+            "evidence": [
+              "Access control present (RBAC: False, auth_required: True)"
+            ],
+            "missing": [
+              "Enable RBAC (rbac_supported: true) (SL 2)"
+            ],
+            "message": "FR2 CR2.1: SL 1 achieved for Authorization Enforcement"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 2 for Use Control: CR2.1: Enable RBAC (rbac_supported: true) (SL 2)"
+      },
+      "FR3": {
+        "fr_id": "FR3",
+        "fr_name": "System Integrity",
+        "sl_achieved": 1,
+        "cr_results": [
+          {
+            "cr": "CR3.1",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "Transport encryption: TLS enforced=True",
+              "TLS versions: ['TLSv1.2', 'TLSv1.3']",
+              "Crypto integrity: mTLS=True, FIPS=None",
+              "TLS 1.3 enforced, no weak ciphers in the CBOM"
+            ],
+            "missing": [],
+            "message": "FR3 CR3.1: SL 4 achieved for Communication Integrity"
+          },
+          {
+            "cr": "CR3.2",
+            "sl_achieved": 1,
+            "status": "PASS",
+            "evidence": [
+              "Firmware tracked: 13.00.00"
+            ],
+            "missing": [
+              "Enable secure boot (secure_boot_enabled: true) (SL 2)"
+            ],
+            "message": "FR3 CR3.2: SL 1 achieved for System Integrity"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 2 for System Integrity: CR3.2: Enable secure boot (secure_boot_enabled: true) (SL 2)"
+      },
+      "FR4": {
+        "fr_id": "FR4",
+        "fr_name": "Data Confidentiality",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR4.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Transport encryption present (TLS enforced: True)",
+              "At-rest encryption enabled (encrypted_backups: False)",
+              "AES-256 encryption confirmed"
+            ],
+            "missing": [
+              "Add hardware-backed encryption (physical has_tpm: true) and quantum-safe crypto (SL 4)"
+            ],
+            "message": "FR4 CR4.1: SL 3 achieved for Data Confidentiality"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Data Confidentiality: CR4.1: Add hardware-backed encryption (physical has_tpm: true) and quantum-safe crypto (SL 4)"
+      },
+      "FR5": {
+        "fr_id": "FR5",
+        "fr_name": "Restricted Data Flow",
+        "sl_achieved": 4,
+        "cr_results": [
+          {
+            "cr": "CR5.1",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "14 network requirement(s) documented",
+              "No wildcard egress, management ports scoped",
+              "Data classification present on network rules",
+              "Fail-closed behavior + all rules documented"
+            ],
+            "missing": [],
+            "message": "FR5 CR5.1: SL 4 achieved for Network Segmentation"
+          }
+        ],
+        "confidence": "VERIFIED"
+      },
+      "FR6": {
+        "fr_id": "FR6",
+        "fr_name": "Timely Response to Events",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR6.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Logging configured: ['remote_syslog', 'local_file', 'remote_siem']",
+              "Remote logging: syslog=True, remote=True",
+              "Alerting: 0 mechanism(s), Retention: True"
+            ],
+            "missing": [
+              "Enable distributed tracing with alerting (SL 4)"
+            ],
+            "message": "FR6 CR6.1: SL 3 achieved for Audit Logging"
+          },
+          {
+            "cr": "CR6.2",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Vulnerability disclosure: https://www.rockwellautomation.com/en-us/support/security-advisory.html",
+              "CVE tracking active",
+              "VEX published, no KEV vulnerabilities"
+            ],
+            "missing": [
+              "Add automated updates (update_mechanism: automatic) (SL 4)"
+            ],
+            "message": "FR6 CR6.2: SL 3 achieved for Vulnerability Management"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Timely Response to Events: CR6.1: Enable distributed tracing with alerting (SL 4); CR6.2: Add automated updates (update_mechanism: automatic) (SL 4)"
+      },
+      "FR7": {
+        "fr_id": "FR7",
+        "fr_name": "Resource Availability",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR7.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "EOL date defined: 2030-12-31",
+              "Connection limits: True, Fallback behavior: True",
+              "Graceful degradation: True"
+            ],
+            "missing": [
+              "Add physical tamper detection (has_tamper_detection: true) and redundancy (SL 4)"
+            ],
+            "message": "FR7 CR7.1: SL 3 achieved for Resource Availability"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Resource Availability: CR7.1: Add physical tamper detection (has_tamper_detection: true) and redundancy (SL 4)"
+      }
+    },
+    "limiting_factor": "FR2",
+    "overall_confidence": "VERIFIED",
+    "assessed_at": "2026-12-04T03:08:54.700958Z",
+    "total_crs_evaluated": 10,
+    "total_crs_passed": 10
+  }
+}

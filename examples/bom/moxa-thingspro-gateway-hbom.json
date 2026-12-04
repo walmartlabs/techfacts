@@ -1,0 +1,270 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:8d4f9a3e-2c5b-4e7a-b1d6-9f3c8a2e7b5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Moxa Inc.",
+        "name": "Hardware BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "moxa-thingspro-hbom",
+      "name": "Moxa ThingsPro Gateway Hardware BOM",
+      "version": "UC-8112A-ME-T-LX",
+      "description": "Hardware inventory for ThingsPro Gateway including CPU, cellular modem, WiFi, and I/O modules"
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "main-unit",
+      "name": "ThingsPro Gateway UC-8112A",
+      "version": "UC-8112A-ME-T-LX",
+      "supplier": {
+        "name": "Moxa Inc."
+      },
+      "description": "ARM-based industrial IoT gateway with cellular, WiFi, and multi-protocol support",
+      "properties": [
+        {"name": "model", "value": "UC-8112A-ME-T-LX"},
+        {"name": "processor", "value": "ARM Cortex-A7 Dual-Core @ 1.0 GHz"},
+        {"name": "ram", "value": "1 GB DDR3"},
+        {"name": "flash", "value": "8 GB eMMC"},
+        {"name": "ethernet", "value": "2x RJ45 10/100 Mbps"},
+        {"name": "serial", "value": "2x RS-232/422/485"},
+        {"name": "usb", "value": "2x USB 2.0"},
+        {"name": "cellular", "value": "4G LTE Cat 4 (EU bands)"},
+        {"name": "wifi", "value": "802.11 b/g/n/ac (2.4GHz + 5GHz)"},
+        {"name": "bluetooth", "value": "BLE 5.0"},
+        {"name": "power_input", "value": "12-48 VDC"},
+        {"name": "operating_temp", "value": "-40°C to +75°C"},
+        {"name": "ip_rating", "value": "IP30"},
+        {"name": "form_factor", "value": "DIN rail mount"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "cpu",
+      "name": "ARM Cortex-A7 Processor",
+      "version": "NXP i.MX6 UltraLite",
+      "supplier": {
+        "name": "NXP Semiconductors"
+      },
+      "description": "Low-power ARM Cortex-A7 SoC for industrial IoT applications",
+      "properties": [
+        {"name": "cores", "value": "2"},
+        {"name": "architecture", "value": "ARMv7-A"},
+        {"name": "frequency", "value": "528 MHz - 900 MHz (1.0 GHz max)"},
+        {"name": "cache_l1", "value": "32 KB instruction + 32 KB data per core"},
+        {"name": "cache_l2", "value": "256 KB shared"},
+        {"name": "neon_simd", "value": "Supported"},
+        {"name": "trustzone", "value": "Supported"},
+        {"name": "vfp", "value": "VFPv4 (floating-point)"},
+        {"name": "tdp", "value": "< 2W"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ram",
+      "name": "DDR3 SDRAM",
+      "version": "1GB",
+      "supplier": {
+        "name": "Micron Technology"
+      },
+      "description": "Industrial-grade DDR3 memory",
+      "properties": [
+        {"name": "capacity", "value": "1 GB"},
+        {"name": "type", "value": "DDR3L SDRAM"},
+        {"name": "speed", "value": "800 MHz"},
+        {"name": "voltage", "value": "1.35V"},
+        {"name": "operating_temp", "value": "-40°C to +95°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "emmc",
+      "name": "eMMC Flash Storage",
+      "version": "8GB",
+      "supplier": {
+        "name": "Kingston"
+      },
+      "description": "Industrial eMMC flash for OS and application storage",
+      "properties": [
+        {"name": "capacity", "value": "8 GB"},
+        {"name": "interface", "value": "eMMC 5.1"},
+        {"name": "sequential_read", "value": "150 MB/s"},
+        {"name": "sequential_write", "value": "50 MB/s"},
+        {"name": "wear_leveling", "value": "true"},
+        {"name": "operating_temp", "value": "-40°C to +85°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "cellular-modem",
+      "name": "4G LTE Cellular Modem",
+      "version": "Quectel EC25-E",
+      "supplier": {
+        "name": "Quectel Wireless Solutions"
+      },
+      "description": "LTE Cat 4 cellular modem for EMEA region",
+      "properties": [
+        {"name": "category", "value": "LTE Cat 4"},
+        {"name": "downlink", "value": "150 Mbps"},
+        {"name": "uplink", "value": "50 Mbps"},
+        {"name": "bands_lte_fdd", "value": "B1/B3/B7/B8/B20/B28A"},
+        {"name": "bands_lte_tdd", "value": "B38/B40/B41"},
+        {"name": "bands_umts", "value": "B1/B8"},
+        {"name": "bands_gsm", "value": "900/1800 MHz"},
+        {"name": "interface", "value": "Mini PCIe"},
+        {"name": "gnss", "value": "GPS/GLONASS/BeiDou/Galileo"},
+        {"name": "sim_slots", "value": "2 (dual SIM with failover)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "wifi-module",
+      "name": "WiFi/Bluetooth Module",
+      "version": "Qualcomm QCA9377",
+      "supplier": {
+        "name": "Qualcomm Atheros"
+      },
+      "description": "Dual-band WiFi 802.11ac + BLE 5.0 combo module",
+      "properties": [
+        {"name": "wifi_standard", "value": "802.11 a/b/g/n/ac"},
+        {"name": "frequency", "value": "2.4 GHz + 5 GHz"},
+        {"name": "max_speed", "value": "433 Mbps (1x1 MIMO)"},
+        {"name": "bluetooth", "value": "BLE 5.0"},
+        {"name": "interface", "value": "SDIO 3.0"},
+        {"name": "operating_temp", "value": "-40°C to +85°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ethernet-phy",
+      "name": "Ethernet PHY Transceiver",
+      "version": "Microchip KSZ8081RNA",
+      "supplier": {
+        "name": "Microchip Technology"
+      },
+      "description": "Dual Fast Ethernet physical layer transceivers",
+      "properties": [
+        {"name": "speed", "value": "10/100 Mbps"},
+        {"name": "interface", "value": "RMII"},
+        {"name": "ports", "value": "2"},
+        {"name": "auto_negotiation", "value": "true"},
+        {"name": "auto_mdix", "value": "true"},
+        {"name": "esd_protection", "value": "IEC 61000-4-2 Level 4"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "power-module",
+      "name": "DC/DC Power Module",
+      "version": "TDK-Lambda i6A4W015A033V",
+      "supplier": {
+        "name": "TDK-Lambda"
+      },
+      "description": "Wide input voltage DC/DC converter",
+      "properties": [
+        {"name": "input_voltage", "value": "9-36 VDC (12-48 VDC with external circuit)"},
+        {"name": "output_voltages", "value": "5V, 3.3V, 1.8V"},
+        {"name": "max_power", "value": "15W"},
+        {"name": "efficiency", "value": "88%"},
+        {"name": "isolation", "value": "1500 VDC"},
+        {"name": "protection", "value": "Overcurrent, overvoltage, thermal shutdown"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "serial-transceiver",
+      "name": "RS-232/422/485 Transceiver",
+      "version": "TI SN65HVD72",
+      "supplier": {
+        "name": "Texas Instruments"
+      },
+      "description": "Industrial serial port transceiver with 15 kV ESD protection",
+      "properties": [
+        {"name": "protocols", "value": "RS-232, RS-422, RS-485"},
+        {"name": "data_rate", "value": "Up to 20 Mbps"},
+        {"name": "esd_protection", "value": "±15 kV (IEC 61000-4-2)"},
+        {"name": "surge_protection", "value": "±12 kV (IEC 61000-4-5)"},
+        {"name": "isolation", "value": "2.5 kV optical isolation"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "rtc",
+      "name": "Real-Time Clock",
+      "version": "NXP PCF8523",
+      "supplier": {
+        "name": "NXP Semiconductors"
+      },
+      "description": "Low-power RTC with battery backup",
+      "properties": [
+        {"name": "accuracy", "value": "±3 ppm (±130 seconds/year)"},
+        {"name": "battery_backup", "value": "CR2032 coin cell, 5-year retention"},
+        {"name": "interface", "value": "I2C"},
+        {"name": "alarm_outputs", "value": "2"},
+        {"name": "operating_temp", "value": "-40°C to +85°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "watchdog-timer",
+      "name": "Hardware Watchdog Timer",
+      "version": "Integrated (i.MX6)",
+      "supplier": {
+        "name": "NXP Semiconductors"
+      },
+      "description": "Hardware watchdog for system reliability",
+      "properties": [
+        {"name": "timeout_range", "value": "0.5 - 128 seconds"},
+        {"name": "reset_type", "value": "System reset"},
+        {"name": "configuration", "value": "Enabled by default, 60-second timeout"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "status-leds",
+      "name": "Status Indicator LEDs",
+      "version": "Multi-color SMD LEDs",
+      "supplier": {
+        "name": "Kingbright"
+      },
+      "description": "LED indicators for power, network, cellular, WiFi status",
+      "properties": [
+        {"name": "led_count", "value": "7 (Power, LAN1, LAN2, WiFi, Cellular, Signal, User)"},
+        {"name": "colors", "value": "Green, Yellow, Red"},
+        {"name": "brightness", "value": "15 mcd"},
+        {"name": "life_expectancy", "value": "100,000 hours"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "main-unit"
+      ],
+      "dependencies": [
+        "cpu",
+        "ram",
+        "emmc",
+        "cellular-modem",
+        "wifi-module",
+        "ethernet-phy",
+        "power-module",
+        "serial-transceiver",
+        "rtc",
+        "watchdog-timer",
+        "status-leds"
+      ]
+    }
+  ]
+}

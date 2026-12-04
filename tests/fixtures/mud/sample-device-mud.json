@@ -1,0 +1,105 @@
+{
+  "ietf-mud:mud": {
+    "mud-version": 1,
+    "mud-url": "https://example.com/.well-known/mud/v1/sample-device",
+    "last-update": "2026-09-01T00:00:00+00:00",
+    "cache-validity": 48,
+    "is-supported": true,
+    "systeminfo": "Example Corp Sample IoT Device v1",
+    "from-device-policy": {
+      "access-lists": {
+        "access-list": [
+          {"name": "sample-device-fromdev-v4"}
+        ]
+      }
+    },
+    "to-device-policy": {
+      "access-lists": {
+        "access-list": [
+          {"name": "sample-device-todev-v4"}
+        ]
+      }
+    }
+  },
+  "ietf-access-control-list:acls": {
+    "acl": [
+      {
+        "name": "sample-device-fromdev-v4",
+        "type": "ipv4-acl-type",
+        "aces": {
+          "ace": [
+            {
+              "name": "cloud-telemetry-out",
+              "matches": {
+                "ipv4": {
+                  "ietf-acldns:dst-dnsname": "telemetry.example.com"
+                },
+                "tcp": {
+                  "ietf-mud:direction-initiated": "from-device",
+                  "destination-port": {"operator": "eq", "port": 443}
+                }
+              },
+              "actions": {"forwarding": "accept"}
+            },
+            {
+              "name": "firmware-update-range",
+              "matches": {
+                "ipv4": {
+                  "ietf-acldns:dst-dnsname": "updates.example.com"
+                },
+                "tcp": {
+                  "ietf-mud:direction-initiated": "from-device",
+                  "destination-port": {"lower-port": 8000, "upper-port": 8100}
+                }
+              },
+              "actions": {"forwarding": "accept"}
+            },
+            {
+              "name": "same-mfg-discovery",
+              "matches": {
+                "ipv4": {
+                  "ietf-mud:same-manufacturer": true
+                }
+              },
+              "actions": {"forwarding": "accept"}
+            },
+            {
+              "name": "block-legacy-telnet",
+              "matches": {
+                "ipv4": {
+                  "ietf-acldns:dst-dnsname": "legacy.example.com"
+                },
+                "tcp": {
+                  "ietf-mud:direction-initiated": "from-device",
+                  "destination-port": {"operator": "eq", "port": 23}
+                }
+              },
+              "actions": {"forwarding": "drop"}
+            }
+          ]
+        }
+      },
+      {
+        "name": "sample-device-todev-v4",
+        "type": "ipv4-acl-type",
+        "aces": {
+          "ace": [
+            {
+              "name": "mgmt-https-in",
+              "matches": {
+                "ipv4": {
+                  "ietf-acldns:src-dnsname": "admin-console.example.com"
+                },
+                "tcp": {
+                  "ietf-mud:direction-initiated": "to-device",
+                  "destination-port": {"operator": "eq", "port": 443}
+                }
+              },
+              "actions": {"forwarding": "accept"}
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e6f9a2d-7c4b-4e8a-b1d5-9f2c8a3e7b6d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Moxa Inc.",
+        "name": "Operations BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "moxa-thingspro-obom",
+      "name": "Moxa ThingsPro Gateway Operations BOM",
+      "version": "Production Config v1.0",
+      "description": "Operational configuration and runtime parameters for deployed ThingsPro Gateway"
+    }
+  },
+  "components": [
+    {
+      "type": "data",
+      "bom-ref": "config-network",
+      "name": "Network Configuration",
+      "version": "1.0",
+      "description": "Network interface settings for Ethernet, cellular, WiFi",
+      "properties": [
+        {"name": "eth0_ip", "value": "192.168.3.127"},
+        {"name": "eth0_subnet", "value": "255.255.255.0"},
+        {"name": "eth0_gateway", "value": "192.168.3.1"},
+        {"name": "eth1_ip", "value": "10.50.1.50"},
+        {"name": "eth1_subnet", "value": "255.255.0.0"},
+        {"name": "eth1_gateway", "value": "10.50.0.1"},
+        {"name": "cellular_apn", "value": "internet"},
+        {"name": "cellular_failover", "value": "true (if Ethernet down)"},
+        {"name": "wifi_ssid", "value": "Factory_Guest"},
+        {"name": "wifi_security", "value": "WPA2-PSK"},
+        {"name": "dns_primary", "value": "8.8.8.8"},
+        {"name": "dns_secondary", "value": "1.1.1.1"},
+        {"name": "hostname", "value": "moxa-gateway-01"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-thingspro",
+      "name": "ThingsPro Gateway Configuration",
+      "version": "3.3.0",
+      "description": "ThingsPro platform settings for data acquisition and protocol conversion",
+      "properties": [
+        {"name": "web_console_port", "value": "8443 (HTTPS)"},
+        {"name": "web_console_auth", "value": "Local user database"},
+        {"name": "default_username", "value": "admin (requires password change on first login)"},
+        {"name": "session_timeout", "value": "20 minutes"},
+        {"name": "api_enabled", "value": "true"},
+        {"name": "api_port", "value": "8443"},
+        {"name": "api_auth", "value": "Bearer token (JWT)"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-modbus",
+      "name": "Modbus Configuration",
+      "version": "1.0",
+      "description": "Modbus TCP/RTU gateway settings for PLC communication",
+      "properties": [
+        {"name": "modbus_tcp_enabled", "value": "true"},
+        {"name": "modbus_tcp_port", "value": "502"},
+        {"name": "modbus_rtu_port", "value": "/dev/ttyM0 (RS-485)"},
+        {"name": "modbus_rtu_baud", "value": "9600"},
+        {"name": "modbus_rtu_parity", "value": "None"},
+        {"name": "modbus_slave_count", "value": "8"},
+        {"name": "poll_interval", "value": "1000 ms"},
+        {"name": "timeout", "value": "500 ms"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-mqtt",
+      "name": "MQTT Client Configuration",
+      "version": "1.0",
+      "description": "MQTT broker connection settings for cloud data publishing",
+      "properties": [
+        {"name": "broker_url", "value": "mqtts://iot.moxa.cloud:8883"},
+        {"name": "client_id", "value": "moxa-gateway-01a2b3c4d5e6"},
+        {"name": "authentication", "value": "TLS client certificate"},
+        {"name": "qos", "value": "1 (at least once)"},
+        {"name": "retain", "value": "false"},
+        {"name": "keepalive", "value": "60 seconds"},
+        {"name": "clean_session", "value": "false"},
+        {"name": "publish_topics", "value": "data/sensors, data/modbus, events/alarms"},
+        {"name": "subscribe_topics", "value": "commands/gateway, config/update"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-opcua",
+      "name": "OPC UA Client Configuration",
+      "version": "1.0",
+      "description": "OPC UA client settings for SCADA integration",
+      "properties": [
+        {"name": "server_url", "value": "opc.tcp://192.168.3.10:4840"},
+        {"name": "security_policy", "value": "Basic256Sha256"},
+        {"name": "security_mode", "value": "SignAndEncrypt"},
+        {"name": "authentication", "value": "Username/Password"},
+        {"name": "session_timeout", "value": "300000 ms (5 min)"},
+        {"name": "subscription_enabled", "value": "true"},
+        {"name": "publishing_interval", "value": "1000 ms"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-data-logger",
+      "name": "Data Logging Configuration",
+      "version": "1.0",
+      "description": "Local data storage and retention policies",
+      "properties": [
+        {"name": "log_location", "value": "/var/log/thingspro/"},
+        {"name": "database", "value": "SQLite"},
+        {"name": "database_path", "value": "/data/thingspro/data.db"},
+        {"name": "retention_period", "value": "30 days"},
+        {"name": "max_database_size", "value": "500 MB"},
+        {"name": "rollover_policy", "value": "Delete oldest entries when full"},
+        {"name": "logged_data", "value": "Modbus registers, MQTT messages, system events"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-tag-database",
+      "name": "Tag Database Configuration",
+      "version": "v2.1",
+      "description": "Tag definitions for data acquisition and protocol conversion",
+      "properties": [
+        {"name": "tag_count", "value": "127"},
+        {"name": "tag_groups", "value": "Temperature (12), Pressure (8), Flow (6), Status (15), Energy (18)"},
+        {"name": "update_rate", "value": "1 second (fast tags), 10 seconds (slow tags)"},
+        {"name": "scaling_enabled", "value": "true"},
+        {"name": "alarm_thresholds", "value": "24 tags with high/low alarms"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-security",
+      "name": "Security Configuration",
+      "version": "1.0",
+      "description": "Firewall, authentication, and access control settings",
+      "properties": [
+        {"name": "firewall", "value": "iptables enabled"},
+        {"name": "default_policy", "value": "Deny all incoming, allow outgoing"},
+        {"name": "allowed_services", "value": "SSH (22), HTTPS (8443), Modbus (502)"},
+        {"name": "ssh_enabled", "value": "true"},
+        {"name": "ssh_port", "value": "22"},
+        {"name": "ssh_auth", "value": "Public key only (password disabled)"},
+        {"name": "ssh_allowed_users", "value": "admin, engineer"},
+        {"name": "fail2ban", "value": "Enabled (5 failed attempts = 1 hour ban)"},
+        {"name": "auto_updates", "value": "Security patches only, manual approval"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-vpn",
+      "name": "VPN Configuration",
+      "version": "1.0",
+      "description": "OpenVPN client for secure remote access",
+      "properties": [
+        {"name": "vpn_enabled", "value": "true"},
+        {"name": "vpn_type", "value": "OpenVPN"},
+        {"name": "server_address", "value": "vpn.example.org:1194"},
+        {"name": "protocol", "value": "UDP"},
+        {"name": "encryption", "value": "AES-256-GCM"},
+        {"name": "authentication", "value": "TLS + Certificate"},
+        {"name": "client_cert", "value": "/etc/openvpn/client.crt"},
+        {"name": "client_key", "value": "/etc/openvpn/client.key"},
+        {"name": "ca_cert", "value": "/etc/openvpn/ca.crt"},
+        {"name": "compression", "value": "lz4"},
+        {"name": "keepalive", "value": "10 120"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-cellular",
+      "name": "Cellular Modem Configuration",
+      "version": "1.0",
+      "description": "4G LTE cellular connection settings",
+      "properties": [
+        {"name": "modem_model", "value": "Quectel EC25-E"},
+        {"name": "firmware_version", "value": "EC25EFAR06A08M4G"},
+        {"name": "sim_slot", "value": "SIM 1 (primary), SIM 2 (backup)"},
+        {"name": "apn", "value": "internet"},
+        {"name": "auth_type", "value": "PAP"},
+        {"name": "failover_enabled", "value": "true (switch to SIM 2 if SIM 1 fails)"},
+        {"name": "failback_enabled", "value": "false (manual switchback)"},
+        {"name": "data_limit", "value": "10 GB/month"},
+        {"name": "gnss_enabled", "value": "true (GPS tracking)"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-ntp",
+      "name": "Time Synchronization Configuration",
+      "version": "1.0",
+      "description": "NTP time synchronization settings",
+      "properties": [
+        {"name": "ntp_enabled", "value": "true"},
+        {"name": "ntp_servers", "value": "pool.ntp.org, time.cloudflare.com"},
+        {"name": "sync_interval", "value": "3600 seconds (1 hour)"},
+        {"name": "timezone", "value": "UTC+0 (customizable)"},
+        {"name": "rtc_sync", "value": "true (sync hardware RTC on boot)"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-certificates",
+      "name": "TLS Certificates and Keys",
+      "version": "1.0",
+      "description": "X.509 certificates for HTTPS, MQTT, OPC UA",
+      "properties": [
+        {"name": "web_server_cert", "value": "/etc/thingspro/certs/server.pem"},
+        {"name": "web_server_key", "value": "/etc/thingspro/certs/server.key"},
+        {"name": "mqtt_client_cert", "value": "/etc/thingspro/certs/mqtt-client.pem"},
+        {"name": "mqtt_client_key", "value": "/etc/thingspro/certs/mqtt-client.key"},
+        {"name": "device_identity_cert", "value": "/etc/thingspro/certs/device-identity.pem"},
+        {"name": "ca_bundle", "value": "/etc/ssl/certs/ca-certificates.crt"}
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "config-network",
+      "dependsOn": []
+    },
+    {
+      "ref": "config-thingspro",
+      "dependsOn": ["config-network", "config-security"]
+    },
+    {
+      "ref": "config-modbus",
+      "dependsOn": ["config-network"]
+    },
+    {
+      "ref": "config-mqtt",
+      "dependsOn": ["config-network", "file-certificates"]
+    },
+    {
+      "ref": "config-opcua",
+      "dependsOn": ["config-network", "file-certificates"]
+    },
+    {
+      "ref": "config-vpn",
+      "dependsOn": ["config-network", "file-certificates"]
+    },
+    {
+      "ref": "config-cellular",
+      "dependsOn": []
+    }
+  ]
+}

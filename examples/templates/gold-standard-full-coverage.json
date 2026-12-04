@@ -1,0 +1,978 @@
+{
+  "product_identity": {
+    "vendor": "Acme Industrial Systems",
+    "product_name": "EdgeGuard X9 Industrial Edge Controller",
+    "version": "5.4.2 (Ubuntu 22.04 LTS)",
+    "cpe": "cpe:2.3:o:acme:edgeguard_x9_firmware:5.4.2:*:*:*:*:*:*:*",
+    "swid": "com.example.edgeguard-x9-5.4.2"
+  },
+  "vendor_governance": {
+    "certifications": [
+      "IEC 62443-4-1 (Secure Product Development Lifecycle)",
+      "IEC 62443-4-2 SL 3 (Technical Security Requirements)",
+      "ISO 27001:2022 (Information Security Management)",
+      "ISO 9001:2015 (Quality Management System)",
+      "ISO 14001:2015 (Environmental Management)",
+      "SOC 2 Type II (Service Organization Controls)",
+      "NIST CSF 2.0 (Cybersecurity Framework Alignment)"
+    ],
+    "privacy_policy": "https://www.example.com/privacy-policy",
+    "sdlc_attestation": true,
+    "background_checks": true,
+    "sdlc_practices": [
+      "threat_modeling",
+      "code_review",
+      "dependency_scanning",
+      "sast_in_ci",
+      "security_training",
+      "bug_bounty",
+      "red_team_exercises"
+    ]
+  },
+  "security_profiles": {
+    "compliance": {
+      "security_contact": "psirt@example.com",
+      "vulnerability_disclosure_policy_url": "https://www.example.com/security/report",
+      "pgp_key_id": "7F3A9B2C1D4E6F80",
+      "iso_29147_compliant": true,
+      "cve_publication_process": "CNA authority. CVE assigned within 24 hours of confirmation. Advisory published within 72 hours. CVSS v3.1 scoring. Coordinated with CISA ICS-CERT.",
+      "coordinated_disclosure_window_days": 90,
+      "security_standards_compliance": [
+        "iec_62443",
+        "nist_800_53",
+        "nist_csf",
+        "cis_benchmarks",
+        "nerc_cip",
+        "etsi_303_645",
+        "iso_27001",
+        "owasp_asvs",
+        "soc2",
+        "common_criteria"
+      ],
+      "regulatory_certifications": [
+        "FCC Part 15",
+        "CE (RED",
+        "LVD",
+        "EMC)",
+        "UL 62368-1",
+        "IEC 62368-1",
+        "RoHS Directive 2011/65/EU",
+        "REACH Regulation (EC) 1907/2006",
+        "WEEE Directive 2012/19/EU"
+      ],
+      "assurance_level": "third_party_audited",
+      "incident_notification_hours": 24,
+      "patch_sla_critical_hours": 48,
+      "patch_sla_high_hours": 168,
+      "third_party_attestations": [
+        "TUV Rheinland IEC 62443-4-2 SL 3 Certificate",
+        "Bishop Fox Penetration Test Report (Annual)",
+        "Deloitte SOC 2 Type II Audit Report"
+      ]
+    },
+    "connectivity": {
+      "network_required": true,
+      "supports_802_1x": true,
+      "supports_macsec": true,
+      "supports_ipsec": true,
+      "allows_unrestricted_outbound": false,
+      "ipv6_supported": true,
+      "vpn_required": false,
+      "remote_access_methods": [
+        "SSH",
+        "IPsec VPN",
+        "WireGuard"
+      ],
+      "network_segmentation_required": true,
+      "multicast_required": true,
+      "multicast_purpose": "mDNS for zero-configuration device discovery on local segment, IGMP for OPC UA PubSub multicast transport",
+      "nat_compatible": true,
+      "firewall_zone_recommendation": "OT/DMZ boundary — place between Level 2 (Control) and Level 3 (Site Operations) per IEC 62443 zone model",
+      "notes": "EdgeGuard X9 operates at the Purdue Model Level 3/3.5 boundary. All management interfaces restricted to 10.0.0.0/8 management VLAN. OT traffic segmented to 192.168.0.0/16. No direct internet access — all cloud traffic routed through DMZ proxy.",
+      "wireless_capabilities": [
+        {
+          "technology": "wifi",
+          "version": "WiFi 6E (802.11ax)",
+          "enabled": true,
+          "frequency_bands": [
+            "2.4GHz",
+            "5GHz",
+            "6GHz"
+          ],
+          "security_modes": [
+            "WPA3-SAE",
+            "WPA3-Enterprise",
+            "WPA2-Enterprise"
+          ],
+          "notes": "Tri-band WiFi for high-density industrial environments. WPA3 enforced by default."
+        },
+        {
+          "technology": "bluetooth",
+          "version": "Bluetooth 5.4 LE",
+          "enabled": true,
+          "frequency_bands": [
+            "2.4GHz"
+          ],
+          "security_modes": [
+            "Secure Connections",
+            "LESC Pairing",
+            "AES-128-CCM"
+          ],
+          "notes": "BLE for local sensor mesh and commissioning. Bluetooth Classic disabled."
+        },
+        {
+          "technology": "cellular",
+          "version": "5G NR Sub-6GHz + LTE Cat-M1 Fallback",
+          "enabled": true,
+          "frequency_bands": [
+            "Sub-6GHz",
+            "700MHz-2600MHz"
+          ],
+          "security_modes": [
+            "5G-AKA",
+            "EAP-AKA",
+            "SUPI encryption"
+          ],
+          "notes": "Dual-mode 5G/LTE with eSIM. Private 5G network support via PLMN configuration."
+        }
+      ],
+      "industrial_protocols": [
+        {
+          "protocol": "OPC UA",
+          "enabled": true,
+          "role": "both",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Client + Server. Security policy: Aes256-Sha256-RsaPss. X.509 mutual certificate authentication. GDS certificate management. Companion specs: UA for IIoT, PackML, MTConnect."
+        },
+        {
+          "protocol": "Modbus TCP",
+          "enabled": true,
+          "role": "both",
+          "security_enabled": false,
+          "authentication_required": false,
+          "notes": "Dual role: Client for polling PLCs (registers 40001-49999), Server for SCADA. Function codes: 1-6,15,16,23. Max 64 concurrent connections. Recommend Modbus/TCP Security (TLS wrapper) when available."
+        },
+        {
+          "protocol": "PROFINET",
+          "enabled": true,
+          "role": "controller",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "PROFINET IO Controller. Real-time Class 1 (RT). Security Class 1 (authentication + integrity). GSD file included in firmware."
+        },
+        {
+          "protocol": "EtherNet/IP",
+          "enabled": true,
+          "role": "both",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Scanner + Adapter. CIP Security with TLS/DTLS. Implicit (I/O) + Explicit messaging. EDS file included."
+        },
+        {
+          "protocol": "MQTT",
+          "enabled": true,
+          "role": "both",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Broker + Client. MQTT v5.0. QoS 0/1/2. Retained messages. Shared subscriptions. TLS 1.3 mandatory. X.509 client certificates."
+        },
+        {
+          "protocol": "BACnet/IP",
+          "enabled": true,
+          "role": "client",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "BACnet Secure Connect (BACnet/SC) over WebSocket/TLS. Device profile: B-AAC (Advanced Application Controller)."
+        },
+        {
+          "protocol": "DNP3",
+          "enabled": true,
+          "role": "both",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Master + Outstation. DNP3 Secure Authentication v5. Over TCP/TLS. IEEE 1815-2012 compliant."
+        }
+      ],
+      "network_requirements": [
+        {
+          "direction": "inbound",
+          "port_range": "22",
+          "protocol": "TCP",
+          "remote_endpoint": "10.0.0.0/8",
+          "purpose": "SSH administrative access restricted to management network (key-based auth only, password disabled)",
+          "business_critical": true,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "REMOTE_MANAGEMENT",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.3",
+          "data_classification": "restricted",
+          "max_connections": 5,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "10.0.0.0/8",
+          "purpose": "HTTPS web management UI and REST API (TLS 1.3 enforced, HSTS enabled)",
+          "business_critical": true,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "WEB_SERVICE",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.3",
+          "data_classification": "confidential",
+          "max_connections": 50,
+          "bandwidth_requirement": "medium",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "4840",
+          "protocol": "TCP",
+          "remote_endpoint": "192.168.0.0/16",
+          "purpose": "OPC UA server for MES/SCADA integration and historian data collection",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 100,
+          "bandwidth_requirement": "medium",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "502",
+          "protocol": "TCP",
+          "remote_endpoint": "192.168.0.0/16",
+          "purpose": "Modbus/TCP Security server for SCADA polling (tag read/write operations) wrapped in TLS per IEC 62351",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 64,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "8883",
+          "protocol": "TCP",
+          "remote_endpoint": "192.168.0.0/16",
+          "purpose": "MQTT-TLS broker for local sensor data ingestion (X.509 client cert required)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "TELEMETRY",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.3",
+          "data_classification": "confidential",
+          "max_connections": 500,
+          "bandwidth_requirement": "medium",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "161",
+          "protocol": "UDP",
+          "remote_endpoint": "10.0.0.0/8",
+          "purpose": "SNMPv3 agent for network monitoring (AuthPriv mode, AES-256 encryption)",
+          "business_critical": false,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "HEALTH_CHECK",
+          "authentication_method": "password",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 10,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "alert-only"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "1883",
+          "protocol": "TCP",
+          "remote_endpoint": "192.168.0.0/16",
+          "purpose": "MQTT broker (plaintext) for legacy OT devices that do not support TLS — network-segmented on dedicated VLAN",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "TELEMETRY",
+          "authentication_method": "password",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 200,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "20000",
+          "protocol": "TCP",
+          "remote_endpoint": "192.168.0.0/16",
+          "purpose": "DNP3 outstation for SCADA telemetry and control (Secure Authentication v5 enabled)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 32,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "47808",
+          "protocol": "UDP",
+          "remote_endpoint": "192.168.0.0/16",
+          "purpose": "BACnet/IP device for building automation integration (BACnet Secure Connect where supported)",
+          "business_critical": false,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 50,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "123",
+          "protocol": "UDP",
+          "remote_endpoint": "ntp.example.com",
+          "purpose": "NTP time synchronization for accurate industrial event timestamping and log correlation",
+          "business_critical": true,
+          "frequency": "PERIODIC",
+          "behavior_type": "TIME_SYNC",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 1,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "8883",
+          "protocol": "TCP",
+          "remote_endpoint": "telemetry.example.com",
+          "purpose": "MQTT-TLS northbound telemetry to Acme CloudBridge (device health, sensor readings, alerts)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "TELEMETRY",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.3",
+          "data_classification": "confidential",
+          "max_connections": 5,
+          "bandwidth_requirement": "medium",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "updates.example.com",
+          "purpose": "Firmware and security patch OTA updates (signed packages, rollback supported)",
+          "business_critical": false,
+          "frequency": "PERIODIC",
+          "behavior_type": "SOFTWARE_UPDATE",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.3",
+          "data_classification": "internal",
+          "max_connections": 2,
+          "bandwidth_requirement": "medium",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "53",
+          "protocol": "UDP",
+          "remote_endpoint": "10.0.0.1",
+          "purpose": "DNS resolution via internal resolver (no public DNS, split-horizon enforced)",
+          "business_critical": true,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "DNS_LOOKUP",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 5,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "514",
+          "protocol": "TCP",
+          "remote_endpoint": "siem.internal.example.com",
+          "purpose": "Remote syslog (RFC 5424 TLS) for centralized SIEM ingestion and audit trail",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "TELEMETRY",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.3",
+          "data_classification": "confidential",
+          "max_connections": 2,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "502",
+          "protocol": "TCP",
+          "remote_endpoint": "192.168.1.0/24",
+          "purpose": "Modbus/TCP Security client for polling downstream PLCs (read holding registers, write coils) wrapped in TLS per IEC 62351",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 32,
+          "bandwidth_requirement": "low",
+          "fallback_behavior": "retry"
+        }
+      ]
+    },
+    "security": {
+      "authentication_required": true,
+      "default_credentials_present": false,
+      "default_credentials_details": "No default credentials. First-boot setup wizard requires administrator to set initial credentials before any network services activate.",
+      "mfa_supported": true,
+      "mfa_enforced_by_default": true,
+      "sso_supported": true,
+      "rbac_supported": true,
+      "session_timeout_minutes": 15,
+      "tls_enforced": true,
+      "tls_versions": [
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "firewall_enabled": true,
+      "secure_boot_enabled": true,
+      "verified_boot_enabled": true,
+      "debug_interfaces_disabled": true,
+      "security_modules": [
+        "selinux",
+        "seccomp"
+      ],
+      "secure_erase_supported": true,
+      "encrypted_backups": true,
+      "fips_140_compliance": "fips_140_3_level_1",
+      "identity_provisioning_method": "scim",
+      "identity_deprovisioning_supported": true,
+      "access_review_frequency": "quarterly",
+      "privileged_access_management": true,
+      "service_account_supported": true,
+      "waf_enabled": false,
+      "ddos_protection": false,
+      "data_masking_supported": true,
+      "third_party_security_tools": [
+        "CrowdStrike Falcon Sensor (EDR)",
+        "Nozomi Networks Guardian (OT IDS)",
+        "Qualys Cloud Agent (vulnerability scanner)"
+      ],
+      "authentication_methods": [
+        {
+          "method": "local_password",
+          "supported": true,
+          "default_enabled": true,
+          "requires_external_service": false,
+          "mfa_compatible": true,
+          "configuration_example": "Minimum 14 characters, complexity enforced, 90-day rotation, 10 password history. Account lockout after 5 failures for 30 minutes."
+        },
+        {
+          "method": "ssh_key",
+          "supported": true,
+          "default_enabled": true,
+          "requires_external_service": false,
+          "mfa_compatible": false,
+          "configuration_example": "Ed25519 or RSA-4096 keys. Password authentication disabled by default. Key-only SSH access."
+        },
+        {
+          "method": "radius",
+          "supported": true,
+          "default_enabled": false,
+          "requires_external_service": true,
+          "external_service_ports": [
+            1812,
+            1813
+          ],
+          "mfa_compatible": true,
+          "configuration_example": "RADIUS with EAP-TLS. Shared secret minimum 32 characters. Failover to local auth if RADIUS unavailable."
+        },
+        {
+          "method": "ldap",
+          "supported": true,
+          "default_enabled": false,
+          "requires_external_service": true,
+          "external_service_ports": [
+            636
+          ],
+          "mfa_compatible": true,
+          "configuration_example": "LDAPS (port 636) only, plaintext LDAP disabled. Bind DN with service account. Group-to-role mapping via memberOf."
+        },
+        {
+          "method": "saml",
+          "supported": true,
+          "default_enabled": false,
+          "requires_external_service": true,
+          "mfa_compatible": true,
+          "configuration_example": "SAML 2.0 SP-initiated SSO. Assertion signing required (RSA-SHA256). NameID format: email. Supports Azure AD, Okta, PingFederate."
+        },
+        {
+          "method": "oidc",
+          "supported": true,
+          "default_enabled": false,
+          "requires_external_service": true,
+          "mfa_compatible": true,
+          "configuration_example": "OpenID Connect with PKCE. Supports Authorization Code flow. ID token claims: sub, email, groups. Token lifetime: 1 hour."
+        },
+        {
+          "method": "x509_certificate",
+          "supported": true,
+          "default_enabled": false,
+          "requires_external_service": false,
+          "mfa_compatible": false,
+          "configuration_example": "Mutual TLS (mTLS) for API and OPC UA. Client certificate validated against internal CA chain. OCSP stapling supported."
+        },
+        {
+          "method": "802.1x",
+          "supported": true,
+          "default_enabled": false,
+          "requires_external_service": true,
+          "external_service_ports": [
+            1812
+          ],
+          "mfa_compatible": false,
+          "configuration_example": "802.1X EAP-TLS for wired network access. Supplicant built into firmware. Machine certificate auto-enrollment via EST."
+        }
+      ],
+      "certificate_policies": [
+        {
+          "use_case": "tls_server",
+          "required": true,
+          "validation_mode": "full_chain",
+          "rotation_policy_days": 365,
+          "key_algorithm": "ECDSA-P256",
+          "signature_algorithm": "ECDSA-SHA256",
+          "notes": "Auto-renewed via ACME protocol (RFC 8555). Supports Let's Encrypt and private CA."
+        },
+        {
+          "use_case": "tls_client",
+          "required": true,
+          "validation_mode": "full_chain",
+          "rotation_policy_days": 365,
+          "key_algorithm": "ECDSA-P256",
+          "notes": "Mutual TLS for northbound cloud connectivity and inter-device communication."
+        },
+        {
+          "use_case": "code_signing",
+          "required": true,
+          "validation_mode": "pinned_ca",
+          "rotation_policy_days": 730,
+          "key_algorithm": "RSA-4096",
+          "notes": "Firmware packages signed with RSA-4096. Public key pinned in bootloader eFuse."
+        },
+        {
+          "use_case": "secure_boot",
+          "required": true,
+          "validation_mode": "pinned_ca",
+          "key_algorithm": "RSA-4096",
+          "notes": "UEFI Secure Boot with vendor-enrolled PK/KEK/db. No shim — direct firmware signature verification."
+        },
+        {
+          "use_case": "802.1x_auth",
+          "required": false,
+          "validation_mode": "full_chain",
+          "rotation_policy_days": 365,
+          "key_algorithm": "ECDSA-P256",
+          "notes": "Device identity certificate for 802.1X EAP-TLS. Enrolled via EST (RFC 7030)."
+        }
+      ],
+      "encryption_capabilities": [
+        {
+          "encryption_type": "at_rest",
+          "enabled_by_default": true,
+          "algorithm": "AES-256-XTS",
+          "key_storage_method": "tpm",
+          "key_rotation_supported": true,
+          "fips_140_validated": true,
+          "key_generation_method": "hardware_rng",
+          "key_destruction_method": "crypto_erase",
+          "byok_supported": true
+        },
+        {
+          "encryption_type": "in_transit",
+          "enabled_by_default": true,
+          "algorithm": "TLS 1.3 (AES-256-GCM, ChaCha20-Poly1305)",
+          "key_storage_method": "tpm",
+          "key_rotation_supported": true,
+          "fips_140_validated": true,
+          "key_generation_method": "hardware_rng"
+        },
+        {
+          "encryption_type": "backup",
+          "enabled_by_default": true,
+          "algorithm": "AES-256-GCM",
+          "key_storage_method": "tpm",
+          "key_rotation_supported": true,
+          "fips_140_validated": true,
+          "key_generation_method": "hardware_rng",
+          "key_destruction_method": "nist_sp_800_88_purge"
+        },
+        {
+          "encryption_type": "memory",
+          "enabled_by_default": true,
+          "algorithm": "AES-256 (AMD SME / Intel TME)",
+          "key_storage_method": "hardware_backed",
+          "fips_140_validated": false
+        }
+      ],
+      "kernel_hardening_flags": {
+        "kernel.dmesg_restrict": 1,
+        "kernel.kptr_restrict": 2,
+        "kernel.randomize_va_space": 2,
+        "net.ipv4.conf.all.rp_filter": 1,
+        "net.ipv4.conf.all.accept_redirects": 0,
+        "net.ipv4.conf.all.send_redirects": 0,
+        "net.ipv4.icmp_ignore_bogus_error_responses": 1,
+        "net.ipv6.conf.all.accept_ra": 0,
+        "kernel.yama.ptrace_scope": 2,
+        "fs.protected_hardlinks": 1,
+        "fs.protected_symlinks": 1
+      }
+    },
+    "physical": {
+      "has_tamper_detection": true,
+      "tamper_response_actions": [
+        "Zeroize TPM keys",
+        "Log tamper event to SIEM",
+        "Assert hardware alarm relay",
+        "Disable debug interfaces"
+      ],
+      "tamper_evident_packaging": true,
+      "requires_physical_key": false,
+      "has_hardware_root_of_trust": true,
+      "secure_enclave_technology": "ARM TrustZone + TPM 2.0 (Infineon SLB9670)",
+      "supports_sleep_mode": true,
+      "sleep_power_consumption_mw": 500,
+      "supports_wake_on_lan": true,
+      "form_factor": "DIN rail (9 TE width)",
+      "deployment_environment": [
+        "Edge Device",
+        "DIN Rail Cabinet",
+        "Control Panel"
+      ],
+      "intended_deployment_regions": [
+        "USA",
+        "EU",
+        "Canada",
+        "UK",
+        "Australia",
+        "Japan"
+      ],
+      "hazardous_location_rated": true,
+      "hardware_certifications": [
+        "FCC",
+        "CE",
+        "UL",
+        "RoHS",
+        "REACH",
+        "IECEx"
+      ],
+      "hazloc_classification": "Class I Division 2 Groups A-D (NEC 500) / ATEX Zone 2 (Gas Group IIC)",
+      "meets_cyber_resilience_act": true,
+      "has_tpm": true,
+      "has_hsm": false,
+      "fips_140_level": "level_2",
+      "power_requirements": [
+        {
+          "input_type": "dc_supply",
+          "voltage_range": "9-36VDC (wide-range industrial)",
+          "max_power_watts": 25.0,
+          "typical_power_watts": 18.0
+        },
+        {
+          "input_type": "poe",
+          "max_power_watts": 25.5,
+          "typical_power_watts": 18.0,
+          "poe_standard": "802.3at",
+          "poe_watts_required": 25.5
+        }
+      ],
+      "environmental_specs": {
+        "operating_temp_min_celsius": -40,
+        "operating_temp_max_celsius": 70,
+        "operating_humidity_min_percent": 5,
+        "operating_humidity_max_percent": 95,
+        "ip_rating": "IP40 (DIN rail enclosure, no liquid ingress protection)",
+        "shock_rating_g": 50,
+        "vibration_rating": "IEC 60068-2-6: 5-500Hz, 2g sinusoidal"
+      },
+      "regulatory_certifications": [
+        {
+          "certification_type": "radio_fcc",
+          "compliant": true,
+          "certification_id": "FCC ID: 2AXYZ-EGX9",
+          "region": "USA"
+        },
+        {
+          "certification_type": "radio_ce_red",
+          "compliant": true,
+          "certification_id": "CE 2024/0147",
+          "region": "EU"
+        },
+        {
+          "certification_type": "safety_iec_62368",
+          "compliant": true,
+          "certification_id": "TUV SUD Certificate 12345678",
+          "region": "Global"
+        },
+        {
+          "certification_type": "environmental_rohs",
+          "compliant": true,
+          "region": "EU"
+        },
+        {
+          "certification_type": "environmental_reach",
+          "compliant": true,
+          "region": "EU"
+        },
+        {
+          "certification_type": "cyber_iec_62443",
+          "compliant": true,
+          "certification_id": "IEC 62443-4-2 SL 3 (TUV Rheinland)",
+          "region": "Global"
+        },
+        {
+          "certification_type": "cyber_etsi_303_645",
+          "compliant": true,
+          "certification_id": "ETSI EN 303 645 V2.2.1",
+          "region": "EU"
+        }
+      ]
+    },
+    "observability": {
+      "supports_remote_logging": true,
+      "log_retention_policy": "90 days local (tamper-evident), 365 days remote SIEM, 7 years compliance archive",
+      "default_management_disabled": true,
+      "supports_automation": true,
+      "read_only_monitoring_mode": true,
+      "time_zone_configurable": true,
+      "clock_drift_tolerance_ppm": 25,
+      "health_check_endpoint": "https://device-ip:443/api/v2/health",
+      "metrics_export_formats": [
+        "prometheus",
+        "statsd",
+        "snmp_traps"
+      ],
+      "supports_distributed_tracing": true,
+      "alerting_mechanisms": [
+        "snmp_trap",
+        "syslog",
+        "webhook",
+        "email"
+      ],
+      "time_sync_config": {
+        "protocol": "ntp_authenticated",
+        "external_time_source": "ntp.example.com",
+        "required_for_operation": true
+      },
+      "log_destinations": [
+        {
+          "destination_type": "local_file",
+          "log_format": "json",
+          "log_sources": [
+            "system",
+            "application",
+            "security",
+            "audit",
+            "network"
+          ],
+          "tamper_proof": true,
+          "retention_days": 90,
+          "tls_required": false
+        },
+        {
+          "destination_type": "remote_syslog",
+          "log_format": "syslog",
+          "log_sources": [
+            "system",
+            "application",
+            "security",
+            "audit",
+            "network"
+          ],
+          "tamper_proof": false,
+          "retention_days": 365,
+          "tls_required": true
+        },
+        {
+          "destination_type": "remote_siem",
+          "log_format": "cef",
+          "log_sources": [
+            "security",
+            "audit"
+          ],
+          "tamper_proof": false,
+          "tls_required": true
+        }
+      ],
+      "management_interfaces": [
+        {
+          "interface_type": "web_ui",
+          "enabled_by_default": false,
+          "port": 443,
+          "requires_authentication": true,
+          "supports_rbac": true,
+          "api_documentation_url": "https://docs.example.com/edgeguard-x9/api/v2"
+        },
+        {
+          "interface_type": "ssh",
+          "enabled_by_default": true,
+          "port": 22,
+          "requires_authentication": true,
+          "supports_rbac": true
+        },
+        {
+          "interface_type": "rest_api",
+          "enabled_by_default": false,
+          "port": 443,
+          "requires_authentication": true,
+          "supports_rbac": true,
+          "api_documentation_url": "https://docs.example.com/edgeguard-x9/api/v2",
+          "data_models": [
+            "OpenAPI 3.1"
+          ]
+        },
+        {
+          "interface_type": "snmp",
+          "enabled_by_default": false,
+          "port": 161,
+          "requires_authentication": true,
+          "supports_rbac": false,
+          "data_models": [
+            "MIB-II",
+            "IF-MIB",
+            "HOST-RESOURCES-MIB",
+            "ACME-EDGEGUARD-MIB"
+          ]
+        },
+        {
+          "interface_type": "netconf",
+          "enabled_by_default": false,
+          "port": 830,
+          "requires_authentication": true,
+          "supports_rbac": true,
+          "data_models": [
+            "YANG (ietf-system",
+            "ietf-interfaces",
+            "acme-edgeguard)"
+          ]
+        },
+        {
+          "interface_type": "cli_serial",
+          "enabled_by_default": false,
+          "requires_authentication": true,
+          "supports_rbac": false
+        }
+      ]
+    },
+    "lifecycle": {
+      "update_mechanism": "automatic_update",
+      "rollback_supported": true,
+      "eol_date": "2036-12-31",
+      "update_frequency": "Monthly security patches, quarterly feature releases",
+      "bom_references": {
+        "sbom": {
+          "path": "../bom/acme-edgeguard-x9-sbom.json"
+        },
+        "cbom": {
+          "path": "../bom/acme-edgeguard-x9-cbom.json"
+        },
+        "hbom": {
+          "path": "../bom/acme-edgeguard-x9-hbom.json"
+        },
+        "mbom": {
+          "path": "../bom/acme-edgeguard-x9-mbom.json"
+        },
+        "obom": {
+          "path": "../bom/acme-edgeguard-x9-obom.json"
+        },
+        "saasbom": {
+          "path": "../bom/acme-edgeguard-x9-saasbom.json"
+        },
+        "vex": {
+          "path": "../bom/acme-edgeguard-x9-vex.json"
+        }
+      }
+    },
+    "cloud": {
+      "requires_cloud_connectivity": false,
+      "cloud_providers": [
+        "AWS IoT Core",
+        "Azure IoT Hub",
+        "Google Cloud IoT"
+      ],
+      "offline_graceful_degradation": true,
+      "backup_supported": true,
+      "backup_frequency": "Daily incremental, weekly full",
+      "backup_encrypted": true,
+      "backup_storage_location": "Local eMMC + optional remote NFS/SMB",
+      "rto_hours": 4,
+      "rpo_hours": 1,
+      "dr_plan_url": "https://docs.example.com/edgeguard-x9/disaster-recovery"
+    },
+    "ai_transparency": {
+      "contains_ai_ml": true,
+      "model_purpose": "On-device anomaly detection for predictive maintenance and network intrusion detection. No generative AI, no LLMs, no external model training.",
+      "model_card_ref": "https://docs.example.com/edgeguard-x9/model-card",
+      "training_data_source": "vendor_proprietary",
+      "privacy_preserving": true,
+      "bias_testing_performed": true,
+      "adversarial_robustness_tested": true,
+      "model_update_mechanism": "federated"
+    },
+    "network_infrastructure": {
+      "ip_assignment_method": "DHCP_WITH_STATIC_FALLBACK",
+      "ip_protocol_support": "DUAL_STACK",
+      "vlan_capable": true,
+      "native_vlan_id": 100,
+      "mtu_requirement": 1500,
+      "multicast_requirement": "MDNS",
+      "nat_compatibility": "NAT_COMPATIBLE",
+      "dhcp_client_identifier": "MAC",
+      "infrastructure_notes": "Requires 802.1Q trunk port. VLAN 100=OT data, VLAN 200=management, VLAN 300=DMZ. PROFINET requires Layer 2 adjacency (no routing). TSN (IEEE 802.1AS/Qbv) supported on eth0.",
+      "dhcp_options": {
+        "custom_options": {
+          "12": "Hostname edgeguard-x9"
+        },
+        "option_42_ntp_servers": [
+          "time.example.com"
+        ]
+      },
+      "dns_requirements": {
+        "requires_dns": true,
+        "requires_reverse_dns": false,
+        "dnssec_required": true,
+        "custom_dns_servers": [
+          "10.0.0.1",
+          "10.0.0.2"
+        ],
+        "dns_search_domains": [
+          "ot.example.com",
+          "mgmt.example.com"
+        ]
+      },
+      "qos_requirements": {
+        "dscp_marking_required": 46,
+        "latency_sensitive": true,
+        "jitter_tolerance_ms": 10
+      }
+    }
+  }
+}

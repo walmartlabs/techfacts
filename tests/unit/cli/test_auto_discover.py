@@ -1,0 +1,117 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""tf-generate --auto-discover: which BOM files it finds and which it loads."""
+
+import json
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+
+from techfacts.cli.commands.generate_cmd import discover_bom_files, generate
+
+SBOM = {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "metadata": {"component": {"type": "application", "name": "app", "version": "1"}},
+    "components": [{"type": "library", "name": "a", "version": "1", "purl": "pkg:pypi/a@1"}],
+}
+
+TEMPLATE = {
+    "product_identity": {"vendor": "Test", "product_name": "Test", "version": "1.0.0"},
+    "vendor_governance": {"sdlc_attestation": True},
+    "security_profiles": {"compliance": {"security_contact": "test@example.com"}},
+}
+
+
+def _touch(directory: Path, *names: str) -> None:
+    for name in names:
+        (directory / name).write_text("{}", encoding="utf-8")
+
+
+def test_flag_is_listed_in_help():
+    result = CliRunner().invoke(generate, ["--help"])
+
+    assert "--auto-discover" in result.output
+
+
+def test_each_sbom_naming_pattern_is_found(tmp_path):
+    _touch(tmp_path, "app-sbom.json", "app.sbom.json", "sbom.json", "sbom.txt", "notes.json")
+
+    found = discover_bom_files(tmp_path)
+
+    assert [Path(p).name for p in found["sbom"]] == ["app-sbom.json", "app.sbom.json", "sbom.json"]
+
+
+@pytest.mark.parametrize("bom_type", ["vex", "cbom", "hbom", "mbom", "saasbom", "obom"])
+def test_each_bom_type_is_found_under_its_own_type(tmp_path, bom_type):
+    _touch(tmp_path, f"app-{bom_type}.json")
+
+    found = discover_bom_files(tmp_path)
+
+    assert [Path(p).name for p in found[bom_type]] == [f"app-{bom_type}.json"]
+    assert all(not paths for kind, paths in found.items() if kind != bom_type)
+
+
+def test_directories_and_subdirectories_are_not_searched(tmp_path):
+    (tmp_path / "old-sbom.json").mkdir()
+    (tmp_path / "nested").mkdir()
+    _touch(tmp_path / "nested", "app-sbom.json")
+
+    assert discover_bom_files(tmp_path)["sbom"] == []
+
+
+@pytest.fixture
+def workdir(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("vendor.json").write_text(json.dumps(TEMPLATE), encoding="utf-8")
+    return tmp_path
+
+
+def _generate(*extra: str):
+    return CliRunner().invoke(
+        generate,
+        [
+            "--auto-discover",
+            "--baseline",
+            "TF_CORE_V1",
+            "--input",
+            "vendor.json",
+            "--no-interactive",
+            "--no-sign",
+            "--output",
+            "out.json",
+            *extra,
+        ],
+    )
+
+
+def test_first_sbom_by_name_is_loaded_and_the_rest_are_named(workdir):
+    Path("b-sbom.json").write_text(json.dumps(SBOM), encoding="utf-8")
+    Path("a.sbom.json").write_text(json.dumps(SBOM), encoding="utf-8")
+
+    result = _generate()
+
+    assert result.exit_code == 0, result.output
+    assert "Found SBOM: a.sbom.json" in result.output
+    assert "Also found, not loaded (one SBOM per run): b-sbom.json" in result.output
+    assert Path("out.json").is_file()
+
+
+def test_explicit_sbom_wins_over_discovery(workdir):
+    Path("b-sbom.json").write_text(json.dumps(SBOM), encoding="utf-8")
+    Path("a.sbom.json").write_text(json.dumps(SBOM), encoding="utf-8")
+
+    result = _generate("--sbom", "b-sbom.json")
+
+    assert result.exit_code == 0, result.output
+    assert "Found SBOM" not in result.output
+
+
+def test_no_bom_files_is_reported(workdir):
+    result = _generate()
+
+    assert "No BOM files found in current directory" in result.output

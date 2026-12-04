@@ -1,0 +1,58 @@
+# Security Policy
+
+## Supported Versions
+
+| Version | Supported |
+|---|---|
+| 1.0.0 release candidates (newest only) | Yes |
+| 0.1.0 (internal, never published) | No |
+
+Fixes ship in the next release candidate. Upgrade to the newest release candidate before you report a problem.
+
+## Reporting a Vulnerability
+
+Do not open a public issue for a security vulnerability.
+
+Report every security finding, including low-severity hardening suggestions, through GitHub private vulnerability reporting:
+[github.com/walmartlabs/techfacts/security/advisories/new](https://github.com/walmartlabs/techfacts/security/advisories/new).
+The report stays private between you and the maintainers until a fix is released.
+
+Include:
+
+- The TechFacts version (`pip show techfacts`) and Python version
+- The affected component: CLI command, parser, signing, label or report generator, or tf-wizard
+- Steps to reproduce, with a minimal template, BOM or artifact if one triggers the problem
+- What an attacker gains
+
+Maintainers reply in the advisory thread, agree a fix and a disclosure date with you, and publish the advisory when the fixed release is out. We credit reporters in the advisory and the CHANGELOG unless you ask us not to.
+
+## Scope
+
+In scope:
+
+- Forging or altering a signed artifact so that `tf-verify` or `tf-validate --public-key` still accepts it
+- A template, BOM or artifact that runs script in a generated HTML label, dashboard, summary card, diff report or SVG badge
+- A `bom_references` path that reads a file outside the working directory and the template's directory
+- A web page that reads from or writes to a running `tf-wizard` server
+- A template, BOM or artifact that makes TechFacts run code or write files outside the requested output paths
+- Private keys written with permissions that let other users read them
+- Known vulnerabilities in TechFacts' direct dependencies
+
+Out of scope:
+
+- Vulnerabilities in BOM generators (syft, trivy, grype, cdxgen) and in the BOMs they produce
+- Denial of service from very large input files
+- False claims a vendor writes in a template. TechFacts checks claims against BOMs where it can; it cannot prove a vendor's statement.
+
+## Security Design
+
+TechFacts reads vendor templates, BOMs and artifacts and treats every one as untrusted input.
+
+- Signing uses Ed25519 (default) or RSA-4096 with RSASSA-PSS. Each `meta.signatures` entry signs the RFC 8785 canonical JSON of the artifact without its signatures.
+- `tf-generate` resolves `bom_references` paths and rejects any path outside the working directory and the template's directory.
+- Validation makes no network calls and runs offline.
+- Custom baselines and plugins are JSON. No input file is executed as code.
+- HTML output escapes vendor and BOM values. The label and the executive dashboard carry a Content Security Policy that blocks script.
+- `tf-wizard` listens on 127.0.0.1 only and rejects requests whose Origin or Host header names another site.
+- Commands that create private keys write them with mode 0600 and never overwrite an existing file.
+- Terminal output strips control and bidirectional characters from artifact text.

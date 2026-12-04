@@ -1,0 +1,8 @@
+{
+  "name": "techfacts-wizard-verification",
+  "private": true,
+  "description": "Node dependency for wizard/verify_offline_generation.mjs, the real-Pyodide regression harness for the disconnected wizard's offline generation pipeline.",
+  "dependencies": {
+    "pyodide": "314.0.6"
+  }
+}

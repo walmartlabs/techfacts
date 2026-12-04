@@ -1,0 +1,217 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:4e7c9a2f-8b3d-4a5e-b6c2-9f1d7a4e3b8c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Rockwell Automation",
+        "name": "Manufacturing BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "rockwell-factorytalk-mbom",
+      "name": "FactoryTalk View SE Manufacturing BOM",
+      "version": "Production Rev. 3",
+      "description": "Manufacturing and assembly information for VersaView industrial PC production"
+    },
+    "manufacture": {
+      "name": "Rockwell Automation",
+      "address": {
+        "locality": "Twinsburg",
+        "region": "Ohio",
+        "country": "USA"
+      }
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "pcb-motherboard",
+      "name": "Industrial ATX Motherboard",
+      "version": "Rev 2.1",
+      "supplier": {
+        "name": "Kontron (Rockwell Partner)"
+      },
+      "description": "Industrial-grade ATX motherboard with extended temperature support",
+      "properties": [
+        {"name": "part_number", "value": "COMe-cBL6"},
+        {"name": "form_factor", "value": "ATX (12\" x 9.6\")"},
+        {"name": "layers", "value": "8"},
+        {"name": "material", "value": "FR4 high-Tg (180°C)"},
+        {"name": "surface_finish", "value": "ENIG"},
+        {"name": "pcb_thickness", "value": "1.6 mm"},
+        {"name": "copper_weight", "value": "2 oz"},
+        {"name": "chipset", "value": "Intel C246"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "assembly-server",
+      "name": "VersaView 5400 Assembly",
+      "version": "ASM-VERSAVIEW-5400",
+      "supplier": {
+        "name": "Rockwell Automation Twinsburg Plant"
+      },
+      "description": "Final assembly of rackmount industrial PC",
+      "properties": [
+        {"name": "assembly_line", "value": "Line 3 (Industrial Computers)"},
+        {"name": "assembly_process", "value": "Manual + semi-automated"},
+        {"name": "cycle_time", "value": "45 minutes per unit"},
+        {"name": "component_count", "value": "127 (excluding motherboard)"},
+        {"name": "quality_inspection", "value": "100% visual + functional test"},
+        {"name": "traceability", "value": "Serial number barcode at each station"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "chassis-rackmount",
+      "name": "2U Rackmount Chassis",
+      "version": "IPC-2U-4210",
+      "supplier": {
+        "name": "Chenbro"
+      },
+      "description": "Industrial 2U rackmount chassis with hot-swap PSU bays",
+      "properties": [
+        {"name": "material", "value": "SECC steel, 1.0 mm thickness"},
+        {"name": "finish", "value": "Black powder coating"},
+        {"name": "dimensions", "value": "19\" W x 3.5\" H x 17.7\" D"},
+        {"name": "drive_bays", "value": "4x 3.5\" hot-swap"},
+        {"name": "expansion_slots", "value": "7x PCIe low-profile"},
+        {"name": "cooling", "value": "4x 80mm hot-swap fans"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "thermal-solution",
+      "name": "CPU Heatsink and Fan Assembly",
+      "version": "SNK-P0067PS",
+      "supplier": {
+        "name": "Supermicro"
+      },
+      "description": "Active cooling solution for Intel Xeon E-2278GE",
+      "properties": [
+        {"name": "material", "value": "Aluminum fins with copper base"},
+        {"name": "thermal_resistance", "value": "0.19 °C/W"},
+        {"name": "fan_size", "value": "92mm PWM"},
+        {"name": "fan_speed", "value": "1000-4500 RPM"},
+        {"name": "noise_level", "value": "32 dBA @ full speed"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "functional-test",
+      "name": "Final Functional Test",
+      "version": "TEST-FUNC-VERSAVIEW",
+      "description": "Comprehensive functional testing including Windows boot, drivers, and FactoryTalk installation",
+      "properties": [
+        {"name": "test_duration", "value": "30 minutes"},
+        {"name": "test_stations", "value": "Automated test rack with PLC communication"},
+        {"name": "bios_validation", "value": "POST, UEFI boot, secure boot verification"},
+        {"name": "os_installation", "value": "Windows 10 IoT Enterprise LTSC 2021 pre-installed"},
+        {"name": "driver_check", "value": "All hardware drivers validated"},
+        {"name": "network_test", "value": "Dual Ethernet loopback, throughput test"},
+        {"name": "storage_test", "value": "SMART status, sequential R/W benchmark"},
+        {"name": "factorytalk_test", "value": "FactoryTalk View SE installation and license activation"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "burn-in-test",
+      "name": "24-Hour Burn-In Test",
+      "version": "TEST-BURNIN-VERSAVIEW",
+      "description": "Extended stress testing at elevated temperature",
+      "properties": [
+        {"name": "duration", "value": "24 hours"},
+        {"name": "temperature", "value": "45°C ambient"},
+        {"name": "cpu_load", "value": "80% sustained"},
+        {"name": "memory_test", "value": "MemTest86+ 3 passes"},
+        {"name": "storage_stress", "value": "Continuous read/write"},
+        {"name": "monitoring", "value": "CPU temp, fan speeds, voltage rails"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "emc-testing",
+      "name": "EMC and Safety Certification Testing",
+      "version": "TEST-EMC-001",
+      "description": "Electromagnetic compatibility and safety compliance testing",
+      "properties": [
+        {"name": "fcc_part_15", "value": "Class A (Industrial)"},
+        {"name": "ce_mark", "value": "EN 55032, EN 55035"},
+        {"name": "ul_listing", "value": "UL 61010-1, UL 61010-2-201"},
+        {"name": "esd_immunity", "value": "IEC 61000-4-2, ±8kV contact"},
+        {"name": "surge_immunity", "value": "IEC 61000-4-5, ±2kV line-to-line"},
+        {"name": "eft_immunity", "value": "IEC 61000-4-4, ±2kV"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "software-imaging",
+      "name": "OS and Application Imaging",
+      "version": "IMG-WIN10-FTVIEW-SE",
+      "description": "Custom Windows 10 IoT Enterprise image with FactoryTalk View SE pre-installed",
+      "properties": [
+        {"name": "image_size", "value": "85 GB"},
+        {"name": "os_version", "value": "Windows 10 IoT Enterprise LTSC 2021 (Build 19044)"},
+        {"name": "factorytalk_version", "value": "FactoryTalk View SE 13.00.00"},
+        {"name": "drivers_included", "value": "All hardware drivers, FactoryTalk Services Platform"},
+        {"name": "security_hardening", "value": "CIS Level 1 benchmark applied"},
+        {"name": "imaging_method", "value": "WDS (Windows Deployment Services)"},
+        {"name": "sysprep", "value": "Generalized image with OOBE"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "quality-certification",
+      "name": "ISO 9001:2015 Quality Certification",
+      "version": "QC-ISO9001",
+      "description": "Quality management system certification for manufacturing process",
+      "properties": [
+        {"name": "standard", "value": "ISO 9001:2015"},
+        {"name": "certifying_body", "value": "TÜV SÜD"},
+        {"name": "certificate_number", "value": "12 345 67890"},
+        {"name": "audit_frequency", "value": "Annual surveillance audit"},
+        {"name": "traceability", "value": "Full component and assembly traceability via MES"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "packaging",
+      "name": "Product Packaging and Labeling",
+      "version": "PKG-VERSAVIEW-001",
+      "description": "Industrial packaging with ESD protection and shock mitigation",
+      "properties": [
+        {"name": "box_material", "value": "Double-wall corrugated cardboard"},
+        {"name": "esd_protection", "value": "Static-dissipative foam insert"},
+        {"name": "shock_rating", "value": "ISTA 2A certified"},
+        {"name": "labels", "value": "Serial number, MAC addresses, regulatory marks"},
+        {"name": "documentation", "value": "Quick start guide, safety sheet, CD with drivers"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "assembly-server"
+      ],
+      "dependencies": [
+        "pcb-motherboard",
+        "chassis-rackmount",
+        "thermal-solution",
+        "functional-test",
+        "burn-in-test",
+        "emc-testing",
+        "software-imaging",
+        "quality-certification",
+        "packaging"
+      ]
+    }
+  ]
+}

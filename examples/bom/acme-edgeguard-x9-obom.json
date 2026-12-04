@@ -1,0 +1,191 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-04-15T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Acme Industrial Systems",
+        "name": "Acme BOM Generator",
+        "version": "2.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "acme-edgeguard-x9-obom",
+      "name": "Acme EdgeGuard X9 Operations BOM",
+      "version": "Production Config v1.0",
+      "description": "Operational runtime services and configuration for deployed EdgeGuard X9 gateways"
+    }
+  },
+  "components": [
+    {
+      "type": "data",
+      "bom-ref": "service-docker-runtime",
+      "name": "Docker Runtime Service",
+      "version": "24.0.7",
+      "description": "Container runtime for application workload isolation and management",
+      "properties": [
+        {"name": "service_type", "value": "systemd (docker.service)"},
+        {"name": "socket", "value": "/var/run/docker.sock"},
+        {"name": "storage_driver", "value": "overlay2"},
+        {"name": "cgroup_driver", "value": "systemd"},
+        {"name": "log_driver", "value": "json-file (max 10 MB, 3 rotations)"},
+        {"name": "restart_policy", "value": "always"},
+        {"name": "resource_limits", "value": "Memory: 2 GB max, CPU: 2 cores max"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-k3s-kubernetes",
+      "name": "K3s Kubernetes Service",
+      "version": "1.28.4",
+      "description": "Lightweight Kubernetes distribution for edge container orchestration",
+      "properties": [
+        {"name": "service_type", "value": "systemd (k3s.service)"},
+        {"name": "api_server_port", "value": "6443"},
+        {"name": "cluster_cidr", "value": "10.42.0.0/16"},
+        {"name": "service_cidr", "value": "10.43.0.0/16"},
+        {"name": "container_runtime", "value": "containerd"},
+        {"name": "flannel_backend", "value": "vxlan"},
+        {"name": "tls_san", "value": "edgeguard-x9.local"},
+        {"name": "restart_policy", "value": "always"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-mosquitto-broker",
+      "name": "Mosquitto MQTT Broker Service",
+      "version": "2.0.18",
+      "description": "MQTT message broker for local edge and cloud telemetry communication",
+      "properties": [
+        {"name": "service_type", "value": "systemd (mosquitto.service)"},
+        {"name": "listen_port", "value": "1883 (plain), 8883 (TLS)"},
+        {"name": "max_connections", "value": "100"},
+        {"name": "persistence", "value": "true (/var/lib/mosquitto/)"},
+        {"name": "authentication", "value": "TLS client certificate + password file"},
+        {"name": "acl_enabled", "value": "true"},
+        {"name": "bridge_enabled", "value": "true (to Acme CloudBridge)"},
+        {"name": "restart_policy", "value": "on-failure"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-opcua-gateway",
+      "name": "OPC UA Gateway Service",
+      "version": "1.3.8",
+      "description": "OPC UA server and client gateway for industrial data aggregation via open62541",
+      "properties": [
+        {"name": "service_type", "value": "systemd (opcua-gateway.service)"},
+        {"name": "server_endpoint", "value": "opc.tcp://0.0.0.0:4840"},
+        {"name": "security_policy", "value": "Basic256Sha256"},
+        {"name": "security_mode", "value": "SignAndEncrypt"},
+        {"name": "max_sessions", "value": "50"},
+        {"name": "certificate_path", "value": "/etc/edgeguard/certs/opcua-server.der"},
+        {"name": "restart_policy", "value": "on-failure"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-firmware-update-agent",
+      "name": "Firmware Update Agent",
+      "version": "2.1.0",
+      "description": "Over-the-air firmware update agent with A/B partition rollback support",
+      "properties": [
+        {"name": "service_type", "value": "systemd (fw-update-agent.service)"},
+        {"name": "update_server", "value": "https://cdn.example.com/firmware/"},
+        {"name": "check_interval", "value": "86400 seconds (daily)"},
+        {"name": "signature_verification", "value": "RSA-4096 + SHA-256"},
+        {"name": "rollback_support", "value": "true (A/B partitions)"},
+        {"name": "max_download_size", "value": "500 MB"},
+        {"name": "restart_policy", "value": "on-failure"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-syslog-forwarding",
+      "name": "Syslog Forwarding Service",
+      "version": "1.0",
+      "description": "Centralized log forwarding for security events and diagnostics",
+      "properties": [
+        {"name": "service_type", "value": "systemd (rsyslog.service)"},
+        {"name": "local_log_path", "value": "/var/log/edgeguard/"},
+        {"name": "remote_target", "value": "syslog.example.com:514 (UDP)"},
+        {"name": "tls_forwarding", "value": "syslog.example.com:6514 (TLS)"},
+        {"name": "log_level", "value": "Info and above"},
+        {"name": "retention", "value": "7 days local, 90 days remote"},
+        {"name": "rate_limit", "value": "200 messages/second"},
+        {"name": "restart_policy", "value": "on-failure"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-ntp-chrony",
+      "name": "NTP Chrony Service",
+      "version": "4.3",
+      "description": "Network Time Protocol service using chrony for precise clock synchronization",
+      "properties": [
+        {"name": "service_type", "value": "systemd (chrony.service)"},
+        {"name": "ntp_servers", "value": "ntp.example.com, pool.ntp.org"},
+        {"name": "sync_interval", "value": "64-1024 seconds (adaptive)"},
+        {"name": "rtc_sync", "value": "true (sync hardware RTC on boot)"},
+        {"name": "timezone", "value": "UTC (configurable)"},
+        {"name": "max_offset", "value": "1 second (step correction threshold)"},
+        {"name": "restart_policy", "value": "always"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service-health-check",
+      "name": "Health Check Endpoint",
+      "version": "1.0",
+      "description": "HTTP health check endpoint for monitoring, liveness probes, and readiness checks",
+      "properties": [
+        {"name": "service_type", "value": "systemd (health-check.service)"},
+        {"name": "listen_port", "value": "8080"},
+        {"name": "endpoints", "value": "/health, /ready, /metrics"},
+        {"name": "checks_performed", "value": "CPU, memory, disk, network, services, TPM"},
+        {"name": "response_format", "value": "JSON"},
+        {"name": "prometheus_metrics", "value": "true (/metrics endpoint)"},
+        {"name": "restart_policy", "value": "always"}
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "service-docker-runtime",
+      "dependsOn": []
+    },
+    {
+      "ref": "service-k3s-kubernetes",
+      "dependsOn": ["service-docker-runtime"]
+    },
+    {
+      "ref": "service-mosquitto-broker",
+      "dependsOn": ["service-ntp-chrony"]
+    },
+    {
+      "ref": "service-opcua-gateway",
+      "dependsOn": ["service-ntp-chrony"]
+    },
+    {
+      "ref": "service-firmware-update-agent",
+      "dependsOn": ["service-ntp-chrony"]
+    },
+    {
+      "ref": "service-syslog-forwarding",
+      "dependsOn": []
+    },
+    {
+      "ref": "service-ntp-chrony",
+      "dependsOn": []
+    },
+    {
+      "ref": "service-health-check",
+      "dependsOn": ["service-docker-runtime", "service-k3s-kubernetes", "service-mosquitto-broker"]
+    }
+  ]
+}

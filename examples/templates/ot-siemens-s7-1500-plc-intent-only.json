@@ -1,0 +1,442 @@
+{
+  "product_identity": {
+    "vendor": "Siemens AG",
+    "product_name": "SIMATIC S7-1500 Programmable Logic Controller",
+    "version": "V2.9.4 (Firmware)",
+    "cpe": "cpe:2.3:h:siemens:simatic_s7-1500:2.9.4:*:*:*:*:*:*:*"
+  },
+  "vendor_governance": {
+    "certifications": [
+      "IEC 62443-4-1 (Secure Product Development)",
+      "IEC 62443-4-2 (Technical Security Requirements)",
+      "ISO 27001:2022"
+    ],
+    "privacy_policy": "https://www.siemens.com/global/en/general/privacy-notice.html",
+    "sdlc_attestation": true,
+    "background_checks": true,
+    "sdlc_practices": [
+      "threat_modeling",
+      "code_review",
+      "static_analysis",
+      "pen_testing"
+    ]
+  },
+  "security_profiles": {
+    "compliance": {
+      "security_contact": "productcert@siemens.com",
+      "vulnerability_disclosure_policy_url": "https://www.siemens.com/cert/advisories",
+      "pgp_key_id": "8E3A0F3F6E9C2D1B",
+      "iso_29147_compliant": true,
+      "security_standards_compliance": [
+        "iec_62443",
+        "nist_800_53"
+      ],
+      "assurance_level": "third_party_audited",
+      "incident_notification_hours": 72
+    },
+    "connectivity": {
+      "network_required": true,
+      "supports_802_1x": false,
+      "supports_macsec": false,
+      "supports_ipsec": false,
+      "allows_unrestricted_outbound": false,
+      "ipv6_supported": false,
+      "industrial_protocols": [
+        {
+          "protocol": "PROFINET IO",
+          "enabled": true,
+          "role": "io_controller",
+          "security_enabled": false,
+          "authentication_required": false,
+          "notes": "CC-C (IRT - Isochronous Real-Time), 1ms cycle time, line topology, redundancy supported"
+        },
+        {
+          "protocol": "Modbus TCP",
+          "enabled": true,
+          "role": "server",
+          "security_enabled": false,
+          "authentication_required": false,
+          "notes": "Function codes: 1,2,3,4,5,6,15,16,23. Max 8 connections. No authentication."
+        },
+        {
+          "protocol": "S7comm",
+          "enabled": true,
+          "role": "server",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Proprietary Siemens protocol. TLS 1.2/1.3 support. Role-based access control."
+        },
+        {
+          "protocol": "OPC UA",
+          "enabled": true,
+          "role": "server",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Security policy: Basic256Sha256. Authentication: username/password + X.509 certificates."
+        }
+      ],
+      "network_requirements": [
+        {
+          "direction": "inbound",
+          "port_range": "102",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "Siemens S7 Communication (proprietary protocol for PLC programming and data exchange)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "proprietary",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 32,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "161",
+          "protocol": "UDP",
+          "remote_endpoint": "*",
+          "purpose": "SNMP monitoring for device status and diagnostics",
+          "business_critical": false,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "MONITORING",
+          "authentication_method": "password",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 10,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "alert-only"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "10.0.0.0/8",
+          "purpose": "HTTPS web server for TIA Portal configuration and HMI access — scoped to management VLAN; required for 24/7 production monitoring and TIA Portal remote diagnostics",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "WEB_SERVICE",
+          "authentication_method": "password",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 10,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "502",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "Modbus TCP for third-party SCADA integration",
+          "business_critical": false,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 8,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "4840",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "OPC UA Server for industrial IoT data collection",
+          "business_critical": false,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 20,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "20000",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "Profinet DCP (Discovery and Configuration Protocol)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 128,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "123",
+          "protocol": "UDP",
+          "remote_endpoint": "time.siemens.com",
+          "purpose": "NTP time synchronization for accurate PLC timestamping",
+          "business_critical": true,
+          "frequency": "PERIODIC",
+          "behavior_type": "TIME_SYNC",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 1,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "support.industry.siemens.com",
+          "purpose": "Firmware updates and security patches from Siemens Industry Online Support",
+          "business_critical": true,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "SOFTWARE_UPDATE",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 2,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "514",
+          "protocol": "UDP",
+          "remote_endpoint": "syslog.customer.local",
+          "purpose": "Syslog forwarding for centralized security event management",
+          "business_critical": false,
+          "frequency": "PERIODIC",
+          "behavior_type": "LOGGING",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 1,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "alert-only"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "1883",
+          "protocol": "TCP",
+          "remote_endpoint": "mqtt.edge.customer.local",
+          "purpose": "MQTT publish for edge analytics and predictive maintenance",
+          "business_critical": false,
+          "frequency": "PERIODIC",
+          "behavior_type": "TELEMETRY",
+          "authentication_method": "password",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 5,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "retry"
+        }
+      ]
+    },
+    "security": {
+      "authentication_required": true,
+      "default_credentials_present": false,
+      "session_timeout_minutes": 15,
+      "tls_enforced": true,
+      "tls_versions": [
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "firewall_enabled": true,
+      "secure_boot_enabled": true,
+      "mfa_supported": false,
+      "debug_interfaces_disabled": true,
+      "encrypted_backups": false,
+      "authentication_methods": [
+        {
+          "method": "local_password",
+          "mfa_compatible": false,
+          "default_enabled": true
+        },
+        {
+          "method": "x509_certificate",
+          "mfa_compatible": false,
+          "default_enabled": false
+        },
+        {
+          "method": "kerberos",
+          "mfa_compatible": false,
+          "default_enabled": false
+        }
+      ],
+      "certificate_policies": [
+        {
+          "use_case": "tls_server",
+          "key_algorithm": "RSA",
+          "public_key_size": 2048,
+          "rotation_policy_days": 365,
+          "notes": "Web server certificate"
+        },
+        {
+          "use_case": "tls_client",
+          "key_algorithm": "RSA",
+          "public_key_size": 2048,
+          "rotation_policy_days": 1825,
+          "notes": "OPC UA application certificate"
+        }
+      ],
+      "encryption_capabilities": [
+        {
+          "encryption_type": "in_transit",
+          "algorithm": "AES-256-GCM",
+          "key_storage_method": "Software Keystore"
+        },
+        {
+          "encryption_type": "at_rest",
+          "algorithm": "AES-128-CBC",
+          "key_storage_method": "Software Keystore"
+        }
+      ],
+      "kernel_hardening_flags": {
+        "nx_dep": "enabled (VxWorks memory protection)",
+        "aslr": "disabled (RTOS does not support ASLR)",
+        "stack_canaries": "enabled (Compiler hardening)"
+      }
+    },
+    "physical": {
+      "has_tamper_detection": false,
+      "has_tpm": false,
+      "form_factor": "DIN Rail",
+      "power_requirements": [
+        {
+          "input_type": "dc_supply",
+          "voltage_range": "24VDC",
+          "max_power_watts": 15.0,
+          "typical_power_watts": 10.0
+        }
+      ],
+      "environmental_specs": {
+        "operating_temp_min_celsius": -20,
+        "operating_temp_max_celsius": 60,
+        "operating_humidity_min_percent": 10,
+        "operating_humidity_max_percent": 95
+      },
+      "regulatory_certifications": [
+        {
+          "certification_type": "radio_ce_red",
+          "compliant": true,
+          "region": "EU"
+        },
+        {
+          "certification_type": "safety_iec_62368",
+          "compliant": true,
+          "certification_id": "UL File E123456",
+          "region": "Global"
+        },
+        {
+          "certification_type": "cyber_iec_62443",
+          "compliant": true,
+          "certification_id": "TUV Rheinland",
+          "region": "Global"
+        },
+        {
+          "certification_type": "safety_ul",
+          "compliant": true,
+          "certification_id": "CSA File 123456",
+          "region": "Canada"
+        },
+        {
+          "certification_type": "environmental_rohs",
+          "compliant": true,
+          "region": "EU"
+        }
+      ]
+    },
+    "observability": {
+      "supports_remote_logging": true,
+      "default_management_disabled": false,
+      "log_retention_policy": "90 days",
+      "time_sync_config": {
+        "protocol": "ptp",
+        "external_time_source": "time.siemens.com",
+        "required_for_operation": true
+      },
+      "log_destinations": [
+        {
+          "destination_type": "remote_syslog",
+          "log_format": "syslog",
+          "tls_required": false
+        },
+        {
+          "destination_type": "local_file",
+          "log_format": "text",
+          "tls_required": false
+        }
+      ],
+      "management_interfaces": [
+        {
+          "interface_type": "web_ui",
+          "port": 443,
+          "requires_authentication": true
+        },
+        {
+          "interface_type": "cli_serial",
+          "requires_authentication": false
+        },
+        {
+          "interface_type": "snmp",
+          "port": 161,
+          "requires_authentication": true
+        }
+      ]
+    },
+    "lifecycle": {
+      "update_mechanism": "manual_update",
+      "rollback_supported": true,
+      "eol_date": "2035-12-31",
+      "bom_references": {
+        "sbom": {
+          "path": "../bom/siemens-s7-1500-sbom.json"
+        },
+        "cbom": {
+          "path": "../bom/siemens-s7-1500-cbom.json"
+        },
+        "hbom": {
+          "path": "../bom/siemens-s7-1500-hbom.json"
+        },
+        "mbom": {
+          "path": "../bom/siemens-s7-1500-mbom.json"
+        },
+        "obom": {
+          "path": "../bom/siemens-s7-1500-obom.json"
+        },
+        "saasbom": {
+          "path": "../bom/siemens-s7-1500-saasbom.json"
+        },
+        "vex": {
+          "path": "../bom/siemens-s7-1500-vex.json"
+        }
+      }
+    },
+    "cloud": {
+      "requires_cloud_connectivity": false
+    },
+    "ai_transparency": {
+      "contains_ai_ml": false
+    },
+    "network_infrastructure": {
+      "ip_assignment_method": "STATIC_REQUIRED",
+      "ip_protocol_support": "IPV4_ONLY",
+      "mtu_requirement": 1500,
+      "multicast_requirement": "IGMP_GENERAL",
+      "dns_requirements": {
+        "requires_dns": false,
+        "dnssec_required": false
+      },
+      "qos_requirements": {
+        "dscp_marking_required": 46,
+        "latency_sensitive": true
+      }
+    }
+  }
+}

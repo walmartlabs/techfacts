@@ -1,0 +1,196 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-04-15T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Acme Industrial Systems",
+        "name": "Acme BOM Generator",
+        "version": "2.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "acme-edgeguard-x9-mbom",
+      "name": "Acme EdgeGuard X9 Manufacturing BOM",
+      "version": "Production Rev. A",
+      "description": "Manufacturing and assembly information for EdgeGuard X9 production"
+    },
+    "manufacture": {
+      "name": "Acme Industrial Systems",
+      "address": {
+        "locality": "Austin",
+        "region": "Texas",
+        "country": "United States"
+      }
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "pcb-main",
+      "name": "Main PCB Assembly",
+      "version": "Rev A.2",
+      "supplier": {
+        "name": "Acme PCB Manufacturing"
+      },
+      "description": "10-layer FR4 PCB with ARM CPU, DDR4, eMMC, and communication modules",
+      "properties": [
+        {"name": "part_number", "value": "EG-X9-PCB-REVA2"},
+        {"name": "layers", "value": "10"},
+        {"name": "material", "value": "FR4 high-Tg (Tg 180\u00b0C)"},
+        {"name": "thickness", "value": "1.6 mm"},
+        {"name": "surface_finish", "value": "ENIG (gold thickness 0.05-0.23 \u03bcm)"},
+        {"name": "copper_weight", "value": "1 oz (35 \u03bcm)"},
+        {"name": "minimum_trace", "value": "0.1 mm / 0.1 mm"},
+        {"name": "impedance_control", "value": "50 \u03a9 \u00b110% (RF traces), 100 \u03a9 differential (DDR4)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "din-rail-bracket",
+      "name": "DIN Rail Mounting Bracket",
+      "version": "EG-X9-DIN-001",
+      "supplier": {
+        "name": "Acme Metalworks Division"
+      },
+      "description": "Stainless steel DIN rail clip and mounting bracket assembly",
+      "properties": [
+        {"name": "material", "value": "304 stainless steel"},
+        {"name": "din_standard", "value": "EN 60715 (35 mm)"},
+        {"name": "mounting_force", "value": "15 N snap-in"},
+        {"name": "finish", "value": "Passivated"},
+        {"name": "vibration_rating", "value": "IEC 60068-2-6, 5 Grms 5-500 Hz"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "rj45-connectors",
+      "name": "RJ45 Ethernet Connectors",
+      "version": "EG-X9-RJ45-001",
+      "supplier": {
+        "name": "Amphenol"
+      },
+      "description": "Shielded RJ45 connectors with integrated magnetics for Gigabit Ethernet",
+      "properties": [
+        {"name": "quantity", "value": "2"},
+        {"name": "type", "value": "Shielded, with integrated magnetics"},
+        {"name": "speed_rating", "value": "1000BASE-T"},
+        {"name": "esd_protection", "value": "\u00b18 kV contact, \u00b115 kV air"},
+        {"name": "surge_protection", "value": "1.5 kV (IEC 61000-4-5)"},
+        {"name": "led_indicators", "value": "Link/Activity (green), Speed (amber)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "sma-connectors",
+      "name": "SMA Antenna Connectors",
+      "version": "EG-X9-SMA-001",
+      "supplier": {
+        "name": "Rosenberger"
+      },
+      "description": "Panel-mount SMA female connectors for 5G, WiFi, and GNSS antenna connections",
+      "properties": [
+        {"name": "quantity", "value": "3"},
+        {"name": "type", "value": "SMA female, panel-mount, bulkhead"},
+        {"name": "frequency_range", "value": "DC - 18 GHz"},
+        {"name": "impedance", "value": "50 \u03a9"},
+        {"name": "insertion_loss", "value": "< 0.1 dB @ 6 GHz"},
+        {"name": "ip_rating", "value": "IP67 (mated)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "power-connector",
+      "name": "Power Connector",
+      "version": "Phoenix Contact MSTB 2.5/2-G-5.08",
+      "supplier": {
+        "name": "Phoenix Contact"
+      },
+      "description": "2-pin screw terminal power connector for 9-48 VDC input",
+      "properties": [
+        {"name": "type", "value": "Screw terminal, 2-pin"},
+        {"name": "pitch", "value": "5.08 mm"},
+        {"name": "current_rating", "value": "12 A"},
+        {"name": "voltage_rating", "value": "300 V"},
+        {"name": "wire_range", "value": "26-12 AWG"},
+        {"name": "contact_material", "value": "Tin-plated copper alloy"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "thermal-pad-heatsink",
+      "name": "Thermal Pad and Heatsink Assembly",
+      "version": "EG-X9-THERM-001",
+      "supplier": {
+        "name": "Bergquist (Henkel)"
+      },
+      "description": "Thermal interface material and heatsink for CPU and power components",
+      "properties": [
+        {"name": "thermal_pad_material", "value": "Bergquist Gap Pad 5000S35"},
+        {"name": "thermal_conductivity", "value": "3.5 W/mK"},
+        {"name": "pad_thickness", "value": "1.0 mm"},
+        {"name": "heatsink_material", "value": "6063-T5 aluminum (integrated with enclosure)"},
+        {"name": "max_thermal_resistance", "value": "2.5 \u00b0C/W"},
+        {"name": "assembly_method", "value": "Compression fit during enclosure assembly"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "conformal-coating",
+      "name": "Conformal Coating",
+      "version": "Humiseal 1A33",
+      "supplier": {
+        "name": "HumiSeal (Chase Corporation)"
+      },
+      "description": "Acrylic conformal coating for PCB protection against moisture and contaminants",
+      "properties": [
+        {"name": "type", "value": "Acrylic (MIL-I-46058C Type AR)"},
+        {"name": "thickness", "value": "25-75 \u03bcm"},
+        {"name": "application", "value": "Selective spray (automated)"},
+        {"name": "cure_method", "value": "Air dry, 24 hours at room temperature"},
+        {"name": "temperature_range", "value": "-65\u00b0C to +125\u00b0C"},
+        {"name": "exclusion_zones", "value": "Connectors, test points, SIM slot, M.2 slot"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "product-label",
+      "name": "Product Label and Barcode",
+      "version": "EG-X9-LBL-001",
+      "supplier": {
+        "name": "Acme Industrial Systems"
+      },
+      "description": "Durable polyester label with serial number, MAC addresses, and regulatory markings",
+      "properties": [
+        {"name": "material", "value": "Polyester (UL recognized)"},
+        {"name": "print_method", "value": "Thermal transfer"},
+        {"name": "barcode_format", "value": "Code 128 + QR code"},
+        {"name": "contents", "value": "Serial number, 2x MAC addresses, model number, FCC/CE/IC marks"},
+        {"name": "adhesive", "value": "Permanent acrylic (UL 969)"},
+        {"name": "durability", "value": "Rated for -40\u00b0C to +150\u00b0C, UV resistant"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "pcb-main"
+      ],
+      "dependencies": [
+        "din-rail-bracket",
+        "rj45-connectors",
+        "sma-connectors",
+        "power-connector",
+        "thermal-pad-heatsink",
+        "conformal-coating",
+        "product-label"
+      ]
+    }
+  ]
+}

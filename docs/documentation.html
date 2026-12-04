@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFacts — Documentation</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ── Docs layout ─── */
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  .docs-sidebar {
+    position: sticky; top: 64px; height: calc(100vh - 64px);
+    overflow-y: auto;
+    background: var(--gray-50);
+    border-right: 1px solid var(--gray-200);
+    padding: 32px 24px;
+  }
+
+  .sidebar-section { margin-bottom: 28px; }
+
+  .sidebar-heading {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gray-500);
+    margin-bottom: 8px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .sidebar-links { display: flex; flex-direction: column; gap: 2px; }
+
+  .sidebar-link {
+    font-size: 13px; font-weight: 500; color: var(--gray-700);
+    text-decoration: none; padding: 5px 8px; border-radius: 6px;
+  }
+  .sidebar-link:hover { background: var(--gray-200); color: var(--black); }
+  .sidebar-link.active { background: var(--blue-light); color: var(--blue-dark); font-weight: 600; }
+
+  .sidebar-link-mono {
+    font-family: var(--mono);
+    font-size: 12px; font-weight: 500; color: var(--blue-dark);
+    text-decoration: none; padding: 5px 8px; border-radius: 6px;
+  }
+  .sidebar-link-mono:hover { background: var(--blue-light); }
+
+  /* ── Docs content ─── */
+  .docs-content {
+    padding: 56px 80px;
+    max-width: 860px;
+  }
+
+  .docs-content h1 {
+    font-family: var(--serif);
+    font-size: 40px; font-weight: 700; letter-spacing: -1px;
+    color: var(--black); margin-bottom: 12px; line-height: 1.1;
+  }
+
+  .docs-content h2 {
+    font-family: var(--serif);
+    font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
+    color: var(--black);
+    margin-top: 56px; margin-bottom: 16px;
+    padding-top: 24px; border-top: 1px solid var(--gray-200);
+  }
+
+  .docs-content h2:first-of-type { border-top: none; padding-top: 0; margin-top: 40px; }
+
+  .docs-content h3 {
+    font-size: 18px; font-weight: 700; color: var(--black);
+    margin-top: 32px; margin-bottom: 10px;
+  }
+
+  .docs-content p {
+    font-size: 15px; color: var(--gray-700); line-height: 1.75;
+    margin-bottom: 16px;
+  }
+
+  .docs-content ul {
+    margin: 12px 0 16px 20px;
+  }
+  .docs-content li {
+    font-size: 15px; color: var(--gray-700); line-height: 1.7;
+    margin-bottom: 4px;
+  }
+
+  .docs-lead {
+    font-size: 17px; color: var(--gray-700); line-height: 1.7;
+    margin-bottom: 32px;
+    padding-bottom: 24px; border-bottom: 1px solid var(--gray-200);
+  }
+
+  /* ── CLI command cards ─── */
+  .cmd-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px; margin: 20px 0;
+  }
+
+  .cmd-card {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 10px; padding: 20px;
+  }
+
+  .cmd-name {
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    color: var(--blue-dark); margin-bottom: 6px;
+  }
+
+  .cmd-card p { font-size: 13px; color: var(--gray-700); line-height: 1.6; margin: 0; }
+
+  /* ── Baseline table ─── */
+  .baseline-tag {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    background: var(--blue-light); color: var(--blue-dark);
+    padding: 2px 7px; border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* ── Workflow diagram ─── */
+  .workflow {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 10px; padding: 24px; margin: 20px 0;
+  }
+
+  .workflow-step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-200);
+    font-size: 14px; color: var(--gray-700);
+  }
+  .workflow-step:last-child { border-bottom: none; }
+
+  .wf-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--blue); color: white;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ── Callout boxes ─── */
+  .callout-tip {
+    background: var(--blue-light); border: 1px solid var(--blue-mid);
+    border-left: 4px solid var(--blue);
+    border-radius: 0 8px 8px 0; padding: 14px 16px;
+    font-size: 14px; color: var(--blue-dark); line-height: 1.65;
+    margin: 16px 0;
+  }
+  .callout-warn {
+    background: #fef9c3; border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0; padding: 14px 16px;
+    font-size: 14px; color: #92400e; line-height: 1.65;
+    margin: 16px 0;
+  }
+  .callout-tip strong, .callout-warn strong { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-spark"></div>
+      <span class="logo-name">Tech<em>Facts</em></span>
+    </a>
+    <div class="nav-items">
+      <a href="index.html"           class="nav-item">Overview</a>
+      <a href="for-vendors.html"    class="nav-item">For Vendors</a>
+      <a href="for-procurement.html" class="nav-item">For Procurement</a>
+      <a href="documentation.html"  class="nav-item active">Documentation</a>
+      <a href="schema.html"         class="nav-item">Schema</a>
+      <a href="wizard/"             class="nav-item">Wizard</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="documentation.html" class="nav-cta">Documentation</a>
+  </div>
+</nav>
+
+<div class="docs-layout">
+
+  <!-- Sidebar -->
+  <aside class="docs-sidebar">
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Getting Started</p>
+      <div class="sidebar-links">
+        <a href="#overview"     class="sidebar-link active">Overview</a>
+        <a href="#installation" class="sidebar-link">Installation</a>
+        <a href="#quickstart"   class="sidebar-link">Quickstart</a>
+        <a href="#cicd"         class="sidebar-link">CI/CD Integration</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">CLI Commands</p>
+      <div class="sidebar-links">
+        <a href="#tf-init"              class="sidebar-link-mono">tf-init</a>
+        <a href="#tf-generate"          class="sidebar-link-mono">tf-generate</a>
+        <a href="#tf-validate"          class="sidebar-link-mono">tf-validate</a>
+        <a href="#tf-validate-template" class="sidebar-link-mono">tf-validate-template</a>
+        <a href="#tf-wizard"            class="sidebar-link-mono">tf-wizard</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Baselines</p>
+      <div class="sidebar-links">
+        <a href="#baselines" class="sidebar-link">All Baselines</a>
+        <a href="#all-baselines" class="sidebar-link">Using --all-baselines</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Advanced</p>
+      <div class="sidebar-links">
+        <a href="#tiers"       class="sidebar-link">Field Tiers</a>
+        <a href="#signing"     class="sidebar-link">Signing & Keys</a>
+        <a href="#bom-input"   class="sidebar-link">BOM Input Methods</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Reference</p>
+      <div class="sidebar-links">
+        <a href="schema.html"    class="sidebar-link">Schema Reference →</a>
+        <a href="for-vendors.html" class="sidebar-link">Vendor Guide →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Content -->
+  <main class="docs-content">
+
+    <section id="overview">
+      <h1>Documentation</h1>
+      <p class="docs-lead">The TechFacts CLI generates, validates, signs and verifies device security artifacts. It does not scan running systems. Vendors generate BOM files with their existing tools and pass them to <code>tf-generate</code>.</p>
+
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <div class="cmd-name">tf-init</div>
+          <p>Initialize a workspace with signing keys, directory structure, and a starter template.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-generate</div>
+          <p>Aggregate pre-generated BOM files into a cryptographically signed TechFacts artifact.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-validate</div>
+          <p>Check schema conformance, baselines and signatures. Used by vendors and buyers alike.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-sign</div>
+          <p>Add a vendor, auditor, buyer, integrator or third-party signature to an artifact.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-verify</div>
+          <p>Verify the signatures on an artifact against public keys you trust. Bind keys to signer roles and limit signature age.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-validate-template</div>
+          <p>Validate a vendor template before running tf-generate. Catches errors early.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-wizard</div>
+          <p>Start the browser-based template wizard. Opens at localhost:8321 by default and guides through each section.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-convert</div>
+          <p>Convert a vendor template between Markdown and JSON.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-export</div>
+          <p>Render an artifact as a compliance badge (<code>badge</code>) or a visual summary card (<code>summary-card</code>).</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-demo</div>
+          <p>Generate a sample artifact and HTML label with no configuration.</p>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-name">tf-baselines</div>
+          <p>List, show, compare and recommend baselines: <code>list</code>, <code>show</code>, <code>diff</code>, <code>recommend</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation -->
+    <section id="installation">
+      <h2>Installation</h2>
+      <p>TechFacts requires Python 3.11 or later (tested on 3.11, 3.12 and 3.13). Install from PyPI, or from source into a dedicated virtual environment.</p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <span class="code-dot" style="background:#ff5f57"></span>
+          <span class="code-dot" style="background:#febc2e;margin-left:4px"></span>
+          <span class="code-dot" style="background:#28c840;margin-left:4px"></span>
+          <span class="code-bar-label">terminal</span>
+        </div>
+        <div class="code-body"><pre><span class="t-comment"># From PyPI</span>
+<span class="t-prompt">$</span> <span class="t-cmd">pip install techfacts</span>
+
+<span class="t-comment"># Or clone and install from source</span>
+<span class="t-prompt">$</span> <span class="t-cmd">git clone https://github.com/walmartlabs/techfacts.git</span>
+<span class="t-prompt">$</span> <span class="t-cmd">cd techfacts</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">python3 -m venv venv-techfacts</span>
+<span class="t-prompt">$</span> <span class="t-cmd">source venv-techfacts/bin/activate</span>
+
+<span class="t-prompt">$</span> <span class="t-cmd">pip install -e .</span>
+
+<span class="t-comment"># Confirm</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate --version</span></pre></div>
+      </div>
+
+      <div class="callout-warn">
+        <strong>Virtual environment naming:</strong> Contributors use <code>venv-techfacts/</code> (not <code>.venv</code>) to match the project convention.
+      </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section id="quickstart">
+      <h2>Quickstart</h2>
+      <p>From a template to a signed artifact and an HTML label.</p>
+
+      <h3>Step 1 — Initialize your workspace</h3>
+      <p>Run <code>tf-init</code> to generate signing keys and a starter template, or use the browser wizard for a guided walkthrough.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Option A: Initialize in current directory</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span>
+
+<span class="t-comment"># Option B: Browser wizard (recommended for first-time setup)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-wizard</span>
+<span class="t-comment"># Opens http://localhost:8321</span></pre></div>
+      </div>
+
+      <h3>Step 2 — Generate BOM files</h3>
+      <p>TechFacts reads pre-generated BOM files. Add BOM paths to your template's <code>bom_references</code> section and <code>tf-generate</code> loads them automatically.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal — BOM generation</span></div>
+        <div class="code-body"><pre><span class="t-comment"># SBOM with syft</span>
+<span class="t-prompt">$</span> <span class="t-cmd">syft scan docker:myapp:latest</span> <span class="t-flag">-o</span> cyclonedx-json <span class="t-flag">&gt;</span> sbom.json
+
+<span class="t-comment"># VEX with grype</span>
+<span class="t-prompt">$</span> <span class="t-cmd">grype sbom:sbom.json</span> <span class="t-flag">-o</span> cyclonedx-vex <span class="t-flag">&gt;</span> vex.json
+
+<span class="t-comment"># CBOM with cdxgen</span>
+<span class="t-prompt">$</span> <span class="t-cmd">cdxgen</span> <span class="t-flag">-o</span> cbom.json <span class="t-flag">-t</span> cryptography /path/to/app</pre></div>
+      </div>
+
+      <h3>Step 3 — Generate the artifact</h3>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal — recommended command</span></div>
+        <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
+    <span class="t-flag">--input</span> <span class="t-str">techfacts-template.md</span> \
+    <span class="t-flag">--all-baselines</span> \
+    <span class="t-flag">--no-interactive</span> \
+    <span class="t-flag">--no-sign</span> \
+    <span class="t-flag">--export-label</span> <span class="t-str">artifact.html</span> \
+    <span class="t-flag">--output</span> <span class="t-str">artifact.json</span></pre></div>
+      </div>
+
+      <div class="callout-tip">
+        <strong>Development vs. production:</strong> Use <code>--no-sign</code> during development. For production builds, remove it and provide a key with <code>--key-file .techfacts/keys/ed25519-private.pem</code>.
+      </div>
+
+      <h3>Step 4 — Sign and validate (production)</h3>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal — production signing</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Generate signed artifact</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
+    <span class="t-flag">--input</span> <span class="t-str">techfacts-template.md</span> \
+    <span class="t-flag">--all-baselines</span> \
+    <span class="t-flag">--no-interactive</span> \
+    <span class="t-flag">--key-file</span> <span class="t-str">.techfacts/keys/ed25519-private.pem</span> \
+    <span class="t-flag">--export-label</span> <span class="t-str">artifact.html</span> \
+    <span class="t-flag">--output</span> <span class="t-str">artifact.json</span>
+
+<span class="t-comment"># Validate the artifact and verify the signature</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json \
+    <span class="t-flag">--public-key</span> <span class="t-str">.techfacts/keys/ed25519-public.pem</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json \
+    <span class="t-flag">--public-key</span> <span class="t-str">.techfacts/keys/ed25519-public.pem</span>
+
+<span class="t-ok">✓ Verified 1 of 1 signature(s)</span></pre></div>
+      </div>
+    </section>
+
+    <!-- CI/CD -->
+    <section id="cicd">
+      <h2>CI/CD Integration</h2>
+      <p>Add artifact generation to your release pipeline. Inject signing keys from CI secrets — never commit private keys.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">release.sh</span></div>
+        <div class="code-body"><pre><span class="t-comment">#!/bin/bash</span>
+<span class="t-cmd">set -e</span>
+<span class="t-cmd">VERSION=${1:-latest}</span>
+
+<span class="t-comment"># Generate BOMs</span>
+<span class="t-prompt">$</span> <span class="t-cmd">syft scan docker:myapp:${VERSION}</span> <span class="t-flag">-o</span> cyclonedx-json <span class="t-flag">&gt;</span> sbom.json
+<span class="t-prompt">$</span> <span class="t-cmd">grype sbom:sbom.json</span> <span class="t-flag">-o</span> cyclonedx-vex <span class="t-flag">&gt;</span> vex.json
+
+<span class="t-comment"># Generate artifact (keys from CI secrets)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
+    <span class="t-flag">--input</span> <span class="t-str">vendor-template.md</span> \
+    <span class="t-flag">--all-baselines</span> \
+    <span class="t-flag">--no-interactive</span> \
+    <span class="t-flag">-B</span> sbom.json <span class="t-flag">-B</span> vex.json \
+    <span class="t-flag">--key-file</span> <span class="t-str">"${SIGNING_KEY_PATH}"</span> \
+    <span class="t-flag">--export-label</span> <span class="t-str">"artifacts/label-${VERSION}.html"</span> \
+    <span class="t-flag">--output</span> <span class="t-str">"artifacts/artifact-${VERSION}.json"</span>
+
+<span class="t-comment"># Validate</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> <span class="t-str">"artifacts/artifact-${VERSION}.json"</span> \
+    <span class="t-flag">--public-key</span> <span class="t-str">"${PUBLIC_KEY_PATH}"</span></pre></div>
+      </div>
+    </section>
+
+    <!-- Baselines -->
+    <section id="baselines">
+      <h2>Baselines</h2>
+      <p>Baselines are versioned control sets bundled with the package (50 controls across 8 baselines). Use <code>--all-baselines</code> to validate against every active baseline, or select specific ones with <code>-b</code>. Run <code>tf-baselines list</code> to see them and <code>tf-baselines show &lt;ID&gt;</code> for the controls.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Baseline ID</th>
+              <th>Controls</th>
+              <th>Focus Area</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="baseline-tag">TF_CORE_V1</span></td>
+              <td>5</td>
+              <td>Update mechanism, vulnerability disclosure policy, SBOM, VEX and CBOM publication</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_CRYPTO_ASSURANCE_V1</span></td>
+              <td>5</td>
+              <td>Cryptographic posture: weak ciphers, key sizes, certificate expiry, quantum-safe awareness, key storage (CBOM-based)</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_VEX_VALIDATION_V1</span></td>
+              <td>4</td>
+              <td>Vulnerability management: KEV detection, critical unpatched CVEs, timely response, VEX freshness (VEX-based)</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_NETWORK_INTENT_V1</span></td>
+              <td>9</td>
+              <td>Network transparency: ingress declaration, wildcard egress, business purpose, protocol validity</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_NETWORK_INFRASTRUCTURE_V1</span></td>
+              <td>5</td>
+              <td>Network infrastructure declarations: IP assignment, DHCP options, MTU and QoS, multicast, DNS</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_IEC62443_SL_V1</span></td>
+              <td>10</td>
+              <td>IEC 62443-4-2 Security Level capability scoring for OT/ICS devices</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_IDENTITY_ACCESS_V1</span></td>
+              <td>6</td>
+              <td>Identity and access: default credentials, MFA, authentication method, session timeout, incident notification SLA, secure boot</td>
+            </tr>
+            <tr>
+              <td><span class="baseline-tag">TF_LIFECYCLE_V1</span></td>
+              <td>6</td>
+              <td>Operational security: EOL date, backup encryption, log retention, cloud dependency, supplier transparency, encryption at rest</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-tip" id="all-baselines" style="margin-top:24px">
+        <strong>Recommended:</strong> Use <code>--all-baselines</code> for procurement artifacts. Individual baseline selection (<code>-b TF_CORE_V1</code>) is useful for CI checks targeting a specific control set.
+      </div>
+    </section>
+
+    <!-- tf-generate detail -->
+    <section id="tf-generate">
+      <h2>tf-generate</h2>
+      <p>The primary command. Aggregates BOM files, validates against baselines, documents deviations, and produces a signed JSON artifact and HTML label.</p>
+
+      <h3>Key flags</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>--input</code></td><td>Path to a vendor template (Markdown or JSON) or a <code>tf-wizard</code> bundle archive. Drives BOM auto-scan via <code>bom_references</code>.</td></tr>
+            <tr><td><code>--all-baselines</code></td><td>Validate against all active baselines. Recommended for procurement artifacts.</td></tr>
+            <tr><td><code>-b &lt;ID&gt;</code></td><td>Select a specific baseline. Can be repeated.</td></tr>
+            <tr><td><code>--no-interactive</code></td><td>Non-interactive mode — skips deviation prompts. Required for CI.</td></tr>
+            <tr><td><code>--no-sign</code></td><td>Skip signing. Use during development.</td></tr>
+            <tr><td><code>--key-file</code></td><td>PEM private key (Ed25519 or RSA-4096) for the vendor signature. Default: <code>~/.techfacts/keys/ed25519-private.pem</code>, created on first use.</td></tr>
+            <tr><td><code>--export-label</code></td><td>Output path for the HTML "Nutrition Label".</td></tr>
+            <tr><td><code>--output / -o</code></td><td>Output path for the signed JSON artifact.</td></tr>
+            <tr><td><code>-B &lt;file&gt;</code></td><td>Explicitly pass a BOM file. Takes precedence over template <code>bom_references</code>.</td></tr>
+            <tr><td><code>--auto-discover</code></td><td>Auto-discover BOM files in the current directory (<code>*.sbom.json</code>, <code>*.vex.json</code>, etc.).</td></tr>
+            <tr><td><code>--assurance-level</code></td><td>Set assurance tier: <code>SELF_ATTESTED</code>, <code>LAB_VERIFIED</code>, or <code>THIRD_PARTY_AUDITED</code>.</td></tr>
+            <tr><td><code>-s / --sbom</code>, <code>--vex</code></td><td>Path to a pre-generated SBOM (CycloneDX or SPDX) or VEX document.</td></tr>
+            <tr><td><code>--tier-level</code></td><td>Field tier: 1 = Core, 2 = Core plus Extended, 3 = all fields.</td></tr>
+            <tr><td><code>--export-network-rules</code></td><td>Write ingress and egress rules as JSON for firewall tooling.</td></tr>
+            <tr><td><code>--export-cyclonedx</code></td><td>Write a CycloneDX attestation bundle (in-toto format).</td></tr>
+            <tr><td><code>--executive-view</code></td><td>Generate a one-page executive dashboard.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="bom-input">BOM input methods</h3>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">BOM input options</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Recommended: vendor template with bom_references (auto-loads BOMs)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> <span class="t-flag">--input</span> vendor-template.md <span class="t-flag">--all-baselines</span>
+
+<span class="t-comment"># Explicit BOM flags (override template references)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> <span class="t-flag">-B</span> sbom.json <span class="t-flag">-B</span> cbom.json <span class="t-flag">-B</span> hbom.json <span class="t-flag">--all-baselines</span>
+
+<span class="t-comment"># Auto-discover BOM files in current directory</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> <span class="t-flag">--auto-discover</span> <span class="t-flag">--all-baselines</span></pre></div>
+      </div>
+    </section>
+
+    <!-- tf-init -->
+    <section id="tf-init">
+      <h2>tf-init</h2>
+      <p>Initializes a TechFacts workspace with a directory structure, an Ed25519 signing key pair (RSA-4096 optional), and a starter vendor template. Run once per product directory.</p>
+
+      <h3>Basic usage</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Initialize in current directory</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span>
+
+<span class="t-comment"># Initialize at a specific path</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--path</span> ./my-project
+
+<span class="t-comment"># 15-field starter template for a PLC</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--minimal --archetype</span> plc
+
+<span class="t-comment"># Skip key generation (use existing keys)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-generate-keys</span>
+
+<span class="t-comment"># Keys only, no template</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-create-template</span></pre></div>
+      </div>
+
+      <h3>What it creates</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">directory structure</span></div>
+        <div class="code-body"><pre><span class="t-val">.techfacts/</span>
+<span class="t-val">├── keys/</span>
+<span class="t-key">│   ├── ed25519-private.pem</span>     <span class="t-comment"># Primary signing key — KEEP SECURE</span>
+<span class="t-ok">│   ├── ed25519-public.pem</span>      <span class="t-comment"># Publish, for example at .well-known/techfacts/pubkey.pem</span>
+<span class="t-key">│   ├── rsa4096-private.pem</span>     <span class="t-comment"># Only if you answer yes to the RSA-4096 prompt</span>
+<span class="t-ok">│   └── rsa4096-public.pem</span>
+<span class="t-val">├── artifacts/</span>                  <span class="t-comment"># Generated artifacts stored here</span>
+<span class="t-val">├── templates/</span>
+<span class="t-val">│   ├── minimal-artifact.json</span>
+<span class="t-val">│   └── full-example-artifact.json</span>
+<span class="t-val">├── config.json</span>
+<span class="t-val">└── .gitignore</span>                  <span class="t-comment"># Private keys excluded automatically</span>
+<span class="t-ok">techfacts-template.md</span>           <span class="t-comment"># Starter vendor template</span></pre></div>
+      </div>
+
+      <div class="callout-warn">
+        <strong>Private keys never go in version control.</strong> <code>tf-init</code> writes <code>*-private.pem</code> to <code>.gitignore</code> automatically. In CI pipelines, inject them as encrypted secrets.
+      </div>
+
+      <h3>Key flags</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>--path</code></td><td>Target directory. Defaults to current directory.</td></tr>
+            <tr><td><code>--generate-keys / --no-generate-keys</code></td><td>Generate the Ed25519 key pair (default). Use <code>--no-generate-keys</code> when keys already exist.</td></tr>
+            <tr><td><code>--create-template / --no-create-template</code></td><td>Create the starter template (default). Use <code>--no-create-template</code> when you only need keys.</td></tr>
+            <tr><td><code>-o / --output</code></td><td>Template output path. Default: <code>techfacts-template.md</code>.</td></tr>
+            <tr><td><code>--format [md|json]</code></td><td>Template format. Default: <code>md</code>.</td></tr>
+            <tr><td><code>-m / --minimal</code></td><td>Create a 15-field Tier 1 starter template.</td></tr>
+            <tr><td><code>-a / --archetype</code></td><td>With <code>--minimal</code>, pre-fill from <code>iot_gateway</code>, <code>plc</code>, <code>hmi</code>, <code>medical_device</code> or <code>cloud_service</code>.</td></tr>
+            <tr><td><code>--type</code></td><td>Template with only the sections that apply to <code>saas</code>, <code>iot</code>, <code>software</code>, <code>appliance</code> or <code>full</code> products.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- tf-validate -->
+    <section id="tf-validate">
+      <h2>tf-validate</h2>
+      <p>Validates a TechFacts artifact for schema conformance, signature integrity, baseline references, and deviation documentation. Used by both vendors (pre-publish check) and buyers (post-fetch verification).</p>
+
+      <h3>Basic usage</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Validate schema and structure only</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json
+
+<span class="t-comment"># Validate with signature verification (recommended)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--public-key</span> <span class="t-str">.techfacts/keys/ed25519-public.pem</span>
+
+<span class="t-comment"># JSON output for automation / CI gates</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--public-key</span> pubkey.pem <span class="t-flag">--json</span> <span class="t-flag">&gt;</span> results.json
+
+<span class="t-comment"># Lenient mode — warnings don't fail the check</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--no-strict</span></pre></div>
+      </div>
+
+      <h3>Validation checks</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>What it verifies</th></tr></thead>
+          <tbody>
+            <tr><td>JSON Parsing</td><td>File is valid JSON. Duplicate member names, <code>NaN</code> and <code>Infinity</code> fail.</td></tr>
+            <tr><td>Schema Validation</td><td>The artifact matches the TechFacts model</td></tr>
+            <tr><td>Format Version</td><td><code>$schema</code> names format version 1.0 (warns otherwise)</td></tr>
+            <tr><td>Signatures</td><td>Without <code>--public-key</code>: warns on an unsigned artifact, and warns on a signed one because no key checked its signatures</td></tr>
+            <tr><td>Signature N (role)</td><td>With <code>--public-key</code>: passes when a supplied key verifies the entry, fails when the entry names a supplied key and does not verify, info when no supplied key belongs to that signer</td></tr>
+            <tr><td>Public Key: NAME</td><td>Fails when the key does not load or verified no signature</td></tr>
+            <tr><td>Baseline: ID</td><td>The baseline exists in the bundled registry</td></tr>
+            <tr><td>Deviation Tracking</td><td>Counts baseline results below 100% compliance (info)</td></tr>
+            <tr><td>Vendor Governance</td><td>Reports whether the vendor attests to a secure SDLC (info)</td></tr>
+            <tr><td>Vulnerability Disclosure</td><td>A vulnerability disclosure policy URL is present (warns otherwise)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Example output (condensed, unsigned artifact)</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--no-strict</span>
+
+<span class="t-ok">✓ JSON Parsing              Valid JSON structure</span>
+<span class="t-ok">✓ Schema Validation         All required fields present</span>
+<span class="t-ok">✓ Format Version            $schema is https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json</span>
+<span class="t-comment">⚠ Signatures                Unsigned artifact</span>
+<span class="t-ok">✓ Baseline: TF_CORE_V1      Found (v3.0.0)</span>
+<span class="t-comment">ℹ Deviation Tracking        100% compliance or no compliance scores</span>
+<span class="t-comment">ℹ Vendor Governance         SDLC attestation present</span>
+<span class="t-ok">✓ Vulnerability Disclosure  Policy URL provided</span>
+
+<span class="t-ok">✓ Validation Passed  Passed: 5 | Failed: 0 | Warnings: 1 | Info: 2</span></pre></div>
+      </div>
+
+      <h3>Key flags</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>--public-key</code></td><td>PEM public key (Ed25519 or RSA-4096) of a signer you trust. Repeat for each signer.</td></tr>
+            <tr><td><code>--json</code></td><td>Output results as JSON. Useful for CI gates and automation.</td></tr>
+            <tr><td><code>--no-strict</code></td><td>Report warnings, such as an unsigned artifact, but exit 0 unless a check fails.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- tf-validate-template -->
+    <section id="tf-validate-template">
+      <h2>tf-validate-template</h2>
+      <p>Checks a vendor template before you run <code>tf-generate</code>. It reads the template as <code>tf-generate</code> does and builds each security profile with the same code, without BOMs, so it reports what <code>tf-generate</code> would reject or leave out.</p>
+
+      <h3>Basic usage</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Validate a Markdown template</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate-template</span> techfacts-template.md
+
+<span class="t-comment"># Validate a JSON template</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate-template</span> techfacts-template.json
+
+<span class="t-comment"># Print {"valid", "errors", "warnings"} for a CI step</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate-template</span> techfacts-template.md <span class="t-flag">--json</span></pre></div>
+      </div>
+
+      <h3>What it reports</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Result</th><th>Cases</th></tr></thead>
+          <tbody>
+            <tr><td>Error</td><td>The file cannot be read; <code>product_identity</code> or <code>vendor_governance</code> is missing or not an object; a security profile cannot be built, so <code>tf-generate</code> would leave it out of the artifact</td></tr>
+            <tr><td>Warning</td><td>A required field is blank; a key names no profile field; a value is dropped or is not a yes or no answer; the template uses the removed <code>vulnerability_disclosure</code> section</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-tip">
+        <strong>Add to CI pre-flight.</strong> Run <code>tf-validate-template</code> before <code>tf-generate</code> in your pipeline. It exits 1 on any error (0 with <code>--no-strict</code>). It does not open the BOM files.
+      </div>
+    </section>
+
+    <!-- tf-wizard -->
+    <section id="tf-wizard">
+      <h2>tf-wizard</h2>
+      <p>Starts a browser-based interactive wizard for creating and editing vendor templates. Guides through all sections with inline help and validation. Exports a completed Markdown template that <code>tf-generate</code> can consume directly.</p>
+
+      <h3>Basic usage</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Start the wizard (opens http://localhost:8321)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-wizard</span>
+
+<span class="t-comment"># Use a custom port and do not open a browser</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-wizard</span> <span class="t-flag">--port</span> 9090 <span class="t-flag">--no-browser</span></pre></div>
+      </div>
+
+      <h3>Wizard sections</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Section</th><th>What you fill in</th></tr></thead>
+          <tbody>
+            <tr><td>Product Identity</td><td>Vendor name, product name, firmware version, CPE identifier</td></tr>
+            <tr><td>Vendor Governance</td><td>Security certifications, SDLC attestation, background check policy</td></tr>
+            <tr><td>Connectivity Profile</td><td>Required ports, outbound destinations, wildcard access policy</td></tr>
+            <tr><td>Security Profile</td><td>Authentication, session timeout, TLS enforcement and versions, secure boot, default credentials</td></tr>
+            <tr><td>Lifecycle Profile</td><td>BOM references, update mechanism, rollback support, EOL date</td></tr>
+            <tr><td>Compliance Profile</td><td>Security contact, vulnerability disclosure policy URL, PGP key, ISO 29147 alignment, certifications</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-tip">
+        <strong>Recommended for first-time setup.</strong> The wizard validates each field inline and provides contextual help for every input. Export the completed template and use it directly with <code>tf-generate --input exported-template.md</code>.
+      </div>
+    </section>
+
+    <!-- Tiers -->
+    <section id="tiers">
+      <h2>Field Tiers</h2>
+      <p>Fields belong to three tiers. <code>tf-generate --tier-level</code> selects how many appear in the artifact.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">tier selection</span></div>
+        <div class="code-body"><pre><span class="t-comment"># 1 = Core, 2 = Core + Extended, 3 = all fields</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
+    <span class="t-flag">--all-baselines</span> \
+    <span class="t-flag">--input</span> <span class="t-str">template.md</span> \
+    <span class="t-flag">--tier-level</span> 3 \
+    <span class="t-flag">--export-label</span> artifact.html \
+    <span class="t-flag">-o</span> artifact.json</pre></div>
+      </div>
+    </section>
+
+    <!-- Signing -->
+    <section id="signing">
+      <h2>Signing &amp; Keys</h2>
+      <p>TechFacts signs with Ed25519 (default) or RSA-4096 (RSASSA-PSS with SHA-256). <code>tf-init</code> creates an Ed25519 key pair and offers an RSA-4096 pair. Each party adds its own signature to <code>meta.signatures</code> with <code>tf-sign</code>, and buyers check them with <code>tf-verify</code>. The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/guides/multi-signature-workflow.md">multi-signature guide</a> documents the signature format.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">key generation and publishing</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Generate keys only (no template)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-create-template</span>
+
+<span class="t-comment"># Sign with Ed25519 (default)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> <span class="t-flag">--key-file</span> .techfacts/keys/ed25519-private.pem ...
+
+<span class="t-comment"># Sign with RSA-4096</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> <span class="t-flag">--key-file</span> .techfacts/keys/rsa4096-private.pem ...
+
+<span class="t-comment"># An auditor adds a signature</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-sign</span> artifact.json <span class="t-flag">--key</span> auditor-private.pem <span class="t-flag">--role</span> auditor <span class="t-flag">--identity</span> audit@example.com
+
+<span class="t-comment"># A buyer requires a vendor signature from the vendor key</span>
+<span class="t-comment"># and an auditor signature from the auditor key</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json <span class="t-flag">-k</span> vendor=vendor-public.pem <span class="t-flag">-k</span> auditor=auditor-public.pem
+
+<span class="t-comment"># Publish the public key where buyers can fetch it, for example</span>
+<span class="t-comment"># https://example.com/.well-known/techfacts/pubkey.pem</span></pre></div>
+      </div>
+
+      <div class="callout-warn">
+        <strong>Never commit private keys.</strong> <code>tf-init</code> creates private keys with mode 600 and writes <code>.techfacts/.gitignore</code>, which ignores <code>*.pem</code> files. In CI, inject signing keys as secrets and delete the key file after signing.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div>
+    <div class="footer-brand">Tech<em>Facts</em></div>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · 1.0.0-rc1</p>
+  </div>
+  <div class="footer-links">
+    <a href="index.html">Overview</a>
+    <a href="for-vendors.html">For Vendors</a>
+    <a href="schema.html">Schema</a>
+  </div>
+</footer>
+
+</body>
+</html>

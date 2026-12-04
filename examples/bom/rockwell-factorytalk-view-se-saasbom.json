@@ -1,0 +1,298 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:5f8d2a3e-9c4b-4e7a-b1d6-3f9c7a2e8b5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Rockwell Automation",
+        "name": "SaaS BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "rockwell-factorytalk-saasbom",
+      "name": "FactoryTalk View SE SaaS BOM",
+      "version": "Cloud Services v1.0",
+      "description": "Cloud services, APIs, and external dependencies for FactoryTalk View SE"
+    }
+  },
+  "services": [
+    {
+      "bom-ref": "service-factorytalk-hub",
+      "provider": {
+        "name": "Rockwell Automation",
+        "url": ["https://www.rockwellautomation.com/en-us/products/software/factorytalk/factorytalk-hub.html"]
+      },
+      "name": "FactoryTalk Hub",
+      "version": "1.8.0",
+      "description": "Cloud-based software license management and deployment platform",
+      "endpoints": [
+        "https://hub.rockwellautomation.com/api/v1/licenses",
+        "https://hub.rockwellautomation.com/api/v1/entitlements",
+        "https://hub.rockwellautomation.com/api/v1/downloads"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "license-management"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS (TLS 1.2+)"},
+        {"name": "authentication", "value": "Rockwell Automation ID (OAuth 2.0)"},
+        {"name": "license_check_frequency", "value": "Every 7 days"},
+        {"name": "data_sent", "value": "Product serial number, MAC address, activation ID"},
+        {"name": "data_received", "value": "License entitlements, software updates"}
+      ]
+    },
+    {
+      "bom-ref": "service-factorytalk-remote-access",
+      "provider": {
+        "name": "Rockwell Automation",
+        "url": ["https://www.rockwellautomation.com/en-us/products/software/factorytalk/factorytalk-remote-access.html"]
+      },
+      "name": "FactoryTalk Remote Access",
+      "version": "6.10",
+      "description": "Secure remote VPN access to industrial control systems",
+      "endpoints": [
+        "https://ftra.rockwellautomation.com:443",
+        "ftra.rockwellautomation.com:4443"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "remote-access-vpn"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "OpenVPN over TLS (UDP/TCP 4443)"},
+        {"name": "authentication", "value": "Certificate-based + 2FA"},
+        {"name": "encryption", "value": "AES-256-GCM"},
+        {"name": "session_recording", "value": "true (audit trail)"},
+        {"name": "max_sessions", "value": "5 concurrent engineers"}
+      ]
+    },
+    {
+      "bom-ref": "service-factorytalk-analytics",
+      "provider": {
+        "name": "Rockwell Automation / PTC (Kepware)",
+        "url": ["https://www.ptc.com/en/products/kepware/thingworx-industrial-connectivity"]
+      },
+      "name": "FactoryTalk Analytics for Devices",
+      "version": "3.5",
+      "description": "Cloud-based predictive maintenance and device health monitoring",
+      "endpoints": [
+        "https://analytics.rockwellautomation.com/api/v2/device-health",
+        "https://analytics.rockwellautomation.com/api/v2/telemetry"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "device-telemetry"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS + MQTT over TLS (port 8883)"},
+        {"name": "authentication", "value": "API key + TLS client certificate"},
+        {"name": "data_sent", "value": "CPU utilization, memory, disk I/O, network stats, alarm counts"},
+        {"name": "upload_frequency", "value": "Every 60 seconds"},
+        {"name": "data_residency", "value": "US East (AWS Virginia)"}
+      ]
+    },
+    {
+      "bom-ref": "service-ntp",
+      "provider": {
+        "name": "Microsoft / NTP Pool Project",
+        "url": ["https://docs.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service"]
+      },
+      "name": "NTP Time Synchronization",
+      "version": "NTPv4",
+      "description": "Network Time Protocol for precise clock synchronization",
+      "endpoints": [
+        "time.windows.com:123",
+        "pool.ntp.org:123"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "NTP (UDP port 123)"},
+        {"name": "accuracy", "value": "±10 ms over Internet"},
+        {"name": "update_frequency", "value": "Every 900 seconds (15 minutes)"}
+      ]
+    },
+    {
+      "bom-ref": "service-windows-update",
+      "provider": {
+        "name": "Microsoft Corporation",
+        "url": ["https://docs.microsoft.com/en-us/windows/deployment/update/windows-update-overview"]
+      },
+      "name": "Windows Update / WSUS",
+      "version": "Windows 10 IoT Enterprise LTSC 2021",
+      "description": "Operating system security updates and patches",
+      "endpoints": [
+        "https://update.microsoft.com",
+        "http://wsus.company.local:8530"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "inbound",
+          "classification": "security-updates"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS / HTTP"},
+        {"name": "update_source", "value": "Internal WSUS server (preferred), Microsoft Update (fallback)"},
+        {"name": "update_schedule", "value": "Monthly Patch Tuesday"},
+        {"name": "auto_install", "value": "false (manual approval by IT)"},
+        {"name": "reboot_required", "value": "Scheduled maintenance window"}
+      ]
+    },
+    {
+      "bom-ref": "service-microsoft-activation",
+      "provider": {
+        "name": "Microsoft Corporation",
+        "url": ["https://docs.microsoft.com/en-us/licensing/"]
+      },
+      "name": "Microsoft Volume Activation Service",
+      "version": "KMS",
+      "description": "Windows 10 IoT Enterprise activation via KMS server",
+      "endpoints": [
+        "kms.company.local:1688"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": false,
+      "properties": [
+        {"name": "protocol", "value": "RPC (TCP port 1688)"},
+        {"name": "activation_method", "value": "Key Management Service (KMS)"},
+        {"name": "reactivation_frequency", "value": "Every 180 days"},
+        {"name": "kms_server", "value": "Internal (kms.company.local)"}
+      ]
+    },
+    {
+      "bom-ref": "service-active-directory",
+      "provider": {
+        "name": "Internal IT Infrastructure",
+        "url": []
+      },
+      "name": "Active Directory Domain Services",
+      "version": "Windows Server 2019",
+      "description": "User authentication and authorization via AD",
+      "endpoints": [
+        "dc01.production.company.local:389",
+        "dc01.production.company.local:636",
+        "dc01.production.company.local:88"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": false,
+      "properties": [
+        {"name": "protocol", "value": "LDAP (389), LDAPS (636), Kerberos (88)"},
+        {"name": "authentication", "value": "Kerberos V5"},
+        {"name": "group_policy", "value": "Applied to SCADA servers OU"},
+        {"name": "replication", "value": "Multi-master (3 domain controllers)"}
+      ]
+    },
+    {
+      "bom-ref": "service-smtp",
+      "provider": {
+        "name": "Internal Mail Server / Office 365",
+        "url": []
+      },
+      "name": "SMTP Email Service",
+      "version": "Exchange 2019 / Office 365",
+      "description": "Email notifications for alarms and system events",
+      "endpoints": [
+        "smtp.example.org:587",
+        "smtp.office365.com:587"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": false,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "alarm-notifications"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "SMTP over TLS (STARTTLS)"},
+        {"name": "authentication", "value": "OAuth 2.0 (Office 365) or NTLM (internal)"},
+        {"name": "email_rate_limit", "value": "1000 emails/day"},
+        {"name": "recipients", "value": "Operations team, maintenance engineers"}
+      ]
+    },
+    {
+      "bom-ref": "service-siem",
+      "provider": {
+        "name": "Splunk Enterprise",
+        "url": []
+      },
+      "name": "SIEM Log Aggregation",
+      "version": "Splunk 9.0",
+      "description": "Centralized security event and operational log collection",
+      "endpoints": [
+        "10.100.1.100:9997"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": false,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "security-logs"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "Splunk Forwarder (TCP 9997)"},
+        {"name": "encryption", "value": "TLS 1.2"},
+        {"name": "authentication", "value": "Token-based"},
+        {"name": "log_sources", "value": "Windows Event Logs, FactoryTalk Diagnostics, SQL Server logs"}
+      ]
+    },
+    {
+      "bom-ref": "service-dns",
+      "provider": {
+        "name": "Internal DNS / Google Public DNS",
+        "url": []
+      },
+      "name": "DNS Resolution Service",
+      "version": "Windows DNS Server",
+      "description": "Domain name resolution for cloud services and internal resources",
+      "endpoints": [
+        "192.168.10.10:53",
+        "8.8.8.8:53"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": false,
+      "properties": [
+        {"name": "protocol", "value": "DNS (UDP/TCP port 53)"},
+        {"name": "dnssec_validation", "value": "false (internal DNS)"},
+        {"name": "cache_ttl", "value": "3600 seconds"}
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "documentation",
+      "url": "https://literature.rockwellautomation.com/idc/groups/literature/documents/um/viewse-um002_-en-e.pdf"
+    },
+    {
+      "type": "support",
+      "url": "https://rockwellautomation.custhelp.com/"
+    },
+    {
+      "type": "security-contact",
+      "url": "https://www.rockwellautomation.com/en-us/support/product-security.html"
+    }
+  ]
+}

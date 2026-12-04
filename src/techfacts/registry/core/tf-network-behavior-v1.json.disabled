@@ -1,0 +1,130 @@
+{
+  "id": "TF_NETWORK_BEHAVIOR_V1",
+  "name": "TechFacts Network Behavior Transparency v1",
+  "version": "1.0.0",
+  "description": "Validates runtime network behavior documentation for IoT/OT devices. Ensures vendors document periodic communications, health checks, and telemetry patterns essential for firewall optimization, cost forecasting, and security monitoring.",
+  "maintainer": "Walmart Inc.",
+  "effective_date": "2026-01-05",
+  "tier": 2,
+  "compliance_frameworks": [
+    "IEC-62443-4-2 (CR 3.1 - Communication Restrictions)",
+    "NIST-800-53 (SC-7 - Boundary Protection)",
+    "ETSI-EN-303-645 (5.5-1 - Keep software updated)",
+    "GDPR Article 5 (Data Minimization)",
+    "NIS2 Directive Article 21 (Supply Chain Security)"
+  ],
+  "controls": {
+      "id": "TF-NET-BEHAVIOR-001",
+      "title": "Document All Periodic Behaviors",
+      "description": "All network communications occurring on a scheduled interval (< 1 hour) must be documented with specific frequency and data volumes.",
+      "rationale": "High-frequency periodic traffic is the primary indicator of telemetry, health checks, and potential data exfiltration. Security teams need this for firewall rule optimization and anomaly detection baselines.",
+      "check_type": "automated",
+      "severity": "medium",
+      "expected": {
+        "periodic_behaviors_documented": true,
+        "min_interval_documented_seconds": 3600,
+        "includes_data_volumes": true
+      },
+      "failure_message": "Device has periodic network activity < 1 hour but behaviors are not documented in network_behaviors array.",
+      "remediation": "Add NetworkBehavior objects for all communications occurring more frequently than once per hour. Include interval_seconds and data_volume_per_event.",
+      "inheritance": ["NIST-800-53 SC-7", "IEC-62443-4-2 CR 3.1"]
+    },
+    {
+      "id": "TF-NET-BEHAVIOR-002",
+      "title": "Telemetry Must Be Disableable",
+      "description": "All TELEMETRY-type behaviors must have can_be_disabled=true unless technically required for core functionality.",
+      "rationale": "GDPR Article 5 (data minimization) and HIPAA require that non-essential data collection be opt-in or disableable. Buyers in regulated industries need the ability to disable telemetry.",
+      "check_type": "automated",
+      "severity": "high",
+      "expected": {
+        "telemetry_behaviors": [],
+        "all_telemetry_disableable": true
+      },
+      "failure_message": "Found TELEMETRY behaviors with can_be_disabled=false that are not required_for_operation=true.",
+      "remediation": "Set can_be_disabled=true for all telemetry behaviors, or provide technical justification why telemetry is required_for_operation.",
+      "inheritance": ["GDPR Article 5", "NIST-800-53 SI-12"]
+    },
+    {
+      "id": "TF-NET-BEHAVIOR-003",
+      "title": "Document High-Volume Behaviors",
+      "description": "Any behavior transferring > 1MB per event must document data_volume_per_event and purpose.",
+      "rationale": "High-volume transfers have significant cost (cloud egress fees) and security implications (data exfiltration risk). Buyers need visibility for capacity planning and DLP policy configuration.",
+      "check_type": "automated",
+      "severity": "medium",
+      "expected": {
+        "high_volume_behaviors_documented": true,
+        "volume_threshold_bytes": 1048576
+      },
+      "failure_message": "Behavior transfers large data volumes but data_volume_per_event is not documented.",
+      "remediation": "Add data_volume_per_event field with estimated size (e.g., '2.5MB', '150MB'). Use network monitoring tools to measure actual transfer sizes.",
+      "inheritance": ["NIS2 Article 21"]
+    },
+    {
+      "id": "TF-NET-BEHAVIOR-004",
+      "title": "No Undocumented Internet Dependencies",
+      "description": "All egress traffic to public IPs must be documented. No 'silent' internet connectivity requirements.",
+      "rationale": "Air-gapped and restricted network deployments require complete visibility into internet dependencies. Undocumented egress causes deployment failures and security incidents.",
+      "check_type": "manual",
+      "severity": "critical",
+      "expected": {
+        "all_public_egress_documented": true,
+        "no_wildcard_destinations": true
+      },
+      "failure_message": "Discovered active connections to public IPs not declared in egress_rules or network_behaviors.",
+      "remediation": "Document all internet-bound communications. For dynamic destinations (CDNs, cloud APIs), document the base domain and port pattern.",
+      "inheritance": ["IEC-62443-4-2 CR 3.1", "NIST-800-53 SC-7"]
+    },
+    {
+      "id": "TF-NET-BEHAVIOR-005",
+      "title": "Health Checks Use Appropriate Intervals",
+      "description": "HEALTH_CHECK behaviors must use reasonable intervals (>= 10 seconds) to avoid network flooding.",
+      "rationale": "Overly aggressive health checks (< 10s) can cause network congestion, increase attack surface, and trigger IDS alerts. Industry best practice is 30-60s for most services.",
+      "check_type": "automated",
+      "severity": "low",
+      "expected": {
+        "min_health_check_interval_seconds": 10,
+        "recommended_interval_seconds": 30
+      },
+      "failure_message": "Found HEALTH_CHECK behavior with interval < 10 seconds.",
+      "remediation": "Increase health check interval to >= 30 seconds. For critical services requiring faster detection, document justification in purpose field.",
+      "inheritance": ["IEC-62443-4-2 CR 3.1"]
+    },
+    {
+      "id": "TF-NET-BEHAVIOR-006",
+      "title": "Document License Check Behavior",
+      "description": "If device performs license validation, it must be documented with frequency (STARTUP_ONLY vs PERIODIC) and grace period for offline operation.",
+      "rationale": "License checks that require internet connectivity break air-gapped deployments. Buyers need to know if offline operation is supported and for how long.",
+      "check_type": "manual",
+      "severity": "medium",
+      "expected": {
+        "license_check_documented": true,
+        "offline_grace_period_documented": true
+      },
+      "failure_message": "Device performs license validation but behavior is not documented.",
+      "remediation": "Add LICENSE_CHECK behavior. Document frequency (startup only vs periodic). If periodic, specify offline grace period in purpose field.",
+      "inheritance": ["NIS2 Article 21"]
+    },
+    {
+      "id": "TF-NET-BEHAVIOR-007",
+      "title": "Time Sync Requirements Documented",
+      "description": "If device requires accurate time (NTP/PTP), document time sync behavior and accuracy requirements.",
+      "rationale": "Time synchronization is critical for security (cert validation, log correlation, OTA updates). Buyers in air-gapped networks need to provision local NTP servers.",
+      "check_type": "manual",
+      "severity": "low",
+      "expected": {
+        "time_sync_documented": true,
+        "accuracy_requirements_documented": true
+      },
+      "failure_message": "Device uses NTP/PTP but time sync behavior is not documented.",
+      "remediation": "Add TIME_SYNC behavior. Document NTP server (ntp.pool.org vs vendor-specific). Specify accuracy requirements (e.g., +/- 1 second).",
+      "inheritance": ["IEC-62443-4-2 CR 7.1"]
+    }
+  ],
+  "metadata": {
+    "author": "TechFacts Standards Committee",
+    "publication_date": "2026-01-05",
+    "review_cycle": "Annual",
+    "related_baselines": ["TF_IOT_CORE_V1", "TF_NETWORK_INTENT_V1"],
+    "status": "DRAFT"
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-04-15T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Acme Industrial Systems",
+        "name": "Acme BOM Generator",
+        "version": "2.0"
+      }
+    ],
+    "component": {
+      "type": "firmware",
+      "bom-ref": "acme-edgeguard-x9",
+      "name": "EdgeGuard X9 Firmware",
+      "version": "5.4.2",
+      "description": "Industrial IoT edge gateway with OPC UA, MQTT, WireGuard VPN, K3s orchestration, and 5G connectivity"
+    }
+  },
+  "components": [
+    {
+      "type": "operating-system",
+      "bom-ref": "ubuntu-22.04",
+      "name": "Ubuntu",
+      "version": "22.04 LTS (Jammy Jellyfish)",
+      "purl": "pkg:deb/ubuntu/base-files@22.04",
+      "licenses": [
+        {
+          "license": {
+            "name": "Various (Ubuntu Free Software Policies)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "linux-kernel",
+      "name": "Linux Kernel",
+      "version": "5.15.0-91-generic",
+      "purl": "pkg:deb/ubuntu/linux-image-5.15.0-91-generic@5.15.0-91.101",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "openssl",
+      "name": "OpenSSL",
+      "version": "3.1.4",
+      "purl": "pkg:deb/ubuntu/openssl@3.1.4-1ubuntu1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "python3",
+      "name": "Python",
+      "version": "3.11.7",
+      "purl": "pkg:deb/ubuntu/python3.11@3.11.7-1ubuntu1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Python-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "framework",
+      "bom-ref": "nodejs",
+      "name": "Node.js",
+      "version": "20.11.0",
+      "purl": "pkg:generic/nodejs@20.11.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "mosquitto",
+      "name": "Eclipse Mosquitto",
+      "version": "2.0.18",
+      "purl": "pkg:deb/ubuntu/mosquitto@2.0.18-1",
+      "licenses": [
+        {
+          "license": {
+            "id": "EPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "open62541",
+      "name": "open62541",
+      "version": "1.3.8",
+      "purl": "pkg:generic/open62541@1.3.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "wireguard",
+      "name": "WireGuard",
+      "version": "1.0.20210914",
+      "purl": "pkg:deb/ubuntu/wireguard@1.0.20210914-1ubuntu2",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "k3s",
+      "name": "K3s",
+      "version": "1.28.4",
+      "purl": "pkg:generic/k3s@1.28.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "docker",
+      "name": "Docker Engine",
+      "version": "24.0.7",
+      "purl": "pkg:generic/docker@24.0.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "curl",
+      "name": "curl",
+      "version": "7.88.1",
+      "purl": "pkg:deb/ubuntu/curl@7.88.1-10ubuntu0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "curl"
+          }
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "busybox",
+      "name": "BusyBox",
+      "version": "1.35.0",
+      "purl": "pkg:deb/ubuntu/busybox@1.35.0-4ubuntu1",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "bom-ref": "mqtt-broker",
+      "name": "MQTT Broker (Mosquitto)",
+      "description": "MQTT broker for local edge and cloud communication",
+      "endpoints": ["tcp://0.0.0.0:1883", "tcp://0.0.0.0:8883"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "opcua-server",
+      "name": "OPC UA Server",
+      "description": "OPC UA server for industrial data aggregation via open62541",
+      "endpoints": ["opc.tcp://0.0.0.0:4840"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "wireguard-vpn",
+      "name": "WireGuard VPN Tunnel",
+      "description": "Encrypted VPN tunnel for secure remote access and cloud connectivity",
+      "endpoints": ["udp://0.0.0.0:51820"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "k3s-api",
+      "name": "K3s Kubernetes API Server",
+      "description": "Lightweight Kubernetes API for container orchestration",
+      "endpoints": ["https://0.0.0.0:6443"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "docker-api",
+      "name": "Docker Engine API",
+      "description": "Container runtime API for workload management",
+      "endpoints": ["unix:///var/run/docker.sock"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "health-endpoint",
+      "name": "Health Check Endpoint",
+      "description": "HTTP health check endpoint for monitoring and liveness probes",
+      "endpoints": ["http://0.0.0.0:8080/health"],
+      "authenticated": false,
+      "x-trust-boundary": false
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "acme-edgeguard-x9",
+      "dependsOn": ["ubuntu-22.04", "linux-kernel", "openssl", "python3", "nodejs", "mosquitto", "open62541", "wireguard", "k3s", "docker", "curl", "busybox"]
+    },
+    {
+      "ref": "mqtt-broker",
+      "dependsOn": ["mosquitto", "openssl"]
+    },
+    {
+      "ref": "opcua-server",
+      "dependsOn": ["open62541", "openssl"]
+    },
+    {
+      "ref": "wireguard-vpn",
+      "dependsOn": ["wireguard"]
+    },
+    {
+      "ref": "k3s-api",
+      "dependsOn": ["k3s", "openssl"]
+    },
+    {
+      "ref": "docker-api",
+      "dependsOn": ["docker"]
+    }
+  ]
+}

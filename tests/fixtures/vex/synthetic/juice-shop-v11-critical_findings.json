@@ -1,0 +1,146 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-07T17:04:49.992532Z",
+    "tools": [
+      {
+        "vendor": "TechFacts",
+        "name": "Synthetic VEX Generator",
+        "version": "2.0.0"
+      }
+    ],
+    "component": {
+      "type": "library",
+      "bom-ref": "pkg:npm/juice-shop@11.1.2",
+      "name": "juice-shop",
+      "version": "11.1.2",
+      "description": "Probably the most modern and sophisticated insecure web application",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/juice-shop@11.1.2",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://owasp-juice.shop"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/bkimminich/juice-shop/issues"
+        },
+        {
+          "type": "vcs",
+          "url": "git+https://github.com/bkimminich/juice-shop.git"
+        }
+      ]
+    }
+  },
+  "vulnerabilities": [
+    {
+      "bom_ref": "vuln-1",
+      "id": "GHSA-mrqg-mwh7-q94j",
+      "source": {
+        "name": "GitHub Advisory Database"
+      },
+      "ratings": [
+        {
+          "severity": [
+            {
+              "type": "CVSS_V3",
+              "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+            }
+          ]
+        }
+      ],
+      "description": "Host header injection in the password reset",
+      "affects": [
+        {
+          "ref": "pkg:npm/juice-shop@11.1.2"
+        }
+      ],
+      "analysis": {
+        "state": "affected",
+        "detail": "Critical vulnerability requires immediate patching",
+        "response": [
+          "will_not_fix",
+          "workaround_available",
+          "update"
+        ]
+      }
+    },
+    {
+      "bom_ref": "vuln-2",
+      "id": "GHSA-4248-p65p-hcrm",
+      "source": {
+        "name": "GitHub Advisory Database"
+      },
+      "ratings": [
+        {
+          "severity": [
+            {
+              "type": "CVSS_V3",
+              "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:L/I:L/A:L"
+            },
+            {
+              "type": "CVSS_V4",
+              "score": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:L/SI:L/SA:L"
+            }
+          ]
+        }
+      ],
+      "description": "Insecure random string generator used for sensitive data",
+      "affects": [
+        {
+          "ref": "pkg:npm/body-parser@1.19.0"
+        }
+      ],
+      "analysis": {
+        "state": "affected",
+        "detail": "Critical vulnerability requires immediate patching",
+        "response": [
+          "will_not_fix",
+          "workaround_available",
+          "update"
+        ]
+      }
+    },
+    {
+      "bom_ref": "vuln-3",
+      "id": "GHSA-qmp9-2xwj-m6m9",
+      "source": {
+        "name": "GitHub Advisory Database"
+      },
+      "ratings": [
+        {
+          "severity": [
+            {
+              "type": "CVSS_V3",
+              "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:L"
+            }
+          ]
+        }
+      ],
+      "description": "Blind SQL injection in shopware",
+      "affects": [
+        {
+          "ref": "pkg:npm/bytes@3.1.0"
+        }
+      ],
+      "analysis": {
+        "state": "affected",
+        "detail": "Critical vulnerability requires immediate patching",
+        "response": [
+          "will_not_fix",
+          "workaround_available",
+          "update"
+        ]
+      }
+    }
+  ]
+}

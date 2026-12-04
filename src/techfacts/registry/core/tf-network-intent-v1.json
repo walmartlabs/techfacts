@@ -1,0 +1,77 @@
+{
+  "id": "TF_NETWORK_INTENT_V1",
+  "name": "TechFacts Network Transparency Standard (v1.0)",
+  "version": "1.0.0",
+  "description": "Validates that the device explicitly declares all network requirements. Enforces a 'Silence is Deny' philosophy.",
+  "maintainer": "Walmart Inc.",
+  
+  "controls": {
+    "TF-NET-001": {
+      "category": "CONNECTIVITY",
+      "title": "Explicit Ingress Declaration",
+      "description": "Every listening port (TCP/UDP) found on the device MUST be listed in the 'ingress_rules' array.",
+      "check_logic": "netstat_diff_check",
+      "severity": "CRITICAL"
+    },
+    "TF-NET-002": {
+      "category": "CONNECTIVITY",
+      "title": "No 'Any' Source for Management",
+      "description": "Management ports (22, 443, 80) must not allow Source: 0.0.0.0/0 (Any). They must be scoped to specific subnets or interfaces.",
+      "severity": "HIGH",
+      "refs": ["NIST SC-7"]
+    },
+
+    "TF-NET-003": {
+      "category": "CONNECTIVITY",
+      "title": "No Wildcard Egress Destinations",
+      "description": "Outbound rules cannot use '*' or '0.0.0.0/0' as a destination. Specific FQDNs (e.g., api.example.com) or IP ranges must be provided.",
+      "severity": "CRITICAL",
+      "justification": "Prevents data exfiltration to unknown C2 servers."
+    },
+    "TF-NET-004": {
+      "category": "CONNECTIVITY",
+      "title": "Documented Business Purpose",
+      "description": "Every declared firewall rule must include a non-empty 'purpose' string explaining why it is needed.",
+      "check_logic": "json_validator_non_empty",
+      "severity": "MEDIUM"
+    },
+    
+    "TF-NET-005": {
+      "category": "CONNECTIVITY",
+      "title": "Protocol Validity Check",
+      "description": "Declared protocols must match standard IANA assignments (e.g., cannot declare Port 80 as 'Secure-Proprietary'). This is informational only.",
+      "severity": "INFO",
+      "informational_only": true
+    },
+    
+    "TF-NET-006": {
+      "category": "CONNECTIVITY",
+      "title": "Continuous Management Port Exposure",
+      "description": "Inbound management ports (22, 443, 3389) with frequency='CONTINUOUS' must justify 24/7 availability (increases attack surface).",
+      "severity": "MEDIUM",
+      "refs": ["NIST AC-17"]
+    },
+    "TF-NET-007": {
+      "category": "CONNECTIVITY",
+      "title": "Behavior Type Validation",
+      "description": "Network behavior_type must semantically match the port/protocol (e.g., port 502 should be INDUSTRIAL_PROTOCOL, not WEB_SERVICE).",
+      "severity": "LOW",
+      "informational_only": true
+    },
+    
+    "TF-NET-008": {
+      "category": "CONNECTIVITY",
+      "title": "Data Classification Encryption Match",
+      "description": "Connections carrying confidential/restricted data must use strong encryption (TLS 1.2+, IPsec). Public data may use weaker encryption or none.",
+      "severity": "HIGH",
+      "refs": ["NIST SC-8", "NIST SC-13"]
+    },
+    "TF-NET-009": {
+      "category": "CONNECTIVITY",
+      "title": "Connection Limit Reasonability",
+      "description": "Declared max_connections must be reasonable for the port/protocol (e.g., SSH with max_connections=10000 is suspicious).",
+      "severity": "MEDIUM",
+      "informational_only": true
+    }
+  }
+}

@@ -1,0 +1,84 @@
+name: Feature Request
+description: Propose a new feature or enhancement for TechFacts
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the feature with specific use cases. Explain what problem it solves and how it fits into the existing architecture.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which part of TechFacts does this affect?
+      options:
+        - Schema / Pydantic Models
+        - CLI (tf-generate)
+        - BOM Parsers
+        - Validation Engine / New Baseline
+        - Baseline Registry
+        - HTML Label Generator
+        - Cryptographic Signing
+        - Vendor Template / SKILL.md
+        - Documentation
+        - CI/CD / Tooling
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this feature solve? Who benefits?
+      placeholder: |
+        Vendors using industrial control systems need to declare firmware update
+        mechanisms, but the current schema has no dedicated field for OTA vs.
+        manual flash update paths.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How should TechFacts implement this? Include schema fields, CLI flags, or validation logic as applicable.
+      placeholder: |
+        Add `firmware_update_mechanism` field to LifecycleProfile with enum:
+        OTA_SIGNED, OTA_UNSIGNED, MANUAL_USB, MANUAL_JTAG, VENDOR_PORTAL, NONE
+
+        Add TF-CORE-006 checker that flags OTA_UNSIGNED and NONE as deviations.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: What other approaches did you consider? Why is the proposed solution better?
+    validations:
+      required: false
+
+  - type: dropdown
+    id: breaking
+    attributes:
+      label: Breaking Change?
+      description: Would this change break existing templates, artifacts, or baselines?
+      options:
+        - "No"
+        - "Yes — new required field"
+        - "Yes — schema restructure"
+        - "Yes — baseline control change"
+        - "Unsure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Links to standards, regulatory requirements, or related issues.
+    validations:
+      required: false

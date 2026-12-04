@@ -1,0 +1,753 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""Tests for tf-wizard CLI command (connected mode)."""
+
+import json
+import threading
+import time
+from http.client import HTTPConnection
+from pathlib import Path
+
+import pytest
+from click.testing import CliRunner
+
+from techfacts.cli.commands.wizard_cmd import wizard
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_FIXTURE_MUD_PATH = (
+    Path(__file__).resolve().parents[2] / "fixtures" / "mud" / "sample-device-mud.json"
+)
+
+
+def _build_multipart_body(
+    fields: dict[str, str], files: dict[str, tuple[str, bytes]]
+) -> tuple[bytes, str]:
+    """Build a multipart/form-data body for testing.
+
+    Returns (body, content_type). fields maps part name -> text value;
+    files maps part name -> (filename, raw content).
+    """
+    boundary = "TESTBOUNDARY123"
+    lines: list[bytes] = []
+    for name, value in fields.items():
+        lines.append(f"--{boundary}".encode())
+        lines.append(f'Content-Disposition: form-data; name="{name}"'.encode())
+        lines.append(b"")
+        lines.append(value.encode())
+    for name, (filename, content) in files.items():
+        lines.append(f"--{boundary}".encode())
+        lines.append(
+            f'Content-Disposition: form-data; name="{name}"; filename="{filename}"'.encode()
+        )
+        lines.append(b"")
+        lines.append(content)
+    lines.append(f"--{boundary}--".encode())
+    body = b"\r\n".join(lines)
+    return body, f"multipart/form-data; boundary={boundary}"
+
+
+def test_parse_multipart_form_extracts_file_and_text_field():
+    from techfacts.cli.commands.wizard_cmd import _parse_multipart_form
+
+    body, content_type = _build_multipart_body(
+        fields={"template_md": "# Hello"},
+        files={"file": ("mud.json", b'{"ietf-mud:mud": {}}')},
+    )
+    parts = _parse_multipart_form(body, content_type)
+
+    assert parts["template_md"]["content"] == b"# Hello"
+    assert parts["template_md"]["filename"] is None
+    assert parts["file"]["content"] == b'{"ietf-mud:mud": {}}'
+    assert parts["file"]["filename"] == "mud.json"
+
+
+def test_parse_multipart_form_missing_boundary_raises():
+    from techfacts.cli.commands.wizard_cmd import _parse_multipart_form
+
+    with pytest.raises(ValueError, match="boundary"):
+        _parse_multipart_form(b"irrelevant", "multipart/form-data")
+
+
+def test_parse_multipart_form_no_parts_raises():
+    from techfacts.cli.commands.wizard_cmd import _parse_multipart_form
+
+    with pytest.raises(ValueError, match="No named parts"):
+        _parse_multipart_form(b"--BOUNDARY--", "multipart/form-data; boundary=BOUNDARY")
+
+
+@pytest.fixture()
+def runner():
+    return CliRunner()
+
+
+def test_wizard_command_exists(runner):
+    """tf-wizard command is registered and shows help."""
+    result = runner.invoke(wizard, ["--help"])
+    assert result.exit_code == 0
+    assert "wizard" in result.output.lower() or "template" in result.output.lower()
+
+
+def test_wizard_default_port(runner):
+    """Default port is 8321."""
+    result = runner.invoke(wizard, ["--help"])
+    assert "8321" in result.output
+
+
+def test_wizard_custom_port_option(runner):
+    """--port option is available."""
+    result = runner.invoke(wizard, ["--help"])
+    assert "--port" in result.output
+
+
+def test_wizard_no_browser_option(runner):
+    """--no-browser option is available."""
+    result = runner.invoke(wizard, ["--help"])
+    assert "--no-browser" in result.output or "--browser" in result.output
+
+
+class TestWizardServer:
+    """Tests that start the wizard server briefly."""
+
+    def _start_server(self, port: int) -> threading.Thread:
+        """Start wizard server in a background thread."""
+        from techfacts.cli.commands.wizard_cmd import start_server
+
+        thread = threading.Thread(
+            target=start_server,
+            kwargs={"port": port, "open_browser": False},
+            daemon=True,
+        )
+        thread.start()
+        # Wait for server to start
+        for _ in range(20):
+            try:
+                conn = HTTPConnection("localhost", port, timeout=1)
+                conn.request("GET", "/")
+                conn.getresponse()
+                conn.close()
+                return thread
+            except (ConnectionRefusedError, OSError):
+                time.sleep(0.1)
+        pytest.fail("Server did not start within 2 seconds")
+
+    def test_serves_wizard_html(self):
+        """GET / returns the wizard HTML with TF_CONNECTED flag."""
+        port = 18321
+        self._start_server(port)
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request("GET", "/")
+            resp = conn.getresponse()
+            body = resp.read().decode("utf-8")
+            conn.close()
+
+            assert resp.status == 200
+            assert "text/html" in resp.getheader("Content-Type", "")
+            assert "TF_CONNECTED" in body
+            assert "Tech Facts" in body or "TechFacts" in body
+        finally:
+            pass
+
+    def test_validate_endpoint(self):
+        """POST /api/validate returns validation results."""
+        port = 18322
+        self._start_server(port)
+
+        template_md = (
+            "## Product Identity\n\n"
+            "- **Vendor:** TestCo\n"
+            "- **Product Name:** Widget\n"
+            "- **Version:** 1.0\n"
+        )
+        payload = json.dumps({"template_md": template_md})
+
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/validate",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            assert "valid" in body
+            assert "errors" in body
+            assert "warnings" in body
+        finally:
+            pass
+
+    def test_validate_returns_errors_for_empty(self):
+        """POST /api/validate with empty template returns errors."""
+        port = 18323
+        self._start_server(port)
+
+        payload = json.dumps({"template_md": ""})
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/validate",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            assert body["valid"] is False
+        finally:
+            pass
+
+    def test_ingest_mud_endpoint_maps_fixture_to_requirements(self):
+        """POST /api/ingest-mud maps a real MUD file onto network_requirements."""
+        port = 18324
+        self._start_server(port)
+
+        mud_content = _FIXTURE_MUD_PATH.read_bytes()
+        body, content_type = _build_multipart_body(
+            fields={"template_md": ""},
+            files={"file": ("sample-device-mud.json", mud_content)},
+        )
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/ingest-mud",
+                body=body,
+                headers={"Content-Type": content_type},
+            )
+            resp = conn.getresponse()
+            result = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            endpoints = {req["remote_endpoint"] for req in result["network_requirements"]}
+            assert endpoints == {
+                "telemetry.example.com",
+                "updates.example.com",
+                "admin-console.example.com",
+            }
+            assert len(result["skipped"]) == 2
+            assert result["conflicts"] == []
+        finally:
+            pass
+
+    def test_ingest_mud_endpoint_bad_json_returns_warning_not_error(self):
+        """A malformed MUD file degrades to an empty result, not a 500."""
+        port = 18325
+        self._start_server(port)
+
+        body, content_type = _build_multipart_body(
+            fields={"template_md": ""},
+            files={"file": ("bad.json", b"{not json")},
+        )
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/ingest-mud",
+                body=body,
+                headers={"Content-Type": content_type},
+            )
+            resp = conn.getresponse()
+            result = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            assert result["network_requirements"] == []
+            assert len(result["warnings"]) == 1
+        finally:
+            pass
+
+    def test_ingest_mud_endpoint_detects_conflict_with_template(self):
+        """An existing network requirement in template_md that conflicts
+        with the MUD file is surfaced in conflicts, not silently dropped."""
+        port = 18326
+        self._start_server(port)
+
+        template_md = (
+            "## Network Rules\n\n"
+            "| Direction | Port | Protocol | Endpoint | Purpose | Critical |\n"
+            "| --- | --- | --- | --- | --- | --- |\n"
+            "| outbound | 9999 | TCP | telemetry.example.com | Manual entry | Yes |\n"
+        )
+        mud_content = _FIXTURE_MUD_PATH.read_bytes()
+        body, content_type = _build_multipart_body(
+            fields={"template_md": template_md},
+            files={"file": ("sample-device-mud.json", mud_content)},
+        )
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/ingest-mud",
+                body=body,
+                headers={"Content-Type": content_type},
+            )
+            resp = conn.getresponse()
+            result = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            assert len(result["conflicts"]) == 1
+            assert "telemetry.example.com" in result["conflicts"][0]
+        finally:
+            pass
+
+    def test_ingest_mud_endpoint_missing_file_part_returns_400(self):
+        """No 'file' part in the multipart body is a 400, not a 500."""
+        port = 18327
+        self._start_server(port)
+
+        body, content_type = _build_multipart_body(fields={"template_md": ""}, files={})
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/ingest-mud",
+                body=body,
+                headers={"Content-Type": content_type},
+            )
+            resp = conn.getresponse()
+            result = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 400
+            assert "error" in result
+        finally:
+            pass
+
+    def test_generate_endpoint_returns_real_label_html(self):
+        """POST /api/generate with a template and a real BOM returns
+        non-null, real label_html instead of the permanent stub."""
+        port = 18328
+        self._start_server(port)
+
+        template_md = (
+            "## Product Identity\n\n"
+            "- **Vendor:** TestCo\n"
+            "- **Product Name:** Widget\n"
+            "- **Version:** 1.0\n\n"
+            "## Vendor Governance\n\n"
+            "- **Certifications:** \n"
+            "- **SDLC Attestation:** No\n"
+        )
+        sbom_path = (
+            Path(__file__).resolve().parents[3]
+            / "examples"
+            / "bom"
+            / "moxa-thingspro-gateway-sbom.json"
+        )
+        payload = json.dumps(
+            {
+                "template_md": template_md,
+                "bom_files": [
+                    {"filename": "sbom.json", "content": sbom_path.read_text(encoding="utf-8")}
+                ],
+            }
+        )
+
+        try:
+            conn = HTTPConnection("localhost", port, timeout=15)
+            conn.request(
+                "POST",
+                "/api/generate",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            assert body["label_html"] is not None
+            assert "<html" in body["label_html"].lower()
+            assert body["artifact_json"]["product_identity"]["vendor"] == "TestCo"
+        finally:
+            pass
+
+    def test_generate_endpoint_expands_every_uploaded_bom(self):
+        """The label expands each uploaded BOM, whatever the upload is named.
+        The wizard sends the file names a vendor chose and the server stores
+        them under temp names, so the breakdown cannot depend on a
+        <product>-<type>.json naming scheme."""
+        port = 18332
+        self._start_server(port)
+
+        template_md = (
+            "## Product Identity\n\n"
+            "- **Vendor:** TestCo\n"
+            "- **Product Name:** Widget\n"
+            "- **Version:** 1.0\n\n"
+            "## Vendor Governance\n\n"
+            "- **Certifications:** \n"
+            "- **SDLC Attestation:** No\n"
+        )
+        bom_dir = Path(__file__).resolve().parents[3] / "examples" / "bom"
+        bom_types = ("sbom", "vex", "cbom", "hbom", "mbom", "obom", "saasbom")
+        payload = json.dumps(
+            {
+                "template_md": template_md,
+                "bom_files": [
+                    {
+                        "filename": f"upload-{index}.json",
+                        "content": (bom_dir / f"acme-edgeguard-x9-{bom_type}.json").read_text(
+                            encoding="utf-8"
+                        ),
+                    }
+                    for index, bom_type in enumerate(bom_types)
+                ],
+            }
+        )
+
+        conn = HTTPConnection("localhost", port, timeout=60)
+        conn.request(
+            "POST",
+            "/api/generate",
+            body=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        resp = conn.getresponse()
+        body = json.loads(resp.read().decode("utf-8"))
+        conn.close()
+
+        assert resp.status == 200
+        for title in (
+            "Software Bill of Materials (SBOM)",
+            "Vulnerability Exploitability eXchange (VEX)",
+            "Cryptographic Bill of Materials (CBOM)",
+            "Hardware Bill of Materials (HBOM)",
+            "Manufacturing Bill of Materials (MBOM)",
+            "Operations Bill of Materials (OBOM)",
+            "Software-as-a-Service BOM (SaaSBOM)",
+        ):
+            assert title in body["label_html"]
+
+    def test_generate_endpoint_null_filename_falls_back_to_default_suffix(self):
+        """A bom_files entry with filename explicitly null (present, not
+        absent) must not 500: Path(None) raises TypeError if the filename
+        default is only applied via dict.get's missing-key fallback."""
+        port = 18331
+        self._start_server(port)
+
+        template_md = (
+            "## Product Identity\n\n"
+            "- **Vendor:** TestCo\n"
+            "- **Product Name:** Widget\n"
+            "- **Version:** 1.0\n\n"
+            "## Vendor Governance\n\n"
+            "- **Certifications:** \n"
+            "- **SDLC Attestation:** No\n"
+        )
+        sbom_path = (
+            Path(__file__).resolve().parents[3]
+            / "examples"
+            / "bom"
+            / "moxa-thingspro-gateway-sbom.json"
+        )
+        payload = json.dumps(
+            {
+                "template_md": template_md,
+                "bom_files": [{"filename": None, "content": sbom_path.read_text(encoding="utf-8")}],
+            }
+        )
+
+        try:
+            conn = HTTPConnection("localhost", port, timeout=15)
+            conn.request(
+                "POST",
+                "/api/generate",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 200
+            assert body["label_html"] is not None
+        finally:
+            pass
+
+    def test_generate_endpoint_no_bom_files_returns_400(self):
+        """No bom_files is a clean 400 ('upload at least one BOM'), not a
+        500 from BOMLoader.load_boms's own ValueError three layers down."""
+        port = 18330
+        self._start_server(port)
+
+        template_md = (
+            "## Product Identity\n\n"
+            "- **Vendor:** TestCo\n"
+            "- **Product Name:** Widget\n"
+            "- **Version:** 1.0\n\n"
+            "## Vendor Governance\n\n"
+            "- **Certifications:** \n"
+            "- **SDLC Attestation:** No\n"
+        )
+        payload = json.dumps({"template_md": template_md, "bom_files": []})
+
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/generate",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 400
+            assert "BOM" in body["error"]
+        finally:
+            pass
+
+    def test_generate_endpoint_missing_required_fields_returns_400(self):
+        """A template missing product_identity/vendor_governance is a
+        clean 400, not a 500 KeyError traceback."""
+        port = 18329
+        self._start_server(port)
+
+        template_md = "## Some Other Section\n\n- **Note:** nothing useful here\n"
+        payload = json.dumps({"template_md": template_md})
+
+        try:
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/generate",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 400
+            assert "error" in body
+            assert "product_identity" in body["error"] or "vendor_governance" in body["error"]
+        finally:
+            pass
+
+    def test_generate_endpoint_section_that_is_not_an_object_returns_400(self):
+        """A JSON block can set product_identity to text; that used to be a 500 TypeError."""
+        port = 18333
+        self._start_server(port)
+
+        template_md = (
+            '## Product Identity\n\n```json\n"n/a"\n```\n\n'
+            "## Vendor Governance\n\n- **SDLC Attestation:** No\n"
+        )
+        sbom = _REPO_ROOT / "examples" / "bom" / "moxa-thingspro-gateway-sbom.json"
+        payload = json.dumps(
+            {
+                "template_md": template_md,
+                "bom_files": [{"filename": "sbom.json", "content": sbom.read_text("utf-8")}],
+            }
+        )
+
+        conn = HTTPConnection("localhost", port, timeout=30)
+        conn.request(
+            "POST", "/api/generate", body=payload, headers={"Content-Type": "application/json"}
+        )
+        resp = conn.getresponse()
+        body = json.loads(resp.read().decode("utf-8"))
+        conn.close()
+
+        assert resp.status == 400
+        assert (
+            body["error"] == "Vendor template sections must be objects of fields: product_identity"
+        )
+
+    def test_validate_endpoint_section_that_is_not_an_object_is_an_error(self):
+        """That used to be "Parse error: 'str' object has no attribute 'get'"."""
+        port = 18335
+        self._start_server(port)
+
+        template_md = (
+            '## Product Identity\n\n```json\n"n/a"\n```\n\n'
+            '## Cloud\n\n```json\n{"data_residency": "TODO"}\n```\n'
+        )
+        payload = json.dumps({"template_md": template_md})
+
+        conn = HTTPConnection("localhost", port, timeout=5)
+        conn.request(
+            "POST", "/api/validate", body=payload, headers={"Content-Type": "application/json"}
+        )
+        resp = conn.getresponse()
+        body = json.loads(resp.read().decode("utf-8"))
+        conn.close()
+
+        assert body["errors"] == ["Product Identity: The section must be an object of fields"]
+        assert len(body["warnings"]) == 1, "the TODO scan still runs"
+
+    def test_ingest_mud_endpoint_ignores_requirements_that_are_not_a_list(self):
+        """A JSON block can set network_requirements to text; that used to be a 500."""
+        port = 18334
+        self._start_server(port)
+
+        template_md = (
+            '## Connectivity\n\n```json\n{"network_requirements": "see the MUD file"}\n```\n'
+        )
+        body, content_type = _build_multipart_body(
+            fields={"template_md": template_md},
+            files={"file": ("sample-device-mud.json", _FIXTURE_MUD_PATH.read_bytes())},
+        )
+
+        conn = HTTPConnection("localhost", port, timeout=5)
+        conn.request("POST", "/api/ingest-mud", body=body, headers={"Content-Type": content_type})
+        resp = conn.getresponse()
+        result = json.loads(resp.read().decode("utf-8"))
+        conn.close()
+
+        assert resp.status == 200
+        assert len(result["network_requirements"]) == 3
+        assert result["conflicts"] == []
+
+    def test_validate_endpoint_body_that_is_not_an_object_returns_400(self):
+        """A JSON body that is not an object used to crash the handler, with no reply."""
+        port = 18336
+        self._start_server(port)
+
+        for raw_body in ("[]", '"template"', "null", "7"):
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(
+                "POST", "/api/validate", body=raw_body, headers={"Content-Type": "application/json"}
+            )
+            resp = conn.getresponse()
+            body = json.loads(resp.read().decode("utf-8"))
+            conn.close()
+
+            assert resp.status == 400, raw_body
+            assert body["valid"] is False
+            assert body["errors"] == ["Invalid JSON in request body"]
+
+
+class TestWizardServerRefusesOtherSites:
+    """A page on another site, or a DNS-rebound host, cannot drive the wizard API."""
+
+    _start_server = TestWizardServer._start_server
+
+    _VALID = json.dumps({"template_md": "## Product Identity\n\n- **Vendor:** TestCo\n"})
+
+    @staticmethod
+    def _post(port: int, path: str, body, headers: dict[str, str]):
+        conn = HTTPConnection("localhost", port, timeout=5)
+        conn.request("POST", path, body=body, headers=headers)
+        resp = conn.getresponse()
+        payload = resp.read().decode("utf-8")
+        conn.close()
+        return resp, json.loads(payload)
+
+    def test_no_wildcard_cors_header(self):
+        port = 18337
+        self._start_server(port)
+
+        resp, _ = self._post(
+            port, "/api/validate", self._VALID, {"Content-Type": "application/json"}
+        )
+
+        assert resp.status == 200
+        assert resp.getheader("Access-Control-Allow-Origin") is None
+
+    def test_json_endpoints_refuse_other_content_types(self):
+        """text/plain is what a cross-origin fetch sends to skip the CORS preflight."""
+        port = 18338
+        self._start_server(port)
+
+        for path in ("/api/validate", "/api/generate", "/api/prefill-certifications"):
+            resp, body = self._post(port, path, self._VALID, {"Content-Type": "text/plain"})
+
+            assert resp.status == 415, path
+            assert body == {"error": "Content-Type must be application/json"}
+
+    def test_requests_from_another_origin_are_refused(self):
+        port = 18339
+        self._start_server(port)
+        form, form_type = _build_multipart_body(
+            fields={}, files={"file": ("bom.json", b'{"bomFormat": "CycloneDX"}')}
+        )
+
+        for path, body, content_type in (
+            ("/api/validate", self._VALID, "application/json"),
+            ("/api/upload-bom", form, form_type),
+            ("/api/ingest-mud", form, form_type),
+        ):
+            resp, payload = self._post(
+                port,
+                path,
+                body,
+                {"Content-Type": content_type, "Origin": "https://attacker.example"},
+            )
+
+            assert resp.status == 403, path
+            assert payload == {"error": "Requests from other origins are not accepted"}
+
+    def test_the_wizard_page_origin_is_accepted(self):
+        port = 18340
+        self._start_server(port)
+
+        for origin in (f"http://localhost:{port}", f"http://127.0.0.1:{port}"):
+            resp, _ = self._post(
+                port,
+                "/api/validate",
+                self._VALID,
+                {"Content-Type": "application/json", "Origin": origin},
+            )
+
+            assert resp.status == 200, origin
+
+    def test_a_host_other_than_localhost_is_refused(self):
+        """DNS rebinding: attacker.example resolves to 127.0.0.1 but keeps its Host."""
+        port = 18341
+        self._start_server(port)
+
+        resp, payload = self._post(
+            port,
+            "/api/validate",
+            self._VALID,
+            {"Content-Type": "application/json", "Host": f"attacker.example:{port}"},
+        )
+
+        assert resp.status == 403
+        assert payload == {"error": "Host must be localhost or 127.0.0.1 on the wizard's port"}
+
+
+class TestWizardPageLookup:
+    """A PyPI install has no docs/wizard/index.html next to the package."""
+
+    def test_missing_page_exits_nonzero_and_names_the_repository(self, tmp_path, monkeypatch):
+        from techfacts.cli.commands import wizard_cmd
+
+        monkeypatch.setattr(wizard_cmd, "_WIZARD_HTML_PATH", tmp_path / "absent" / "index.html")
+        monkeypatch.chdir(tmp_path)
+
+        result = CliRunner().invoke(wizard, ["--no-browser"])
+
+        assert result.exit_code == 1
+        assert "not part of the PyPI package" in result.output
+        assert "https://github.com/walmartlabs/techfacts" in result.output
+
+    def test_page_in_the_working_directory_is_found(self, tmp_path, monkeypatch):
+        from techfacts.cli.commands import wizard_cmd
+
+        monkeypatch.setattr(wizard_cmd, "_WIZARD_HTML_PATH", tmp_path / "absent" / "index.html")
+        page = tmp_path / "docs" / "wizard" / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text("<html></html>", encoding="utf-8")
+
+        assert wizard_cmd.find_wizard_html(cwd=tmp_path) == page
+
+    def test_checkout_page_wins_over_the_working_directory(self, tmp_path):
+        from techfacts.cli.commands import wizard_cmd
+
+        assert wizard_cmd.find_wizard_html(cwd=tmp_path) == wizard_cmd._WIZARD_HTML_PATH

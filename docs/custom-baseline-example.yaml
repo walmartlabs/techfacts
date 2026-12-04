@@ -1,0 +1,10 @@
+# Not a loadable file.
+#
+# This file used to hold a baseline "customization manifest" (exclude_controls,
+# override_controls, add_controls, adjust_severity). TechFacts does not read
+# that format. There is no --custom-baseline option, and the baseline loader
+# reads only *.json files from ~/.techfacts/baselines/.
+#
+# To add a custom baseline, write a JSON file with an id that starts with
+# TF_CUSTOM_, a major.minor.patch version, and a list of controls. See
+# docs/CUSTOM_BASELINES.md for the format and a working example.

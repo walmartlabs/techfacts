@@ -1,0 +1,345 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/csaf/master/csaf_2.0/json_schema/csaf_json_schema.json",
+  "document": {
+    "category": "csaf_vex",
+    "title": "Moxa ThingsPro Gateway Vulnerability Exploitability eXchange (VEX)",
+    "csaf_version": "2.0",
+    "publisher": {
+      "category": "vendor",
+      "name": "Moxa Inc.",
+      "namespace": "https://www.moxa.com/en/support/support/security-advisory"
+    },
+    "tracking": {
+      "id": "MPSA-2025-001",
+      "status": "final",
+      "version": "1.0",
+      "revision_history": [
+        {
+          "number": "1.0",
+          "date": "2026-01-10T00:00:00Z",
+          "summary": "Initial VEX document for ThingsPro Gateway 3.3.0"
+        }
+      ],
+      "initial_release_date": "2026-01-10T00:00:00Z",
+      "current_release_date": "2026-01-10T00:00:00Z"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Moxa",
+        "branches": [
+          {
+            "category": "product_family",
+            "name": "ThingsPro Gateway",
+            "branches": [
+              {
+                "category": "product_name",
+                "name": "ThingsPro Gateway UC-8112A",
+                "branches": [
+                  {
+                    "category": "product_version",
+                    "name": "3.3.0",
+                    "product": {
+                      "product_id": "CSAFPID-0001",
+                      "name": "ThingsPro Gateway UC-8112A v3.3.0"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2023-38257",
+      "title": "ThingsPro Gateway Web Console Command Injection Vulnerability",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "An authenticated user with administrator privileges could execute arbitrary commands via the web console's network configuration page.",
+          "date": "2023-07-18T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+            "baseScore": 7.2,
+            "baseSeverity": "HIGH"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Update to ThingsPro Gateway v3.3.0 or later. The vulnerability is fixed in this version.",
+          "date": "2023-08-15T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Restrict web console access to trusted IP addresses only. Use strong administrator passwords (14+ characters). Enable two-factor authentication if available.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2023-06-20T00:00:00Z",
+      "release_date": "2023-07-18T00:00:00Z",
+      "references": [
+        {
+          "summary": "Moxa Product Security Advisory",
+          "url": "https://www.moxa.com/en/support/product-support/security-advisory/mpsa-232345"
+        },
+        {
+          "summary": "ICS-CERT Advisory",
+          "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-23-199-01"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 0.05% (Low probability of exploitation). Requires authenticated administrator access.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-4603",
+      "title": "OpenSSL Denial of Service Vulnerability",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A denial of service vulnerability in OpenSSL could cause excessive CPU consumption when processing specially crafted TLS handshakes.",
+          "date": "2024-05-16T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "baseScore": 5.9,
+            "baseSeverity": "MEDIUM"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "ThingsPro Gateway 3.3.0 includes OpenSSL 3.0.13 with this vulnerability patched.",
+          "date": "2024-06-01T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Rate-limit TLS connections to the web console. Use hardware watchdog to auto-restart on system hang.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-04-30T00:00:00Z",
+      "release_date": "2024-05-16T00:00:00Z",
+      "references": [
+        {
+          "summary": "OpenSSL Security Advisory",
+          "url": "https://www.openssl.org/news/secadv/20240516.txt"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 0.04% (Low probability). Difficult to exploit in practice.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-3094",
+      "title": "XZ Utils Backdoor (Supply Chain Attack)",
+      "product_status": {
+        "known_not_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A backdoor was discovered in XZ Utils versions 5.6.0 and 5.6.1, allowing SSH authentication bypass. ThingsPro Gateway uses XZ Utils 5.4.1 (unaffected version).",
+          "date": "2024-03-29T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+            "baseScore": 10.0,
+            "baseSeverity": "CRITICAL"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "no_fix_planned",
+          "details": "ThingsPro Gateway uses XZ Utils 5.4.1, which is not affected by this backdoor. No action required.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-03-29T00:00:00Z",
+      "release_date": "2024-03-29T00:00:00Z",
+      "references": [
+        {
+          "summary": "Moxa Security Notice",
+          "url": "https://www.moxa.com/en/support/product-support/security-advisory/xz-utils-backdoor-notice"
+        },
+        {
+          "summary": "CVE Details",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: N/A. ThingsPro Gateway is NOT affected. Advisory for customer awareness only.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-56789",
+      "title": "Quectel Cellular Modem AT Command Injection",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "An authenticated attacker with access to the modem's AT command interface could inject malicious commands to modify modem configuration or intercept SMS messages.",
+          "date": "2024-11-20T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:N",
+            "baseScore": 6.0,
+            "baseSeverity": "MEDIUM"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Quectel firmware patch for the EC25-E modem released March 2026. Update modem firmware via ThingsPro Gateway modem management interface.",
+          "date": "2026-03-15T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "workaround",
+          "details": "IMMEDIATE ACTION: Restrict access to /dev/ttyUSB* devices to root user only. Disable AT command interface if not required (via ThingsPro settings).",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-10-15T00:00:00Z",
+      "release_date": "2024-11-20T00:00:00Z",
+      "references": [
+        {
+          "summary": "Quectel Security Advisory (Preliminary)",
+          "url": "https://www.quectel.com/support/security/advisory-ec25-at-cmd"
+        },
+        {
+          "summary": "Moxa Investigation Status",
+          "url": "https://www.moxa.com/en/support/product-support/security-advisory/mpsa-242456"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 0.02% (Very low probability). Requires local admin access and modem debugging enabled.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-11111",
+      "title": "ThingsPro MQTT Broker Authentication Bypass",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "An unauthenticated attacker on the local network could connect to the built-in MQTT broker and publish/subscribe to topics without credentials due to default configuration weakness.",
+          "date": "2025-02-05T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+            "baseScore": 8.1,
+            "baseSeverity": "HIGH"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Patch available: ThingsPro Gateway v3.3.1 released February 2025. Update to enable mandatory MQTT authentication by default.",
+          "date": "2025-02-15T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"],
+          "url": "https://www.moxa.com/en/support/product-support/software-and-documentation/search?psid=50367"
+        },
+        {
+          "category": "workaround",
+          "details": "CRITICAL: Enable MQTT authentication in ThingsPro settings (Networking → MQTT Broker → Authentication). Use strong passwords. Bind MQTT to localhost only if external access not required.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2025-01-10T00:00:00Z",
+      "release_date": "2025-02-05T00:00:00Z",
+      "references": [
+        {
+          "summary": "Moxa Product Security Advisory (HIGH SEVERITY)",
+          "url": "https://www.moxa.com/en/support/product-support/security-advisory/mpsa-251111"
+        },
+        {
+          "summary": "ICS-CERT Advisory",
+          "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-25-036-01"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "EPSS Score: 1.2% (Medium probability). PATCH IMMEDIATELY if MQTT broker is enabled and exposed to untrusted networks.",
+          "title": "Exploitability Assessment"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "id": "TF_CORE_V1",
+  "name": "TechFacts Core Baseline (Universal)",
+  "version": "3.0.0",
+  "description": "BOM-validatable security requirements for connected devices. Validates SBOM metadata, CBOM cryptographic assets, VEX vulnerability context, and vendor governance. All controls are validated from static BOM files - NO runtime inspection required.",
+  "maintainer": "Walmart Inc.",
+  "effective_date": "2026-01-19",
+  "change_log": "v3.0.0: Removed all runtime-dependent controls (TF-CORE-001 through TF-CORE-004, TF-CORE-008, TF-CORE-010, TF-CORE-012). Retained only BOM-validatable controls. See TF_CRYPTO_ASSURANCE_V1 for cryptographic validation and TF_VEX_VALIDATION_V1 for vulnerability validation.",
+  
+  "controls": {
+    "TF-CORE-007": {
+      "category": "LIFECYCLE",
+      "title": "Software Update Mechanism",
+      "description": "The device must support a secure (signed) mechanism for Over-the-Air (OTA) updates. Validated from SBOM metadata (update_mechanism field) and CBOM (signature verification capabilities).",
+      "severity": "CRITICAL",
+      "refs": ["NIST SI-2", "CRA (EU)", "ETSI EN 303 645 5.3-1"],
+      "validation_method": "bom_metadata",
+      "data_sources": [
+        "SBOM: lifecycle.update_mechanism field",
+        "CBOM: Signature verification algorithms (Ed25519, RSA-2048+)",
+        "Vendor template: update_policy declarations"
+      ],
+      "expected_values": {
+        "update_mechanism": ["automatic_update", "manual_verified_update", "signed_ota"],
+        "signature_algorithms": ["Ed25519", "RSA-2048", "RSA-4096", "ECDSA-P256"]
+      },
+      "failure_conditions": [
+        "SBOM missing update_mechanism field",
+        "update_mechanism set to 'none' or 'insecure'",
+        "CBOM missing signature verification algorithms",
+        "Weak signature algorithms (RSA-1024, MD5, SHA1)"
+      ]
+    },
+    
+    "TF-CORE-009": {
+      "category": "GOVERNANCE",
+      "title": "Vulnerability Disclosure Policy",
+      "description": "The vendor must publish a contact point for security researchers (PSIRT email, security.txt or disclosure policy). Validated from the compliance profile in the vendor template.",
+      "severity": "HIGH",
+      "refs": ["ISO 29147", "NIS2 Art 21", "RFC 9116"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.compliance.security_contact",
+        "Vendor template: security_profiles.compliance.vulnerability_disclosure_policy_url",
+        "Vendor template: security_profiles.compliance.iso_29147_compliant"
+      ],
+      "expected_values": {
+        "security_contact": "security@example.com",
+        "vulnerability_disclosure_policy_url": "https://example.com/.well-known/security.txt OR https://example.com/security/disclosure"
+      },
+      "failure_conditions": [
+        "FAIL: disclosure fields declared without security_contact",
+        "MANUAL: no disclosure fields in the compliance profile",
+        "MANUAL: security_contact without vulnerability_disclosure_policy_url or iso_29147_compliant"
+      ]
+    },
+    
+    "TF-CORE-013": {
+      "category": "SUPPLY_CHAIN",
+      "title": "SBOM Generation & Publication",
+      "description": "The vendor must generate and publish a machine-readable Software Bill of Materials (SBOM) in CycloneDX or SPDX format. SBOM must include component names, versions, licenses, and supplier information.",
+      "severity": "CRITICAL",
+      "refs": ["EO 14028", "NIS2 Art 21", "CRA (EU) Annex I"],
+      "validation_method": "sbom_presence",
+      "data_sources": [
+        "SBOM file: bomFormat=CycloneDX OR spdxVersion=SPDX-2.3",
+        "SBOM: components[] array with name, version, licenses",
+        "SBOM: metadata.supplier field with vendor information"
+      ],
+      "expected_values": {
+        "sbom_format": ["CycloneDX", "SPDX"],
+        "min_components": 1,
+        "required_fields": ["name", "version", "licenses", "supplier"]
+      },
+      "failure_conditions": [
+        "No SBOM provided",
+        "Invalid SBOM format (not CycloneDX or SPDX)",
+        "Empty components[] array",
+        "Missing required fields (name, version, licenses)"
+      ]
+    },
+    
+    "TF-CORE-014": {
+      "category": "SUPPLY_CHAIN",
+      "title": "VEX Publication for Known Vulnerabilities",
+      "description": "If vulnerabilities (CVEs) are present in SBOM components, the vendor must publish a Vulnerability Exploitability eXchange (VEX) document with exploit status, affected products, and remediation guidance.",
+      "severity": "HIGH",
+      "refs": ["CISA VEX", "NTIA Minimum Elements for SBOM"],
+      "validation_method": "vex_presence",
+      "data_sources": [
+        "VEX file: document.category=csaf_vex OR bomFormat=CycloneDX with vulnerabilities[]",
+        "VEX: vulnerability[] array with CVE IDs, status, remediation",
+        "Cross-check: VEX CVEs must match SBOM component vulnerabilities"
+      ],
+      "expected_values": {
+        "vex_format": ["CSAF VEX", "CycloneDX VEX", "OpenVEX"],
+        "vex_freshness": "<=180 days old",
+        "required_fields": ["cve_id", "status", "remediation", "products"]
+      },
+      "failure_conditions": [
+        "SBOM has vulnerabilities but no VEX provided",
+        "VEX document >180 days old",
+        "VEX missing required fields (status, remediation)",
+        "VEX CVEs don't match SBOM component vulnerabilities"
+      ]
+    },
+    
+    "TF-CORE-015": {
+      "category": "SUPPLY_CHAIN",
+      "title": "Cryptographic Asset Transparency (CBOM)",
+      "description": "The vendor must disclose cryptographic algorithms, protocols, certificates, and key management practices via a Cryptography Bill of Materials (CBOM). This enables buyers to assess crypto posture and plan for post-quantum migration.",
+      "severity": "MEDIUM",
+      "refs": ["NIST SP 800-175B", "CNSA 2.0", "BSI TR-02102-1"],
+      "validation_method": "cbom_presence",
+      "data_sources": [
+        "CBOM file: CycloneDX with cryptography-assets component type",
+        "CBOM: algorithms[] array with algorithm name, key size, usage",
+        "CBOM: certificates[] array with expiration dates, issuers"
+      ],
+      "expected_values": {
+        "cbom_format": "CycloneDX with cryptographic assets",
+        "min_algorithms": 1,
+        "required_fields": ["algorithm_name", "key_size", "protocol_version"]
+      },
+      "failure_conditions": [
+        "No CBOM provided (optional but recommended)",
+        "CBOM lists only weak algorithms (DES, 3DES, RC4, MD5)",
+        "Certificates expired or expiring within 90 days",
+        "No quantum-safe algorithms listed (planning indicator)"
+      ]
+    }
+  }
+}

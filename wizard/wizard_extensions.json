@@ -1,0 +1,297 @@
+{
+    "starter_templates": {
+        "iot": {
+            "Network Rules": [
+                {
+                    "Direction": "inbound",
+                    "Port": "443",
+                    "Protocol": "TCP",
+                    "Endpoint": "*",
+                    "Purpose": "HTTPS management interface"
+                },
+                {
+                    "Direction": "inbound",
+                    "Port": "22",
+                    "Protocol": "TCP",
+                    "Endpoint": "*",
+                    "Purpose": "SSH administrative access"
+                },
+                {
+                    "Direction": "outbound",
+                    "Port": "123",
+                    "Protocol": "UDP",
+                    "Endpoint": "time.example.com",
+                    "Purpose": "NTP time synchronization"
+                },
+                {
+                    "Direction": "outbound",
+                    "Port": "53",
+                    "Protocol": "UDP",
+                    "Endpoint": "(DNS server)",
+                    "Purpose": "DNS resolution"
+                },
+                {
+                    "Direction": "outbound",
+                    "Port": "514",
+                    "Protocol": "UDP",
+                    "Endpoint": "syslog.customer.local",
+                    "Purpose": "Syslog forwarding"
+                }
+            ],
+            "Authentication Methods": [
+                {
+                    "Method": "local_password",
+                    "Protocol": "HTTPS",
+                    "MFA Compatible": "No",
+                    "Default Enabled": "Yes",
+                    "Notes": "Web management login"
+                },
+                {
+                    "Method": "ssh_key",
+                    "Protocol": "SSH",
+                    "MFA Compatible": "No",
+                    "Default Enabled": "Yes",
+                    "Notes": "SSH key authentication"
+                }
+            ],
+            "Log Destinations": [
+                {
+                    "Destination": "local_file",
+                    "Log Format": "text",
+                    "Transport": "N/A",
+                    "TLS Required": "No",
+                    "Notes": "Local log storage"
+                },
+                {
+                    "Destination": "remote_syslog",
+                    "Log Format": "syslog",
+                    "Transport": "UDP",
+                    "TLS Required": "No",
+                    "Notes": "Centralized logging"
+                }
+            ],
+            "Management Interfaces": [
+                {
+                    "Interface": "web_ui",
+                    "Protocol": "HTTPS",
+                    "Port": "443",
+                    "Auth Method": "Username/Password",
+                    "Encryption": "TLS 1.2",
+                    "Notes": "Web management"
+                },
+                {
+                    "Interface": "cli_ssh",
+                    "Protocol": "SSH",
+                    "Port": "22",
+                    "Auth Method": "Username/Password",
+                    "Encryption": "SSH",
+                    "Notes": "CLI access"
+                }
+            ]
+        },
+        "saas": {
+            "Network Rules": [
+                {
+                    "Direction": "inbound",
+                    "Port": "443",
+                    "Protocol": "TCP",
+                    "Endpoint": "*",
+                    "Purpose": "HTTPS API endpoint"
+                },
+                {
+                    "Direction": "outbound",
+                    "Port": "443",
+                    "Protocol": "TCP",
+                    "Endpoint": "(auth provider)",
+                    "Purpose": "OAuth2/OIDC authentication"
+                },
+                {
+                    "Direction": "outbound",
+                    "Port": "53",
+                    "Protocol": "UDP",
+                    "Endpoint": "(DNS server)",
+                    "Purpose": "DNS resolution"
+                }
+            ]
+        },
+        "appliance": {
+            "Network Rules": [
+                {
+                    "Direction": "inbound",
+                    "Port": "443",
+                    "Protocol": "TCP",
+                    "Endpoint": "*",
+                    "Purpose": "HTTPS management interface"
+                },
+                {
+                    "Direction": "inbound",
+                    "Port": "22",
+                    "Protocol": "TCP",
+                    "Endpoint": "*",
+                    "Purpose": "SSH administrative access"
+                },
+                {
+                    "Direction": "inbound",
+                    "Port": "161",
+                    "Protocol": "UDP",
+                    "Endpoint": "*",
+                    "Purpose": "SNMP monitoring"
+                },
+                {
+                    "Direction": "outbound",
+                    "Port": "123",
+                    "Protocol": "UDP",
+                    "Endpoint": "time.example.com",
+                    "Purpose": "NTP time synchronization"
+                }
+            ]
+        }
+    },
+    "row_presets": {
+        "Industrial Protocols": [
+            {
+                "key_column": "Protocol",
+                "key_value": "Modbus TCP",
+                "defaults": {
+                    "Role": "both",
+                    "Security": "No",
+                    "Auth Required": "No",
+                    "Notes": "Function codes: 1-6,15,16,23"
+                }
+            },
+            {
+                "key_column": "Protocol",
+                "key_value": "OPC UA",
+                "defaults": {
+                    "Role": "server",
+                    "Security": "Yes",
+                    "Auth Required": "Yes",
+                    "Notes": "Security policy: Basic256Sha256"
+                }
+            },
+            {
+                "key_column": "Protocol",
+                "key_value": "EtherNet/IP",
+                "defaults": {
+                    "Role": "both",
+                    "Security": "No",
+                    "Auth Required": "No",
+                    "Notes": "CIP transport"
+                }
+            },
+            {
+                "key_column": "Protocol",
+                "key_value": "PROFINET",
+                "defaults": {
+                    "Role": "device",
+                    "Security": "No",
+                    "Auth Required": "No",
+                    "Notes": "Real-time class 1"
+                }
+            },
+            {
+                "key_column": "Protocol",
+                "key_value": "BACnet/IP",
+                "defaults": {
+                    "Role": "server",
+                    "Security": "No",
+                    "Auth Required": "No",
+                    "Notes": "Building automation"
+                }
+            },
+            {
+                "key_column": "Protocol",
+                "key_value": "MQTT",
+                "defaults": {
+                    "Role": "client",
+                    "Security": "Yes",
+                    "Auth Required": "Yes",
+                    "Notes": "TLS-secured MQTT v3.1.1/v5"
+                }
+            }
+        ],
+        "Certificate Policies": [
+            {
+                "key_column": "Use Case",
+                "key_value": "tls_server",
+                "defaults": {
+                    "Key Algorithm": "ECDSA",
+                    "Key Size": "P-256",
+                    "Rotation Days": "365",
+                    "Provisioning": "Manual"
+                }
+            },
+            {
+                "key_column": "Use Case",
+                "key_value": "tls_client",
+                "defaults": {
+                    "Key Algorithm": "ECDSA",
+                    "Key Size": "P-256",
+                    "Rotation Days": "365",
+                    "Provisioning": "Manual"
+                }
+            },
+            {
+                "key_column": "Use Case",
+                "key_value": "code_signing",
+                "defaults": {
+                    "Key Algorithm": "RSA",
+                    "Key Size": "2048",
+                    "Rotation Days": "730",
+                    "Provisioning": "Manual"
+                }
+            },
+            {
+                "key_column": "Use Case",
+                "key_value": "device_identity",
+                "defaults": {
+                    "Key Algorithm": "ECDSA",
+                    "Key Size": "P-256",
+                    "Rotation Days": "1825",
+                    "Provisioning": "Factory"
+                }
+            }
+        ],
+        "Encryption Capabilities": [
+            {
+                "key_column": "Type",
+                "key_value": "in_transit",
+                "defaults": {
+                    "Algorithm": "AES-256-GCM",
+                    "Key Size": "256",
+                    "Key Storage": "Software Keystore"
+                }
+            },
+            {
+                "key_column": "Type",
+                "key_value": "at_rest",
+                "defaults": {
+                    "Algorithm": "AES-256-GCM",
+                    "Key Size": "256",
+                    "Key Storage": "Software Keystore"
+                }
+            },
+            {
+                "key_column": "Type",
+                "key_value": "firmware_signing",
+                "defaults": {
+                    "Algorithm": "ECDSA",
+                    "Key Size": "P-256",
+                    "Key Storage": "HSM"
+                }
+            }
+        ]
+    },
+    "procurement_context": {
+        "Secure Boot": "Devices without secure boot face additional scrutiny during procurement security review.",
+        "Default Credentials": "Default credentials are the #1 reason for IoT security incidents. 'Yes' requires disclosure.",
+        "TLS Enforced": "Unencrypted management interfaces are a blocking finding in most security assessments.",
+        "Firmware Signing": "Unsigned firmware allows supply chain attacks. Signed firmware is a baseline expectation.",
+        "TPM Present": "TPM provides hardware root of trust. Absence increases risk classification for sensitive deployments.",
+        "Auto Update": "Devices without automatic update capability require manual patching, increasing operational cost.",
+        "SBOM Available": "SBOM is required by Executive Order 14028 and the EU Cyber Resilience Act.",
+        "VEX Available": "VEX documents reduce false positive vulnerability alerts, saving triage time.",
+        "Password Complexity Enforced": "Weak password policies are a top-5 finding in IoT security assessments.",
+        "Session Timeout": "Missing session timeouts allow abandoned sessions to be hijacked."
+    }
+}

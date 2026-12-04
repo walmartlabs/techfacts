@@ -1,0 +1,377 @@
+{
+  "_metadata": {
+    "template_version": "3.0",
+    "template_purpose": "Complete TechFacts vendor template covering all schema fields. Fill in what applies to your product, delete what does not.",
+    "instructions": "Replace TODO values with your product data. Boolean fields accept true/false. Array fields accept multiple entries. Delete entire sections or array entries that do not apply. Pass this file to tf-generate via --input or use the TechFacts AI Skill (see SKILL.md).",
+    "last_updated": "2026-04-02",
+    "tier_guide": "Tier 1 = required (10-15 min), Tier 2 = recommended (adds 15-30 min), Tier 3 = advanced/tool-generated (optional)"
+  },
+
+  "product_identity": {
+    "vendor": "TODO: Company legal name",
+    "product_name": "TODO: Product name and model",
+    "version": "TODO: Semantic version (e.g., 2.1.0)",
+    "cpe": "TODO: CPE 2.3 identifier (optional, e.g., cpe:2.3:a:vendor:product:2.1.0:*:*:*:*:*:*:*)",
+    "swid": "TODO: SWID tag (optional, e.g., com.vendor.product-2.1.0)"
+  },
+
+  "vendor_governance": {
+    "certifications": ["TODO: e.g., ISO 27001, SOC 2, IEC 62443-4-1"],
+    "privacy_policy": "TODO: URL to privacy policy",
+    "sdlc_attestation": false,
+    "background_checks": false
+  },
+
+  "security_profiles": {
+
+    "connectivity": {
+      "network_required": true,
+
+      "network_requirements": [
+        {
+          "direction": "TODO: inbound | outbound",
+          "port_range": "TODO: e.g., 443, 8080, 1024-2048",
+          "protocol": "TODO: TCP | UDP | ICMP",
+          "remote_endpoint": "TODO: hostname, IP/CIDR, or * for any",
+          "purpose": "TODO: what this connection does",
+          "business_critical": true,
+          "frequency": "TODO: CONTINUOUS | ON_DEMAND | PERIODIC | STARTUP_ONLY",
+          "behavior_type": "TODO: WEB_SERVICE | API | DATABASE | INDUSTRIAL_PROTOCOL | TELEMETRY | MANAGEMENT | TIME_SYNC | SOFTWARE_UPDATE | LICENSE_VALIDATION | NOTIFICATION | LOGGING | AUTHENTICATION | REMOTE_MANAGEMENT | HEALTH_CHECK | OTHER",
+          "authentication_method": "TODO: certificate | token | password | api_key | none",
+          "encryption_method": "TODO: TLS | DTLS | IPsec | SSH | none",
+          "data_classification": "TODO: public | internal | confidential | restricted",
+          "max_connections": null,
+          "bandwidth_requirement": "TODO: low (<1Mbps) | medium (1-10Mbps) | high (>10Mbps)",
+          "fallback_behavior": "TODO: fail-closed | fail-open | degrade | retry | alert-only"
+        }
+      ],
+
+      "wireless_capabilities": [
+        {
+          "technology": "TODO: wifi_5ghz | wifi_6 | wifi_6e | bluetooth_5 | zigbee | lora | cellular_4g | cellular_5g | nfc | uwb",
+          "enabled": true,
+          "version": "TODO: e.g., WiFi 6E, Bluetooth 5.4 LE",
+          "frequency_bands": ["TODO: 2.4GHz | 5GHz | 6GHz"],
+          "security_modes": ["TODO: wpa2_enterprise | wpa3_enterprise | wpa2_personal | wpa3_personal"],
+          "regulatory_domain": "TODO: US FCC | EU CE | etc.",
+          "notes": "TODO: what this wireless capability is for"
+        }
+      ],
+
+      "industrial_protocols": [
+        {
+          "protocol": "TODO: Modbus TCP | OPC UA | EtherNet/IP | PROFINET | BACnet | DNP3 | MQTT",
+          "enabled": true,
+          "role": "TODO: server | client | both | master | slave | gateway",
+          "security_enabled": false,
+          "authentication_required": false,
+          "notes": "TODO: implementation details"
+        }
+      ],
+
+      "allows_unrestricted_outbound": false,
+      "ip_assignment_method": "TODO: DHCP | STATIC_REQUIRED | DHCP_WITH_STATIC_FALLBACK | BOOTP | AUTOIP | SLAAC",
+      "ipv6_supported": false,
+      "vpn_required": false,
+      "network_segmentation_required": false,
+      "supports_802_1x": false,
+      "supports_macsec": false,
+      "supports_ipsec": false,
+      "multicast_required": false,
+      "multicast_purpose": null,
+      "nat_compatible": true,
+      "firewall_zone_recommendation": "TODO: DMZ | INTERNAL | MGMT | OT | GUEST | CRITICAL",
+      "notes": null,
+
+      "infrastructure": {
+        "ip_protocol_support": "TODO: IPV4_ONLY | IPV6_ONLY | DUAL_STACK | IPV6_PREFERRED",
+        "static_ip_required_reason": null,
+        "dhcp_options": {
+          "option_42_ntp_servers": null,
+          "option_6_dns_servers": null,
+          "custom_options": null
+        },
+        "requires_ip_forwarding": false,
+        "default_gateway_required": true,
+        "multicast_requirement": "TODO: NOT_REQUIRED | MDNS | SSDP | IGMP_GENERAL | BROADCAST_REQUIRED",
+        "multicast_groups": [],
+        "nat_compatibility": "TODO: NAT_COMPATIBLE | NAT_INCOMPATIBLE | NAT_WITH_PORT_FORWARDING | STUN_TURN_REQUIRED",
+        "nat_port_forwarding_required": [],
+        "mtu_requirement": 1500,
+        "requires_jumbo_frames": false,
+        "dns_requirements": {
+          "requires_dns": true,
+          "requires_reverse_dns": false,
+          "dnssec_required": false
+        },
+        "qos_requirements": {
+          "dscp_marking_required": null,
+          "bandwidth_guarantee_required": null,
+          "latency_sensitive": false,
+          "jitter_tolerance_ms": null
+        },
+        "vlan_capable": false,
+        "native_vlan_id": null,
+        "uses_link_local_addressing": false,
+        "infrastructure_notes": null
+      }
+    },
+
+    "security": {
+      "authentication_methods": [
+        {
+          "method": "TODO: local_password | ssh_key | 802.1x | radius | ldap | saml | oidc | oauth2 | jwt | kerberos | api_key | client_certificate | mtls | basic",
+          "supported": true,
+          "default_enabled": true,
+          "requires_external_service": false,
+          "external_service_ports": [],
+          "mfa_compatible": false,
+          "configuration_example": null
+        }
+      ],
+
+      "default_credentials_present": false,
+      "default_credentials_details": null,
+      "mfa_supported": false,
+      "mfa_enforced_by_default": false,
+      "sso_supported": false,
+      "rbac_supported": false,
+      "session_timeout_minutes": 30,
+
+      "encryption_capabilities": [
+        {
+          "encryption_type": "TODO: at_rest | in_transit | end_to_end | memory | backup",
+          "enabled_by_default": true,
+          "algorithm": "TODO: e.g., AES-256-GCM, TLS 1.3, ChaCha20-Poly1305",
+          "key_storage_method": "TODO: tpm | hsm | secure_enclave | software_keystore | cloud_kms",
+          "key_rotation_supported": false,
+          "fips_140_validated": false,
+          "key_generation_method": null,
+          "key_destruction_method": null,
+          "byok_supported": false
+        }
+      ],
+
+      "tls_enforced": true,
+      "tls_versions": ["TLSv1.2", "TLSv1.3"],
+      "encrypted_backups": false,
+      "secure_erase_supported": false,
+      "fips_140_compliance": "none",
+
+      "certificate_policies": [
+        {
+          "use_case": "TODO: tls_server | tls_client | code_signing | secure_boot | 802.1x_auth | data_encryption | vpn | api_client",
+          "required": true,
+          "validation_mode": "TODO: full_chain | pinned_ca | ca_trusted | self_signed_allowed | none",
+          "rotation_policy_days": 365,
+          "key_algorithm": "TODO: RSA-2048 | ECDSA-P256 | Ed25519"
+        }
+      ],
+
+      "firewall_enabled": false,
+      "secure_boot_enabled": false,
+      "verified_boot_enabled": false,
+      "debug_interfaces_disabled": true,
+      "security_modules": [],
+      "kernel_hardening_flags": {},
+      "third_party_security_tools": [],
+
+      "identity_provisioning_method": null,
+      "identity_deprovisioning_supported": false,
+      "access_review_frequency": null,
+      "privileged_access_management": false,
+      "service_account_supported": false,
+
+      "waf_enabled": false,
+      "ddos_protection": false,
+      "data_masking_supported": false
+    },
+
+    "physical": {
+      "power_requirements": [
+        {
+          "input_type": "TODO: ac_mains | dc_supply | poe | battery | solar | usb_power | battery_and_external",
+          "voltage_range": "TODO: e.g., 100-240VAC 50/60Hz, 9-36VDC, 48VDC",
+          "max_power_watts": null,
+          "typical_power_watts": null,
+          "poe_standard": null,
+          "poe_watts_required": null,
+          "battery_capacity_mah": null,
+          "battery_runtime_hours": null
+        }
+      ],
+
+      "environmental_specs": {
+        "operating_temp_min_celsius": null,
+        "operating_temp_max_celsius": null,
+        "operating_humidity_min_percent": null,
+        "operating_humidity_max_percent": null,
+        "ip_rating": "TODO: IP20 | IP54 | IP65 | IP67 | IP68",
+        "shock_rating_g": null,
+        "vibration_rating": null
+      },
+
+      "form_factor": "TODO: DIN rail | Rack mount 1U | Wall mount | Desktop | Embedded module",
+      "deployment_environment": ["TODO: Container | VM | Bare Metal | Cloud | Edge Device | Industrial Enclosure"],
+      "hardware_requirements": {
+        "cpu": null,
+        "memory": null,
+        "storage": null,
+        "network": null
+      },
+      "supports_sleep_mode": false,
+      "sleep_power_consumption_mw": null,
+      "supports_wake_on_lan": false,
+
+      "has_tamper_detection": false,
+      "tamper_response_actions": [],
+      "tamper_evident_packaging": false,
+      "requires_physical_key": false,
+      "has_hardware_root_of_trust": false,
+      "secure_enclave_technology": null,
+
+      "regulatory_certifications": [
+        {
+          "certification_type": "TODO: radio_fcc | radio_ce_red | safety_ul | safety_iec_62368 | hazloc_atex | environmental_rohs | cyber_iec_62443 | cyber_ul_2900 | cyber_etsi_303_645",
+          "compliant": true,
+          "certification_id": "TODO: certification ID or number",
+          "certification_url": null,
+          "region": "TODO: USA | EU | Canada | Global"
+        }
+      ],
+
+      "intended_deployment_regions": [],
+      "hazardous_location_rated": false,
+      "hazloc_classification": null,
+      "hardware_certifications": [],
+      "meets_cyber_resilience_act": false,
+      "has_hsm": false,
+      "fips_140_level": null,
+      "has_tpm": false
+    },
+
+    "observability": {
+      "log_destinations": [
+        {
+          "destination_type": "TODO: local_file | remote_syslog | remote_siem | stdout | journal | event_log",
+          "log_format": "TODO: syslog | json | cef | leef | plain_text",
+          "log_sources": ["TODO: system | application | security | audit | network | hardware | proxy | admin | daq"],
+          "tamper_proof": false,
+          "retention_days": 90,
+          "tls_required": false
+        }
+      ],
+
+      "supports_remote_logging": false,
+      "log_retention_policy": null,
+
+      "management_interfaces": [
+        {
+          "interface_type": "TODO: web_ui | cli_ssh | cli_serial | snmp | netconf | restconf | rest_api | graphql_api | grpc_api | bios_firmware",
+          "enabled_by_default": true,
+          "port": null,
+          "requires_authentication": true,
+          "supports_rbac": false,
+          "api_documentation_url": null,
+          "data_models": []
+        }
+      ],
+
+      "default_management_disabled": false,
+      "supports_automation": false,
+      "read_only_monitoring_mode": false,
+
+      "time_sync_config": {
+        "protocol": "TODO: ntp | ntp_authenticated | ptp | gps | manual | system",
+        "required_for_operation": true,
+        "accuracy_requirement_ms": 100,
+        "external_time_source": null
+      },
+
+      "time_zone_configurable": true,
+      "clock_drift_tolerance_ppm": null,
+      "health_check_endpoint": null,
+      "metrics_export_formats": [],
+      "supports_distributed_tracing": false,
+      "alerting_mechanisms": [],
+
+      "vulnerability_summary": {
+        "total_vulnerabilities": 0,
+        "affected": 0,
+        "not_affected": 0,
+        "under_investigation": 0,
+        "fixed": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0,
+        "sample_cves": []
+      }
+    },
+
+    "lifecycle": {
+      "eol_date": "TODO: YYYY-MM-DD end-of-life date",
+      "update_mechanism": "TODO: manual_download | automatic_check | automatic_install | enterprise_managed | airgap_usb | signed_package | container_registry | ota_encrypted",
+      "update_frequency": "TODO: on_demand | monthly | quarterly | annually | continuous",
+      "rollback_supported": false,
+
+      "bom_references": {
+        "sbom": {"path": "TODO: ./bom/product-sbom.json", "format": "cyclonedx"},
+        "vex": {"path": "TODO: ./bom/product-vex.json", "format": "cyclonedx"},
+        "cbom": null,
+        "hbom": null,
+        "mbom": null,
+        "obom": null,
+        "saasbom": null
+      },
+
+      "suppliers": []
+    },
+
+    "cloud": {
+      "requires_cloud_connectivity": false,
+      "offline_graceful_degradation": true,
+      "cloud_providers": [],
+      "cloud_services_used": [],
+      "data_transmitted_to_cloud": [],
+      "cloud_endpoints": [],
+      "cloud_services": [],
+      "data_residency_regions": [],
+      "api_rate_limits": null,
+      "authenticated_services": [],
+      "trust_boundary_crossing_services": [],
+
+      "backup_supported": false,
+      "backup_frequency": null,
+      "backup_storage_location": null,
+      "backup_encrypted": false,
+      "rto_hours": null,
+      "rpo_hours": null,
+      "dr_plan_url": null
+    },
+
+    "ai_transparency": {
+      "model_purpose": null,
+      "model_card_ref": null,
+      "training_data_source": null,
+      "privacy_preserving": false,
+      "bias_testing_performed": false,
+      "adversarial_robustness_tested": false,
+      "model_update_mechanism": null
+    },
+
+    "compliance": {
+      "regulatory_certifications": [],
+      "security_standards_compliance": [],
+      "assurance_level": "TODO: vendor_self_assessed | vendor_declared | third_party_audited | certified | none",
+      "security_contact": "TODO: PSIRT email address",
+      "pgp_key_id": null,
+      "vulnerability_disclosure_policy_url": "TODO: URL to your vulnerability disclosure policy",
+      "iso_29147_compliant": false,
+      "incident_response_plan_url": null,
+      "incident_notification_hours": null,
+      "patch_sla_critical_hours": null,
+      "patch_sla_high_hours": null
+    }
+  }
+}

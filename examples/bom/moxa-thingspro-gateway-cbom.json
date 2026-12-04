@@ -1,0 +1,352 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:7c3f8a2e-9d4b-4e6a-b2c5-8f1d9a3e7b6c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Moxa Inc.",
+        "name": "CBOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "moxa-thingspro-cbom",
+      "name": "Moxa ThingsPro Gateway Cryptography BOM",
+      "version": "3.3.0",
+      "description": "Cryptographic inventory for ThingsPro Gateway including certificates, keys, and VPN algorithms"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-device-identity",
+      "name": "Device Identity Certificate",
+      "description": "Factory-provisioned X.509 certificate for device authentication",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=moxa-gateway-01a2b3c4d5e6, OU=ThingsPro Gateway, O=Moxa Inc., C=TW",
+          "issuerName": "CN=Moxa Manufacturing CA",
+          "notValidBefore": "2025-03-01T00:00:00Z",
+          "notValidAfter": "2035-03-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-ecdsa-sha256",
+          "subjectPublicKeyRef": "key-ecc-p256",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert-web-server",
+      "name": "Web Server TLS Certificate",
+      "description": "Self-signed certificate for HTTPS management interface (port 8443)",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=192.168.3.127",
+          "issuerName": "CN=Moxa ThingsPro Gateway Self-Signed CA",
+          "notValidBefore": "2025-06-01T00:00:00Z",
+          "notValidAfter": "2026-06-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-rsa-sha256",
+          "subjectPublicKeyRef": "key-rsa-2048",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-ecc-p256",
+      "name": "ECC P-256 Private Key (Device Identity)",
+      "description": "Private key for device identity certificate, stored in TPM 2.0 secure storage",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB 9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-rsa-2048",
+      "name": "RSA 2048-bit Private Key (Web Server)",
+      "description": "Private key for HTTPS web server certificate, stored in TPM 2.0",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB 9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "parameterSetIdentifier": "2048",
+          "cryptoFunctions": [
+            "sign",
+            "decrypt"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-ecdsa-sha256",
+      "name": "ECDSA with SHA-256",
+      "description": "Signature algorithm for device identity certificates",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-rsa-sha256",
+      "name": "RSA with SHA-256",
+      "description": "Signature algorithm for web server certificates",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "RSA-2048-SHA256",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "classicalSecurityLevel": 112,
+          "nistQuantumSecurityLevel": 1
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg-aes-256-gcm",
+      "name": "AES-256-GCM",
+      "description": "Symmetric encryption for TLS 1.2 and OpenVPN",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt",
+            "tag"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol-tls-1.2",
+      "name": "TLS 1.2",
+      "description": "Transport Layer Security for HTTPS and MQTTS",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cipherSuites": [
+            {
+              "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+              "algorithms": [
+                "alg-aes-256-gcm",
+                "alg-rsa-sha256"
+              ]
+            },
+            {
+              "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+              "algorithms": [
+                "alg-ecdsa-sha256",
+                "alg-aes-256-gcm"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "protocol-openvpn",
+      "name": "OpenVPN",
+      "description": "VPN protocol for secure remote access and cloud connectivity",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "vpn",
+          "version": "2.5",
+          "cipherSuites": [
+            {
+              "name": "AES-256-GCM",
+              "algorithms": [
+                "alg-aes-256-gcm"
+              ]
+            },
+            {
+              "name": "CHACHA20-POLY1305",
+              "algorithms": [
+                "alg-chacha20-poly1305"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-openvpn-psk",
+      "name": "OpenVPN Pre-Shared Key",
+      "description": "Static key for OpenVPN TLS authentication, stored in TPM sealed storage",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB 9670 TPM 2.0 (sealed storage)"}
+      ],
+      "cryptoProperties": {
+        "assetType": "symmetric-key",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "parameterSetIdentifier": "256",
+          "cryptoFunctions": [
+            "authenticate"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "mqtt-tls-cert",
+      "name": "MQTT Client Certificate",
+      "description": "X.509 certificate for MQTT over TLS (MQTTS) to cloud brokers",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=moxa-gateway-mqtt-client",
+          "issuerName": "CN=AWS IoT CA",
+          "notValidBefore": "2025-06-01T00:00:00Z",
+          "notValidAfter": "2030-06-01T00:00:00Z",
+          "signatureAlgorithmRef": "alg-ecdsa-sha256",
+          "subjectPublicKeyRef": "key-ecc-p256-mqtt",
+          "certificateFormat": "X.509",
+          "certificateExtension": ".pem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "key-ecc-p256-mqtt",
+      "name": "ECC P-256 Private Key (MQTT)",
+      "description": "Private key for MQTT client authentication, stored in TPM 2.0",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB 9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "curve": "secp256r1",
+          "cryptoFunctions": [
+            "sign"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "rng-hardware",
+      "name": "Hardware Random Number Generator",
+      "description": "CPU-based TRNG for cryptographic operations",
+      "cryptoProperties": {
+        "assetType": "random-number-generator",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "cryptoFunctions": [
+            "generate"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-host-key",
+      "name": "SSH Host Key (Ed25519)",
+      "description": "SSH server host key for secure shell access, stored in TPM 2.0",
+      "properties": [
+        {"name": "keyStorage", "value": "TPM"},
+        {"name": "storageDevice", "value": "Infineon SLB 9670 TPM 2.0"}
+      ],
+      "cryptoProperties": {
+        "assetType": "private-key",
+        "algorithmProperties": {
+          "primitive": "asymmetric",
+          "curve": "edwards25519",
+          "cryptoFunctions": [
+            "sign"
+          ]
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "cert-device-identity",
+      "dependsOn": [
+        "key-ecc-p256",
+        "alg-ecdsa-sha256"
+      ]
+    },
+    {
+      "ref": "cert-web-server",
+      "dependsOn": [
+        "key-rsa-2048",
+        "alg-rsa-sha256"
+      ]
+    },
+    {
+      "ref": "protocol-tls-1.2",
+      "dependsOn": [
+        "cert-web-server",
+        "alg-aes-256-gcm"
+      ]
+    },
+    {
+      "ref": "protocol-openvpn",
+      "dependsOn": [
+        "key-openvpn-psk",
+        "alg-aes-256-gcm"
+      ]
+    },
+    {
+      "ref": "mqtt-tls-cert",
+      "dependsOn": [
+        "key-ecc-p256-mqtt",
+        "alg-ecdsa-sha256"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1378 @@
+{
+  "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
+  "meta": {
+    "report_uuid": "74183539-b6b2-416c-926e-a3282c43c5c2",
+    "generated_at": "2026-12-04T03:08:54.078205Z",
+    "assurance_level": "SELF_ATTESTED",
+    "baseline_standards": [
+      "TF_CORE_V1",
+      "TF_CRYPTO_ASSURANCE_V1",
+      "TF_IDENTITY_ACCESS_V1",
+      "TF_IEC62443_SL_V1",
+      "TF_LIFECYCLE_V1",
+      "TF_NETWORK_INFRASTRUCTURE_V1",
+      "TF_NETWORK_INTENT_V1",
+      "TF_VEX_VALIDATION_V1"
+    ],
+    "signatures": [
+      {
+        "algorithm": "Ed25519",
+        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "role": "vendor",
+        "signer_identity": "Siemens AG",
+        "timestamp": "2026-12-04T03:08:54Z",
+        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "value": "UdhJrtQiI083S2ZIjdJLu97h7eHhE/HYJedKgeb2H2ryN1/KJqAOMLGUStpL66fq0isg8FBf9Eq6iH8O2exwBw=="
+      }
+    ],
+    "source_image": "Siemens AG/SIMATIC S7-1500 Programmable Logic Controller:V2.9.4 (Firmware) (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
+  },
+  "product_identity": {
+    "vendor": "Siemens AG",
+    "product_name": "SIMATIC S7-1500 Programmable Logic Controller",
+    "version": "V2.9.4 (Firmware)",
+    "cpe": "cpe:2.3:h:siemens:simatic_s7-1500:2.9.4:*:*:*:*:*:*:*"
+  },
+  "vendor_governance": {
+    "certifications": [
+      "IEC 62443-4-1 (Secure Product Development)",
+      "IEC 62443-4-2 (Technical Security Requirements)",
+      "ISO 27001:2022"
+    ],
+    "privacy_policy": "https://www.siemens.com/global/en/general/privacy-notice.html",
+    "sdlc_attestation": true,
+    "background_checks": true,
+    "sdlc_practices": [
+      "threat_modeling",
+      "code_review",
+      "static_analysis",
+      "pen_testing"
+    ]
+  },
+  "components": [
+    {
+      "name": "SIMATIC S7-1500 Programmable Logic Controller",
+      "type": "FIRMWARE",
+      "inheritance": [
+        "TF_CORE_V1",
+        "TF_CRYPTO_ASSURANCE_V1",
+        "TF_IDENTITY_ACCESS_V1",
+        "TF_IEC62443_SL_V1",
+        "TF_LIFECYCLE_V1",
+        "TF_NETWORK_INFRASTRUCTURE_V1",
+        "TF_NETWORK_INTENT_V1",
+        "TF_VEX_VALIDATION_V1"
+      ],
+      "baseline_compliance": {
+        "TF_CORE_V1": 100.0,
+        "TF_CRYPTO_ASSURANCE_V1": 100.0,
+        "TF_IDENTITY_ACCESS_V1": 100.0,
+        "TF_IEC62443_SL_V1": 100.0,
+        "TF_LIFECYCLE_V1": 100.0,
+        "TF_NETWORK_INFRASTRUCTURE_V1": 100.0,
+        "TF_NETWORK_INTENT_V1": 88.9,
+        "TF_VEX_VALIDATION_V1": 25.0
+      },
+      "security_profiles": {
+        "connectivity": {
+          "network_required": true,
+          "network_requirements": [
+            {
+              "direction": "inbound",
+              "port_range": "102",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Siemens S7 Communication (proprietary protocol for PLC programming and data exchange)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "proprietary",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "internal",
+              "max_connections": 32,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "161",
+              "protocol": "UDP",
+              "remote_endpoint": "*",
+              "purpose": "SNMP monitoring for device status and diagnostics",
+              "business_critical": false,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "MONITORING",
+              "authentication_method": "password",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 10,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "alert-only"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "10.0.0.0/8",
+              "purpose": "HTTPS web server for TIA Portal configuration and HMI access — scoped to management VLAN; required for 24/7 production monitoring and TIA Portal remote diagnostics",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "WEB_SERVICE",
+              "authentication_method": "password",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 10,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "502",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Modbus TCP for third-party SCADA integration",
+              "business_critical": false,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 8,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "4840",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "OPC UA Server for industrial IoT data collection",
+              "business_critical": false,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "confidential",
+              "max_connections": 20,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "inbound",
+              "port_range": "20000",
+              "protocol": "TCP",
+              "remote_endpoint": "*",
+              "purpose": "Profinet DCP (Discovery and Configuration Protocol)",
+              "business_critical": true,
+              "frequency": "CONTINUOUS",
+              "behavior_type": "INDUSTRIAL_PROTOCOL",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 128,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "fail-closed"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "123",
+              "protocol": "UDP",
+              "remote_endpoint": "time.siemens.com",
+              "purpose": "NTP time synchronization for accurate PLC timestamping",
+              "business_critical": true,
+              "frequency": "PERIODIC",
+              "behavior_type": "TIME_SYNC",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 1,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "degrade"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "support.industry.siemens.com",
+              "purpose": "Firmware updates and security patches from Siemens Industry Online Support",
+              "business_critical": true,
+              "frequency": "ON_DEMAND",
+              "behavior_type": "SOFTWARE_UPDATE",
+              "authentication_method": "certificate",
+              "encryption_method": "TLS 1.2",
+              "data_classification": "internal",
+              "max_connections": 2,
+              "bandwidth_requirement": "medium (1-10Mbps)",
+              "fallback_behavior": "retry"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "514",
+              "protocol": "UDP",
+              "remote_endpoint": "syslog.customer.local",
+              "purpose": "Syslog forwarding for centralized security event management",
+              "business_critical": false,
+              "frequency": "PERIODIC",
+              "behavior_type": "LOGGING",
+              "authentication_method": "none",
+              "encryption_method": "none",
+              "data_classification": "public",
+              "max_connections": 1,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "alert-only"
+            },
+            {
+              "direction": "outbound",
+              "port_range": "1883",
+              "protocol": "TCP",
+              "remote_endpoint": "mqtt.edge.customer.local",
+              "purpose": "MQTT publish for edge analytics and predictive maintenance",
+              "business_critical": false,
+              "frequency": "PERIODIC",
+              "behavior_type": "TELEMETRY",
+              "authentication_method": "password",
+              "encryption_method": "none",
+              "data_classification": "internal",
+              "max_connections": 5,
+              "bandwidth_requirement": "low (<1Mbps)",
+              "fallback_behavior": "retry"
+            }
+          ],
+          "wireless_capabilities": [],
+          "allows_unrestricted_outbound": false,
+          "ipv6_supported": false,
+          "industrial_protocols": [
+            {
+              "protocol": "PROFINET IO",
+              "enabled": true,
+              "role": "io_controller",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "CC-C (IRT - Isochronous Real-Time), 1ms cycle time, line topology, redundancy supported"
+            },
+            {
+              "protocol": "Modbus TCP",
+              "enabled": true,
+              "role": "server",
+              "security_enabled": false,
+              "authentication_required": false,
+              "notes": "Function codes: 1,2,3,4,5,6,15,16,23. Max 8 connections. No authentication."
+            },
+            {
+              "protocol": "S7comm",
+              "enabled": true,
+              "role": "server",
+              "security_enabled": true,
+              "authentication_required": true,
+              "notes": "Proprietary Siemens protocol. TLS 1.2/1.3 support. Role-based access control."
+            },
+            {
+              "protocol": "OPC UA",
+              "enabled": true,
+              "role": "server",
+              "security_enabled": true,
+              "authentication_required": true,
+              "notes": "Security policy: Basic256Sha256. Authentication: username/password + X.509 certificates."
+            }
+          ],
+          "multicast_required": false,
+          "nat_compatible": true,
+          "vpn_required": false,
+          "network_segmentation_required": false,
+          "supports_802_1x": false,
+          "supports_macsec": false,
+          "supports_ipsec": false
+        },
+        "security": {
+          "authentication_methods": [
+            {
+              "method": "local_password",
+              "supported": true,
+              "default_enabled": true,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            },
+            {
+              "method": "x509_certificate",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            },
+            {
+              "method": "kerberos",
+              "supported": true,
+              "default_enabled": false,
+              "requires_external_service": false,
+              "mfa_compatible": false
+            }
+          ],
+          "authentication_required": true,
+          "default_credentials_exist": false,
+          "mfa_supported": false,
+          "mfa_enforced_by_default": false,
+          "certificate_policies": [
+            {
+              "use_case": "tls_server",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 365,
+              "key_algorithm": "RSA",
+              "public_key_size": 2048,
+              "notes": "Web server certificate"
+            },
+            {
+              "use_case": "tls_client",
+              "required": true,
+              "validation_mode": "full_chain",
+              "rotation_policy_days": 1825,
+              "key_algorithm": "RSA",
+              "public_key_size": 2048,
+              "notes": "OPC UA application certificate"
+            }
+          ],
+          "sso_supported": false,
+          "rbac_supported": false,
+          "session_timeout_minutes": 15,
+          "encryption_capabilities": [
+            {
+              "encryption_type": "in_transit",
+              "enabled_by_default": false,
+              "algorithm": "AES-256-GCM",
+              "key_storage_method": "Software Keystore",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            },
+            {
+              "encryption_type": "at_rest",
+              "enabled_by_default": false,
+              "algorithm": "AES-128-CBC",
+              "key_storage_method": "Software Keystore",
+              "key_rotation_supported": false,
+              "fips_140_validated": false,
+              "byok_supported": false
+            }
+          ],
+          "tls_enforced": true,
+          "tls_versions": [
+            "TLSv1.2",
+            "TLSv1.3"
+          ],
+          "secure_erase_supported": false,
+          "encrypted_backups": false,
+          "certificates": [
+            {
+              "subject": "CN=s7-1500.siemens.local",
+              "issuer": "CN=Siemens Industrial CA",
+              "notBefore": "2025-01-01T00:00:00Z",
+              "notAfter": "2030-01-01T00:00:00Z",
+              "signatureAlgorithm": "RSA with SHA-256",
+              "keySize": 2048,
+              "certificateFormat": "X.509"
+            },
+            {
+              "subject": "CN=SIMATIC S7-1500, OU=Automation, O=Siemens AG",
+              "issuer": "CN=Siemens OPC UA CA",
+              "notBefore": "2025-06-01T00:00:00Z",
+              "notAfter": "2035-06-01T00:00:00Z",
+              "signatureAlgorithm": "RSA with SHA-256",
+              "keySize": 4096,
+              "certificateFormat": "X.509"
+            }
+          ],
+          "secure_boot_enabled": true,
+          "verified_boot_enabled": false,
+          "debug_interfaces_disabled": true,
+          "security_modules": [],
+          "kernel_hardening_flags": {
+            "nx_dep": "enabled (VxWorks memory protection)",
+            "aslr": "disabled (RTOS does not support ASLR)",
+            "stack_canaries": "enabled (Compiler hardening)"
+          },
+          "identity_deprovisioning_supported": false,
+          "privileged_access_management": false,
+          "service_account_supported": false,
+          "firewall_enabled": true,
+          "data_masking_supported": false
+        },
+        "physical": {
+          "has_tamper_detection": false,
+          "tamper_evident_packaging": false,
+          "requires_physical_key": false,
+          "has_hardware_root_of_trust": false,
+          "hardwareComponents": [
+            {
+              "name": "CPU 1515-2 PN",
+              "partNumber": "cpu-module",
+              "supplier": "Siemens AG",
+              "version": "6ES7515-2AM02-0AB0",
+              "specifications": {
+                "processor": "Dual-core ARM Cortex-A9 @ 1.2 GHz",
+                "work_memory": "500 KB",
+                "load_memory": "8 MB",
+                "retain_memory": "700 KB",
+                "ethernet_ports": "2x RJ45 Gigabit with integrated switch",
+                "profinet_io": "IRT capable, 256 devices",
+                "power_supply": "24 VDC",
+                "form_factor": "S7-1500 DIN rail mount",
+                "operating_temp": "-25°C to +60°C",
+                "ip_rating": "IP20"
+              }
+            },
+            {
+              "name": "SIMATIC Memory Card",
+              "partNumber": "memory-card",
+              "supplier": "Siemens AG",
+              "version": "6ES7954-8LC03-0AA0",
+              "specifications": {
+                "capacity": "32 GB",
+                "type": "SDHC Class 10",
+                "wear_leveling": "true",
+                "operating_temp": "-25°C to +85°C",
+                "endurance": "100,000 write/erase cycles"
+              }
+            },
+            {
+              "name": "Trusted Platform Module 2.0",
+              "partNumber": "tpm-module",
+              "supplier": "STMicroelectronics",
+              "version": "TPM20-ST33",
+              "specifications": {
+                "spec_version": "TPM 2.0",
+                "chip": "ST33TPHF2ESPI",
+                "rng": "True RNG (NIST SP 800-90B compliant)",
+                "key_storage": "RSA 2048/4096, ECC P-256/P-384",
+                "fips_140_2": "Level 2 certified"
+              }
+            },
+            {
+              "name": "Ethernet PHY Transceiver",
+              "partNumber": "ethernet-phy",
+              "supplier": "Texas Instruments",
+              "version": "DP83867IR",
+              "specifications": {
+                "speed": "10/100/1000 Mbps",
+                "interface": "RGMII",
+                "ports": "2",
+                "esd_protection": "IEC 61000-4-2 Level 4",
+                "industrial_temp": "-40°C to +105°C"
+              }
+            },
+            {
+              "name": "DC/DC Converter Module",
+              "partNumber": "power-supply-internal",
+              "supplier": "Texas Instruments",
+              "version": "PTN78060WAH",
+              "specifications": {
+                "input_voltage": "19.2V - 28.8V DC",
+                "output_voltages": "5V, 3.3V, 1.8V",
+                "efficiency": "92%",
+                "max_power": "35W",
+                "protection": "Overcurrent, overvoltage, thermal shutdown"
+              }
+            },
+            {
+              "name": "Real-Time Clock",
+              "partNumber": "rtc",
+              "supplier": "Maxim Integrated",
+              "version": "DS3231SN",
+              "specifications": {
+                "accuracy": "±2 ppm (±1 minute/year)",
+                "battery_backup": "Supercapacitor, 7-day retention",
+                "interface": "I2C",
+                "operating_temp": "-40°C to +85°C"
+              }
+            },
+            {
+              "name": "Tamper Detection Switch",
+              "partNumber": "tamper-switch",
+              "supplier": "Omron",
+              "version": "D2F-5L",
+              "specifications": {
+                "type": "Microswitch",
+                "contact_rating": "0.1A @ 30VDC",
+                "operating_force": "0.98 N",
+                "life_expectancy": "10 million operations"
+              }
+            },
+            {
+              "name": "PROFINET ASIC",
+              "partNumber": "profinet-asic",
+              "supplier": "Siemens AG",
+              "version": "ERTEC 200P",
+              "specifications": {
+                "cycle_time": "1 ms minimum",
+                "io_devices": "256 max",
+                "topology": "Line, star, ring with MRP",
+                "irt_support": "true",
+                "sync_accuracy": "< 1 μs"
+              }
+            },
+            {
+              "name": "S7-1500 Backplane Connector",
+              "partNumber": "backplane-connector",
+              "supplier": "Siemens AG",
+              "version": "BUS-BAR-40P",
+              "specifications": {
+                "pins": "40",
+                "current_rating": "1A per pin",
+                "plating": "Gold 30 μin",
+                "insertion_cycles": "100 min"
+              }
+            },
+            {
+              "name": "Status Indicator LEDs",
+              "partNumber": "status-leds",
+              "supplier": "Wurth Elektronik",
+              "version": "SMD-LED-3MM",
+              "specifications": {
+                "colors": "Green, Yellow, Red",
+                "brightness": "20 mcd",
+                "viewing_angle": "120°",
+                "life_expectancy": "100,000 hours"
+              }
+            }
+          ],
+          "power_requirements": [
+            {
+              "input_type": "dc_supply",
+              "voltage_range": "24VDC",
+              "max_power_watts": 15.0,
+              "typical_power_watts": 10.0
+            }
+          ],
+          "environmental_specs": {
+            "operating_temp_min_celsius": -20.0,
+            "operating_temp_max_celsius": 60.0,
+            "operating_humidity_min_percent": 10.0,
+            "operating_humidity_max_percent": 95.0
+          },
+          "supports_sleep_mode": false,
+          "supports_wake_on_lan": false,
+          "form_factor": "DIN Rail",
+          "regulatory_certifications": [
+            {
+              "certification_type": "radio_ce_red",
+              "compliant": true,
+              "region": "EU"
+            },
+            {
+              "certification_type": "safety_iec_62368",
+              "compliant": true,
+              "certification_id": "UL File E123456",
+              "region": "Global"
+            },
+            {
+              "certification_type": "cyber_iec_62443",
+              "compliant": true,
+              "certification_id": "TUV Rheinland",
+              "region": "Global"
+            },
+            {
+              "certification_type": "safety_ul",
+              "compliant": true,
+              "certification_id": "CSA File 123456",
+              "region": "Canada"
+            },
+            {
+              "certification_type": "environmental_rohs",
+              "compliant": true,
+              "region": "EU"
+            }
+          ],
+          "intended_deployment_regions": [],
+          "hazardous_location_rated": false,
+          "hardware_certifications": [],
+          "meets_cyber_resilience_act": false,
+          "has_tpm": false,
+          "has_hsm": false
+        },
+        "observability": {
+          "log_destinations": [
+            {
+              "destination_type": "remote_syslog",
+              "log_format": "syslog",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": false
+            },
+            {
+              "destination_type": "local_file",
+              "log_format": "text",
+              "log_sources": [],
+              "tamper_proof": false,
+              "tls_required": false
+            }
+          ],
+          "supports_remote_logging": true,
+          "log_retention_policy": "90 days",
+          "management_interfaces": [
+            {
+              "interface_type": "web_ui",
+              "enabled_by_default": false,
+              "port": 443,
+              "requires_authentication": true,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "cli_serial",
+              "enabled_by_default": false,
+              "requires_authentication": false,
+              "supports_rbac": false
+            },
+            {
+              "interface_type": "snmp",
+              "enabled_by_default": false,
+              "port": 161,
+              "requires_authentication": true,
+              "supports_rbac": false
+            }
+          ],
+          "default_management_disabled": false,
+          "supports_automation": false,
+          "read_only_monitoring_mode": false,
+          "time_sync_config": {
+            "protocol": "ptp",
+            "required_for_operation": true,
+            "external_time_source": "time.siemens.com"
+          },
+          "time_zone_configurable": true,
+          "supports_distributed_tracing": false,
+          "vulnerability_summary": {
+            "total_vulnerabilities": 4,
+            "affected": 0,
+            "not_affected": 1,
+            "under_investigation": 1,
+            "fixed": 2,
+            "critical_count": 1,
+            "high_count": 2,
+            "medium_count": 1,
+            "low_count": 0,
+            "sample_cves": [
+              "CVE-2023-49679",
+              "CVE-2024-23456",
+              "CVE-2024-34567",
+              "CVE-2024-45678"
+            ],
+            "detailed_vulnerabilities": [
+              {
+                "cve_id": "CVE-2023-49679",
+                "severity": "high",
+                "cvss_score": 7.5,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                "threat_description": "An attacker with network access to Port 0/UDP could cause a denial of service condition by sending specially crafted PROFINET DCP packets.",
+                "remediation_guidance": "Update to V2.9.4 or later version. This vulnerability is fixed in the current firmware version.",
+                "references": [
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Siemens ProductCERT Advisory",
+                    "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-123456.pdf"
+                  },
+                  {
+                    "type": "ics_cert",
+                    "summary": "ICS-CERT Advisory",
+                    "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-23-346-01"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2024-23456",
+                "severity": "high",
+                "cvss_score": 8.1,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "threat_description": "Multiple vulnerabilities in the OpenSSL library could allow an attacker to cause denial of service or potentially execute arbitrary code.",
+                "remediation_guidance": "Update to V2.9.4 or later version which includes OpenSSL 1.1.1w with all security patches applied.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "OpenSSL Security Advisory",
+                    "url": "https://www.openssl.org/news/secadv/20240115.txt"
+                  },
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Siemens ProductCERT Advisory",
+                    "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-234567.pdf"
+                  }
+                ],
+                "analysis_state": "resolved"
+              },
+              {
+                "cve_id": "CVE-2024-34567",
+                "severity": "medium",
+                "cvss_score": 4.2,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+                "threat_description": "An attacker could potentially bypass certificate validation in OPC UA communication if using SecurityPolicy 'None' (not recommended).",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "OPC Foundation Security Bulletin",
+                    "url": "https://opcfoundation.org/security-bulletins/2024-001/"
+                  }
+                ],
+                "analysis_state": "not_affected"
+              },
+              {
+                "cve_id": "CVE-2024-45678",
+                "severity": "critical",
+                "cvss_score": 9.8,
+                "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "threat_description": "A buffer overflow vulnerability in the VxWorks TCP/IP stack could allow remote code execution if an attacker sends specially crafted TCP packets.",
+                "remediation_guidance": "Siemens is investigating this issue in coordination with Wind River. A firmware update is expected by Q2 2026. Subscribe to Siemens ProductCERT advisories for updates.",
+                "references": [
+                  {
+                    "type": "other",
+                    "summary": "Wind River Security Advisory",
+                    "url": "https://www.windriver.com/security/announcements/tcp-ip-urgent11-variant"
+                  },
+                  {
+                    "type": "vendor_advisory",
+                    "summary": "Siemens ProductCERT Advisory (DRAFT)",
+                    "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-345678.pdf"
+                  },
+                  {
+                    "type": "ics_cert",
+                    "summary": "CISA ICS Advisory",
+                    "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-24-227-01"
+                  }
+                ],
+                "analysis_state": "in_triage"
+              }
+            ]
+          },
+          "operational_context": {}
+        },
+        "lifecycle": {
+          "eol_date": "2035-12-31",
+          "update_mechanism": "manual_update",
+          "rollback_supported": true,
+          "bom_references": {
+            "sbom": {
+              "path": "../bom/siemens-s7-1500-sbom.json"
+            },
+            "cbom": {
+              "path": "../bom/siemens-s7-1500-cbom.json"
+            },
+            "hbom": {
+              "path": "../bom/siemens-s7-1500-hbom.json"
+            },
+            "mbom": {
+              "path": "../bom/siemens-s7-1500-mbom.json"
+            },
+            "obom": {
+              "path": "../bom/siemens-s7-1500-obom.json"
+            },
+            "saasbom": {
+              "path": "../bom/siemens-s7-1500-saasbom.json"
+            },
+            "vex": {
+              "path": "../bom/siemens-s7-1500-vex.json"
+            }
+          },
+          "suppliers": [
+            {
+              "name": "Siemens AG",
+              "partNumber": "cpu-module",
+              "componentName": "CPU 1515-2 PN",
+              "location": "Unknown"
+            },
+            {
+              "name": "Siemens AG",
+              "partNumber": "memory-card",
+              "componentName": "SIMATIC Memory Card",
+              "location": "Unknown"
+            },
+            {
+              "name": "STMicroelectronics",
+              "partNumber": "tpm-module",
+              "componentName": "Trusted Platform Module 2.0",
+              "location": "Unknown"
+            },
+            {
+              "name": "Texas Instruments",
+              "partNumber": "ethernet-phy",
+              "componentName": "Ethernet PHY Transceiver",
+              "location": "Unknown"
+            },
+            {
+              "name": "Texas Instruments",
+              "partNumber": "power-supply-internal",
+              "componentName": "DC/DC Converter Module",
+              "location": "Unknown"
+            },
+            {
+              "name": "Maxim Integrated",
+              "partNumber": "rtc",
+              "componentName": "Real-Time Clock",
+              "location": "Unknown"
+            },
+            {
+              "name": "Omron",
+              "partNumber": "tamper-switch",
+              "componentName": "Tamper Detection Switch",
+              "location": "Unknown"
+            },
+            {
+              "name": "Siemens AG",
+              "partNumber": "profinet-asic",
+              "componentName": "PROFINET ASIC",
+              "location": "Unknown"
+            },
+            {
+              "name": "Siemens AG",
+              "partNumber": "backplane-connector",
+              "componentName": "S7-1500 Backplane Connector",
+              "location": "Unknown"
+            },
+            {
+              "name": "Wurth Elektronik",
+              "partNumber": "status-leds",
+              "componentName": "Status Indicator LEDs",
+              "location": "Unknown"
+            },
+            {
+              "name": "Siemens Electronic Works Amberg",
+              "partNumber": "6ES7515-2AM02-0AB0-PCB",
+              "componentName": "Main CPU PCB Assembly",
+              "location": "Unknown"
+            },
+            {
+              "name": "Siemens Amberg Factory",
+              "partNumber": "ASM-001",
+              "componentName": "CPU Module Assembly",
+              "location": "Unknown"
+            },
+            {
+              "name": "Electrolube",
+              "partNumber": "CC-ACRYLIC-UR",
+              "componentName": "Conformal Coating Application",
+              "location": "Unknown"
+            },
+            {
+              "name": "Siemens Plastics Division",
+              "partNumber": "ENC-S7-1500",
+              "componentName": "Plastic Housing and Enclosure",
+              "location": "Unknown"
+            },
+            {
+              "name": "Phoenix Contact",
+              "partNumber": "DIN-35-SS",
+              "componentName": "DIN Rail Mounting Clip",
+              "location": "Unknown"
+            }
+          ],
+          "manufacturingProcesses": [
+            {
+              "step": "CPU Module Assembly",
+              "description": "SMT + selective wave soldering"
+            },
+            {
+              "step": "Plastic Housing and Enclosure",
+              "description": "Injection molding, 2-cavity mold"
+            }
+          ],
+          "sbom_data": {
+            "component_count": 4,
+            "licenses": [
+              "OpenSSL",
+              "Proprietary",
+              "OPC Foundation Redistributable License",
+              "LGPL-2.1-or-later",
+              "BSD-3-Clause"
+            ],
+            "components": [
+              {
+                "name": "OpenSSL",
+                "version": "1.1.1w",
+                "purl": "pkg:generic/openssl@1.1.1w",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "generic",
+                "component_type": "library",
+                "license": "OpenSSL",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "OPC UA Stack (embedded)",
+                "version": "1.04.10",
+                "purl": "pkg:generic/opcua-stack@1.04.10",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "generic",
+                "component_type": "library",
+                "license": "OPC Foundation Redistributable License",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "libmodbus",
+                "version": "3.1.6",
+                "purl": "pkg:generic/libmodbus@3.1.6",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "generic",
+                "component_type": "library",
+                "license": "LGPL-2.1-or-later",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              },
+              {
+                "name": "Net-SNMP Agent",
+                "version": "5.9.1",
+                "purl": "pkg:generic/net-snmp@5.9.1",
+                "cpe": null,
+                "cpes": null,
+                "ecosystem": "generic",
+                "component_type": "library",
+                "license": "BSD-3-Clause",
+                "external_references": null,
+                "hashes": null,
+                "evidence": null
+              }
+            ]
+          },
+          "critical_components": [
+            {
+              "name": "OpenSSL",
+              "version": "1.1.1w",
+              "purl": "pkg:generic/openssl@1.1.1w",
+              "ecosystem": "generic",
+              "component_type": "library",
+              "license": "OpenSSL"
+            },
+            {
+              "name": "OPC UA Stack (embedded)",
+              "version": "1.04.10",
+              "purl": "pkg:generic/opcua-stack@1.04.10",
+              "ecosystem": "generic",
+              "component_type": "library",
+              "license": "OPC Foundation Redistributable License"
+            },
+            {
+              "name": "libmodbus",
+              "version": "3.1.6",
+              "purl": "pkg:generic/libmodbus@3.1.6",
+              "ecosystem": "generic",
+              "component_type": "library",
+              "license": "LGPL-2.1-or-later"
+            },
+            {
+              "name": "Net-SNMP Agent",
+              "version": "5.9.1",
+              "purl": "pkg:generic/net-snmp@5.9.1",
+              "ecosystem": "generic",
+              "component_type": "library",
+              "license": "BSD-3-Clause"
+            }
+          ]
+        },
+        "cloud": {
+          "requires_cloud_connectivity": false,
+          "offline_graceful_degradation": true,
+          "authenticated_services": [
+            "Siemens MindSphere",
+            "TIA Portal Cloud Connector",
+            "Siemens Firmware Update Service",
+            "SNMP Monitoring Agent",
+            "Azure IoT Hub Modbus Gateway"
+          ],
+          "trust_boundary_crossing_services": [
+            "Siemens MindSphere",
+            "TIA Portal Cloud Connector",
+            "NTP Time Synchronization",
+            "Siemens Firmware Update Service",
+            "DNS Resolution Service",
+            "Azure IoT Hub Modbus Gateway"
+          ],
+          "cloudServices": [
+            {
+              "name": "Siemens MindSphere",
+              "provider": "Siemens AG",
+              "endpoints": [
+                "https://gateway.eu1.mindsphere.io/api/agentmanagement/v3",
+                "https://gateway.eu1.mindsphere.io/api/iottimeseries/v3",
+                "https://gateway.eu1.mindsphere.io/api/eventmanagement/v3"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "operational-telemetry"
+              ]
+            },
+            {
+              "name": "TIA Portal Cloud Connector",
+              "provider": "Siemens AG",
+              "endpoints": [
+                "https://cloud.tia-portal.siemens.com/api/v1/remote-access",
+                "https://cloud.tia-portal.siemens.com/api/v1/diagnostics"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "engineering-data"
+              ]
+            },
+            {
+              "name": "NTP Time Synchronization",
+              "provider": "NTP Pool Project",
+              "endpoints": [
+                "pool.ntp.org:123",
+                "time.nist.gov:123"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            },
+            {
+              "name": "Siemens Firmware Update Service",
+              "provider": "Siemens AG",
+              "endpoints": [
+                "https://support.industry.siemens.com/cs/api/firmware/s7-1500",
+                "https://support.industry.siemens.com/cs/api/security-advisories"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "firmware-updates"
+              ]
+            },
+            {
+              "name": "DNS Resolution Service",
+              "provider": "Corporate DNS / Google Public DNS",
+              "endpoints": [
+                "192.168.1.1:53",
+                "8.8.8.8:53",
+                "8.8.4.4:53"
+              ],
+              "authenticated": false,
+              "dataTypes": []
+            },
+            {
+              "name": "Syslog Event Aggregation",
+              "provider": "Internal SIEM",
+              "endpoints": [
+                "10.100.1.50:514"
+              ],
+              "authenticated": false,
+              "dataTypes": [
+                "security-logs"
+              ]
+            },
+            {
+              "name": "SNMP Monitoring Agent",
+              "provider": "Internal Network Monitoring System",
+              "endpoints": [
+                "10.100.1.60:161"
+              ],
+              "authenticated": true,
+              "dataTypes": []
+            },
+            {
+              "name": "Azure IoT Hub Modbus Gateway",
+              "provider": "Azure IoT Hub",
+              "endpoints": [
+                "plc-production.azure-devices.net:8883"
+              ],
+              "authenticated": true,
+              "dataTypes": [
+                "industrial-telemetry"
+              ]
+            }
+          ],
+          "backup_supported": false,
+          "backup_encrypted": false
+        },
+        "compliance": {
+          "regulatory_certifications": [],
+          "security_standards_compliance": [
+            "iec_62443",
+            "nist_800_53"
+          ],
+          "assurance_level": "third_party_audited",
+          "security_contact": "productcert@siemens.com",
+          "pgp_key_id": "8E3A0F3F6E9C2D1B",
+          "vulnerability_disclosure_policy_url": "https://www.siemens.com/cert/advisories",
+          "iso_29147_compliant": true,
+          "incident_notification_hours": 72
+        },
+        "network_infrastructure": {
+          "ip_assignment_method": "STATIC_REQUIRED",
+          "ip_protocol_support": "IPV4_ONLY",
+          "requires_ip_forwarding": false,
+          "default_gateway_required": true,
+          "multicast_requirement": "IGMP_GENERAL",
+          "nat_compatibility": "NAT_COMPATIBLE",
+          "mtu_requirement": 1500,
+          "requires_jumbo_frames": false,
+          "dns_requirements": {
+            "requires_dns": false,
+            "requires_reverse_dns": false,
+            "dnssec_required": false
+          },
+          "qos_requirements": {
+            "dscp_marking_required": 46,
+            "latency_sensitive": true
+          },
+          "vlan_capable": false,
+          "uses_link_local_addressing": false
+        }
+      },
+      "description": "SIMATIC S7-1500 Programmable Logic Controller - V2.9.4 (Firmware)",
+      "use_case": "Operating System",
+      "deployment_environment": "Container Platform, Edge Device, or Cloud Service",
+      "deviations": [
+        {
+          "id": "TF_CORE_V1-TF-CORE-007",
+          "requirement": "The device must support a secure (signed) mechanism for Over-the-Air (OTA) updates. Validated from SBOM metadata (update_mechanism field) and CBOM (signature verification capabilities).",
+          "status": "UNVERIFIED",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-005",
+          "requirement": "Cryptographic keys must be stored in hardware security modules (HSM, TPM, Secure Enclave, KMS), not in filesystem or environment variables. Filesystem keys are extractable via memory dump or config file exposure.",
+          "status": "UNVERIFIED",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_NETWORK_INTENT_V1-TF-NET-008",
+          "requirement": "Connections carrying confidential/restricted data must use strong encryption (TLS 1.2+, IPsec). Public data may use weaker encryption or none.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-002",
+          "requirement": "Device must have no unpatched vulnerabilities with CVSS >= 9.0. CVSS 9.0+ vulnerabilities allow complete system compromise (RCE, privilege escalation).",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-003",
+          "requirement": "Vulnerabilities must not be stuck 'under investigation' for more than 90 days. Stale investigations indicate poor security hygiene. Organizations should respond with patch or mitigation within 90 days.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        },
+        {
+          "id": "TF_VEX_VALIDATION_V1-TF-VEX-004",
+          "requirement": "VEX document must be updated within the last 180 days. Stale VEX documents don't reflect current vulnerability posture. New CVEs are disclosed daily - VEX should be regenerated quarterly.",
+          "status": "NON_COMPLIANT",
+          "justification": "Auto-generated: Review required",
+          "risk_level": "UNASSESSED"
+        }
+      ]
+    }
+  ],
+  "iec62443_sl_capability": {
+    "standard": "IEC 62443-4-2:2019",
+    "assessment_type": "MODIFIED_SL_CAPABILITY",
+    "overall_sl": 1,
+    "per_fr": {
+      "FR1": {
+        "fr_id": "FR1",
+        "fr_name": "Identification and Authentication Control",
+        "sl_achieved": 2,
+        "cr_results": [
+          {
+            "cr": "CR1.1",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Authentication present: ['local_password', 'x509_certificate', 'kerberos']",
+              "No default passwords / credentials",
+              "Session timeout: 15"
+            ],
+            "missing": [
+              "Enable multi-factor authentication (mfa_supported: true) (SL 3)"
+            ],
+            "message": "FR1 CR1.1: SL 2 achieved for Human User Authentication"
+          },
+          {
+            "cr": "CR1.2",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Firmware version: V2.9.4 (Firmware)",
+              "SBOM provided (cyclonedx), supplier: Siemens AG"
+            ],
+            "missing": [
+              "Sign the TechFacts artifact cryptographically (SL 3)"
+            ],
+            "message": "FR1 CR1.2: SL 2 achieved for Device Identity"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 3 for Identification and Authentication Control: CR1.1: Enable multi-factor authentication (mfa_supported: true) (SL 3); CR1.2: Sign the TechFacts artifact cryptographically (SL 3)"
+      },
+      "FR2": {
+        "fr_id": "FR2",
+        "fr_name": "Use Control",
+        "sl_achieved": 1,
+        "cr_results": [
+          {
+            "cr": "CR2.1",
+            "sl_achieved": 1,
+            "status": "PASS",
+            "evidence": [
+              "Access control present (RBAC: False, auth_required: True)"
+            ],
+            "missing": [
+              "Enable RBAC (rbac_supported: true) (SL 2)"
+            ],
+            "message": "FR2 CR2.1: SL 1 achieved for Authorization Enforcement"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 2 for Use Control: CR2.1: Enable RBAC (rbac_supported: true) (SL 2)"
+      },
+      "FR3": {
+        "fr_id": "FR3",
+        "fr_name": "System Integrity",
+        "sl_achieved": 2,
+        "cr_results": [
+          {
+            "cr": "CR3.1",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "Transport encryption: TLS enforced=True",
+              "TLS versions: ['TLSv1.2', 'TLSv1.3']",
+              "Crypto integrity: mTLS=True, FIPS=None",
+              "TLS 1.3 enforced, no weak ciphers in the CBOM"
+            ],
+            "missing": [],
+            "message": "FR3 CR3.1: SL 4 achieved for Communication Integrity"
+          },
+          {
+            "cr": "CR3.2",
+            "sl_achieved": 2,
+            "status": "PASS",
+            "evidence": [
+              "Firmware tracked: V2.9.4 (Firmware)",
+              "Secure boot enabled"
+            ],
+            "missing": [
+              "Implement signed updates (update_mechanism: signed_package) (SL 3)"
+            ],
+            "message": "FR3 CR3.2: SL 2 achieved for System Integrity"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 3 for System Integrity: CR3.2: Implement signed updates (update_mechanism: signed_package) (SL 3)"
+      },
+      "FR4": {
+        "fr_id": "FR4",
+        "fr_name": "Data Confidentiality",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR4.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Transport encryption present (TLS enforced: True)",
+              "At-rest encryption enabled (encrypted_backups: False)",
+              "AES-256 encryption confirmed"
+            ],
+            "missing": [
+              "Add hardware-backed encryption (physical has_tpm: true) and quantum-safe crypto (SL 4)"
+            ],
+            "message": "FR4 CR4.1: SL 3 achieved for Data Confidentiality"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Data Confidentiality: CR4.1: Add hardware-backed encryption (physical has_tpm: true) and quantum-safe crypto (SL 4)"
+      },
+      "FR5": {
+        "fr_id": "FR5",
+        "fr_name": "Restricted Data Flow",
+        "sl_achieved": 4,
+        "cr_results": [
+          {
+            "cr": "CR5.1",
+            "sl_achieved": 4,
+            "status": "PASS",
+            "evidence": [
+              "10 network requirement(s) documented",
+              "No wildcard egress, management ports scoped",
+              "Data classification present on network rules",
+              "Fail-closed behavior + all rules documented"
+            ],
+            "missing": [],
+            "message": "FR5 CR5.1: SL 4 achieved for Network Segmentation"
+          }
+        ],
+        "confidence": "VERIFIED"
+      },
+      "FR6": {
+        "fr_id": "FR6",
+        "fr_name": "Timely Response to Events",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR6.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Logging configured: ['remote_syslog', 'local_file']",
+              "Remote logging: syslog=True, remote=True",
+              "Alerting: 0 mechanism(s), Retention: True"
+            ],
+            "missing": [
+              "Enable distributed tracing with alerting (SL 4)"
+            ],
+            "message": "FR6 CR6.1: SL 3 achieved for Audit Logging"
+          },
+          {
+            "cr": "CR6.2",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "Vulnerability disclosure: https://www.siemens.com/cert/advisories",
+              "CVE tracking active",
+              "VEX published, no KEV vulnerabilities"
+            ],
+            "missing": [
+              "Add automated updates (update_mechanism: automatic) (SL 4)"
+            ],
+            "message": "FR6 CR6.2: SL 3 achieved for Vulnerability Management"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Timely Response to Events: CR6.1: Enable distributed tracing with alerting (SL 4); CR6.2: Add automated updates (update_mechanism: automatic) (SL 4)"
+      },
+      "FR7": {
+        "fr_id": "FR7",
+        "fr_name": "Resource Availability",
+        "sl_achieved": 3,
+        "cr_results": [
+          {
+            "cr": "CR7.1",
+            "sl_achieved": 3,
+            "status": "PASS",
+            "evidence": [
+              "EOL date defined: 2035-12-31",
+              "Connection limits: True, Fallback behavior: True",
+              "Graceful degradation: True"
+            ],
+            "missing": [
+              "Add physical tamper detection (has_tamper_detection: true) and redundancy (SL 4)"
+            ],
+            "message": "FR7 CR7.1: SL 3 achieved for Resource Availability"
+          }
+        ],
+        "confidence": "VERIFIED",
+        "gap_to_next": "To reach SL 4 for Resource Availability: CR7.1: Add physical tamper detection (has_tamper_detection: true) and redundancy (SL 4)"
+      }
+    },
+    "limiting_factor": "FR2",
+    "overall_confidence": "VERIFIED",
+    "assessed_at": "2026-12-04T03:08:54.078183Z",
+    "total_crs_evaluated": 10,
+    "total_crs_passed": 10
+  }
+}

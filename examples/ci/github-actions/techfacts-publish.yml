@@ -1,0 +1,171 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+#
+# TechFacts publish workflow. Copy this file into your own repository at
+# .github/workflows/techfacts-publish.yml and edit the variables below.
+# It regenerates your TechFacts artifact, signs it, validates it, and
+# publishes it whenever you push a version tag.
+#
+# Required secrets (repo Settings -> Secrets and variables -> Actions):
+#   SIGNING_KEY_SECRET   Your TechFacts Ed25519/RSA private key, PEM contents.
+#   COSIGN_KEY_SECRET    Your cosign private key (optional), PEM contents.
+#                        If you don't use cosign, delete the "Sign
+#                        attestation with cosign" step below.
+#
+# Optional repo variable (Settings -> Secrets and variables -> Actions -> Variables):
+#   OCI_REGISTRY  e.g. "ghcr.io/your-org". If you don't publish to a
+#                 registry, delete the "Publish artifact to OCI registry"
+#                 step below.
+#
+# Edit PRODUCT below to your product's slug, and commit a filled-in
+# TechFacts vendor template at VENDOR_TEMPLATE's path (see
+# examples/templates/ in the TechFacts repo for real examples) so the
+# generated artifact carries your actual product identity, vendor
+# governance, and compliance data instead of tf-generate's --no-interactive
+# placeholders.
+#
+# Commit the public key you publish for buyers at PUBLIC_KEY's path.
+# tf-validate checks the new signature against it, so the job fails if
+# SIGNING_KEY_SECRET holds a different key.
+
+name: TechFacts Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  PRODUCT: your-product-slug
+  VERSION: ${{ github.ref_name }}
+  VENDOR_TEMPLATE: techfacts-template.md
+  PUBLIC_KEY: techfacts-public.pem
+  SIGNING_KEY_PATH: /tmp/signing-key.pem
+  COSIGN_KEY_PATH: /tmp/cosign.key
+  TECHFACTS_VERSION: "1.0.0rc1"
+  SYFT_VERSION: v1.52.0
+  TRIVY_VERSION: v0.74.0
+
+jobs:
+  techfacts-publish:
+    name: Generate, sign, and publish TechFacts artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install TechFacts CLI
+        run: python -m pip install "techfacts==${TECHFACTS_VERSION}"
+
+      # --- Stage 1: Generate/refresh BOMs -----------------------------
+      # Swap the image reference and tool choice for whatever your build
+      # already produces. Full tool list (syft, trivy, cdxgen, ORT):
+      # docs/SBOM_ECOSYSTEM_INTEGRATION.md in the TechFacts repo.
+
+      - name: Install SBOM tooling
+        # Each installer script comes from the same tag as the binary it installs.
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://raw.githubusercontent.com/anchore/syft/${SYFT_VERSION}/install.sh" -o /tmp/install-syft.sh
+          sh /tmp/install-syft.sh -b /usr/local/bin "${SYFT_VERSION}"
+          curl -sSfL "https://raw.githubusercontent.com/aquasecurity/trivy/${TRIVY_VERSION}/contrib/install.sh" -o /tmp/install-trivy.sh
+          sh /tmp/install-trivy.sh -b /usr/local/bin "${TRIVY_VERSION}"
+
+      - name: Generate SBOM
+        run: syft scan "docker:${PRODUCT}:${VERSION}" -o cyclonedx-json > sbom.json
+
+      - name: Generate VEX
+        run: trivy image --format cyclonedx --scanners vuln --output vex.json "${PRODUCT}:${VERSION}"
+
+      # --- Stage 2: Generate the TechFacts artifact -------------------
+
+      - name: Write signing key to a temp file
+        # umask 077 creates the file as mode 0600, so the key is never readable by others.
+        run: (umask 077; printf '%s\n' "${SIGNING_KEY_SECRET}" > "${SIGNING_KEY_PATH}")
+        env:
+          SIGNING_KEY_SECRET: ${{ secrets.SIGNING_KEY_SECRET }}
+
+      - name: Run tf-generate
+        run: |
+          tf-generate \
+            --input "${VENDOR_TEMPLATE}" \
+            --bom-file sbom.json \
+            --bom-file vex.json \
+            --all-baselines \
+            --no-interactive \
+            --key-file "${SIGNING_KEY_PATH}" \
+            --output "techfacts-release-${VERSION}.json" \
+            --export-cyclonedx attestation.json
+
+      # --- Stage 3: Validate the generated artifact -------------------
+
+      - name: Run tf-validate
+        run: tf-validate "techfacts-release-${VERSION}.json" --strict --public-key "${PUBLIC_KEY}"
+
+      # --- Stage 4 (optional; delete both steps if you don't use cosign).
+      # --- Requires the COSIGN_KEY_SECRET secret (and COSIGN_PASSWORD if
+      # --- your key has a passphrase).
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+
+      - name: Sign attestation with cosign
+        run: |
+          (umask 077; printf '%s\n' "${COSIGN_KEY_SECRET}" > "${COSIGN_KEY_PATH}")
+          cosign sign-blob attestation.json --key "${COSIGN_KEY_PATH}" \
+            --output-signature attestation.json.sig
+        env:
+          COSIGN_KEY_SECRET: ${{ secrets.COSIGN_KEY_SECRET }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+
+      # --- Stage 5 (optional; delete both steps if you don't publish to
+      # --- a registry). Requires OCI_REGISTRY. If your registry needs auth,
+      # --- add a login step (e.g. docker/login-action) above this.
+
+      - name: Install oras
+        uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1.2.4
+
+      - name: Publish artifact to OCI registry
+        run: |
+          oras push "${OCI_REGISTRY}/${PRODUCT}-techfacts:${VERSION}" \
+            "techfacts-release-${VERSION}.json:application/vnd.techfacts.artifact+json" \
+            attestation.json:application/vnd.in-toto+json
+        env:
+          OCI_REGISTRY: ${{ vars.OCI_REGISTRY }}
+
+      # --- Stage 6: Publish to .well-known -----------------------------
+      # This stages the files; replace the "Upload staged artifacts" step
+      # below with whatever pushes to your actual static host (S3, GCS,
+      # an internal artifact store, rsync; TechFacts has no opinion here).
+
+      - name: Stage .well-known publish directory
+        run: |
+          mkdir -p ".well-known/techfacts/${PRODUCT}/${VERSION}"
+          cp "techfacts-release-${VERSION}.json" ".well-known/techfacts/${PRODUCT}/${VERSION}/"
+          cp attestation.json ".well-known/techfacts/${PRODUCT}/${VERSION}/"
+          if [ -f attestation.json.sig ]; then
+            cp attestation.json.sig ".well-known/techfacts/${PRODUCT}/${VERSION}/"
+          fi
+
+      - name: Upload staged artifacts (replace with your real publish step)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: techfacts-well-known-${{ env.VERSION }}
+          path: .well-known/
+          include-hidden-files: true
+
+      - name: Clean up signing key temp files
+        if: always()
+        run: rm -f "${SIGNING_KEY_PATH}" "${COSIGN_KEY_PATH}"

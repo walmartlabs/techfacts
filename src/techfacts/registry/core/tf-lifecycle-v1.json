@@ -1,0 +1,123 @@
+{
+  "id": "TF_LIFECYCLE_V1",
+  "name": "TechFacts Lifecycle & Operational Security Baseline",
+  "version": "1.0.0",
+  "description": "Validates lifecycle management, operational security, supply chain transparency, and data protection declarations. Ensures vendors declare EOL dates, backup encryption, log retention, cloud dependencies, supplier information, and encryption at rest capabilities.",
+  "maintainer": "Walmart Inc.",
+  "effective_date": "2026-05-06",
+
+  "controls": {
+    "TF-LIFE-001": {
+      "category": "LIFECYCLE",
+      "title": "EOL Date Minimum",
+      "description": "The vendor must declare an end-of-life date at least 18 months from the attestation date. Products nearing EOL without replacement create procurement risk.",
+      "severity": "HIGH",
+      "refs": ["CRA Art.6(3)", "NIS2 Art.21(c)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.lifecycle.eol_date"
+      ],
+      "expected_values": {
+        "eol_date": ">= 18 months from current date (ISO 8601)"
+      },
+      "failure_conditions": [
+        "eol_date is None or missing",
+        "eol_date is not a valid ISO 8601 date",
+        "eol_date is less than 18 months from today"
+      ]
+    },
+
+    "TF-LIFE-002": {
+      "category": "OPERATIONAL",
+      "title": "Backup Encryption Declaration",
+      "description": "The vendor must explicitly declare whether backups are encrypted. Unencrypted backups of security-critical data create exposure risk.",
+      "severity": "MEDIUM",
+      "refs": ["CRA Art.6(1)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.encrypted_backups"
+      ],
+      "expected_values": {
+        "encrypted_backups": "explicitly set to true or false"
+      },
+      "failure_conditions": [
+        "Field is None or missing from vendor template"
+      ]
+    },
+
+    "TF-LIFE-003": {
+      "category": "OPERATIONAL",
+      "title": "Log Retention Minimum",
+      "description": "The vendor must declare a log retention policy of at least 30 days. Insufficient log retention hampers incident investigation and forensics.",
+      "severity": "MEDIUM",
+      "refs": ["SIG Lite A.12", "PCI-DSS 10.7"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.observability.log_retention_policy"
+      ],
+      "expected_values": {
+        "log_retention_policy": ">= 30 days"
+      },
+      "failure_conditions": [
+        "log_retention_policy is None or missing",
+        "Parsed retention period is less than 30 days",
+        "Value cannot be parsed (returns MANUAL)"
+      ]
+    },
+
+    "TF-LIFE-004": {
+      "category": "OPERATIONAL",
+      "title": "Cloud Dependency Declaration",
+      "description": "The vendor must explicitly declare whether the product requires cloud connectivity. Silent omission leaves buyers unaware of connectivity dependencies.",
+      "severity": "MEDIUM",
+      "refs": ["NIS2 Art.21(d)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.cloud.requires_cloud_connectivity"
+      ],
+      "expected_values": {
+        "requires_cloud_connectivity": "explicitly set to true or false"
+      },
+      "failure_conditions": [
+        "Field is None or missing from vendor template"
+      ]
+    },
+
+    "TF-LIFE-005": {
+      "category": "SUPPLY_CHAIN",
+      "title": "Supplier Transparency",
+      "description": "The vendor must declare at least one supplier with a name. CRA Annex I requires supply chain documentation. Each supplier entry should identify the component they provide.",
+      "severity": "HIGH",
+      "refs": ["CRA Annex I", "NIS2 Art.21(d)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.lifecycle.suppliers"
+      ],
+      "expected_values": {
+        "suppliers": "list with at least one entry, each having a name"
+      },
+      "failure_conditions": [
+        "suppliers is empty, None, or missing",
+        "Supplier entries lack a name attribute"
+      ]
+    },
+
+    "TF-LIFE-006": {
+      "category": "DATA_PROTECTION",
+      "title": "Encryption At Rest Declaration",
+      "description": "The vendor must declare at least one encryption capability in the encryption_capabilities table. This covers encryption at rest, in transit, and for backups.",
+      "severity": "MEDIUM",
+      "refs": ["CRA Art.6(4)", "NIS2 Art.21(e)"],
+      "validation_method": "vendor_template",
+      "data_sources": [
+        "Vendor template: security_profiles.security.encryption_capabilities (table)"
+      ],
+      "expected_values": {
+        "encryption_capabilities": "list with at least one entry"
+      },
+      "failure_conditions": [
+        "encryption_capabilities is empty, None, or missing"
+      ]
+    }
+  }
+}

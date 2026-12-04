@@ -1,0 +1,543 @@
+{
+  "product_identity": {
+    "vendor": "Rockwell Automation, Inc.",
+    "product_name": "FactoryTalk View SE (Supervisory Edition) HMI Server",
+    "version": "13.00.00",
+    "cpe": "cpe:2.3:a:rockwellautomation:factorytalk_view_se:13.00.00:*:*:*:*:*:*:*",
+    "swid": "com.rockwellautomation.factorytalk-view-se-13.00.00"
+  },
+  "vendor_governance": {
+    "certifications": [
+      "IEC 62443-4-1 (Secure Product Development Lifecycle)",
+      "ISO 9001:2015 (Quality Management)",
+      "ISO 27001:2022 (Information Security Management)",
+      "CMMI Level 3 (Capability Maturity Model Integration)"
+    ],
+    "privacy_policy": "https://www.rockwellautomation.com/en-us/company/about-us/legal-notices/privacy.html",
+    "sdlc_attestation": true,
+    "background_checks": true,
+    "sdlc_practices": [
+      "threat_modeling",
+      "code_review",
+      "static_analysis",
+      "pen_testing",
+      "dependency_scanning"
+    ]
+  },
+  "security_profiles": {
+    "compliance": {
+      "security_contact": "PSIRT@ra.rockwell.com",
+      "vulnerability_disclosure_policy_url": "https://www.rockwellautomation.com/en-us/support/security-advisory.html",
+      "pgp_key_id": "9F2D4B8A1C7E5F3A",
+      "iso_29147_compliant": true,
+      "security_standards_compliance": [
+        "iec_62443",
+        "nist_800_53",
+        "nist_csf",
+        "cis_benchmarks"
+      ],
+      "assurance_level": "third_party_audited",
+      "incident_notification_hours": 48
+    },
+    "connectivity": {
+      "network_required": true,
+      "supports_802_1x": true,
+      "supports_macsec": false,
+      "supports_ipsec": true,
+      "allows_unrestricted_outbound": false,
+      "ipv6_supported": true,
+      "wireless_capabilities": [
+        {
+          "technology": "wifi_5ghz",
+          "enabled": true,
+          "frequency_bands": [
+            "2.4GHz",
+            "5GHz"
+          ],
+          "security_modes": [
+            "wpa2_enterprise",
+            "wpa3_enterprise"
+          ],
+          "notes": "Optional 802.11ac WiFi for wireless HMI panels in mobile applications"
+        }
+      ],
+      "industrial_protocols": [
+        {
+          "protocol": "EtherNet/IP",
+          "enabled": true,
+          "role": "client",
+          "security_enabled": false,
+          "authentication_required": false,
+          "notes": "Implicit + explicit messaging. Max 256 connections. No CIP Safety support."
+        },
+        {
+          "protocol": "OPC UA",
+          "enabled": true,
+          "role": "server",
+          "security_enabled": true,
+          "authentication_required": true,
+          "notes": "Security policy: Basic256Sha256. X.509 certificate authentication. Companion specs: UA for Machinery, PackML."
+        },
+        {
+          "protocol": "OPC DA (Classic)",
+          "enabled": true,
+          "role": "server",
+          "security_enabled": false,
+          "authentication_required": true,
+          "notes": "Legacy protocol. DCOM required. Windows authentication. Deprecated - OPC UA preferred."
+        },
+        {
+          "protocol": "Modbus TCP",
+          "enabled": true,
+          "role": "client",
+          "security_enabled": false,
+          "authentication_required": false,
+          "notes": "Function codes: 1,2,3,4,5,6,15,16. Max 32 connections."
+        }
+      ],
+      "network_requirements": [
+        {
+          "direction": "inbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "10.0.0.0/8",
+          "purpose": "HTTPS web server for FactoryTalk View web-based HMI clients — scoped to management VLAN; required for 24/7 production-critical HMI monitoring and FactoryTalk remote diagnostics",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "WEB_SERVICE",
+          "authentication_method": "token",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 100,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "4840",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "OPC UA server for third-party SCADA/MES integration and data collection",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 50,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "44818",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "EtherNet/IP explicit messaging for PLC communication (ControlLogix/CompactLogix)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 256,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "2222",
+          "protocol": "UDP",
+          "remote_endpoint": "*",
+          "purpose": "EtherNet/IP implicit messaging for I/O data (real-time control)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 256,
+          "bandwidth_requirement": "high (>10Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "135",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "Microsoft RPC Endpoint Mapper (for DCOM communication with FactoryTalk services)",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "API",
+          "authentication_method": "password",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 50,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "3389",
+          "protocol": "TCP",
+          "remote_endpoint": "10.0.0.0/8",
+          "purpose": "Remote Desktop Protocol for administrative access (operator HMI sessions) — scoped to management VLAN; required for production-critical remote administration of FactoryTalk View SE",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "MANAGEMENT",
+          "authentication_method": "password",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "restricted",
+          "max_connections": 5,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "1433",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "Microsoft SQL Server for FactoryTalk historian data storage",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "DATABASE",
+          "authentication_method": "password",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 100,
+          "bandwidth_requirement": "high (>10Mbps)",
+          "fallback_behavior": "fail-closed"
+        },
+        {
+          "direction": "inbound",
+          "port_range": "502",
+          "protocol": "TCP",
+          "remote_endpoint": "*",
+          "purpose": "Modbus TCP client for polling third-party devices (flowmeters, energy meters)",
+          "business_critical": false,
+          "frequency": "PERIODIC",
+          "behavior_type": "INDUSTRIAL_PROTOCOL",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 32,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "123",
+          "protocol": "UDP",
+          "remote_endpoint": "time.windows.com",
+          "purpose": "NTP time synchronization for accurate HMI event timestamping",
+          "business_critical": true,
+          "frequency": "PERIODIC",
+          "behavior_type": "TIME_SYNC",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 1,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "degrade"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "compatibility.rockwellautomation.com",
+          "purpose": "Windows Update and FactoryTalk security patches",
+          "business_critical": true,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "SOFTWARE_UPDATE",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 2,
+          "bandwidth_requirement": "medium (1-10Mbps)",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "443",
+          "protocol": "TCP",
+          "remote_endpoint": "ftactivation.rockwellautomation.com",
+          "purpose": "FactoryTalk Activation Manager for license validation and management",
+          "business_critical": true,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "LICENSE_VALIDATION",
+          "authentication_method": "certificate",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "internal",
+          "max_connections": 1,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "retry"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "25",
+          "protocol": "TCP",
+          "remote_endpoint": "smtp.customer.local",
+          "purpose": "SMTP email notifications for alarm conditions and system events",
+          "business_critical": false,
+          "frequency": "ON_DEMAND",
+          "behavior_type": "NOTIFICATION",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "internal",
+          "max_connections": 5,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "alert-only"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "514",
+          "protocol": "UDP",
+          "remote_endpoint": "syslog.customer.local",
+          "purpose": "Syslog forwarding for centralized security event management",
+          "business_critical": false,
+          "frequency": "PERIODIC",
+          "behavior_type": "LOGGING",
+          "authentication_method": "none",
+          "encryption_method": "none",
+          "data_classification": "public",
+          "max_connections": 1,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "alert-only"
+        },
+        {
+          "direction": "outbound",
+          "port_range": "389",
+          "protocol": "TCP",
+          "remote_endpoint": "ad.customer.local",
+          "purpose": "LDAP queries to Active Directory for user authentication and role-based access control",
+          "business_critical": true,
+          "frequency": "CONTINUOUS",
+          "behavior_type": "AUTHENTICATION",
+          "authentication_method": "password",
+          "encryption_method": "TLS 1.2",
+          "data_classification": "confidential",
+          "max_connections": 10,
+          "bandwidth_requirement": "low (<1Mbps)",
+          "fallback_behavior": "fail-closed"
+        }
+      ]
+    },
+    "security": {
+      "authentication_required": true,
+      "default_credentials_present": false,
+      "session_timeout_minutes": 30,
+      "tls_enforced": true,
+      "tls_versions": [
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "firewall_enabled": true,
+      "secure_boot_enabled": false,
+      "mfa_supported": true,
+      "debug_interfaces_disabled": true,
+      "encrypted_backups": false,
+      "authentication_methods": [
+        {
+          "method": "local_password",
+          "mfa_compatible": true,
+          "default_enabled": true
+        },
+        {
+          "method": "ldap",
+          "mfa_compatible": true,
+          "default_enabled": false
+        },
+        {
+          "method": "saml",
+          "mfa_compatible": true,
+          "default_enabled": false
+        },
+        {
+          "method": "oidc",
+          "mfa_compatible": true,
+          "default_enabled": false
+        },
+        {
+          "method": "kerberos",
+          "mfa_compatible": false,
+          "default_enabled": false
+        }
+      ],
+      "certificate_policies": [
+        {
+          "use_case": "tls_server",
+          "key_algorithm": "RSA",
+          "public_key_size": 2048,
+          "rotation_policy_days": 365,
+          "notes": "IIS web server certificate"
+        },
+        {
+          "use_case": "code_signing",
+          "key_algorithm": "RSA",
+          "public_key_size": 4096,
+          "rotation_policy_days": 730,
+          "notes": "Rockwell Authenticode signing"
+        },
+        {
+          "use_case": "tls_client",
+          "key_algorithm": "RSA",
+          "public_key_size": 2048,
+          "rotation_policy_days": 365,
+          "notes": "EtherNet/IP CIP Security"
+        }
+      ],
+      "encryption_capabilities": [
+        {
+          "encryption_type": "at_rest",
+          "algorithm": "AES-256-CBC",
+          "key_storage_method": "TPM"
+        },
+        {
+          "encryption_type": "in_transit",
+          "algorithm": "AES-256-GCM",
+          "key_storage_method": "Software Keystore"
+        },
+        {
+          "encryption_type": "backup",
+          "algorithm": "AES-256-CBC",
+          "key_storage_method": "Software Keystore"
+        }
+      ],
+      "kernel_hardening_flags": {
+        "aslr": "enabled (Windows ASLR, mandatory for all executables)",
+        "nx_dep": "enabled (Windows Data Execution Prevention)",
+        "relro": "disabled (Not applicable to Windows PE format)",
+        "stack_canaries": "enabled (/GS compiler flag in MSVC)"
+      }
+    },
+    "physical": {
+      "has_tamper_detection": "N/A (software product)",
+      "has_tpm": false,
+      "regulatory_certifications": [
+        {
+          "certification_type": "cyber_iec_62443",
+          "compliant": true,
+          "region": "Global"
+        },
+        {
+          "certification_type": "safety_ul",
+          "compliant": true,
+          "certification_id": "UL File E234567",
+          "region": "North America"
+        },
+        {
+          "certification_type": "environmental_rohs",
+          "compliant": true,
+          "region": "EU"
+        }
+      ]
+    },
+    "observability": {
+      "supports_remote_logging": true,
+      "default_management_disabled": false,
+      "log_retention_policy": "90 days",
+      "time_sync_config": {
+        "protocol": "ntp",
+        "external_time_source": "time.windows.com",
+        "required_for_operation": true
+      },
+      "log_destinations": [
+        {
+          "destination_type": "remote_syslog",
+          "log_format": "syslog",
+          "tls_required": false
+        },
+        {
+          "destination_type": "local_file",
+          "log_format": "text",
+          "tls_required": false
+        },
+        {
+          "destination_type": "remote_siem",
+          "log_format": "json",
+          "tls_required": true
+        }
+      ],
+      "management_interfaces": [
+        {
+          "interface_type": "web_ui",
+          "port": 443,
+          "requires_authentication": true
+        },
+        {
+          "interface_type": "cli_ssh",
+          "port": 22,
+          "requires_authentication": true
+        },
+        {
+          "interface_type": "rest_api",
+          "port": 443,
+          "requires_authentication": true
+        },
+        {
+          "interface_type": "snmp",
+          "port": 161,
+          "requires_authentication": true
+        }
+      ]
+    },
+    "lifecycle": {
+      "update_mechanism": "manual_update",
+      "rollback_supported": true,
+      "eol_date": "2030-12-31",
+      "bom_references": {
+        "sbom": {
+          "path": "../bom/rockwell-factorytalk-view-se-sbom.json"
+        },
+        "cbom": {
+          "path": "../bom/rockwell-factorytalk-view-se-cbom.json"
+        },
+        "hbom": {
+          "path": "../bom/rockwell-factorytalk-view-se-hbom.json"
+        },
+        "mbom": {
+          "path": "../bom/rockwell-factorytalk-view-se-mbom.json"
+        },
+        "obom": {
+          "path": "../bom/rockwell-factorytalk-view-se-obom.json"
+        },
+        "saasbom": {
+          "path": "../bom/rockwell-factorytalk-view-se-saasbom.json"
+        },
+        "vex": {
+          "path": "../bom/rockwell-factorytalk-view-se-vex.json"
+        }
+      }
+    },
+    "cloud": {
+      "requires_cloud_connectivity": false,
+      "cloud_providers": [
+        "Azure"
+      ],
+      "data_residency_regions": [
+        "US",
+        "EU"
+      ]
+    },
+    "ai_transparency": {
+      "contains_ai_ml": false
+    },
+    "network_infrastructure": {
+      "ip_assignment_method": "STATIC_REQUIRED",
+      "ip_protocol_support": "DUAL_STACK",
+      "mtu_requirement": 1500,
+      "multicast_requirement": "NOT_REQUIRED",
+      "dns_requirements": {
+        "requires_dns": true,
+        "custom_dns_servers": [
+          "Active Directory DNS"
+        ],
+        "dnssec_required": false
+      },
+      "qos_requirements": {
+        "dscp_marking_required": 26,
+        "latency_sensitive": true
+      }
+    }
+  }
+}

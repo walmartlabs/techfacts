@@ -1,0 +1,230 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:9e2f4b5c-3d7a-4e8b-b1c6-5a9d7f2e3c8b",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Siemens AG",
+        "name": "Operations BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "siemens-s7-1500-obom",
+      "name": "SIMATIC S7-1500 Operations BOM",
+      "version": "Production Config v1.0",
+      "description": "Operational configuration and runtime parameters for deployed S7-1500 PLC"
+    }
+  },
+  "components": [
+    {
+      "type": "data",
+      "bom-ref": "config-network",
+      "name": "Network Configuration",
+      "version": "1.0",
+      "description": "IP addressing, VLAN, and network interface settings",
+      "properties": [
+        {"name": "ip_address_port1", "value": "192.168.1.10"},
+        {"name": "subnet_mask_port1", "value": "255.255.255.0"},
+        {"name": "gateway_port1", "value": "192.168.1.1"},
+        {"name": "ip_address_port2", "value": "10.100.50.10"},
+        {"name": "subnet_mask_port2", "value": "255.255.0.0"},
+        {"name": "gateway_port2", "value": "10.100.0.1"},
+        {"name": "vlan_id", "value": "100"},
+        {"name": "vlan_priority", "value": "6 (Control traffic)"},
+        {"name": "dns_primary", "value": "192.168.1.1"},
+        {"name": "dns_secondary", "value": "8.8.8.8"},
+        {"name": "dhcp_enabled", "value": "false"},
+        {"name": "mac_address_port1", "value": "08:00:06:9A:B2:34"},
+        {"name": "mac_address_port2", "value": "08:00:06:9A:B2:35"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-profinet",
+      "name": "PROFINET IO Configuration",
+      "version": "1.0",
+      "description": "PROFINET controller settings and device topology",
+      "properties": [
+        {"name": "device_name", "value": "plc-production-line-01"},
+        {"name": "io_cycle_time", "value": "1 ms"},
+        {"name": "reduction_ratio", "value": "16 (16ms send/update cycle)"},
+        {"name": "watchdog_time", "value": "100 ms"},
+        {"name": "topology", "value": "Ring with MRP (Media Redundancy Protocol)"},
+        {"name": "connected_devices", "value": "24"},
+        {"name": "irt_enabled", "value": "true"},
+        {"name": "sync_master", "value": "true"},
+        {"name": "mrp_role", "value": "Ring Manager"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-plc-runtime",
+      "name": "PLC Runtime Configuration",
+      "version": "1.0",
+      "description": "Scan cycle, task priorities, and watchdog settings",
+      "properties": [
+        {"name": "scan_cycle_main", "value": "10 ms"},
+        {"name": "scan_cycle_fast", "value": "1 ms (interrupt OB)"},
+        {"name": "scan_cycle_slow", "value": "100 ms (cyclic interrupt)"},
+        {"name": "watchdog_timeout", "value": "150 ms"},
+        {"name": "startup_mode", "value": "Warm Restart"},
+        {"name": "force_enabled", "value": "false"},
+        {"name": "web_server_enabled", "value": "true"},
+        {"name": "web_server_port", "value": "443 (HTTPS only)"},
+        {"name": "snmp_enabled", "value": "true"},
+        {"name": "snmp_version", "value": "SNMPv3"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-security",
+      "name": "Security Configuration",
+      "version": "1.0",
+      "description": "Access control, authentication, and firewall settings",
+      "properties": [
+        {"name": "protection_level", "value": "4 (Full access protection)"},
+        {"name": "password_policy", "value": "12 char min, alphanumeric + symbols"},
+        {"name": "session_timeout", "value": "15 minutes"},
+        {"name": "failed_login_lockout", "value": "5 attempts, 30 min lockout"},
+        {"name": "tls_enabled", "value": "true"},
+        {"name": "tls_version", "value": "TLS 1.2 minimum"},
+        {"name": "certificate_validation", "value": "true"},
+        {"name": "firewall_enabled", "value": "true"},
+        {"name": "firewall_default_policy", "value": "Deny All"},
+        {"name": "allowed_ip_ranges", "value": "192.168.1.0/24, 10.100.0.0/16"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-program",
+      "name": "PLC Program",
+      "version": "v3.2.1",
+      "description": "User application logic (ladder logic, STL, SCL)",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f7d3c9e2a1b4f6d8e9c7a3b5d2f4e6c8a9b7d5f3e1c9a7b5d3f1e9c7a5b3d1f"
+        }
+      ],
+      "properties": [
+        {"name": "project_name", "value": "ProductionLine_MainControl"},
+        {"name": "author", "value": "Manufacturing Engineering Team"},
+        {"name": "compile_date", "value": "2025-11-15T14:23:00Z"},
+        {"name": "program_size", "value": "487 KB"},
+        {"name": "language", "value": "LAD (Ladder Logic) + SCL (Structured Control Language)"},
+        {"name": "organization_blocks", "value": "12 (Main, 4x Interrupt, 2x Startup, 5x Error)"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-hw-config",
+      "name": "Hardware Configuration",
+      "version": "v2.9.4",
+      "description": "PROFINET device configuration and module parameters",
+      "properties": [
+        {"name": "file_format", "value": "GSD XML"},
+        {"name": "cpu_modules", "value": "1x CPU 1515-2 PN"},
+        {"name": "io_modules", "value": "4x DI32, 2x DO32, 3x AI8, 2x AO4"},
+        {"name": "communication_modules", "value": "1x CP 1543-1 (Ethernet)"},
+        {"name": "total_rack_count", "value": "3"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-logging",
+      "name": "Diagnostic and Logging Configuration",
+      "version": "1.0",
+      "description": "System event logging and diagnostic buffer settings",
+      "properties": [
+        {"name": "diagnostic_buffer_size", "value": "3200 entries"},
+        {"name": "syslog_enabled", "value": "true"},
+        {"name": "syslog_server", "value": "10.100.1.50:514"},
+        {"name": "syslog_protocol", "value": "UDP"},
+        {"name": "log_level", "value": "Warning and above"},
+        {"name": "retain_logs", "value": "30 days"},
+        {"name": "ntp_enabled", "value": "true"},
+        {"name": "ntp_server_primary", "value": "pool.ntp.org"},
+        {"name": "ntp_server_secondary", "value": "time.nist.gov"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-opc-ua",
+      "name": "OPC UA Server Configuration",
+      "version": "1.0",
+      "description": "OPC UA server settings for SCADA integration",
+      "properties": [
+        {"name": "server_enabled", "value": "true"},
+        {"name": "server_port", "value": "4840"},
+        {"name": "security_policy", "value": "Basic256Sha256"},
+        {"name": "message_mode", "value": "SignAndEncrypt"},
+        {"name": "max_sessions", "value": "10"},
+        {"name": "session_timeout", "value": "600000 ms (10 min)"},
+        {"name": "namespace", "value": "urn:siemens:s7-1500:production-line-01"}
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file-certificates",
+      "name": "TLS/OPC UA Certificates",
+      "version": "1.0",
+      "description": "X.509 certificates for secure communication",
+      "properties": [
+        {"name": "tls_cert_file", "value": "/certificates/server-tls.pem"},
+        {"name": "tls_key_file", "value": "/certificates/server-tls-key.pem"},
+        {"name": "opc_ua_cert_file", "value": "/certificates/opc-ua-server.der"},
+        {"name": "opc_ua_key_file", "value": "/certificates/opc-ua-server-key.pfx"},
+        {"name": "ca_cert_file", "value": "/certificates/siemens-industrial-ca.pem"},
+        {"name": "cert_validity", "value": "5 years from 2025-06-01"}
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "config-backup",
+      "name": "Backup and Recovery Configuration",
+      "version": "1.0",
+      "description": "Automated backup settings and restore points",
+      "properties": [
+        {"name": "backup_enabled", "value": "true"},
+        {"name": "backup_schedule", "value": "Daily @ 02:00 UTC"},
+        {"name": "backup_location", "value": "Memory Card + Network Share"},
+        {"name": "backup_retention", "value": "30 days"},
+        {"name": "network_share", "value": "\\\\10.100.1.100\\plc-backups\\"},
+        {"name": "last_backup", "value": "2026-01-09T02:00:15Z"},
+        {"name": "restore_point_count", "value": "30"}
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "config-network",
+      "dependsOn": []
+    },
+    {
+      "ref": "config-profinet",
+      "dependsOn": ["config-network"]
+    },
+    {
+      "ref": "config-plc-runtime",
+      "dependsOn": ["file-program", "file-hw-config"]
+    },
+    {
+      "ref": "config-security",
+      "dependsOn": ["file-certificates"]
+    },
+    {
+      "ref": "config-opc-ua",
+      "dependsOn": ["config-security", "file-certificates"]
+    },
+    {
+      "ref": "config-logging",
+      "dependsOn": ["config-network"]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# TechFacts CODEOWNERS
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# The owning teams do not exist in the walmartlabs organization yet.
+# Replace @walmartlabs/TEAM with the real team and uncomment each rule
+# once the team is created. GitHub ignores rules that name unknown teams.
+
+# Default: all changes require maintainer review
+# * @walmartlabs/TEAM
+
+# Schema changes require schema owner review
+# src/techfacts/models/ @walmartlabs/TEAM
+# src/techfacts/schema/ @walmartlabs/TEAM
+# docs/schemas/ @walmartlabs/TEAM
+
+# Baseline registry changes require baseline owner review
+# src/techfacts/registry/ @walmartlabs/TEAM
+
+# Security-critical: signing and crypto
+# src/techfacts/crypto/ @walmartlabs/TEAM
+
+# CI/CD and release configuration
+# .github/ @walmartlabs/TEAM
+# pyproject.toml @walmartlabs/TEAM
+
+# Documentation
+# AGENTS.md @walmartlabs/TEAM
+# SKILL.md @walmartlabs/TEAM
+# CHANGELOG.md @walmartlabs/TEAM

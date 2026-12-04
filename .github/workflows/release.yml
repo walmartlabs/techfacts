@@ -1,0 +1,130 @@
+# Copyright (c) Walmart Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Release workflow. Pushing a tag such as v1.0.0-rc1 builds the sdist and
+# wheel, writes a CycloneDX SBOM of the installed wheel, publishes to PyPI
+# through trusted publishing, signs the files with Sigstore and creates a
+# GitHub release. See RELEASING.md.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade "pip>=26.3" build
+      - run: python -m build
+      - name: Check that the tag matches the package version
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'EOF'
+          import os
+          from pathlib import Path
+
+          from packaging.version import Version
+
+          tag = os.environ["TAG"]
+          wheels = list(Path("dist").glob("techfacts-*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"expected one wheel in dist/, found {len(wheels)}")
+          version = wheels[0].name.split("-")[1]
+          if Version(tag.removeprefix("v")) != Version(version):
+              raise SystemExit(f"tag {tag} does not match package version {version}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"version={version}\n")
+              out.write(f"prerelease={str(Version(version).is_prerelease).lower()}\n")
+          EOF
+      - name: Install the wheel for the SBOM
+        run: |
+          python -m venv /tmp/techfacts-release
+          /tmp/techfacts-release/bin/python -m pip install --upgrade "pip>=26.3"
+          /tmp/techfacts-release/bin/python -m pip install dist/*.whl
+          /tmp/techfacts-release/bin/tf-baselines --help
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: /tmp/techfacts-release
+          format: cyclonedx-json
+          output-file: sbom/techfacts-${{ steps.version.outputs.version }}.cdx.json
+          upload-artifact: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom/
+          if-no-files-found: error
+
+  pypi:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/techfacts/${{ needs.build.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github-release:
+    name: GitHub release
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: dist/
+      - uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
+        with:
+          inputs: >-
+            ./dist/*.tar.gz
+            ./dist/*.whl
+            ./dist/*.cdx.json
+          upload-signing-artifacts: false
+          release-signing-artifacts: false
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          prerelease=""
+          if [ "$PRERELEASE" = "true" ]; then prerelease="--prerelease"; fi
+          gh release create "$TAG" dist/* --verify-tag --title "TechFacts $TAG" \
+            --notes "See CHANGELOG.md for the changes in this release." $prerelease

@@ -1,0 +1,434 @@
+{
+  "version": "1.0",
+  "description": "Maps vendor certifications to TechFacts template fields that can be pre-filled with confirmed or implied values. Used by tf-wizard /api/prefill-certifications and the certification_prefill module.",
+  "certifications": {
+    "SOC 2 Type II": {
+      "normalized_names": ["soc 2 type ii", "soc2 type ii", "soc 2", "soc2", "soc 2 type 2"],
+      "category": "organizational",
+      "scope": "Company-wide governance — HR, change management, access controls, and operational policies",
+      "pre_fills": [
+        {
+          "path": "vendor_governance.sdlc_attestation",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "CC8.1 — Software development and change management controls are required for Type II"
+        },
+        {
+          "path": "vendor_governance.background_checks",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "CC1.4 — Personnel screening is a required Trust Services Criterion"
+        },
+        {
+          "path": "security_profiles.compliance.iso_29147_compliant",
+          "value": true,
+          "confidence": "implied",
+          "basis": "CC7 — Risk assessment and monitoring imply a structured disclosure process"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "SOC 2 Type II"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "cryptographic_specifics", "product_security_controls"],
+      "note": "Covers organizational posture only. Product-specific fields require manual input."
+    },
+
+    "SOC 2 Type I": {
+      "normalized_names": ["soc 2 type i", "soc2 type i", "soc 2 type 1"],
+      "category": "organizational",
+      "scope": "Point-in-time assessment of organizational controls design — weaker than Type II",
+      "pre_fills": [
+        {
+          "path": "vendor_governance.sdlc_attestation",
+          "value": true,
+          "confidence": "implied",
+          "basis": "CC8.1 — Controls designed but not tested over time"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "SOC 2 Type I"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "cryptographic_specifics", "product_security_controls", "background_checks"],
+      "note": "Type I only. background_checks and vulnerability disclosure require explicit confirmation."
+    },
+
+    "ISO 27001": {
+      "normalized_names": ["iso 27001", "iso27001", "iso/iec 27001", "iso 27001:2013", "iso 27001:2022"],
+      "category": "organizational",
+      "scope": "Organizational information security management system (ISMS)",
+      "pre_fills": [
+        {
+          "path": "vendor_governance.sdlc_attestation",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "A.8.26 (2022) / A.14 (2013) — Application security in development and support"
+        },
+        {
+          "path": "vendor_governance.background_checks",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "A.6.1 (2022) / A.7.1 (2013) — Screening requirements for security-role personnel"
+        },
+        {
+          "path": "security_profiles.compliance.iso_29147_compliant",
+          "value": true,
+          "confidence": "implied",
+          "basis": "A.5.7 and A.5.24 (2022) — Threat intelligence and incident management imply ISO 29147 alignment"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "ISO 27001"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "cryptographic_specifics", "product_security_controls"],
+      "note": "2022 edition preferred. Ask vendor which edition is certified."
+    },
+
+    "IEC 62443-4-1": {
+      "normalized_names": ["iec 62443-4-1", "iec62443-4-1", "iec 62443 part 4-1", "62443-4-1"],
+      "category": "product_development",
+      "scope": "Secure product development lifecycle — process certification, not product certification",
+      "pre_fills": [
+        {
+          "path": "vendor_governance.sdlc_attestation",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "The entire standard defines secure SDLC requirements"
+        },
+        {
+          "path": "security_profiles.compliance.iso_29147_compliant",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "Practice 7 (Security Communications) directly aligns with ISO 29147"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "IEC 62443-4-1",
+        "compliance_profile.standards": "IEC 62443-4-1"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "product_security_controls", "security_level"],
+      "note": "Process certification only. Product security level must still be declared."
+    },
+
+    "IEC 62443-4-2 SL1": {
+      "normalized_names": ["iec 62443-4-2 sl1", "iec62443-4-2 sl1", "iec 62443 sl1", "62443-4-2 sl1", "iec 62443-4-2 security level 1"],
+      "category": "product_security",
+      "scope": "Basic product security capabilities — intentional violation by simple means",
+      "pre_fills": [
+        {
+          "path": "security_profile.authentication_methods",
+          "value": ["password"],
+          "confidence": "implied",
+          "basis": "SR 1.1 — Identification and authentication required at SL1"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "IEC 62443-4-2 SL1",
+        "compliance_profile.standards": "IEC 62443-4-2 SL1"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "encryption", "audit_logging"],
+      "note": "SL1 provides minimal pre-fill. Encryption and logging require manual declaration."
+    },
+
+    "IEC 62443-4-2 SL2": {
+      "normalized_names": ["iec 62443-4-2 sl2", "iec62443-4-2 sl2", "iec 62443 sl2", "62443-4-2 sl2", "iec 62443-4-2 security level 2"],
+      "category": "product_security",
+      "scope": "Moderate product security — protection against intentional violation using simple means with low resources",
+      "pre_fills": [
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SR 4.1 — Communication confidentiality required at SL2"
+        },
+        {
+          "path": "security_profile.secure_update_enabled",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SR 3.4 — Software and information integrity checking required at SL2"
+        },
+        {
+          "path": "security_profile.default_credentials_exist",
+          "value": false,
+          "confidence": "confirmed",
+          "basis": "SR 1.5 — Authenticator management forbids default credentials at SL2"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "IEC 62443-4-2 SL2",
+        "compliance_profile.standards": "IEC 62443-4-2 SL2"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "audit_logging_details", "specific_auth_methods"],
+      "note": "SL2 covers the most common enterprise OT deployment requirements."
+    },
+
+    "IEC 62443-4-2 SL3": {
+      "normalized_names": ["iec 62443-4-2 sl3", "iec62443-4-2 sl3", "62443-4-2 sl3", "iec 62443-4-2 security level 3"],
+      "category": "product_security",
+      "scope": "High product security — protection against sophisticated attacks with moderate resources",
+      "pre_fills": [
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SR 4.1"
+        },
+        {
+          "path": "security_profile.secure_update_enabled",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SR 3.4"
+        },
+        {
+          "path": "security_profile.default_credentials_exist",
+          "value": false,
+          "confidence": "confirmed",
+          "basis": "SR 1.5"
+        },
+        {
+          "path": "observability_profile.syslog_support",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SR 2.8 — Auditable events required at SL3"
+        },
+        {
+          "path": "security_profile.role_based_access",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SR 1.2 — Software process and device identification with role separation at SL3"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "IEC 62443-4-2 SL3",
+        "compliance_profile.standards": "IEC 62443-4-2 SL3"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "specific_auth_methods"],
+      "note": "SL3 certification substantially reduces the product security profile completion burden."
+    },
+
+    "FIPS 140-2": {
+      "normalized_names": ["fips 140-2", "fips140-2", "fips 140 level 1", "fips 140 level 2", "fips 140 level 3"],
+      "category": "cryptographic",
+      "scope": "Cryptographic module validation — specific algorithms and key sizes validated by NIST CMVP",
+      "pre_fills": [
+        {
+          "path": "security_profile.encryption_at_rest",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "FIPS 140-2 validation requires cryptographic module in active use"
+        },
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "FIPS 140-2 validated TLS implies encryption in transit"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "FIPS 140-2",
+        "compliance_profile.certifications": "FIPS 140-2"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "governance", "specific_algorithms"],
+      "note": "Provide CMVP certificate number to extract specific validated algorithms for crypto profile."
+    },
+
+    "FIPS 140-3": {
+      "normalized_names": ["fips 140-3", "fips140-3", "fips 140-3 level 1", "fips 140-3 level 2", "fips 140-3 level 3"],
+      "category": "cryptographic",
+      "scope": "Current NIST cryptographic module standard — aligned with ISO/IEC 19790:2012",
+      "pre_fills": [
+        {
+          "path": "security_profile.encryption_at_rest",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "FIPS 140-3 validation requires active cryptographic module use"
+        },
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "FIPS 140-3 approved algorithms require TLS 1.2 minimum"
+        },
+        {
+          "path": "security_profile.tls_minimum_version",
+          "value": "1.2",
+          "confidence": "confirmed",
+          "basis": "FIPS 140-3 approved cipher suites require TLS 1.2+"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "FIPS 140-3",
+        "compliance_profile.certifications": "FIPS 140-3"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "governance", "specific_algorithms"],
+      "note": "Preferred over FIPS 140-2 for new products. Provide CMVP certificate number for algorithm extraction."
+    },
+
+    "FCC Equipment Authorization": {
+      "normalized_names": ["fcc", "fcc id", "fcc equipment authorization", "fcc certified", "fcc authorization"],
+      "category": "physical_regulatory",
+      "scope": "Radio frequency emissions compliance — confirms device has wireless radio(s)",
+      "pre_fills": [
+        {
+          "path": "connectivity_profile.wireless_capabilities",
+          "value": "present",
+          "confidence": "confirmed",
+          "basis": "FCC authorization is only required for RF-emitting devices — wireless is confirmed present"
+        }
+      ],
+      "append_to_lists": {
+        "physical_profile.certifications": "FCC",
+        "compliance_profile.certifications": "FCC"
+      },
+      "remaining_sections": ["network_intent", "sbom", "governance", "product_security_controls", "specific_wireless_protocols"],
+      "note": "Provide FCC ID number to extract specific authorized radio frequencies and technologies from FCC database."
+    },
+
+    "Common Criteria": {
+      "normalized_names": ["common criteria", "cc", "iso 15408", "iso/iec 15408", "eal1", "eal2", "eal3", "eal4", "eal5", "eal6", "eal7"],
+      "category": "product_security",
+      "scope": "Security functionality evaluated against a Security Target and Protection Profile",
+      "pre_fills": [],
+      "append_to_lists": {
+        "compliance_profile.certifications": "Common Criteria",
+        "compliance_profile.standards": "ISO/IEC 15408"
+      },
+      "remaining_sections": ["all_product_fields"],
+      "note": "Pre-fillable fields depend on the specific Protection Profile evaluated. Provide the Security Target document for field extraction."
+    },
+
+    "FedRAMP Moderate": {
+      "normalized_names": ["fedramp moderate", "fedramp", "fedramp tailored", "fedramp li-saas"],
+      "category": "cloud_government",
+      "scope": "US federal government cloud authorization at Moderate impact level — NIST 800-53 Moderate baseline",
+      "pre_fills": [
+        {
+          "path": "vendor_governance.sdlc_attestation",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SA-15 — Development Process, Standards, and Tools is a required Moderate control"
+        },
+        {
+          "path": "vendor_governance.background_checks",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "PS-3 — Personnel Screening is required at Moderate"
+        },
+        {
+          "path": "security_profile.encryption_at_rest",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SC-28 — Protection of Information at Rest is required at Moderate"
+        },
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SC-8 — Transmission Confidentiality and Integrity is required at Moderate"
+        },
+        {
+          "path": "observability_profile.syslog_support",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "AU-2 — Event Logging is required at Moderate"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "FedRAMP Moderate",
+        "compliance_profile.standards": "NIST SP 800-53 Moderate",
+        "compliance_profile.certifications": "FedRAMP Moderate"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless"],
+      "note": "FedRAMP High provides additional pre-fills. Ask vendor which impact level is authorized."
+    },
+
+    "FedRAMP High": {
+      "normalized_names": ["fedramp high"],
+      "category": "cloud_government",
+      "scope": "US federal government cloud authorization at High impact level — NIST 800-53 High baseline",
+      "pre_fills": [
+        {
+          "path": "vendor_governance.sdlc_attestation",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SA-15 — required at High"
+        },
+        {
+          "path": "vendor_governance.background_checks",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "PS-3 — required at High"
+        },
+        {
+          "path": "security_profile.encryption_at_rest",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SC-28 — required at High"
+        },
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "SC-8 — required at High"
+        },
+        {
+          "path": "observability_profile.syslog_support",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "AU-2 — required at High"
+        },
+        {
+          "path": "security_profile.multi_factor_auth",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "IA-2(1) — MFA for privileged accounts required at High"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "FedRAMP High",
+        "compliance_profile.standards": "NIST SP 800-53 High",
+        "compliance_profile.certifications": "FedRAMP High"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless"],
+      "note": "FedRAMP High is the most comprehensive pre-fill set available."
+    },
+
+    "PCI-DSS": {
+      "normalized_names": ["pci-dss", "pci dss", "pci", "pci dss v4", "pci dss v3.2.1"],
+      "category": "payment_security",
+      "scope": "Payment card industry data security standard — cardholder data environment controls",
+      "pre_fills": [
+        {
+          "path": "security_profile.encryption_in_transit",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "Requirement 4 — Protect cardholder data with strong cryptography during transmission"
+        },
+        {
+          "path": "security_profile.default_credentials_exist",
+          "value": false,
+          "confidence": "confirmed",
+          "basis": "Requirement 2.2.1 — Default passwords must be changed for all system components"
+        },
+        {
+          "path": "observability_profile.syslog_support",
+          "value": true,
+          "confidence": "confirmed",
+          "basis": "Requirement 10 — Log and monitor all access to system components and cardholder data"
+        }
+      ],
+      "append_to_lists": {
+        "vendor_governance.certifications": "PCI-DSS",
+        "compliance_profile.certifications": "PCI-DSS"
+      },
+      "remaining_sections": ["network_intent", "sbom", "hardware_wireless", "governance", "encryption_at_rest"],
+      "note": "PCI-DSS scope is limited to cardholder data environment. Verify the product is in scope before applying pre-fills."
+    }
+  },
+
+  "interaction_rules": {
+    "description": "When multiple certifications apply, combine all pre-fills. Take the most permissive confirmed value. Never downgrade a confirmed field to implied.",
+    "list_fields": "For list fields (certifications, standards), append all values — do not deduplicate across certifications.",
+    "boolean_fields": "If any certification confirms true, the field is true. A weaker secondary certification cannot override confirmed true.",
+    "conflict_resolution": "If two certifications produce conflicting values for the same scalar field, flag for manual review rather than applying either value."
+  }
+}

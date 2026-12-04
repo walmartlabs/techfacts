@@ -1,0 +1,233 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:2f5d9a3e-8c4b-4e7a-b1d6-7f3c9a2e8b5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Moxa Inc.",
+        "name": "Manufacturing BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "moxa-thingspro-mbom",
+      "name": "Moxa ThingsPro Gateway Manufacturing BOM",
+      "version": "Production Rev. 2",
+      "description": "Manufacturing and assembly information for ThingsPro Gateway production"
+    },
+    "manufacture": {
+      "name": "Moxa Inc.",
+      "address": {
+        "locality": "Taipei",
+        "region": "Taiwan",
+        "country": "Taiwan"
+      }
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "pcb-main",
+      "name": "Main PCB Assembly",
+      "version": "Rev 2.3",
+      "supplier": {
+        "name": "Moxa PCB Manufacturing"
+      },
+      "description": "8-layer FR4 PCB with CPU, memory, and communication modules",
+      "properties": [
+        {"name": "part_number", "value": "UC-8112A-PCB-REV2.3"},
+        {"name": "layers", "value": "8"},
+        {"name": "material", "value": "FR4 high-Tg (Tg 170°C)"},
+        {"name": "thickness", "value": "1.6 mm"},
+        {"name": "surface_finish", "value": "ENIG (gold thickness 0.05-0.23 μm)"},
+        {"name": "copper_weight", "value": "1 oz (35 μm)"},
+        {"name": "minimum_trace", "value": "0.1 mm / 0.1 mm"},
+        {"name": "impedance_control", "value": "50 Ω ±10% (RF traces)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "assembly-smt",
+      "name": "SMT Assembly Process",
+      "version": "ASM-SMT-001",
+      "supplier": {
+        "name": "Moxa Taipei Factory"
+      },
+      "description": "Surface mount technology assembly for compact component placement",
+      "properties": [
+        {"name": "assembly_process", "value": "Fully automated SMT"},
+        {"name": "solder_paste", "value": "SAC305 lead-free (Sn96.5/Ag3.0/Cu0.5)"},
+        {"name": "stencil_thickness", "value": "0.12 mm"},
+        {"name": "reflow_profile", "value": "RoHS compliant, peak 240-245°C"},
+        {"name": "component_count", "value": "342"},
+        {"name": "placement_accuracy", "value": "±50 μm"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "cellular-module-integration",
+      "name": "Cellular Module Integration",
+      "version": "CELL-INT-001",
+      "description": "Manual insertion and soldering of Mini PCIe cellular modem",
+      "properties": [
+        {"name": "module_type", "value": "Quectel EC25-E Mini PCIe"},
+        {"name": "assembly_method", "value": "Manual insertion + reflow soldering"},
+        {"name": "sim_card_socket", "value": "Push-push nano SIM (2 slots)"},
+        {"name": "antenna_connectors", "value": "2x U.FL (Main + Diversity)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "housing-metal",
+      "name": "Aluminum Housing and Enclosure",
+      "version": "UC-8112A-HOUSING",
+      "supplier": {
+        "name": "Moxa Metalworks Division"
+      },
+      "description": "CNC-machined aluminum housing with EMI shielding",
+      "properties": [
+        {"name": "material", "value": "6061-T6 aluminum alloy"},
+        {"name": "finish", "value": "Black anodized (Type II, 10-25 μm)"},
+        {"name": "machining", "value": "CNC milling (tolerance ±0.05 mm)"},
+        {"name": "emi_shielding", "value": "> 60 dB @ 1 GHz"},
+        {"name": "thermal_dissipation", "value": "Integrated heat spreader, passive cooling"},
+        {"name": "mounting", "value": "DIN rail clip (35mm standard)"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "antenna-assembly",
+      "name": "External Antenna Assembly",
+      "version": "ANT-4G-MIMO-001",
+      "supplier": {
+        "name": "Taoglas"
+      },
+      "description": "4G LTE MIMO antenna with magnetic mount",
+      "properties": [
+        {"name": "type", "value": "MIMO (2x2)"},
+        {"name": "frequency_range", "value": "700-2700 MHz (4G LTE)"},
+        {"name": "gain", "value": "3 dBi"},
+        {"name": "connector", "value": "2x SMA male"},
+        {"name": "cable_length", "value": "3 meters RG-174"},
+        {"name": "mount", "value": "Magnetic base"},
+        {"name": "ip_rating", "value": "IP67"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "functional-test",
+      "name": "Final Functional Test",
+      "version": "TEST-FUNC-MOXA",
+      "description": "Comprehensive functional testing including network, cellular, and I/O validation",
+      "properties": [
+        {"name": "test_duration", "value": "8 minutes"},
+        {"name": "test_stations", "value": "Automated test fixture with RF chamber"},
+        {"name": "boot_validation", "value": "U-Boot, Linux kernel, ThingsPro initialization"},
+        {"name": "network_test", "value": "Dual Ethernet loopback, throughput test (95 Mbps min)"},
+        {"name": "cellular_test", "value": "SIM detection, LTE registration, RSSI measurement"},
+        {"name": "wifi_test", "value": "2.4GHz + 5GHz scan, throughput test"},
+        {"name": "serial_test", "value": "RS-232/422/485 loopback at 115200 baud"},
+        {"name": "usb_test", "value": "USB 2.0 device detection"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "rf-calibration",
+      "name": "RF Calibration and Certification",
+      "version": "RF-CAL-001",
+      "description": "RF performance calibration for cellular and WiFi modules",
+      "properties": [
+        {"name": "calibration_standard", "value": "3GPP TS 36.101 (LTE), IEEE 802.11ac"},
+        {"name": "transmit_power_calibration", "value": "±1 dB accuracy"},
+        {"name": "frequency_error", "value": "< ±0.1 ppm"},
+        {"name": "evm_measurement", "value": "< 5% (LTE), < -25 dB (WiFi)"},
+        {"name": "conducted_power_test", "value": "LTE: 23 dBm ±2 dB, WiFi: 20 dBm ±2 dB"},
+        {"name": "antenna_vswr", "value": "< 2:1 @ operating frequencies"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "emc-testing",
+      "name": "EMC and Environmental Testing",
+      "version": "TEST-EMC-002",
+      "description": "Electromagnetic compatibility and environmental stress testing",
+      "properties": [
+        {"name": "fcc_part_15", "value": "Class A (Industrial)"},
+        {"name": "ce_mark", "value": "EN 55032, EN 55035, EN 301 489"},
+        {"name": "telecom_certification", "value": "3GPP, GCF, PTCRB, CE RED"},
+        {"name": "esd_immunity", "value": "IEC 61000-4-2, ±8kV contact / ±15kV air"},
+        {"name": "surge_immunity", "value": "IEC 61000-4-5, ±2kV power line"},
+        {"name": "shock_resistance", "value": "IEC 60068-2-27, 50G, 11ms half-sine"},
+        {"name": "vibration_resistance", "value": "IEC 60068-2-64, 5 Grms, 5-500 Hz"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "firmware-flashing",
+      "name": "Firmware Flashing and Provisioning",
+      "version": "FW-FLASH-001",
+      "description": "ThingsPro Gateway OS and application firmware installation",
+      "properties": [
+        {"name": "firmware_version", "value": "ThingsPro Gateway 3.3.0"},
+        {"name": "os_base", "value": "Debian 10 (Buster) with Yocto kernel 4.19"},
+        {"name": "bootloader", "value": "U-Boot 2019.04"},
+        {"name": "flashing_method", "value": "JTAG (production) / USB recovery (RMA)"},
+        {"name": "provisioning_data", "value": "MAC addresses, serial number, device certificate"},
+        {"name": "secure_boot", "value": "U-Boot signature verification enabled"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "quality-certification",
+      "name": "ISO 9001:2015 Quality Certification",
+      "version": "QC-ISO9001-MOXA",
+      "description": "Quality management system certification for Moxa manufacturing",
+      "properties": [
+        {"name": "standard", "value": "ISO 9001:2015"},
+        {"name": "certifying_body", "value": "SGS Taiwan"},
+        {"name": "certificate_number", "value": "TW20/123456"},
+        {"name": "audit_frequency", "value": "Annual surveillance audit"},
+        {"name": "traceability", "value": "Laser-etched serial number + QR code"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "packaging",
+      "name": "Product Packaging",
+      "version": "PKG-MOXA-001",
+      "description": "Industrial packaging with ESD protection",
+      "properties": [
+        {"name": "box_material", "value": "Double-wall corrugated cardboard"},
+        {"name": "esd_bag", "value": "Metallized static-shielding bag"},
+        {"name": "shock_absorption", "value": "Die-cut foam insert"},
+        {"name": "labels", "value": "Serial number barcode, MAC addresses, CE/FCC marks"},
+        {"name": "documentation", "value": "Quick installation guide, warranty card"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "assembly-smt"
+      ],
+      "dependencies": [
+        "pcb-main",
+        "cellular-module-integration",
+        "housing-metal",
+        "antenna-assembly",
+        "functional-test",
+        "rf-calibration",
+        "emc-testing",
+        "firmware-flashing",
+        "quality-certification",
+        "packaging"
+      ]
+    }
+  ]
+}

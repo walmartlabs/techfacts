@@ -1,0 +1,69 @@
+{
+  "id": "TF_CRYPTO_ASSURANCE_V1",
+  "name": "TechFacts Cryptographic Assurance Standard (v1.0)",
+  "version": "1.0.0",
+  "description": "Validates cryptographic posture from CBOM data, ensuring no weak ciphers, adequate key sizes, certificate health, quantum-safety awareness, and secure key storage. BOM-based validation only.",
+  "maintainer": "Walmart Inc.",
+  
+  "controls": {
+    "TF-CRYPTO-001": {
+      "category": "CRYPTOGRAPHY",
+      "title": "No Weak or Deprecated Ciphers",
+      "description": "Device must not use cryptographically broken algorithms (DES, 3DES, RC4, MD5, SHA1, RSA-1024, NULL ciphers). These algorithms are deprecated by NIST due to known attacks.",
+      "check_logic": "cbom_weak_cipher_scan",
+      "severity": "CRITICAL",
+      "refs": ["NIST SP 800-131A Rev. 2", "IEC 62443-4-2 CR 3.1"],
+      "inheritance": ["IEC_62443_4_2_CR_3.1"]
+    },
+    "TF-CRYPTO-002": {
+      "category": "CRYPTOGRAPHY",
+      "title": "Minimum Key Sizes",
+      "description": "Cryptographic keys must meet industry minimums: RSA-2048, AES-128, ECC-256, SHA-256. Smaller keys are vulnerable to brute-force or cryptanalysis attacks.",
+      "check_logic": "cbom_key_size_validation",
+      "severity": "HIGH",
+      "refs": ["NIST SP 800-57 Part 1 Rev. 5", "IEC 62443-4-2 CR 3.1"],
+      "inheritance": ["IEC_62443_4_2_CR_3.1", "NIST_CSF_PR.DS-5"]
+    },
+    "TF-CRYPTO-003": {
+      "category": "CRYPTOGRAPHY",
+      "title": "Certificate Expiration Monitoring",
+      "description": "No certificates may be expired or expiring within 90 days. Expired certificates cause service outages and prevent TLS connections.",
+      "check_logic": "cbom_certificate_expiration_check",
+      "severity": "HIGH",
+      "refs": ["RFC 5280", "IEC 62443-4-2 CR 3.1"],
+      "inheritance": ["IEC_62443_4_2_CR_3.1"]
+    },
+    "TF-CRYPTO-004": {
+      "category": "CRYPTOGRAPHY",
+      "title": "Quantum-Safe Cryptography Awareness",
+      "description": "Informational check identifying quantum-vulnerable algorithms (RSA, ECDSA). NIST expects quantum computers capable of breaking RSA-2048 by 2030-2035. Devices with 10+ year lifecycles need PQC migration plans.",
+      "check_logic": "cbom_quantum_security_level_assessment",
+      "severity": "INFO",
+      "informational_only": true,
+      "refs": ["NIST IR 8413", "NIST SP 800-208"],
+      "inheritance": []
+    },
+    "TF-CRYPTO-005": {
+      "category": "CRYPTOGRAPHY",
+      "title": "Secure Key Storage",
+      "description": "Cryptographic keys must be stored in hardware security modules (HSM, TPM, Secure Enclave, KMS), not in filesystem or environment variables. Filesystem keys are extractable via memory dump or config file exposure.",
+      "check_logic": "cbom_key_storage_validation",
+      "severity": "HIGH",
+      "refs": ["NIST SP 800-57 Part 2", "IEC 62443-4-2 CR 3.9"],
+      "inheritance": ["IEC_62443_4_2_CR_3.9", "PCI_DSS_3.6"]
+    }
+  },
+  
+  "validation_requirements": {
+    "data_sources": ["CBOM (CycloneDX format with cryptographic assets)"],
+    "runtime_access": false,
+    "offline_capable": true
+  },
+  
+  "compliance_mapping": {
+    "NIST_CSF": ["PR.DS-5 (Data-at-Rest Protection)"],
+    "IEC_62443_4_2": ["CR 3.1 (Communication Integrity)", "CR 3.9 (Security Function Verification)"],
+    "PCI_DSS": ["3.5 (Protect Keys)", "3.6 (Key Management)", "4.1 (Strong Cryptography)"],
+    "NIS2": ["Article 21 (Cybersecurity Risk Management Measures)"]
+  }
+}

@@ -1,0 +1,102 @@
+# Signing keys
+*.pem
+*.key
+*.p12
+# The public half of the throwaway key that signed the example artifacts
+!examples/keys/demo-vendor-public.pem
+
+# Local BOM datasets (tests/test_multi_bom_integration.py skips without them)
+training_data/*
+
+# Credentials
+.passwd*
+.vault_creds
+.Netrc
+
+# Spreadsheets
+*.xlsx
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+
+# C extensions
+*.so
+
+# Virtual environments
+*venv*
+env/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+!docs/wizard/dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+pytest-results.xml
+*,cover
+tests/output/
+
+# Backup files
+*.bak
+*.bak2
+*.old
+
+# Translations
+*.mo
+*.pot
+
+# Logs
+*.log
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Node (wizard/verify_offline_generation.mjs's pyodide dependency)
+node_modules/
+
+# IDE project files
+.idea/
+.vscode/
+*.code-workspace
+
+# OS files
+.DS_Store
+
+# Ruff cache
+.ruff_cache/
+
+# Pytest cache
+.pytest_cache/
+
+# MyPy cache
+.mypy_cache/
+
+# Git worktrees
+.worktrees/

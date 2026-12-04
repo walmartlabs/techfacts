@@ -1,0 +1,379 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/csaf/master/csaf_2.0/json_schema/csaf_json_schema.json",
+  "document": {
+    "category": "csaf_vex",
+    "title": "Acme EdgeGuard X9 Vulnerability Exploitability eXchange (VEX)",
+    "csaf_version": "2.0",
+    "publisher": {
+      "category": "vendor",
+      "name": "Acme Industrial Systems",
+      "namespace": "https://www.example.com/security-advisories"
+    },
+    "tracking": {
+      "id": "ACME-VEX-2026-001",
+      "status": "final",
+      "version": "1.0",
+      "revision_history": [
+        {
+          "number": "1.0",
+          "date": "2026-04-15T00:00:00Z",
+          "summary": "Initial VEX document for EdgeGuard X9 Firmware 5.4.2"
+        }
+      ],
+      "initial_release_date": "2026-04-15T00:00:00Z",
+      "current_release_date": "2026-04-15T00:00:00Z"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "Acme Industrial Systems",
+        "branches": [
+          {
+            "category": "product_family",
+            "name": "EdgeGuard",
+            "branches": [
+              {
+                "category": "product_name",
+                "name": "EdgeGuard X9",
+                "branches": [
+                  {
+                    "category": "product_version",
+                    "name": "5.4.2",
+                    "product": {
+                      "product_id": "CSAFPID-0001",
+                      "name": "Acme EdgeGuard X9 v5.4.2"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2024-0727",
+      "title": "OpenSSL PKCS12 Parsing Null Pointer Dereference",
+      "product_status": {
+        "known_not_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A null pointer dereference vulnerability in OpenSSL's PKCS12 parsing could cause a denial of service. The EdgeGuard X9 is not affected because the affected code path for PKCS12 parsing is not compiled into the firmware build.",
+          "date": "2024-01-25T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+            "baseScore": 6.5,
+            "baseSeverity": "MEDIUM"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "no_fix_planned",
+          "details": "The EdgeGuard X9 firmware does not include the affected PKCS12 code path (component_not_present). No action required.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-01-19T00:00:00Z",
+      "release_date": "2024-01-25T00:00:00Z",
+      "references": [
+        {
+          "summary": "OpenSSL Security Advisory",
+          "url": "https://www.openssl.org/news/secadv/20240125.txt"
+        },
+        {
+          "summary": "Acme Security Advisory",
+          "url": "https://www.example.com/security-advisories/ACME-SA-2024-001"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "Justification: component_not_present. The affected PKCS12 parsing code path is not compiled in the EdgeGuard X9 OpenSSL build configuration.",
+          "title": "VEX Justification"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-44487",
+      "title": "HTTP/2 Rapid Reset Attack (DDoS)",
+      "product_status": {
+        "known_not_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "The HTTP/2 Rapid Reset attack allows a remote attacker to cause denial of service against HTTP/2 servers. The EdgeGuard X9 does not expose any HTTP/2 endpoints; all management interfaces use HTTP/1.1 over TLS.",
+          "date": "2023-10-10T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "no_fix_planned",
+          "details": "The EdgeGuard X9 does not use HTTP/2 in any exposed service (vulnerable_code_not_in_execute_path). No action required.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2023-10-09T00:00:00Z",
+      "release_date": "2023-10-10T00:00:00Z",
+      "references": [
+        {
+          "summary": "HTTP/2 Rapid Reset Advisory",
+          "url": "https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487"
+        },
+        {
+          "summary": "Acme Security Advisory",
+          "url": "https://www.example.com/security-advisories/ACME-SA-2023-008"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "Justification: vulnerable_code_not_in_execute_path. The EdgeGuard X9 management interfaces use HTTP/1.1 only; no HTTP/2 endpoints are exposed.",
+          "title": "VEX Justification"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-38545",
+      "title": "curl SOCKS5 Heap Buffer Overflow",
+      "product_status": {
+        "fixed": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A heap buffer overflow vulnerability in curl's SOCKS5 proxy handshake could allow remote code execution. This was fixed in curl 7.88.1 included in EdgeGuard X9 firmware 5.4.1.",
+          "date": "2023-10-11T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+            "baseScore": 7.5,
+            "baseSeverity": "HIGH"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in EdgeGuard X9 firmware 5.4.1 which includes patched curl 7.88.1. Firmware 5.4.2 also includes this fix.",
+          "date": "2024-01-15T00:00:00Z",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2023-10-03T00:00:00Z",
+      "release_date": "2023-10-11T00:00:00Z",
+      "references": [
+        {
+          "summary": "curl Security Advisory",
+          "url": "https://curl.se/docs/CVE-2023-38545.html"
+        },
+        {
+          "summary": "Acme Security Advisory",
+          "url": "https://www.example.com/security-advisories/ACME-SA-2023-009"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "Fixed in firmware 5.4.1 (released January 2024). Current firmware 5.4.2 includes this fix.",
+          "title": "Fix Information"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-3094",
+      "title": "XZ Utils Backdoor (Supply Chain Attack)",
+      "product_status": {
+        "known_not_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A backdoor was discovered in XZ Utils versions 5.6.0 and 5.6.1, allowing SSH authentication bypass. The EdgeGuard X9 does not include XZ Utils in its firmware image.",
+          "date": "2024-03-29T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+            "baseScore": 10.0,
+            "baseSeverity": "CRITICAL"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "no_fix_planned",
+          "details": "The EdgeGuard X9 firmware does not include XZ Utils (component_not_present). No action required.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-03-29T00:00:00Z",
+      "release_date": "2024-03-29T00:00:00Z",
+      "references": [
+        {
+          "summary": "CVE Details",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094"
+        },
+        {
+          "summary": "Acme Security Notice",
+          "url": "https://www.example.com/security-advisories/ACME-SA-2024-002"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "Justification: component_not_present. EdgeGuard X9 firmware does not include XZ Utils. Advisory published for customer awareness.",
+          "title": "VEX Justification"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-28366",
+      "title": "Eclipse Mosquitto Memory Leak Denial of Service",
+      "product_status": {
+        "known_affected": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A memory leak vulnerability in the Eclipse Mosquitto broker allows a remote attacker to send specially crafted MQTT packets that cause the broker to leak memory, leading to resource exhaustion and denial of service.",
+          "date": "2023-12-15T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+            "baseScore": 6.5,
+            "baseSeverity": "MEDIUM"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade to firmware 5.5.0 (scheduled Q2 2026) which includes Mosquitto 2.0.19 with this vulnerability patched.",
+          "product_ids": ["CSAFPID-0001"]
+        },
+        {
+          "category": "mitigation",
+          "details": "Restrict MQTT broker access to trusted clients only. Enable authentication and ACLs. Monitor broker memory usage and configure resource limits in mosquitto.conf (max_inflight_messages, message_size_limit).",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2023-12-01T00:00:00Z",
+      "release_date": "2023-12-15T00:00:00Z",
+      "references": [
+        {
+          "summary": "Mosquitto Security Advisory",
+          "url": "https://mosquitto.org/blog/2023/12/version-2-0-19-released/"
+        },
+        {
+          "summary": "Acme Security Advisory",
+          "url": "https://www.example.com/security-advisories/ACME-SA-2024-003"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "Known affected. Fix scheduled for firmware 5.5.0 (Q2 2026). Apply mitigations until update is available.",
+          "title": "Remediation Status"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-12345",
+      "title": "Fictitious Vulnerability Under Investigation",
+      "product_status": {
+        "under_investigation": [
+          "CSAFPID-0001"
+        ]
+      },
+      "threats": [
+        {
+          "category": "impact",
+          "details": "A potential vulnerability has been reported affecting a third-party component used in the EdgeGuard X9. Acme Industrial Systems is currently investigating the applicability and impact to EdgeGuard X9 deployments.",
+          "date": "2024-12-01T00:00:00Z"
+        }
+      ],
+      "scores": [
+        {
+          "products": ["CSAFPID-0001"],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+            "baseScore": 4.8,
+            "baseSeverity": "MEDIUM"
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "none_available",
+          "details": "Investigation in progress. Acme Industrial Systems is analyzing the affected component to determine if the EdgeGuard X9 is impacted. Updates will be published as the investigation progresses.",
+          "product_ids": ["CSAFPID-0001"]
+        }
+      ],
+      "discovery_date": "2024-11-15T00:00:00Z",
+      "release_date": "2024-12-01T00:00:00Z",
+      "references": [
+        {
+          "summary": "Acme Investigation Tracker",
+          "url": "https://www.example.com/security-advisories/ACME-SA-2024-INV-001"
+        }
+      ],
+      "notes": [
+        {
+          "category": "other",
+          "text": "Status: under_investigation. Acme Industrial Systems is actively analyzing this CVE. This is a fictitious CVE used for demonstration purposes.",
+          "title": "Investigation Status"
+        }
+      ]
+    }
+  ]
+}

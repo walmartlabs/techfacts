@@ -1,0 +1,198 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-09T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Siemens AG",
+        "name": "TIA Portal BOM Generator",
+        "version": "V18 Update 2"
+      }
+    ],
+    "component": {
+      "type": "firmware",
+      "bom-ref": "siemens-s7-1500-fw",
+      "name": "SIMATIC S7-1500 Firmware",
+      "version": "V2.9.4",
+      "description": "Programmable Logic Controller Firmware with Profinet, OPC UA, Modbus TCP support"
+    }
+  },
+  "components": [
+    {
+      "type": "operating-system",
+      "bom-ref": "vxworks-7",
+      "name": "VxWorks RTOS",
+      "version": "7.0",
+      "supplier": {
+        "name": "Wind River Systems"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "openssl",
+      "name": "OpenSSL",
+      "version": "1.1.1w",
+      "purl": "pkg:generic/openssl@1.1.1w",
+      "licenses": [
+        {
+          "license": {
+            "id": "OpenSSL"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "profinet-stack",
+      "name": "Siemens Profinet IO Stack",
+      "version": "V6.0 SU3",
+      "supplier": {
+        "name": "Siemens AG"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "opcua-stack",
+      "name": "OPC UA Stack (embedded)",
+      "version": "1.04.10",
+      "purl": "pkg:generic/opcua-stack@1.04.10",
+      "licenses": [
+        {
+          "license": {
+            "name": "OPC Foundation Redistributable License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "modbus-lib",
+      "name": "libmodbus",
+      "version": "3.1.6",
+      "purl": "pkg:generic/libmodbus@3.1.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-2.1-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "snmp-agent",
+      "name": "Net-SNMP Agent",
+      "version": "5.9.1",
+      "purl": "pkg:generic/net-snmp@5.9.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "firmware",
+      "bom-ref": "tpm-firmware",
+      "name": "TPM 2.0 Firmware",
+      "version": "1.59",
+      "supplier": {
+        "name": "Infineon Technologies"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary"
+          }
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "bom-ref": "s7comm-server",
+      "name": "S7 Communication Server",
+      "description": "Proprietary Siemens S7 protocol server for PLC programming and data exchange",
+      "endpoints": ["tcp://0.0.0.0:102"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "opcua-server",
+      "name": "OPC UA Server",
+      "description": "OPC UA server for industrial IoT data collection",
+      "endpoints": ["opc.tcp://0.0.0.0:4840"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "modbus-server",
+      "name": "Modbus TCP Server",
+      "description": "Modbus TCP server for third-party SCADA integration",
+      "endpoints": ["tcp://0.0.0.0:502"],
+      "authenticated": false,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "web-server",
+      "name": "TIA Portal Web Server",
+      "description": "HTTPS web server for diagnostics and configuration",
+      "endpoints": ["https://0.0.0.0:443"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "profinet-dcp",
+      "name": "Profinet DCP Service",
+      "description": "Profinet Discovery and Configuration Protocol",
+      "endpoints": ["tcp://0.0.0.0:20000"],
+      "authenticated": false,
+      "x-trust-boundary": false
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "siemens-s7-1500-fw",
+      "dependsOn": ["vxworks-7", "openssl", "profinet-stack", "opcua-stack", "modbus-lib", "snmp-agent", "tpm-firmware"]
+    },
+    {
+      "ref": "s7comm-server",
+      "dependsOn": ["vxworks-7"]
+    },
+    {
+      "ref": "opcua-server",
+      "dependsOn": ["opcua-stack", "openssl"]
+    },
+    {
+      "ref": "modbus-server",
+      "dependsOn": ["modbus-lib"]
+    },
+    {
+      "ref": "web-server",
+      "dependsOn": ["openssl"]
+    },
+    {
+      "ref": "profinet-dcp",
+      "dependsOn": ["profinet-stack"]
+    }
+  ]
+}

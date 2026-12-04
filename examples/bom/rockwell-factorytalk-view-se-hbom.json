@@ -1,0 +1,248 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:6d8a3f2e-9b4c-4e7a-b2d5-3f9c8a1e6b4d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Rockwell Automation",
+        "name": "Hardware BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "device",
+      "bom-ref": "rockwell-factorytalk-hbom",
+      "name": "FactoryTalk View SE Hardware BOM",
+      "version": "Industrial PC Specifications",
+      "description": "Hardware inventory for FactoryTalk View Site Edition server and clients"
+    }
+  },
+  "components": [
+    {
+      "type": "device",
+      "bom-ref": "server-hardware",
+      "name": "FactoryTalk View SE Server - Industrial PC",
+      "version": "VersaView 5400",
+      "supplier": {
+        "name": "Rockwell Automation"
+      },
+      "description": "Rackmount industrial PC for FactoryTalk View SE server",
+      "properties": [
+        {"name": "model", "value": "6181P-17TPXP"},
+        {"name": "processor", "value": "Intel Xeon E-2278GE @ 3.3 GHz (8 cores)"},
+        {"name": "ram", "value": "32 GB DDR4-2666 ECC"},
+        {"name": "storage_primary", "value": "512 GB NVMe SSD (OS and applications)"},
+        {"name": "storage_secondary", "value": "2 TB SATA SSD (Database and logs)"},
+        {"name": "graphics", "value": "Intel UHD Graphics 630"},
+        {"name": "ethernet", "value": "2x Intel I219-LM Gigabit Ethernet"},
+        {"name": "form_factor", "value": "2U rackmount, 19-inch"},
+        {"name": "operating_temp", "value": "0°C to +50°C"},
+        {"name": "ip_rating", "value": "IP20"},
+        {"name": "power_supply", "value": "400W redundant PSU, 100-240VAC"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "client-hardware",
+      "name": "FactoryTalk View SE Client - Panel PC",
+      "version": "PanelView 5510",
+      "supplier": {
+        "name": "Rockwell Automation"
+      },
+      "description": "15-inch touchscreen HMI panel PC for operator stations",
+      "properties": [
+        {"name": "model", "value": "2711P-T15C22D9P"},
+        {"name": "processor", "value": "Intel Atom x6425RE @ 1.9 GHz (4 cores)"},
+        {"name": "ram", "value": "8 GB DDR4-3200"},
+        {"name": "storage", "value": "128 GB M.2 SSD"},
+        {"name": "display", "value": "15-inch TFT LCD, 1024x768, resistive touch"},
+        {"name": "brightness", "value": "350 cd/m²"},
+        {"name": "ethernet", "value": "2x RJ45 Gigabit Ethernet with integrated switch"},
+        {"name": "usb", "value": "4x USB 3.0"},
+        {"name": "operating_temp", "value": "0°C to +55°C"},
+        {"name": "ip_rating", "value": "IP65 front panel"},
+        {"name": "power_supply", "value": "24 VDC"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "cpu-xeon",
+      "name": "Intel Xeon E-2278GE Processor",
+      "version": "Coffee Lake Refresh",
+      "supplier": {
+        "name": "Intel Corporation"
+      },
+      "description": "Server-grade CPU with ECC support and vPro",
+      "properties": [
+        {"name": "cores", "value": "8"},
+        {"name": "threads", "value": "16"},
+        {"name": "base_frequency", "value": "3.3 GHz"},
+        {"name": "turbo_frequency", "value": "5.0 GHz"},
+        {"name": "cache", "value": "16 MB SmartCache"},
+        {"name": "tdp", "value": "95W"},
+        {"name": "ecc_memory", "value": "Supported"},
+        {"name": "vpro", "value": "Enabled"},
+        {"name": "aes_ni", "value": "true"},
+        {"name": "virtualization", "value": "VT-x, VT-d"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ram-server",
+      "name": "DDR4 ECC Memory Module",
+      "version": "32GB (2x16GB)",
+      "supplier": {
+        "name": "Micron Technology"
+      },
+      "description": "Industrial-grade ECC memory for server reliability",
+      "properties": [
+        {"name": "capacity", "value": "32 GB (2x 16GB DIMMs)"},
+        {"name": "type", "value": "DDR4 SDRAM"},
+        {"name": "speed", "value": "2666 MT/s"},
+        {"name": "ecc", "value": "true"},
+        {"name": "voltage", "value": "1.2V"},
+        {"name": "operating_temp", "value": "0°C to +95°C"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ssd-nvme",
+      "name": "NVMe SSD (Primary Storage)",
+      "version": "512GB",
+      "supplier": {
+        "name": "Samsung"
+      },
+      "description": "High-performance NVMe SSD for OS and applications",
+      "properties": [
+        {"name": "capacity", "value": "512 GB"},
+        {"name": "interface", "value": "PCIe 3.0 x4 (NVMe 1.3)"},
+        {"name": "form_factor", "value": "M.2 2280"},
+        {"name": "sequential_read", "value": "3500 MB/s"},
+        {"name": "sequential_write", "value": "2500 MB/s"},
+        {"name": "endurance", "value": "300 TBW"},
+        {"name": "power_loss_protection", "value": "true"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ssd-sata",
+      "name": "SATA SSD (Database Storage)",
+      "version": "2TB",
+      "supplier": {
+        "name": "Western Digital"
+      },
+      "description": "Enterprise SATA SSD for SQL Server database",
+      "properties": [
+        {"name": "capacity", "value": "2 TB"},
+        {"name": "interface", "value": "SATA III (6 Gb/s)"},
+        {"name": "form_factor", "value": "2.5-inch"},
+        {"name": "sequential_read", "value": "560 MB/s"},
+        {"name": "sequential_write", "value": "530 MB/s"},
+        {"name": "endurance", "value": "1000 TBW"},
+        {"name": "power_loss_protection", "value": "true"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "ethernet-nic",
+      "name": "Intel I219-LM Gigabit Ethernet Controller",
+      "version": "Rev 3",
+      "supplier": {
+        "name": "Intel Corporation"
+      },
+      "description": "Dual-port Gigabit Ethernet with vPro support",
+      "properties": [
+        {"name": "ports", "value": "2"},
+        {"name": "speed", "value": "10/100/1000 Mbps"},
+        {"name": "interface", "value": "PCIe 2.1 x1"},
+        {"name": "vpro_amt", "value": "Intel AMT 15.0 support"},
+        {"name": "wake_on_lan", "value": "true"},
+        {"name": "pxe_boot", "value": "Supported"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "touchscreen",
+      "name": "15-inch Resistive Touchscreen",
+      "version": "SCN-AT-FLT15.0",
+      "supplier": {
+        "name": "Elo Touch Solutions"
+      },
+      "description": "Industrial resistive touchscreen for harsh environments",
+      "properties": [
+        {"name": "size", "value": "15 inches diagonal"},
+        {"name": "resolution", "value": "1024x768 (XGA)"},
+        {"name": "touch_technology", "value": "5-wire resistive"},
+        {"name": "touch_points", "value": "Single touch"},
+        {"name": "activation_force", "value": "< 85 grams"},
+        {"name": "durability", "value": "35+ million touches"},
+        {"name": "interface", "value": "USB"},
+        {"name": "glove_compatible", "value": "true"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "power-supply",
+      "name": "Redundant Power Supply",
+      "version": "FSP400-70AGHBE",
+      "supplier": {
+        "name": "FSP Group"
+      },
+      "description": "Hot-swappable redundant power supply for industrial PC",
+      "properties": [
+        {"name": "wattage", "value": "400W"},
+        {"name": "input_voltage", "value": "100-240 VAC, 47-63 Hz"},
+        {"name": "efficiency", "value": "92% (80 PLUS Platinum)"},
+        {"name": "redundancy", "value": "1+1 redundant"},
+        {"name": "hot_swap", "value": "true"},
+        {"name": "protection", "value": "OVP, UVP, OCP, OTP, SCP"}
+      ]
+    },
+    {
+      "type": "device",
+      "bom-ref": "tpm-chip",
+      "name": "Trusted Platform Module 2.0",
+      "version": "Infineon SLB9665",
+      "supplier": {
+        "name": "Infineon Technologies"
+      },
+      "description": "Hardware root of trust for BitLocker and credential storage",
+      "properties": [
+        {"name": "spec_version", "value": "TPM 2.0"},
+        {"name": "interface", "value": "SPI"},
+        {"name": "fips_140_2", "value": "Level 2 certified"},
+        {"name": "algorithms", "value": "RSA 2048/3072, ECC P-256/P-384, SHA-1/SHA-256"}
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "server-hardware"
+      ],
+      "dependencies": [
+        "cpu-xeon",
+        "ram-server",
+        "ssd-nvme",
+        "ssd-sata",
+        "ethernet-nic",
+        "power-supply",
+        "tpm-chip"
+      ]
+    },
+    {
+      "aggregate": "complete",
+      "assemblies": [
+        "client-hardware"
+      ],
+      "dependencies": [
+        "touchscreen"
+      ]
+    }
+  ]
+}

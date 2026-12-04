@@ -1,0 +1,916 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""
+tf-generate command implementation.
+
+Modular implementation of the TechFacts artifact generation workflow.
+This module contains the main generate command and its helper functions.
+"""
+
+import json
+import shutil
+import sys
+import tarfile
+import tempfile
+import zipfile
+from pathlib import Path
+from typing import Any, TypedDict
+
+import click
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+from techfacts.baselines.registry import BaselineRegistry
+from techfacts.cli.artifact_io import key_readable_by_others, write_artifact_json
+from techfacts.cli.legacy_template import move_vulnerability_disclosure
+from techfacts.cli.terminal import safe_text
+from techfacts.cli.workflows.generate import (
+    check_required_sections,
+    generate_artifact,
+    missing_required_fields,
+)
+from techfacts.crypto.signer import CryptoSigner
+from techfacts.exceptions import BomError, TechFactsError, TemplateError
+from techfacts.exporters.cyclonedx_exporter import CycloneDXExporter
+from techfacts.models.artifact import SignerRole, TechFactsArtifact, product_display_name
+from techfacts.validation.file_loaders import template_profiles, template_section
+from techfacts.version import __version__
+
+console = Console()
+
+
+def load_vendor_template(template_path: str) -> dict[str, Any]:
+    """Load a vendor template from JSON or Markdown.
+
+    Markdown templates (``.md``) are parsed via the structured Markdown
+    parser, which converts headings, key-value lists, and pipe tables
+    into the same dict structure as JSON templates. This allows vendors
+    to write templates in a more readable format while the CLI handles
+    conversion transparently.
+    """
+    path = Path(template_path)
+
+    try:
+        if path.suffix.lower() in (".md", ".markdown"):
+            from techfacts.cli.md_parser import parse_markdown_template
+
+            template = parse_markdown_template(path)
+        else:
+            with open(path, encoding="utf-8") as f:
+                template = json.load(f)
+    except (UnicodeDecodeError, ValueError) as e:
+        # json.JSONDecodeError and md_parser's "no parseable sections" are ValueErrors
+        raise TemplateError(f"Cannot read template {path.name}: {e}") from e
+
+    check_required_sections(template)
+
+    move = move_vulnerability_disclosure(template)
+    if move.moved:
+        console.print(
+            "  [yellow]⚠ Template uses the removed vulnerability_disclosure section. "
+            f"tf-generate copied {', '.join(move.moved)} into the compliance profile; "
+            "move them there in the template.[/yellow]"
+        )
+    if move.ignored:
+        console.print(
+            "  [yellow]⚠ tf-generate ignored these keys of the removed "
+            "vulnerability_disclosure section (no compliance field matches them): "
+            f"{safe_text(', '.join(move.ignored))}[/yellow]"
+        )
+    if move.conflicts:
+        console.print(
+            "  [yellow]⚠ The removed vulnerability_disclosure section and the compliance "
+            f"profile give different values for {', '.join(move.conflicts)}. "
+            "tf-generate kept the compliance profile's values.[/yellow]"
+        )
+    if move.unreadable:
+        console.print(
+            "  [yellow]⚠ tf-generate ignored the removed vulnerability_disclosure section: "
+            "it is not an object of fields.[/yellow]"
+        )
+    return move.template
+
+
+def extract_bundle(bundle_path: str) -> tuple[str, str]:
+    """Extract a .zip or .tar.gz bundle to a temporary directory.
+
+    Bundles created by tf-wizard contain ``template.md`` at the root and BOM
+    files under ``boms/``.  The bom_references in ``template.md`` use relative
+    paths (e.g. ``boms/sbom.json``) that resolve correctly once the bundle is
+    extracted.
+
+    Args:
+        bundle_path: Path to the ``.zip`` or ``.tar.gz`` bundle file.
+
+    Returns:
+        A ``(template_md_path, tempdir_path)`` tuple.  Caller must remove
+        *tempdir_path* after use.
+
+    Raises:
+        ValueError: If the bundle contains path-traversal entries or no
+            ``template.md`` file.
+    """
+    inp = Path(bundle_path)
+    tempdir = tempfile.mkdtemp(prefix="tf-bundle-")
+    try:
+        if inp.suffix.lower() == ".zip":
+            with zipfile.ZipFile(bundle_path, "r") as zf:
+                for member in zf.namelist():
+                    if ".." in member or member.startswith("/"):
+                        raise ValueError(f"Bundle contains unsafe path: {member}")
+                zf.extractall(tempdir)
+        else:
+            with tarfile.open(bundle_path, "r:gz") as tf:
+                tf.extractall(tempdir, filter="data")
+
+        candidates = sorted(Path(tempdir).glob("template.md"))
+        if not candidates:
+            candidates = sorted(Path(tempdir).rglob("*.md"))
+        if not candidates:
+            raise ValueError("Bundle contains no template.md file")
+
+        return str(candidates[0]), tempdir
+
+    except Exception:
+        shutil.rmtree(tempdir, ignore_errors=True)
+        raise
+
+
+class BomPaths(TypedDict):
+    """BOM file paths a template's bom_references resolve to."""
+
+    sbom: str | None
+    vex: str | None
+    bom_files: list[str]
+    # References to files that do not exist, as the template gives them
+    missing: list[str]
+
+
+def extract_bom_paths_from_template(
+    vendor_template: dict[str, Any], template_path: str | None = None
+) -> BomPaths:
+    """
+    Extract BOM file paths from vendor template's lifecycle.bom_references field.
+
+    Supports two formats per entry:
+      - String: "path/to/sbom.json"
+      - Object: {"path": "path/to/sbom.json", "format": "cyclonedx"}
+
+    Paths are resolved relative to the vendor template file location (if provided)
+    or treated as absolute/cwd-relative.
+
+    Args:
+        vendor_template: Parsed vendor template dict
+        template_path: Path to the vendor template file (for relative path resolution)
+
+    Returns:
+        Dict with keys 'sbom', 'vex', 'bom_files' containing resolved file paths.
+        'sbom' and 'vex' are single paths (or None), 'bom_files' is a list of other BOMs.
+        'missing' lists, as the template gives them, references to files that do not exist.
+    """
+    result: BomPaths = {"sbom": None, "vex": None, "bom_files": [], "missing": []}
+
+    # Look for bom_references in the lifecycle profile, found where the artifact finds it
+    lifecycle = template_section(template_profiles(vendor_template), "lifecycle")
+    bom_refs = template_section(lifecycle, "bom_references")
+
+    # A template that lists its profiles under security_profiles can still give
+    # bom_references in a top-level lifecycle section
+    if not bom_refs:
+        bom_refs = template_section(
+            template_section(vendor_template, "lifecycle"), "bom_references"
+        )
+
+    # Also check top-level bom_references for convenience
+    if not bom_refs:
+        bom_refs = template_section(vendor_template, "bom_references")
+
+    if not bom_refs:
+        return result
+
+    # Build the set of allowed confinement roots for BOM path resolution.
+    #
+    # Paths are resolved relative to the template's directory but must remain
+    # within at least one of these roots to prevent path traversal attacks.
+    # Using a union of cwd + template.parent allows the common project layout
+    # where templates and BOMs live in sibling directories:
+    #
+    #   project/
+    #     templates/vendor-template.md   ← template.parent
+    #     boms/vendor-sbom.json          ← ../boms/vendor-sbom.json in bom_references
+    #
+    # Both roots are always resolved to absolute canonical paths so that ".."
+    # segments cannot bypass the check.
+    _conf_roots: list[Path] = [Path.cwd().resolve()]
+    if template_path:
+        _tmpl_dir = Path(template_path).parent.resolve()
+        _conf_roots.append(_tmpl_dir)
+        # Relative paths are resolved from the template directory
+        _rel_base = _tmpl_dir
+    else:
+        _rel_base = Path.cwd().resolve()
+
+    def _within(p: Path, root: Path) -> bool:
+        """Return True if *p* is equal to or a descendant of *root*."""
+        try:
+            p.relative_to(root)
+            return True
+        except ValueError:
+            return False
+
+    def resolve_path(ref_entry: Any) -> str | None:
+        """Extract and resolve a path from a string or dict entry.
+
+        Security: all resolved paths are validated to remain within the
+        union of {cwd, template.parent}. This prevents path traversal
+        attacks where a malicious template uses bom_references like
+        ``../../etc/passwd`` to read arbitrary files while allowing the
+        common sibling-directory layout (``../boms/sbom.json``).
+        """
+        raw_path: Any
+        if isinstance(ref_entry, str):
+            raw_path = ref_entry
+        elif isinstance(ref_entry, dict):
+            raw_path = ref_entry.get("path") or ref_entry.get("ref")
+        elif isinstance(ref_entry, list):
+            # Multiple files for same type — return first valid one
+            for item in ref_entry:
+                resolved = resolve_path(item)
+                if resolved:
+                    return resolved
+            return None
+        else:
+            return None
+
+        if not raw_path or not isinstance(raw_path, str):
+            return None
+
+        # Resolve relative to template directory (or cwd when no template)
+        path = Path(raw_path)
+        if not path.is_absolute():
+            path = (_rel_base / path).resolve()
+        else:
+            path = path.resolve()
+
+        # Security: resolved path must be within at least one allowed root
+        if not any(_within(path, root) for root in _conf_roots):
+            raise ValueError(
+                f"BOM reference path escapes allowed directories: {raw_path!r} "
+                f"(resolved to {path}). Path must be under one of: "
+                f"{[str(r) for r in _conf_roots]}"
+            )
+
+        if not path.exists():
+            result["missing"].append(raw_path)
+            return None
+        return str(path)
+
+    # Map BOM reference keys to their roles
+    for key, entry in bom_refs.items():
+        key_lower = key.lower()
+        resolved = resolve_path(entry)
+        if not resolved:
+            continue
+
+        if key_lower == "sbom":
+            result["sbom"] = resolved
+        elif key_lower == "vex":
+            result["vex"] = resolved
+        else:
+            # cbom, hbom, mbom, obom, saasbom — all go to bom_files
+            result["bom_files"].append(resolved)
+
+    return result
+
+
+def default_key_paths() -> tuple[Path, Path]:
+    """Private and public key used by --sign when no --key-file is given."""
+    keys_dir = Path.home() / ".techfacts" / "keys"
+    return keys_dir / "ed25519-private.pem", keys_dir / "ed25519-public.pem"
+
+
+def sign_document(document: dict[str, Any], key_file: str | None) -> dict[str, Any]:
+    """Add a vendor signature to the artifact JSON and return the signed copy.
+
+    Without --key-file, signs with ~/.techfacts/keys/ed25519-private.pem and
+    creates that key (mode 0600) on first use. The key type sets the algorithm.
+    """
+    if key_file:
+        key_path = Path(key_file)
+        console.print(f"  [dim]Using key file: {safe_text(key_path)}[/dim]")
+    else:
+        key_path, public_path = default_key_paths()
+        if CryptoSigner.ensure_keypair(key_path, public_path):
+            console.print("  [green]✓[/green] Generated Ed25519 key pair:")
+            console.print(f"    Private: {safe_text(key_path)} (mode 600)")
+            console.print(f"    Public:  {safe_text(public_path)}")
+        else:
+            console.print(f"  [dim]Using default key: {safe_text(key_path)}[/dim]")
+        console.print(
+            f"  [dim]Publish {safe_text(public_path)} so buyers can run "
+            "tf-verify --public-key against it[/dim]"
+        )
+
+    if key_readable_by_others(key_path):
+        console.print(
+            f"  [yellow]Warning: other users can read {safe_text(key_path)}; "
+            "run chmod 600 on it[/yellow]"
+        )
+    signed = CryptoSigner.sign_artifact(
+        document,
+        key_path.read_bytes(),
+        role=SignerRole.VENDOR.value,
+        signer_identity=document["product_identity"]["vendor"],
+    )
+    entry = signed["meta"]["signatures"][-1]
+    console.print(
+        f"  [green]✓[/green] Signed with {entry['algorithm']} "
+        f"(key sha256:{entry['public_key_fingerprint'][:16]}...)"
+    )
+    return signed
+
+
+def export_artifact(document: dict[str, Any], output_path: str) -> None:
+    """Write the artifact JSON, with any signatures, to output_path."""
+    write_artifact_json(document, Path(output_path))
+    console.print(f"  [green]✓[/green] Artifact exported: {output_path}")
+
+
+BOM_DISCOVERY_PATTERNS: dict[str, tuple[str, ...]] = {
+    bom_type: (f"*.{bom_type}.json", f"*-{bom_type}.json", f"{bom_type}.json")
+    for bom_type in ("sbom", "vex", "cbom", "hbom", "mbom", "saasbom", "obom")
+}
+
+
+def discover_bom_files(directory: Path) -> dict[str, list[str]]:
+    """BOM files in ``directory`` (not its subdirectories), by type.
+
+    A file counts when its name matches one of the type's patterns, such as
+    ``app-sbom.json``, ``app.sbom.json`` or ``sbom.json``. Each type's list
+    is sorted and holds each file once, so the first entry does not depend
+    on directory order.
+    """
+    return {
+        bom_type: sorted(
+            {
+                str(path)
+                for pattern in patterns
+                for path in directory.glob(pattern)
+                if path.is_file()
+            }
+        )
+        for bom_type, patterns in BOM_DISCOVERY_PATTERNS.items()
+    }
+
+
+def _note_ignored(kind: str, others: list[str]) -> None:
+    """Name the extra discovered files tf-generate does not load."""
+    if others:
+        console.print(
+            f"  [yellow]![/yellow] Also found, not loaded (one {kind} per run): "
+            f"{safe_text(', '.join(others))}"
+        )
+
+
+def display_summary(
+    artifact: TechFactsArtifact,
+    baseline_results: dict[str, Any],
+    output_path: str,
+    signed: bool = True,
+) -> None:
+    """Display generation summary."""
+    console.print("\n" + "=" * 80)
+    console.print("[bold green]✓ TechFacts Artifact Generated Successfully![/bold green]")
+    console.print("=" * 80 + "\n")
+
+    # Artifact details
+    console.print(f"[cyan]Product:[/cyan] {safe_text(artifact.product_identity.display_name())}")
+    console.print(f"[cyan]Baselines:[/cyan] {', '.join(artifact.meta.baseline_standards)}")
+    console.print(f"[cyan]Assurance:[/cyan] {artifact.meta.assurance_level.value}")
+    console.print(f"[cyan]Output:[/cyan] {output_path}")
+
+    # Multi-baseline compliance summary
+    if baseline_results:
+        console.print("\n[bold]Compliance Summary (Multi-Baseline):[/bold]")
+        table = Table(show_header=True)
+        table.add_column("Baseline", style="cyan")
+        table.add_column("Compliance", justify="right")
+        table.add_column("Deviations", justify="right")
+
+        for baseline_id, result_data in baseline_results.items():
+            result = result_data["result"]
+            compliance = result.compliance_percentage
+            deviation_count = len(result_data["deviations"])
+
+            compliance_color = (
+                "green" if compliance >= 90 else "yellow" if compliance >= 70 else "red"
+            )
+            table.add_row(
+                baseline_id,
+                f"[{compliance_color}]{compliance:.1f}%[/{compliance_color}]",
+                str(deviation_count),
+            )
+
+        console.print(table)
+
+        # IEC 62443 SL-C report (if baseline was validated)
+        if "TF_IEC62443_SL_V1" in baseline_results:
+            from techfacts.scoring.sl_capability import compute_sl_capability, format_sl_report
+
+            sl_result = baseline_results["TF_IEC62443_SL_V1"]["result"]
+            sl_score = compute_sl_capability(sl_result)
+            console.print()
+            console.print(format_sl_report(sl_score))
+
+    # Next steps
+    output = safe_text(output_path)
+    console.print("\n[bold]Next Steps:[/bold]")
+    console.print("  1. Review the generated artifact")
+    if signed:
+        console.print(
+            f"  2. Validate and check the signature: [cyan]tf-validate {output} "
+            "--public-key PUBLIC_KEY[/cyan]"
+        )
+    else:
+        console.print(f"  2. Sign it: [cyan]tf-sign {output} --key PRIVATE_KEY[/cyan]")
+        console.print(
+            f"  3. Validate and check the signature: [cyan]tf-validate {output} "
+            "--public-key PUBLIC_KEY[/cyan]"
+        )
+    console.print(f"  {3 if signed else 4}. Publish to: https://example.com/.well-known/techfacts/")
+
+
+@click.command()
+@click.version_option(version=__version__, prog_name="tf-generate")
+@click.option(
+    "--baseline",
+    "-b",
+    "baselines",
+    type=str,
+    multiple=True,
+    required=False,
+    help="Security baseline(s) to validate against (can specify multiple).",
+)
+@click.option(
+    "--all-baselines",
+    "-a",
+    is_flag=True,
+    default=False,
+    help="Automatically load and validate against ALL available baselines.",
+)
+@click.option(
+    "--sbom",
+    "-s",
+    type=click.Path(exists=True),
+    required=False,
+    help="Path to pre-generated SBOM file (CycloneDX or SPDX format). Optional if --input template contains bom_references.",
+)
+@click.option(
+    "--bom-file",
+    "-B",
+    "bom_files",
+    type=click.Path(exists=True),
+    multiple=True,
+    help="Path to BOM file (SBOM, HBOM, CBOM, etc). Can specify multiple times. Optional if --input template contains bom_references.",
+)
+@click.option(
+    "--vex",
+    type=click.Path(exists=True),
+    required=False,
+    help="Path to pre-generated VEX document.",
+)
+@click.option(
+    "--output",
+    "-o",
+    type=click.Path(),
+    default="techfacts-artifact.json",
+    help="Output path for generated artifact.",
+)
+@click.option(
+    "--sign/--no-sign",
+    default=True,
+    help="Add a vendor signature to meta.signatures.",
+)
+@click.option(
+    "--key-file",
+    type=click.Path(exists=True, dir_okay=False),
+    help="PEM private key for --sign (Ed25519 or RSA-4096). "
+    "Default: ~/.techfacts/keys/ed25519-private.pem, created on first use.",
+)
+@click.option(
+    "--assurance-level",
+    type=click.Choice(["SELF_ATTESTED", "LAB_VERIFIED", "THIRD_PARTY_AUDITED"]),
+    default="SELF_ATTESTED",
+    help="Assurance level for the artifact.",
+)
+@click.option(
+    "--interactive/--no-interactive",
+    default=True,
+    help="Interactive mode for collecting information.",
+)
+@click.option(
+    "--export-label",
+    type=click.Path(),
+    help="Export HTML TechFacts Label (procurement-friendly report).",
+)
+@click.option(
+    "--executive-view",
+    is_flag=True,
+    default=False,
+    help="Generate simplified executive dashboard (one-page board presentation format).",
+)
+@click.option(
+    "--export-cyclonedx",
+    type=click.Path(),
+    help="Export CycloneDX attestation bundle (in-toto format).",
+)
+@click.option(
+    "--input",
+    "-i",
+    type=click.Path(exists=True),
+    help="Vendor template file (.md recommended, .json supported) or a bundle archive (.zip, .tar.gz) created by tf-wizard. Bundles contain template.md and BOM files pre-packaged with correct relative paths — no separate --bom-file args needed.",
+)
+@click.option(
+    "--tier-level",
+    type=click.IntRange(1, 3),
+    default=2,
+    help="Field tier level: 1=Core, 2=Core+Extended, 3=All fields.",
+)
+@click.option(
+    "--sbom-summary/--no-sbom-summary",
+    default=True,
+    help="Display SBOM component summary during validation.",
+)
+@click.option(
+    "--auto-discover",
+    is_flag=True,
+    default=False,
+    help="Automatically discover and load BOM files from current directory (*.sbom.json, *.vex.json, *.cbom.json, etc).",
+)
+@click.option(
+    "--export-network-rules",
+    type=click.Path(),
+    default=None,
+    help="Export network rules as JSON for firewall orchestration.",
+)
+@click.option(
+    "--export-decision-gate",
+    type=click.Path(),
+    default=None,
+    help="Export decision gate JSON for internal security review automation.",
+)
+def generate(
+    baselines: tuple[str, ...],
+    all_baselines: bool,
+    sbom: str | None,
+    bom_files: tuple[str, ...],
+    vex: str | None,
+    output: str,
+    sign: bool,
+    key_file: str | None,
+    assurance_level: str,
+    interactive: bool,
+    export_label: str | None,
+    executive_view: bool,
+    export_cyclonedx: str | None,
+    input: str | None,
+    tier_level: int,
+    sbom_summary: bool,
+    auto_discover: bool,
+    export_network_rules: str | None,
+    export_decision_gate: str | None,
+) -> None:
+    """
+    Generate TechFacts artifact from a vendor template or pre-generated BOM files.
+
+    Recommended: tf-generate --input template.json --all-baselines --no-interactive
+
+    The vendor template contains product identity, governance, security profiles,
+    and bom_references paths. When bom_references are present in the template,
+    BOM files are auto-scanned — no --sbom or --bom-file args needed.
+
+    v2.0 - Static Aggregator Architecture:
+    Vendors pre-generate SBOMs with their choice of tools (syft, trivy, cdxgen).
+    TechFacts loads and validates these artifacts without runtime inspection.
+    """
+    # Auto-load all baselines if --all-baselines flag or no baselines specified
+    if all_baselines or not baselines:
+        registry_path = BaselineRegistry.get_bundled_registry_path()
+        registry = BaselineRegistry(registry_path)
+        available_baselines = registry.list_baselines()
+
+        # Filter out deprecated/disabled baselines
+        baselines = tuple(
+            [b for b in available_baselines if "DEPRECATED" not in b and "DISABLED" not in b]
+        )
+
+        if all_baselines:
+            console.print(
+                "[bold cyan]🔍 Auto-loading ALL available baselines from registry...[/bold cyan]"
+            )
+        else:
+            console.print(
+                "[dim]No baselines specified - auto-loading all available baselines...[/dim]"
+            )
+
+        console.print(
+            f"[green]✓[/green] Loaded {len(baselines)} baselines: {', '.join(baselines)}\n"
+        )
+
+    # Auto-discover BOM files if requested
+    if auto_discover:
+        console.print(
+            "[bold cyan]🔍 Auto-discovering BOM files in current directory...[/bold cyan]"
+        )
+        discovered_files = discover_bom_files(Path("."))
+        discovered_bom_files = [
+            path
+            for bom_type in ("cbom", "hbom", "mbom", "saasbom", "obom")
+            for path in discovered_files[bom_type]
+        ]
+
+        # Explicit --sbom, --vex and --bom-file arguments win over discovery
+        if discovered_files["sbom"] and not sbom:
+            sbom = discovered_files["sbom"][0]
+            console.print(f"  [green]✓[/green] Found SBOM: {safe_text(sbom)}")
+            _note_ignored("SBOM", discovered_files["sbom"][1:])
+
+        if discovered_files["vex"] and not vex:
+            vex = discovered_files["vex"][0]
+            console.print(f"  [green]✓[/green] Found VEX: {safe_text(vex)}")
+            _note_ignored("VEX", discovered_files["vex"][1:])
+
+        if discovered_bom_files and not bom_files:
+            bom_files = tuple(discovered_bom_files)
+            for bom_file in bom_files:
+                console.print(f"  [green]✓[/green] Found BOM: {safe_text(bom_file)}")
+
+        if not sbom and not bom_files and not vex:
+            console.print("[yellow]⚠[/yellow]  No BOM files found in current directory")
+            console.print(
+                "[dim]   Expected patterns: *.sbom.json, *.vex.json, *.cbom.json, *.hbom.json, *.mbom.json, *.saasbom.json, *.obom.json[/dim]"
+            )
+        else:
+            console.print("[green]✓[/green] Auto-discovery complete\n")
+
+    # Validate required inputs
+    if not sbom and not bom_files and not input:
+        console.print("[red]Error: No input provided.[/red]")
+        console.print()
+        console.print("[bold]Recommended:[/bold] tf-generate --input template.json --all-baselines")
+        console.print(
+            "  The vendor template includes product info, security profiles, and bom_references."
+        )
+        console.print(
+            "  BOM files are auto-scanned from the template — no separate --sbom/--bom-file needed."
+        )
+        console.print()
+        console.print(
+            "[dim]Alternatively: --sbom <path> or --bom-file <path> to pass BOM files directly.[/dim]"
+        )
+        console.print("[dim]See docs/CLI_GUIDE.md for details.[/dim]")
+        sys.exit(1)
+
+    _bundle_tempdir: str | None = None
+    try:
+        console.print(
+            Panel.fit(
+                "[bold cyan]TechFacts Generator v2.0[/bold cyan]\n"
+                "[dim]Static Aggregator - No runtime inspection required[/dim]",
+                border_style="cyan",
+            )
+        )
+
+        # Bundle input: extract .zip or .tar.gz, resolve template.md, then proceed normally.
+        # Bundles created by tf-wizard contain template.md at the root and BOM files under boms/.
+        # bom_references in template.md use relative paths (e.g. boms/sbom.json) that resolve
+        # correctly once the bundle is extracted to a temp directory.
+        if input:
+            inp = Path(input)
+            is_bundle = inp.suffix.lower() in (".zip", ".tgz", ".gz") or str(inp).endswith(
+                ".tar.gz"
+            )
+            if is_bundle:
+                try:
+                    input, _bundle_tempdir = extract_bundle(input)
+                except ValueError as exc:
+                    console.print(f"[red]Bundle error: {exc}[/red]")
+                    console.print("[dim]Bundles must contain template.md at the root level.[/dim]")
+                    sys.exit(1)
+                console.print(f"[bold cyan]📦 Bundle extracted → {Path(input).name}[/bold cyan]\n")
+
+        # Load vendor template if provided
+        vendor_template = None
+        if input:
+            console.print("\n[bold]Loading Vendor Template[/bold]")
+            vendor_template = load_vendor_template(input)
+            prod_id = vendor_template["product_identity"]
+            name = product_display_name(
+                prod_id.get("vendor", ""),
+                prod_id.get("product_name", ""),
+                prod_id.get("version", ""),
+            )
+            console.print(f"  [green]✓[/green] Loaded: {safe_text(name)}")
+
+            # Warn on missing required template fields
+            for heading, label in missing_required_fields(vendor_template):
+                console.print(f"  [yellow]⚠ Required field missing: {label} in {heading}[/yellow]")
+
+            # Auto-scan BOM files from template's bom_references (if CLI args not provided)
+            if not sbom and not bom_files:
+                console.print(
+                    "\n[bold cyan]📦 Auto-scanning BOM files from template bom_references...[/bold cyan]"
+                )
+                template_boms = extract_bom_paths_from_template(vendor_template, input)
+
+                if template_boms["sbom"]:
+                    sbom = template_boms["sbom"]
+                    console.print(f"  [green]✓[/green] SBOM: {sbom}")
+
+                if template_boms["vex"] and not vex:
+                    vex = template_boms["vex"]
+                    console.print(f"  [green]✓[/green] VEX: {vex}")
+
+                if template_boms["bom_files"]:
+                    bom_files = tuple(template_boms["bom_files"])
+                    for bf in bom_files:
+                        bom_type = (
+                            Path(bf).stem.rsplit("-", 1)[-1].upper()
+                            if "-" in Path(bf).stem
+                            else "BOM"
+                        )
+                        console.print(f"  [green]✓[/green] {bom_type}: {bf}")
+
+                for missing in template_boms["missing"]:
+                    console.print(
+                        f"  [yellow]⚠[/yellow]  BOM file not found: {safe_text(missing)} "
+                        "[dim](paths are relative to the template)[/dim]"
+                    )
+
+                if not sbom and not bom_files and not vex:
+                    if template_boms["missing"]:
+                        raise BomError(
+                            "No BOM file to read: the template's bom_references name "
+                            f"{', '.join(template_boms['missing'])}, which "
+                            f"{'does' if len(template_boms['missing']) == 1 else 'do'} not exist"
+                        )
+                    raise BomError(
+                        "No BOM file to read: add bom_references under the template's "
+                        'lifecycle, such as "bom_references": {"sbom": {"path": '
+                        '"./bom/product-sbom.json"}}, '
+                        "or pass --sbom or --bom-file"
+                    )
+                console.print("[green]✓[/green] BOM auto-scan complete — no CLI args needed\n")
+
+        # Steps 1-7: run the generation pipeline (product identity through
+        # artifact assembly). See generate_artifact() for the step-by-step
+        # breakdown, extracted so the wizard's /api/generate handler can
+        # reuse it.
+        artifact, baseline_results = generate_artifact(
+            vendor_template=vendor_template,
+            bom_files=bom_files,
+            sbom=sbom,
+            vex=vex,
+            baselines=baselines,
+            tier_level=tier_level,
+            assurance_level=assurance_level,
+            interactive=interactive,
+            sbom_summary=sbom_summary,
+        )
+
+        # Step 8: Sign artifact. The file gets exactly the JSON that was
+        # signed; the model is rebuilt from it for the label and exports.
+        document = artifact.model_dump(mode="json", by_alias=True, exclude_none=True)
+        if sign:
+            console.print("\n[bold]Step 8: Cryptographic Signing[/bold]")
+            document = sign_document(document, key_file)
+            artifact = TechFactsArtifact.model_validate(document)
+        else:
+            console.print("\n[yellow]Skipping signature (--no-sign)[/yellow]")
+
+        # Step 9: Export
+        console.print(f"\n[bold]Step 9: Exporting to {output}[/bold]")
+        export_artifact(document, output)
+
+        # Step 10: Export HTML Label (if requested)
+        if export_label:
+            console.print("\n[bold]Step 10: Generating TechFacts Label[/bold]")
+
+            # Choose which label generator to use
+            if executive_view:
+                from techfacts.reporting.label_generator import generate_executive_dashboard
+
+                label_path = generate_executive_dashboard(artifact, baseline_results, export_label)
+                console.print(f"  [green]✓[/green] Executive Dashboard exported: {label_path}")
+            else:
+                from techfacts.reporting.label_generator import generate_html_label
+
+                # Extract BOM directory from input files for complete BOM breakdown section
+                bom_dir = None
+                product_bom_prefix = None
+                if bom_files:
+                    bom_dir = Path(bom_files[0]).parent
+
+                    # Derive product prefix from actual BOM filenames (more reliable than product name)
+                    # Example: "moxa-thingspro-gateway-sbom.json" → "moxa-thingspro-gateway"
+                    first_bom_name = Path(bom_files[0]).stem  # e.g., "moxa-thingspro-gateway-sbom"
+
+                    # Remove BOM type suffixes to get the common prefix
+                    for suffix in ["-sbom", "-cbom", "-vex", "-hbom", "-mbom", "-obom", "-saasbom"]:
+                        if first_bom_name.endswith(suffix):
+                            product_bom_prefix = first_bom_name[: -len(suffix)]
+                            break
+
+                    # Fallback if no known suffix found (shouldn't happen with proper naming)
+                    if not product_bom_prefix:
+                        # Try to extract everything before the last hyphen
+                        parts = first_bom_name.rsplit("-", 1)
+                        product_bom_prefix = parts[0] if len(parts) > 1 else first_bom_name
+
+                label_path = generate_html_label(
+                    artifact,
+                    baseline_results,
+                    export_label,
+                    bom_dir=bom_dir,
+                    product_bom_prefix=product_bom_prefix,
+                )
+                console.print(f"  [green]✓[/green] HTML Label exported: {label_path}")
+
+        # Step 11: Export CycloneDX Attestation (if requested)
+        if export_cyclonedx:
+            console.print("\n[bold]Step 11: Generating CycloneDX Attestation[/bold]")
+            exporter = CycloneDXExporter()
+            attestation = exporter.export_attestation(
+                artifact=artifact,
+                baseline_results={
+                    baseline_id: data["result"] for baseline_id, data in baseline_results.items()
+                },
+                output_format="json",
+            )
+            with open(export_cyclonedx, "w") as f:
+                f.write(attestation)
+            console.print(f"  [green]✓[/green] CycloneDX attestation exported: {export_cyclonedx}")
+            console.print(
+                "  [dim]Format: in-toto Statement v1 (https://in-toto.io/Statement/v1)[/dim]"
+            )
+
+        # Step 12: Export Network Rules (if requested)
+        if export_network_rules:
+            console.print("\n[bold]Step 12: Exporting Network Rules[/bold]")
+            from techfacts.reporting.network_export import extract_network_rules
+
+            # Get network requirements from first component
+            nr_component = artifact.components[0] if artifact.components else None
+            nr_connectivity = (
+                getattr(nr_component.security_profiles, "connectivity", None)
+                if nr_component and nr_component.security_profiles
+                else None
+            )
+            nr_requirements = (
+                getattr(nr_connectivity, "network_requirements", []) if nr_connectivity else []
+            )
+
+            product_str = artifact.product_identity.display_name()
+            network_data = extract_network_rules(nr_requirements, product_str)
+
+            with open(export_network_rules, "w") as f:
+                json.dump(network_data, f, indent=2)
+            console.print(f"  [green]\u2713[/green] Network rules exported: {export_network_rules}")
+
+        # Step 13: Export Decision Gate (if requested)
+        if export_decision_gate:
+            console.print("\n[bold]Step 13: Exporting Decision Gate[/bold]")
+            from techfacts.reporting.decision_gate import extract_decision_gate
+
+            dg_component = artifact.components[0] if artifact.components else None
+            if dg_component:
+                gate_data = extract_decision_gate(artifact, dg_component)
+                with open(export_decision_gate, "w") as f:
+                    json.dump(gate_data, f, indent=2)
+                console.print(
+                    f"  [green]\u2713[/green] Decision gate exported: {export_decision_gate}"
+                )
+            else:
+                console.print(
+                    "  [yellow]\u26a0[/yellow] No components found \u2014 cannot extract decision gate"
+                )
+
+        # Success summary
+        display_summary(artifact, baseline_results, output, signed=sign)
+
+    except (TechFactsError, FileNotFoundError) as e:
+        console.print(f"\n[red]Error: {safe_text(e)}[/red]")
+        sys.exit(1)
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Operation cancelled by user[/yellow]")
+        sys.exit(0)
+    except Exception as e:
+        console.print(f"\n[red]Unexpected error: {e}[/red]")
+        raise
+    finally:
+        if _bundle_tempdir:
+            shutil.rmtree(_bundle_tempdir, ignore_errors=True)

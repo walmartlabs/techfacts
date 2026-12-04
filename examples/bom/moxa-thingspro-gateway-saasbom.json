@@ -1,0 +1,307 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:6f8d3a2e-9c5b-4e7a-b2d6-8f1c9a3e7b5d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-10T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Moxa Inc.",
+        "name": "SaaS BOM Generator",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "platform",
+      "bom-ref": "moxa-thingspro-saasbom",
+      "name": "Moxa ThingsPro Gateway SaaS BOM",
+      "version": "Cloud Services v1.0",
+      "description": "Cloud services, APIs, and external dependencies for ThingsPro Gateway"
+    }
+  },
+  "services": [
+    {
+      "bom-ref": "service-moxa-cloud",
+      "provider": {
+        "name": "Moxa Inc.",
+        "url": ["https://www.moxa.com/en/products/industrial-edge-connectivity/iiot-gateway-controllers/thingspro"]
+      },
+      "name": "Moxa ThingsPro Cloud",
+      "version": "2.5",
+      "description": "Industrial IoT cloud platform for device management, data visualization, and remote monitoring",
+      "endpoints": [
+        "https://iot.moxa.cloud/api/v2/devices",
+        "https://iot.moxa.cloud/api/v2/data",
+        "mqtts://iot.moxa.cloud:8883"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "iot-telemetry"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS + MQTT over TLS"},
+        {"name": "authentication", "value": "Device certificate + API token"},
+        {"name": "data_residency", "value": "AWS US-East-1 (Virginia)"},
+        {"name": "data_sent", "value": "Sensor data, Modbus registers, alarms, GPS location"},
+        {"name": "data_received", "value": "Configuration updates, firmware OTA, remote commands"},
+        {"name": "update_frequency", "value": "Every 10 seconds"}
+      ]
+    },
+    {
+      "bom-ref": "service-azure-iot-hub",
+      "provider": {
+        "name": "Microsoft Corporation",
+        "url": ["https://azure.microsoft.com/en-us/services/iot-hub/"]
+      },
+      "name": "Azure IoT Hub",
+      "version": "Standard S1",
+      "description": "Microsoft cloud IoT platform for bidirectional device communication",
+      "endpoints": [
+        "moxa-production.azure-devices.net:8883",
+        "moxa-production.azure-devices.net:443"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "cloud-telemetry"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "MQTT over TLS (port 8883) or AMQP (5671)"},
+        {"name": "authentication", "value": "X.509 certificate or SAS token"},
+        {"name": "device_twin", "value": "Enabled (bidirectional state sync)"},
+        {"name": "direct_methods", "value": "Enabled (remote procedure calls)"},
+        {"name": "message_retention", "value": "1 day"},
+        {"name": "daily_messages", "value": "400,000 (S1 tier limit)"}
+      ]
+    },
+    {
+      "bom-ref": "service-aws-iot-core",
+      "provider": {
+        "name": "Amazon Web Services",
+        "url": ["https://aws.amazon.com/iot-core/"]
+      },
+      "name": "AWS IoT Core",
+      "version": "MQTT 3.1.1",
+      "description": "AWS managed IoT message broker and device shadow service",
+      "endpoints": [
+        "a1b2c3d4e5f6g7-ats.iot.us-east-1.amazonaws.com:8883"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "bidirectional",
+          "classification": "iot-messages"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "MQTT over TLS (port 8883)"},
+        {"name": "authentication", "value": "X.509 certificate (mutual TLS)"},
+        {"name": "device_shadow", "value": "Enabled (state persistence)"},
+        {"name": "rules_engine", "value": "Data forwarding to S3, Lambda, DynamoDB"},
+        {"name": "qos", "value": "1 (at least once delivery)"},
+        {"name": "max_message_size", "value": "128 KB"}
+      ]
+    },
+    {
+      "bom-ref": "service-ntp",
+      "provider": {
+        "name": "NTP Pool Project / Cloudflare",
+        "url": ["https://www.pool.ntp.org", "https://www.cloudflare.com/time/"]
+      },
+      "name": "NTP Time Synchronization",
+      "version": "NTPv4",
+      "description": "Network Time Protocol for precise clock synchronization",
+      "endpoints": [
+        "pool.ntp.org:123",
+        "time.cloudflare.com:123"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "NTP (UDP port 123)"},
+        {"name": "accuracy", "value": "±10 ms over Internet"},
+        {"name": "update_frequency", "value": "Every 3600 seconds (1 hour)"},
+        {"name": "fallback", "value": "Hardware RTC if NTP unavailable"}
+      ]
+    },
+    {
+      "bom-ref": "service-firmware-update",
+      "provider": {
+        "name": "Moxa Inc.",
+        "url": ["https://www.moxa.com/en/support/product-support/software-and-documentation"]
+      },
+      "name": "Moxa Firmware Update Service",
+      "version": "1.0",
+      "description": "Secure over-the-air (OTA) firmware updates",
+      "endpoints": [
+        "https://updates.moxa.com/api/v1/firmware",
+        "https://cdn.moxa.com/firmware/"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "inbound",
+          "classification": "firmware-updates"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTPS (TLS 1.2+)"},
+        {"name": "authentication", "value": "Device serial number + HMAC signature"},
+        {"name": "signature_verification", "value": "RSA-4096 + SHA-256"},
+        {"name": "update_check", "value": "Daily automatic check"},
+        {"name": "download_size", "value": "20-50 MB"},
+        {"name": "rollback_support", "value": "true (dual boot partitions)"},
+        {"name": "update_notification", "value": "MQTT message to cloud"}
+      ]
+    },
+    {
+      "bom-ref": "service-dns",
+      "provider": {
+        "name": "Cloudflare / Google Public DNS",
+        "url": ["https://1.1.1.1", "https://developers.google.com/speed/public-dns"]
+      },
+      "name": "DNS Resolution Service",
+      "version": "DNS-over-HTTPS (optional)",
+      "description": "Domain name resolution for cloud services",
+      "endpoints": [
+        "1.1.1.1:53",
+        "8.8.8.8:53"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "DNS (UDP/TCP port 53)"},
+        {"name": "dnssec_validation", "value": "true"},
+        {"name": "doh_enabled", "value": "false (optional)"},
+        {"name": "cache_ttl", "value": "300 seconds"}
+      ]
+    },
+    {
+      "bom-ref": "service-cellular-network",
+      "provider": {
+        "name": "Mobile Network Operator (MNO)",
+        "url": []
+      },
+      "name": "4G LTE Cellular Network",
+      "version": "LTE Cat 4",
+      "description": "Mobile cellular data connectivity for backup and remote locations",
+      "endpoints": [
+        "internet (APN)"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "properties": [
+        {"name": "protocol", "value": "LTE (3GPP Release 11)"},
+        {"name": "authentication", "value": "SIM card (USIM)"},
+        {"name": "encryption", "value": "KASUMI (A5/3) or SNOW 3G"},
+        {"name": "downlink_speed", "value": "150 Mbps"},
+        {"name": "uplink_speed", "value": "50 Mbps"},
+        {"name": "data_plan", "value": "10 GB/month"},
+        {"name": "cost_tracking", "value": "Enabled (data usage monitoring)"}
+      ]
+    },
+    {
+      "bom-ref": "service-modbus-cloud-gateway",
+      "provider": {
+        "name": "Kepware / PTC ThingWorx",
+        "url": ["https://www.ptc.com/en/products/thingworx/thingworx-kepware"]
+      },
+      "name": "ThingWorx Kepware Cloud Gateway",
+      "version": "6.13",
+      "description": "Optional cloud gateway for Modbus data forwarding to ThingWorx",
+      "endpoints": [
+        "https://thingworx-server.example.org:443/Thingworx"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": true,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "industrial-data"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "HTTP REST API"},
+        {"name": "authentication", "value": "AppKey"},
+        {"name": "data_format", "value": "JSON"},
+        {"name": "publish_rate", "value": "5 seconds"},
+        {"name": "enabled_by_default", "value": "false (optional feature)"}
+      ]
+    },
+    {
+      "bom-ref": "service-mqtt-sparkplug",
+      "provider": {
+        "name": "Eclipse Foundation / Cirrus Link",
+        "url": ["https://www.cirrus-link.com/mqtt-sparkplug-tahu/"]
+      },
+      "name": "MQTT Sparkplug B Protocol",
+      "version": "Sparkplug B v1.0",
+      "description": "Standardized MQTT topic namespace and payload format for IIoT",
+      "endpoints": [
+        "mqtts://scada-broker.example.org:8883"
+      ],
+      "authenticated": true,
+      "x-trust-boundary": false,
+      "properties": [
+        {"name": "protocol", "value": "MQTT with Sparkplug B payload"},
+        {"name": "topic_namespace", "value": "spBv1.0/GroupID/DDATA/EdgeNode/DeviceID"},
+        {"name": "payload_format", "value": "Protocol Buffers"},
+        {"name": "birth_certificate", "value": "Published on connect"},
+        {"name": "death_certificate", "value": "LWT (Last Will and Testament)"},
+        {"name": "state_management", "value": "Primary/Hot Standby application support"}
+      ]
+    },
+    {
+      "bom-ref": "service-syslog",
+      "provider": {
+        "name": "Internal SIEM / Splunk",
+        "url": []
+      },
+      "name": "Syslog Event Forwarding",
+      "version": "RFC 5424",
+      "description": "Centralized logging for security and diagnostic events",
+      "endpoints": [
+        "10.100.1.50:514"
+      ],
+      "authenticated": false,
+      "x-trust-boundary": false,
+      "data": [
+        {
+          "flow": "outbound",
+          "classification": "security-logs"
+        }
+      ],
+      "properties": [
+        {"name": "protocol", "value": "Syslog (UDP port 514)"},
+        {"name": "format", "value": "RFC 5424 (structured)"},
+        {"name": "log_level", "value": "Info and above"},
+        {"name": "rate_limit", "value": "100 messages/second"}
+      ]
+    }
+  ],
+  "externalReferences": [
+    {
+      "type": "documentation",
+      "url": "https://www.moxa.com/getmedia/12345678-1234-1234-1234-123456789abc/moxa-thingspro-gateway-manual-v3.0.pdf"
+    },
+    {
+      "type": "support",
+      "url": "https://www.moxa.com/en/support"
+    },
+    {
+      "type": "security-contact",
+      "url": "mailto:security@moxa.com"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+#
+# TechFacts publish job. Copy this file into your own repository (or
+# `include:` it from your .gitlab-ci.yml) and edit the variables below.
+# It regenerates your TechFacts artifact, signs it, validates it, and
+# publishes it whenever you push a version tag. Mirrors
+# examples/ci/github-actions/techfacts-publish.yml stage-for-stage;
+# see that file's comments for tool-choice rationale.
+#
+# Required CI/CD variables (Settings -> CI/CD -> Variables; mark
+# Protected):
+#   SIGNING_KEY_SECRET   Your TechFacts Ed25519/RSA private key, PEM contents.
+#   COSIGN_KEY_SECRET    Optional, your cosign private key, PEM contents.
+#                        If you don't use cosign, delete the cosign lines
+#                        below.
+#
+# Note: these are multiline PEM values, so they can't also be marked
+# Masked (GitLab's Masked-variable feature only supports single-line
+# values from a restricted character set). A File-type CI/CD variable
+# is GitLab's more idiomatic way to hand a multiline secret to a job,
+# if you'd rather not use a plain Variable.
+#
+# Optional plain CI/CD variable:
+#   OCI_REGISTRY  e.g. "registry.gitlab.com/your-group". If you don't
+#                 publish to a registry, delete the OCI publish lines below.
+#
+# Edit PRODUCT below to your product's slug, and commit a filled-in
+# TechFacts vendor template at VENDOR_TEMPLATE's path (see
+# examples/templates/ in the TechFacts repo for real examples) so the
+# generated artifact carries your actual product identity, vendor
+# governance, and compliance data instead of tf-generate's --no-interactive
+# placeholders.
+#
+# Commit the public key you publish for buyers at PUBLIC_KEY's path.
+# tf-validate checks the new signature against it, so the job fails if
+# SIGNING_KEY_SECRET holds a different key.
+
+stages:
+  - publish
+
+variables:
+  PRODUCT: "your-product-slug"
+  VERSION: "$CI_COMMIT_TAG"
+  VENDOR_TEMPLATE: "techfacts-template.md"
+  PUBLIC_KEY: "techfacts-public.pem"
+  SIGNING_KEY_PATH: "/tmp/signing-key.pem"
+  COSIGN_KEY_PATH: "/tmp/cosign.key"
+  TECHFACTS_VERSION: "1.0.0rc1"
+  SYFT_VERSION: "v1.52.0"
+  TRIVY_VERSION: "v0.74.0"
+  COSIGN_VERSION: "v3.1.3"
+
+techfacts-publish:
+  stage: publish
+  rules:
+    - if: '$CI_COMMIT_TAG'
+  # python:3.13-slim lacks curl and git, which before_script needs, so
+  # this uses the full python:3.13 image instead. Separately: Stage 1
+  # below runs `syft scan docker:...` and `trivy image ...`, which
+  # scan a Docker image and need a Docker daemon that a plain Python
+  # image doesn't provide on its own. If you're building a container
+  # image, add `services: [docker:dind]` and set `DOCKER_HOST` per
+  # GitLab's docker-in-docker docs; if you aren't building a container
+  # image, switch Stage 1 to a non-Docker target instead (e.g.
+  # `syft scan dir:.`).
+  image: python:3.13
+  before_script:
+    - python -m pip install "techfacts==${TECHFACTS_VERSION}"
+    # Downloaded to a file and executed as a separate step, not
+    # `curl ... | sh`, so a failed download fails this job immediately
+    # no matter which shell GitLab Runner selects for this image: a
+    # nonzero curl exit stops the `&&` chain before the installer script
+    # ever runs. Each installer script comes from the same tag as the
+    # binary it installs (SYFT_VERSION/TRIVY_VERSION above).
+    - curl -sSfL "https://raw.githubusercontent.com/anchore/syft/${SYFT_VERSION}/install.sh" -o /tmp/install-syft.sh && sh /tmp/install-syft.sh -b /usr/local/bin "${SYFT_VERSION}"
+    - curl -sSfL "https://raw.githubusercontent.com/aquasecurity/trivy/${TRIVY_VERSION}/contrib/install.sh" -o /tmp/install-trivy.sh && sh /tmp/install-trivy.sh -b /usr/local/bin "${TRIVY_VERSION}"
+    # The two installs below are only needed for the optional Stage 4
+    # (cosign) and Stage 5 (oras/OCI registry) steps further down;
+    # delete them if you delete those stages.
+    - curl -sSfL -o /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-linux-amd64" && chmod +x /usr/local/bin/cosign
+    - curl -sSfL https://github.com/oras-project/oras/releases/download/v1.3.4/oras_1.3.4_linux_amd64.tar.gz | tar -xz -C /usr/local/bin oras && chmod +x /usr/local/bin/oras
+  script:
+    # --- Stage 1: Generate/refresh BOMs -----------------------------
+    # Swap the image reference and tool choice for whatever your build
+    # already produces. Full tool list (syft, trivy, cdxgen, ORT):
+    # docs/SBOM_ECOSYSTEM_INTEGRATION.md in the TechFacts repo.
+    - syft scan "docker:${PRODUCT}:${VERSION}" -o cyclonedx-json > sbom.json
+    - trivy image --format cyclonedx --scanners vuln --output vex.json "${PRODUCT}:${VERSION}"
+
+    # --- Stage 2: Generate the TechFacts artifact -------------------
+    # umask 077 creates the key file as mode 0600, so it is never readable by others.
+    - (umask 077; printf '%s\n' "${SIGNING_KEY_SECRET}" > "${SIGNING_KEY_PATH}")
+    - >
+      tf-generate
+      --input "${VENDOR_TEMPLATE}"
+      --bom-file sbom.json
+      --bom-file vex.json
+      --all-baselines
+      --no-interactive
+      --key-file "${SIGNING_KEY_PATH}"
+      --output "techfacts-release-${VERSION}.json"
+      --export-cyclonedx attestation.json
+
+    # --- Stage 3: Validate the generated artifact -------------------
+    - tf-validate "techfacts-release-${VERSION}.json" --strict --public-key "${PUBLIC_KEY}"
+
+    # --- Stage 4 (OPTIONAL: delete these 3 lines if you don't use
+    # --- cosign). Requires COSIGN_KEY_SECRET (and COSIGN_PASSWORD if
+    # --- your key has a passphrase) and the cosign binary installed in
+    # --- before_script above.
+    - (umask 077; printf '%s\n' "${COSIGN_KEY_SECRET}" > "${COSIGN_KEY_PATH}")
+    - export COSIGN_PASSWORD="${COSIGN_PASSWORD:-}"
+    - cosign sign-blob attestation.json --key "${COSIGN_KEY_PATH}" --output-signature attestation.json.sig
+
+    # --- Stage 5 (OPTIONAL: delete the `- >` block below if you don't
+    # --- publish to a registry). Requires OCI_REGISTRY, the oras binary
+    # --- installed in before_script above, and that you're already
+    # --- logged in to the registry (e.g. `oras login` earlier in this
+    # --- script using $CI_REGISTRY_USER/$CI_REGISTRY_PASSWORD).
+    - >
+      oras push "${OCI_REGISTRY}/${PRODUCT}-techfacts:${VERSION}"
+      "techfacts-release-${VERSION}.json:application/vnd.techfacts.artifact+json"
+      attestation.json:application/vnd.in-toto+json
+
+    # --- Stage 6: Publish to .well-known -----------------------------
+    # This just stages the files; replace the last line with whatever
+    # pushes to your actual static host (S3, GCS, an internal artifact
+    # store, rsync; TechFacts has no opinion here).
+    - mkdir -p ".well-known/techfacts/${PRODUCT}/${VERSION}"
+    - cp "techfacts-release-${VERSION}.json" attestation.json ".well-known/techfacts/${PRODUCT}/${VERSION}/"
+    - '[ -f attestation.json.sig ] && cp attestation.json.sig ".well-known/techfacts/${PRODUCT}/${VERSION}/" || true'
+  after_script:
+    - rm -f "${SIGNING_KEY_PATH}" "${COSIGN_KEY_PATH}"
+  artifacts:
+    paths:
+      - .well-known/

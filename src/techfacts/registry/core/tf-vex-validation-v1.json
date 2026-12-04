@@ -1,0 +1,62 @@
+{
+  "id": "TF_VEX_VALIDATION_V1",
+  "name": "TechFacts Vulnerability Validation Standard (v1.0)",
+  "version": "1.0.0",
+  "description": "Validates vulnerability management from VEX data, ensuring no Known Exploited Vulnerabilities, no critical unpatched CVEs, timely response, and fresh VEX documents. BOM-based validation only.",
+  "maintainer": "Walmart Inc.",
+  
+  "controls": {
+    "TF-VEX-001": {
+      "category": "VULNERABILITY_MANAGEMENT",
+      "title": "No Known Exploited Vulnerabilities (KEV)",
+      "description": "Device must have ZERO vulnerabilities listed in CISA's Known Exploited Vulnerabilities (KEV) catalog. KEV CVEs have active exploits in the wild and are prioritized by attackers.",
+      "check_logic": "vex_kev_validation",
+      "severity": "CRITICAL",
+      "refs": ["CISA Binding Operational Directive 22-01", "IEC 62443-4-1 SVV-1"],
+      "inheritance": ["CISA_BOD_22_01", "IEC_62443_4_1_SVV_1"],
+      "justification": "CISA requires federal agencies to patch KEV CVEs within 14-21 days."
+    },
+    "TF-VEX-002": {
+      "category": "VULNERABILITY_MANAGEMENT",
+      "title": "No Critical Unpatched Vulnerabilities",
+      "description": "Device must have no unpatched vulnerabilities with CVSS >= 9.0. CVSS 9.0+ vulnerabilities allow complete system compromise (RCE, privilege escalation).",
+      "check_logic": "vex_critical_cvss_validation",
+      "severity": "CRITICAL",
+      "refs": ["CVSS v3.1 Specification", "NIS2 Article 21", "IEC 62443-4-1 SVV-1"],
+      "inheritance": ["NIS2_Article_21", "IEC_62443_4_1_SVV_1", "PCI_DSS_6.2"]
+    },
+    "TF-VEX-003": {
+      "category": "VULNERABILITY_MANAGEMENT",
+      "title": "Timely Vulnerability Response",
+      "description": "Vulnerabilities must not be stuck 'under investigation' for more than 90 days. Stale investigations indicate poor security hygiene. Organizations should respond with patch or mitigation within 90 days.",
+      "check_logic": "vex_response_timeliness_check",
+      "severity": "MEDIUM",
+      "refs": ["NIST SP 800-40 Rev. 4", "IEC 62443-4-1 SVV-1"],
+      "inheritance": ["IEC_62443_4_1_SVV_1"]
+    },
+    "TF-VEX-004": {
+      "category": "VULNERABILITY_MANAGEMENT",
+      "title": "VEX Document Freshness",
+      "description": "VEX document must be updated within the last 180 days. Stale VEX documents don't reflect current vulnerability posture. New CVEs are disclosed daily - VEX should be regenerated quarterly.",
+      "check_logic": "vex_freshness_validation",
+      "severity": "MEDIUM",
+      "refs": ["NIST SP 800-40 Rev. 4", "NIS2 Article 21"],
+      "inheritance": ["NIS2_Article_21"],
+      "justification": "Industry best practice: Scan monthly, update VEX quarterly minimum."
+    }
+  },
+  
+  "validation_requirements": {
+    "data_sources": ["VEX (CSAF or CycloneDX format)"],
+    "runtime_access": false,
+    "offline_capable": true
+  },
+  
+  "compliance_mapping": {
+    "CISA": ["Binding Operational Directive 22-01 (KEV Catalog)"],
+    "NIST_CSF": ["DE.CM-8 (Vulnerability Scans)", "RS.MI-3 (Newly Identified Vulnerabilities)"],
+    "IEC_62443_4_1": ["SVV-1 (Security Verification and Validation)"],
+    "NIS2": ["Article 21 (Cybersecurity Risk Management Measures)"],
+    "PCI_DSS": ["6.2 (Patch Management)", "11.2 (Vulnerability Scans)"]
+  }
+}

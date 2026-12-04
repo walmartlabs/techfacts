@@ -1,0 +1,320 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:7f8d2a1b-6c4e-4f9a-8b3d-2e1c5a6f9d8e",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-01-09T00:00:00Z",
+    "tools": [
+      {
+        "vendor": "Moxa Inc.",
+        "name": "ThingsPro Gateway SBOM Tool",
+        "version": "3.2"
+      }
+    ],
+    "component": {
+      "type": "firmware",
+      "bom-ref": "moxa-thingspro-gateway",
+      "name": "ThingsPro Gateway UC-8112A-ME-T Firmware",
+      "version": "3.2.1",
+      "description": "Industrial IoT Edge Gateway with Modbus, OPC UA, MQTT, EtherNet/IP, BACnet, DNP3 support"
+    }
+  },
+  "components": [
+    {
+      "type": "operating-system",
+      "bom-ref": "debian-11",
+      "name": "Debian GNU/Linux",
+      "version": "11 (Bullseye)",
+      "purl": "pkg:deb/debian/base-files@11.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "Various (Debian Free Software Guidelines)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "linux-kernel",
+      "name": "Linux Kernel",
+      "version": "5.10.168-ti-rt-r72",
+      "purl": "pkg:generic/linux-kernel@5.10.168",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "openssl",
+      "name": "OpenSSL",
+      "version": "1.1.1n",
+      "purl": "pkg:deb/debian/openssl@1.1.1n-0+deb11u5",
+      "licenses": [
+        {
+          "license": {
+            "id": "OpenSSL"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "libmodbus",
+      "name": "libmodbus",
+      "version": "3.1.6",
+      "purl": "pkg:deb/debian/libmodbus5@3.1.6-2",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-2.1-or-later"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "mosquitto",
+      "name": "Eclipse Mosquitto",
+      "version": "2.0.11",
+      "purl": "pkg:deb/debian/mosquitto@2.0.11-1",
+      "licenses": [
+        {
+          "license": {
+            "id": "EPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "opcua-stack",
+      "name": "open62541",
+      "version": "1.3.4",
+      "purl": "pkg:generic/open62541@1.3.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MPL-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "postgresql",
+      "name": "PostgreSQL",
+      "version": "13.9",
+      "purl": "pkg:deb/debian/postgresql-13@13.9-0+deb11u1",
+      "licenses": [
+        {
+          "license": {
+            "name": "PostgreSQL License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "python3",
+      "name": "Python",
+      "version": "3.9.2",
+      "purl": "pkg:deb/debian/python3.9@3.9.2-1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Python-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "node-red",
+      "name": "Node-RED",
+      "version": "3.0.2",
+      "purl": "pkg:npm/node-red@3.0.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "openvpn",
+      "name": "OpenVPN",
+      "version": "2.5.1",
+      "purl": "pkg:deb/debian/openvpn@2.5.1-3",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "iptables",
+      "name": "iptables",
+      "version": "1.8.7",
+      "purl": "pkg:deb/debian/iptables@1.8.7-1",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-2.0-only"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "dnp3-lib",
+      "name": "OpenDNP3",
+      "version": "3.1.1",
+      "purl": "pkg:github/automatak/dnp3@3.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bacnet-stack",
+      "name": "BACnet Stack",
+      "version": "1.0.0",
+      "purl": "pkg:github/bacnet-stack/bacnet-stack@1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "eCos License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "firmware",
+      "bom-ref": "tpm-firmware",
+      "name": "TPM 2.0 Firmware (Infineon SLB 9670)",
+      "version": "7.85",
+      "supplier": {
+        "name": "Infineon Technologies"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary"
+          }
+        }
+      ]
+    },
+    {
+      "type": "firmware",
+      "bom-ref": "lte-modem-fw",
+      "name": "Quectel EC25 LTE Modem Firmware",
+      "version": "EC25EFAR06A03M4G",
+      "supplier": {
+        "name": "Quectel Wireless Solutions"
+      },
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary"
+          }
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "bom-ref": "thingspro-api",
+      "name": "ThingsPro Gateway REST API",
+      "description": "RESTful API for gateway configuration and data access",
+      "endpoints": ["https://0.0.0.0:443/api/v1"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "modbus-gateway",
+      "name": "Modbus TCP/RTU Gateway",
+      "description": "Modbus protocol gateway (client and server)",
+      "endpoints": ["tcp://0.0.0.0:502"],
+      "authenticated": false,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "opcua-server",
+      "name": "OPC UA Server",
+      "description": "OPC UA server for industrial data aggregation",
+      "endpoints": ["opc.tcp://0.0.0.0:4840"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "mqtt-broker",
+      "name": "MQTT Broker (Mosquitto)",
+      "description": "MQTT broker for local edge communication",
+      "endpoints": ["tcp://0.0.0.0:1883", "tcp://0.0.0.0:8883"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "dnp3-outstation",
+      "name": "DNP3 Outstation",
+      "description": "DNP3 protocol for utility SCADA communication",
+      "endpoints": ["tcp://0.0.0.0:20000"],
+      "authenticated": true,
+      "x-trust-boundary": true
+    },
+    {
+      "bom-ref": "bacnet-device",
+      "name": "BACnet/IP Device",
+      "description": "BACnet protocol for building automation",
+      "endpoints": ["udp://0.0.0.0:47808"],
+      "authenticated": false,
+      "x-trust-boundary": true
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "moxa-thingspro-gateway",
+      "dependsOn": ["debian-11", "linux-kernel", "openssl", "libmodbus", "mosquitto", "opcua-stack", "postgresql", "python3", "node-red", "openvpn", "iptables", "dnp3-lib", "bacnet-stack", "tpm-firmware", "lte-modem-fw"]
+    },
+    {
+      "ref": "thingspro-api",
+      "dependsOn": ["openssl", "python3"]
+    },
+    {
+      "ref": "modbus-gateway",
+      "dependsOn": ["libmodbus"]
+    },
+    {
+      "ref": "opcua-server",
+      "dependsOn": ["opcua-stack", "openssl"]
+    },
+    {
+      "ref": "mqtt-broker",
+      "dependsOn": ["mosquitto", "openssl"]
+    },
+    {
+      "ref": "dnp3-outstation",
+      "dependsOn": ["dnp3-lib"]
+    },
+    {
+      "ref": "bacnet-device",
+      "dependsOn": ["bacnet-stack"]
+    }
+  ]
+}

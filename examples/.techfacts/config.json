@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "defaults": {
+    "assurance_level": "SELF_ATTESTED",
+    "baseline": "TF_CORE_V1",
+    "signing_algorithm": "Ed25519",
+    "private_key_path": ".techfacts/keys/ed25519-private.pem"
+  },
+  "vendor": {
+    "name": "YOUR_COMPANY_NAME",
+    "contact_email": "security@example.com",
+    "website": "https://example.com"
+  },
+  "registry": {
+    "local_path": "registry/core"
+  }
+}
