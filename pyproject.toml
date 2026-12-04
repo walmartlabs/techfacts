@@ -55,7 +55,7 @@ dev = [
     "pytest>=9.0.3",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.12.0",
-    "ruff==0.14.10",
+    "ruff==0.17.6",
     "mypy>=1.8.0",
     "types-PyYAML>=6.0.12",
     "anyio>=4.14.2",
@@ -116,6 +116,7 @@ select = [
 ignore = [
     "E501",  # line too long (handled by ruff format)
     "B008",  # do not perform function calls in argument defaults
+    "UP042", # StrEnum changes what str() and f-strings return for enum members
 ]
 fixable = [
     "W291",  # trailing whitespace
