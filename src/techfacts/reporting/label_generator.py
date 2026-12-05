@@ -16,6 +16,7 @@ joins markup, and never escape a fragment that is already HTML.
 """
 
 import html
+import logging
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,8 @@ from techfacts.models.artifact import (
 )
 from techfacts.models.sl_capability import FRScore, IEC62443SLScore
 from techfacts.parsers.cbom_refs import key_is_weak
+
+logger = logging.getLogger(__name__)
 
 
 def _esc(value: object) -> str:
@@ -5285,7 +5288,8 @@ def _build_bom_breakdown_wrapper(
             return _build_bom_breakdown_section(bom_dir, product_bom_prefix)
         return ""
     except Exception as e:
-        print(f"Warning: Could not build BOM breakdown section: {e}")
+        # Logged, not printed: a CLI prints techfacts log records without control characters
+        logger.warning("Could not build the BOM breakdown section: %s", e)
         return ""
 
 

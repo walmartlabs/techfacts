@@ -34,7 +34,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.analysis.sbom_diff import SBOMDiff, load_artifact_from_file
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.exceptions import TechFactsError
 from techfacts.models.diff_report import DiffReport, DiffType, RiskLevel
 from techfacts.registry import (
@@ -46,7 +46,8 @@ from techfacts.registry import (
     url_origin,
 )
 
-console = Console()
+# emoji=False: an artifact field such as ":white_check_mark:" prints as typed
+console = Console(emoji=False)
 
 TOKEN_ENV = "TECHFACTS_REGISTRY_TOKEN"
 API_KEY_ENV = "TECHFACTS_REGISTRY_API_KEY"
@@ -55,7 +56,7 @@ API_KEY_ENV = "TECHFACTS_REGISTRY_API_KEY"
 @click.group(name="diff")
 def diff_cli() -> None:
     """Compare TechFacts artifacts to detect SBOM changes."""
-    pass
+    install_safe_diagnostics()
 
 
 @diff_cli.command(name="artifacts")
@@ -150,9 +151,11 @@ def compare_artifacts(
         else:
             baseline_path = Path(baseline_file)
             if not baseline_path.exists():
-                console.print(f"[red]Error: Baseline file not found: {baseline_file}[/red]")
+                console.print(
+                    f"[red]Error: Baseline file not found: {safe_text(baseline_file)}[/red]"
+                )
                 sys.exit(1)
-            console.print(f"[cyan]Loading baseline:[/cyan] {baseline_path.name}")
+            console.print(f"[cyan]Loading baseline:[/cyan] {safe_text(baseline_path.name)}")
             baseline = load_artifact_from_file(baseline_path)
             baseline_name = baseline_path.name
 
@@ -171,9 +174,11 @@ def compare_artifacts(
         else:
             updated_path = Path(updated_file)
             if not updated_path.exists():
-                console.print(f"[red]Error: Updated file not found: {updated_file}[/red]")
+                console.print(
+                    f"[red]Error: Updated file not found: {safe_text(updated_file)}[/red]"
+                )
                 sys.exit(1)
-            console.print(f"[cyan]Loading updated:[/cyan] {updated_path.name}")
+            console.print(f"[cyan]Loading updated:[/cyan] {safe_text(updated_path.name)}")
             updated = load_artifact_from_file(updated_path)
             updated_name = updated_path.name
 
@@ -232,7 +237,11 @@ def _warn_about_command_line_credentials() -> None:
 
 
 def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> None:
-    """Display diff report in console with Rich formatting."""
+    """Display diff report in console with Rich formatting.
+
+    CVE ids, severities, component names, versions, the rationale and the
+    recommendations quote the compared artifacts, so each goes through safe_text.
+    """
 
     # Risk level banner
     risk_color = {
@@ -245,7 +254,7 @@ def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> N
     console.print(
         Panel.fit(
             f"[bold {risk_color[diff_report.risk_level]}]{diff_report.risk_level.value} RISK[/bold {risk_color[diff_report.risk_level]}]\n"
-            f"[dim]{diff_report.risk_rationale}[/dim]",
+            f"[dim]{safe_text(diff_report.risk_rationale)}[/dim]",
             border_style=risk_color[diff_report.risk_level],
             title="Risk Assessment",
         )
@@ -313,10 +322,10 @@ def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> N
             change_style = "red" if vuln.diff_type == DiffType.ADDED else "green"
 
             vuln_table.add_row(
-                vuln.cve_id,
-                vuln.component_name,
+                safe_text(vuln.cve_id),
+                safe_text(vuln.component_name),
                 f"[{change_style}]{change_icon} {vuln.diff_type.value}[/{change_style}]",
-                vuln.severity or "UNKNOWN",
+                safe_text(vuln.severity or "UNKNOWN"),
                 "⚠️ YES" if vuln.is_kev else "No",
             )
 
@@ -332,14 +341,18 @@ def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> N
                 f"\n[bold green]Added Components ({len(diff_report.added_components)}):[/bold green]"
             )
             for comp in diff_report.added_components[:10]:
-                console.print(f"  [green]+[/green] {comp.name} ({comp.new_version})")
+                console.print(
+                    f"  [green]+[/green] {safe_text(comp.name)} ({safe_text(comp.new_version)})"
+                )
 
         if diff_report.removed_components:
             console.print(
                 f"\n[bold red]Removed Components ({len(diff_report.removed_components)}):[/bold red]"
             )
             for comp in diff_report.removed_components[:10]:
-                console.print(f"  [red]-[/red] {comp.name} ({comp.old_version})")
+                console.print(
+                    f"  [red]-[/red] {safe_text(comp.name)} ({safe_text(comp.old_version)})"
+                )
 
         if diff_report.updated_components:
             console.print(
@@ -347,14 +360,15 @@ def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> N
             )
             for comp in diff_report.updated_components[:10]:
                 console.print(
-                    f"  [yellow]↻[/yellow] {comp.name}: {comp.old_version} → {comp.new_version}"
+                    f"  [yellow]↻[/yellow] {safe_text(comp.name)}: "
+                    f"{safe_text(comp.old_version)} → {safe_text(comp.new_version)}"
                 )
 
     # Recommendations
     if diff_report.recommendations:
         console.print("\n[bold]Recommendations:[/bold]")
         for rec in diff_report.recommendations:
-            console.print(f"  {rec}")
+            console.print(f"  {safe_text(rec)}")
 
 
 def _save_json_report(diff_report: DiffReport, output_path: str) -> None:

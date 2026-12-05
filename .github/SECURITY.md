@@ -35,6 +35,7 @@ In scope:
 - A `bom_references` path or an `--auto-discover` match that reads a file outside the working directory and the template's directory
 - A web page that reads from or writes to a running `tf-wizard` server
 - A template, BOM or artifact that makes TechFacts run code or write files outside the requested output paths
+- A template, BOM, artifact or plugin file that sends control sequences to the terminal of someone running TechFacts
 - Private keys written with permissions that let other users read them, and a key another user planted that TechFacts signs with
 - Known vulnerabilities in TechFacts' direct dependencies
 
@@ -57,4 +58,4 @@ TechFacts reads vendor templates, BOMs and artifacts and treats every one as unt
 - The wizard page loads its scripts and the Pyodide runtime from its own origin only.
 - Commands that create private keys write them with mode 0600 and never overwrite an existing file. They set file modes through the open file, never by path. `tf-init` creates its key directory with mode 0700.
 - `tf-init`, and `tf-generate` with its default key, refuse a private key that is a symbolic link or that another user owns.
-- Terminal output strips control and bidirectional characters from artifact text.
+- Terminal output, log records and warnings replace control and bidirectional characters in text from artifacts, templates, BOMs and plugin files, and Rich output escapes markup in that text.

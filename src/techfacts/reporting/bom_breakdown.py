@@ -273,8 +273,10 @@ def _build_bom_breakdown_section(bom_dir: Path, product_bom_prefix: str) -> str:
         try:
             documents[bom_config["type"]] = load_json_with_encoding(str(bom_file))
         except Exception as e:
-            # Skip this BOM if there's an error
-            print(f"Warning: Could not parse {bom_file.name}: {e}")
+            # Logged, not printed: a CLI prints techfacts log records without control characters
+            logger.warning(
+                "Skipping %s in the BOM breakdown: cannot parse it: %s", bom_file.name, e
+            )
 
     return build_bom_breakdown_from_documents(documents)
 

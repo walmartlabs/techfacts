@@ -25,7 +25,7 @@ import click
 from rich.console import Console
 
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
-from techfacts.cli.terminal import one_line, safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, one_line, safe_text
 from techfacts.exceptions import TemplateError
 from techfacts.validation.file_loaders import template_profiles
 
@@ -129,6 +129,7 @@ def main(template_file: str, json_output: bool, strict: bool) -> None:
         tf-validate-template techfacts-template.md
         tf-validate-template template.json --json
     """
+    install_safe_diagnostics()
     path = Path(template_file)
     try:
         report = check_template(read_template(path))

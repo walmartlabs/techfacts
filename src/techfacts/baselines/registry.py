@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from techfacts.baselines.plugin_loader import PluginError, PluginLoader
+from techfacts.cli.terminal import safe_lines, safe_plain
 from techfacts.exceptions import BaselineError
 
 
@@ -216,13 +217,14 @@ class BaselineRegistry:
             if plugins:
                 print(f"[Plugin System] Discovered {len(plugins)} custom baseline(s)")
 
+            # Plugin ids, versions and errors come from plugin files: print them as text
             for plugin_info in plugins:
                 plugin_id = plugin_info["id"]
 
                 # Prevent plugins from overriding built-in baselines
                 if plugin_id in self._baselines:
                     print(
-                        f"[Plugin System] Skipping plugin '{plugin_id}' - "
+                        f"[Plugin System] Skipping plugin '{safe_plain(plugin_id)}' - "
                         f"cannot override built-in baseline"
                     )
                     continue
@@ -238,17 +240,21 @@ class BaselineRegistry:
                     self._baselines[plugin_id] = plugin_baseline
 
                     print(
-                        f"[Plugin System] Loaded plugin: {plugin_id} v{plugin_info['version']} "
+                        f"[Plugin System] Loaded plugin: {safe_plain(plugin_id)} "
+                        f"v{safe_plain(plugin_info['version'])} "
                         f"({plugin_info['total_controls']} controls)"
                     )
 
                 except PluginError as e:
-                    print(f"[Plugin System] Failed to load plugin '{plugin_id}': {e}")
+                    print(
+                        f"[Plugin System] Failed to load plugin '{safe_plain(plugin_id)}': "
+                        f"{safe_lines(str(e))}"
+                    )
                     continue
 
         except Exception as e:
             # Plugin loading failures should not crash the registry
-            print(f"[Plugin System] Plugin discovery failed: {e}")
+            print(f"[Plugin System] Plugin discovery failed: {safe_lines(str(e))}")
 
     def _plugin_to_baseline(self, plugin_data: dict[str, Any]) -> Baseline:
         """

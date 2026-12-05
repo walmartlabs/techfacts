@@ -24,6 +24,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.registry import BaselineRegistry
+from techfacts.cli.terminal import install_safe_diagnostics
 
 
 @click.group()
@@ -34,7 +35,7 @@ def baselines_group() -> None:
     Baselines define security controls and validation requirements.
     Use these commands to discover which baselines apply to your products.
     """
-    pass
+    install_safe_diagnostics()
 
 
 @baselines_group.command(name="list")

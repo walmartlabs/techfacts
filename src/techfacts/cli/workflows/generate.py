@@ -17,12 +17,11 @@ from typing import Any, TypeVar
 
 import pydantic
 from rich.console import Console
-from rich.markup import escape
 from rich.prompt import Confirm, Prompt
 
 from techfacts.baselines.registry import Baseline, BaselineRegistry
 from techfacts.cli.profile_factory import SecurityProfilesFactory
-from techfacts.cli.terminal import one_line
+from techfacts.cli.terminal import one_line, safe_text
 from techfacts.cli.workflows import ArtifactBuilder, BOMLoader, ValidationRunner
 from techfacts.cli.workflows.artifact_builder import apply_disclosures_to_results
 from techfacts.exceptions import TemplateError
@@ -331,7 +330,8 @@ def collect_deviations(
             if check_result.status == CheckResult.ERROR:
                 # The exception text stays on the console; the artifact names the type only
                 console.print(
-                    f"  [red]{check_result.control_id}: {escape(check_result.message)}[/red]"
+                    f"  [red]{safe_text(check_result.control_id)}: "
+                    f"{safe_text(check_result.message)}[/red]"
                 )
                 justification = check_result.error_summary
 
@@ -391,9 +391,10 @@ def collect_vendor_context(
         # Show discovered services to help user
         if inventory.services:
             console.print("[green]Discovered services:[/green]")
+            # Service names and versions come from the BOMs
             for svc_name, svc_config in inventory.services.items():
                 version_str = f" v{svc_config.version}" if svc_config.version else ""
-                console.print(f"  • {svc_name}{version_str}")
+                console.print(f"  • {safe_text(svc_name)}{safe_text(version_str)}")
             console.print()
 
         description = Prompt.ask(

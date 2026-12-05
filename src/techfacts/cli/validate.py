@@ -36,7 +36,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.registry import BaselineRegistry
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner
 from techfacts.exceptions import SignatureError
@@ -99,6 +99,7 @@ def main(artifact_file: str, public_keys: tuple[str, ...], strict: bool, json_ou
         tf-validate artifact.json --public-key vendor-public.pem
         tf-validate artifact.json --json
     """
+    install_safe_diagnostics()
     if not json_output:
         console.print(
             Panel.fit(

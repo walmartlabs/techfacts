@@ -24,7 +24,7 @@ from pydantic import ValidationError
 from rich.console import Console
 
 from techfacts.cli.artifact_io import key_readable_by_others, write_artifact_json
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner
 from techfacts.exceptions import SignatureError
@@ -81,6 +81,7 @@ def main(
     output: Path | None,
 ) -> None:
     """Sign ARTIFACT_FILE and add the signature to meta.signatures."""
+    install_safe_diagnostics()
     document = _load_artifact(artifact_file)
     if identity is None:
         if role != SignerRole.VENDOR.value:

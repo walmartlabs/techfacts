@@ -19,6 +19,7 @@ from typing import Literal
 import click
 from rich.console import Console
 
+from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.exporters.badge import BadgeGenerator
 
 console = Console()
@@ -32,7 +33,7 @@ BadgeSize = Literal["small", "medium", "large"]
 @click.group(name="export")
 def export_group() -> None:
     """Export TechFacts artifacts to various formats."""
-    pass
+    install_safe_diagnostics()
 
 
 @export_group.command(name="badge")

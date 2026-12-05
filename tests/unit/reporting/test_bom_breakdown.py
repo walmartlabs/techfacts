@@ -160,6 +160,15 @@ class TestBreakdownFromDocuments:
         assert _OUTSIDE_PART not in section
         assert "acme-hbom.json" in caplog.text
 
+    def test_a_file_name_it_cannot_parse_is_logged_not_printed(self, tmp_path, caplog, capsys):
+        (tmp_path / "acme-hbom.json").write_text("{not json", encoding="utf-8")
+
+        with caplog.at_level(logging.WARNING):
+            _build_bom_breakdown_section(tmp_path, "acme")
+
+        assert "acme-hbom.json" in caplog.text
+        assert capsys.readouterr().out == ""
+
     def test_escapes_values_taken_from_the_bom(self):
         documents = {
             "sbom": {
@@ -207,6 +216,29 @@ class TestLabelBreakdown:
         generate_html_label(artifact, baseline_results, str(output))
 
         assert "\N{PACKAGE} Complete BOM Breakdown" not in output.read_text(encoding="utf-8")
+
+    def test_breakdown_failure_is_logged_not_printed(
+        self, tmp_path, edgeguard_artifact, monkeypatch, caplog, capsys
+    ):
+        artifact, baseline_results = edgeguard_artifact
+
+        def broken(documents):
+            raise ValueError("no breakdown for upload.json")
+
+        monkeypatch.setattr(
+            "techfacts.reporting.bom_breakdown.build_bom_breakdown_from_documents", broken
+        )
+
+        with caplog.at_level(logging.WARNING):
+            generate_html_label(
+                artifact,
+                baseline_results,
+                str(tmp_path / "label.html"),
+                bom_documents={"sbom": {"components": []}},
+            )
+
+        assert "no breakdown for upload.json" in caplog.text
+        assert "no breakdown for upload.json" not in capsys.readouterr().out
 
     @posix_only
     def test_tf_generate_label_shows_only_the_boms_it_loaded(self, tmp_path):

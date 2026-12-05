@@ -29,6 +29,7 @@ tf-plugin info TF_CUSTOM_MEDICAL_V1
 ```
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -38,14 +39,16 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.plugin_loader import PluginError, PluginLoader
+from techfacts.cli.terminal import install_safe_diagnostics, safe_block, safe_text
 
-console = Console()
+# emoji=False: a plugin field such as ":white_check_mark:" prints as typed
+console = Console(emoji=False)
 
 
 @click.group(name="plugin")
 def plugin_cli() -> None:
     """Manage TechFacts baseline plugins."""
-    pass
+    install_safe_diagnostics()
 
 
 @plugin_cli.command()
@@ -57,7 +60,7 @@ def list() -> None:
 
         if not plugins:
             console.print("[yellow]No custom plugins found.[/yellow]")
-            console.print(f"\n[dim]Plugin directory: {loader.plugin_dir}[/dim]")
+            console.print(f"\n[dim]Plugin directory: {safe_text(loader.plugin_dir)}[/dim]")
             console.print("[dim]Create a plugin with: tf-plugin create[/dim]")
             return
 
@@ -69,20 +72,21 @@ def list() -> None:
         table.add_column("Controls", justify="right", style="blue")
         table.add_column("Author", style="dim")
 
+        # Every value comes from a plugin file
         for plugin in plugins:
             table.add_row(
-                plugin["id"],
-                plugin["name"],
-                plugin["version"],
-                str(plugin["total_controls"]),
-                plugin["author"],
+                safe_text(plugin["id"]),
+                safe_text(plugin["name"]),
+                safe_text(plugin["version"]),
+                safe_text(plugin["total_controls"]),
+                safe_text(plugin["author"]),
             )
 
         console.print(table)
-        console.print(f"\n[dim]Plugin directory: {loader.plugin_dir}[/dim]")
+        console.print(f"\n[dim]Plugin directory: {safe_text(loader.plugin_dir)}[/dim]")
 
     except Exception as e:
-        console.print(f"[red]Error: {e}[/red]")
+        console.print(f"[red]Error: {safe_block(e)}[/red]")
         sys.exit(1)
 
 
@@ -94,42 +98,46 @@ def info(plugin_id: str) -> None:
         loader = PluginLoader()
         plugin_data = loader.load_plugin(plugin_id)
 
-        # Display plugin metadata
+        # Display plugin metadata; every value comes from the plugin file
         console.print(
             Panel.fit(
-                f"[bold cyan]{plugin_data['name']}[/bold cyan]\n"
-                f"[dim]{plugin_data.get('description', 'No description')}[/dim]",
-                title=f"Plugin: {plugin_id}",
+                f"[bold cyan]{safe_text(plugin_data['name'])}[/bold cyan]\n"
+                f"[dim]{safe_text(plugin_data.get('description', 'No description'))}[/dim]",
+                title=f"Plugin: {safe_text(plugin_id)}",
                 border_style="cyan",
             )
         )
 
         console.print("\n[bold]Metadata:[/bold]")
-        console.print(f"  Version: [yellow]{plugin_data['version']}[/yellow]")
-        console.print(f"  Author: [green]{plugin_data.get('author', 'Unknown')}[/green]")
-        console.print(f"  Tier: [blue]{plugin_data.get('tier', 1)}[/blue]")
+        console.print(f"  Version: [yellow]{safe_text(plugin_data['version'])}[/yellow]")
+        console.print(f"  Author: [green]{safe_text(plugin_data.get('author', 'Unknown'))}[/green]")
+        console.print(f"  Tier: [blue]{safe_text(plugin_data.get('tier', 1))}[/blue]")
 
         if plugin_data.get("inherits_from"):
-            console.print(f"  Inherits: [cyan]{plugin_data['inherits_from']}[/cyan]")
+            console.print(f"  Inherits: [cyan]{safe_text(plugin_data['inherits_from'])}[/cyan]")
 
         # Display controls
         controls = plugin_data.get("controls", [])
         console.print(f"\n[bold]Controls ({len(controls)}):[/bold]")
 
         for control in controls:
-            console.print(f"\n  [cyan]{control['id']}[/cyan]: {control['title']}")
-            console.print(f"    {control['description']}")
-            console.print(f"    Severity: [yellow]{control.get('severity', 'medium')}[/yellow]")
+            console.print(
+                f"\n  [cyan]{safe_text(control['id'])}[/cyan]: {safe_text(control['title'])}"
+            )
+            console.print(f"    {safe_text(control['description'])}")
+            console.print(
+                f"    Severity: [yellow]{safe_text(control.get('severity', 'medium'))}[/yellow]"
+            )
 
         # Show file path
         plugin_path = loader.get_plugin_path(plugin_id)
-        console.print(f"\n[dim]File: {plugin_path}[/dim]")
+        console.print(f"\n[dim]File: {safe_text(plugin_path)}[/dim]")
 
     except PluginError as e:
-        console.print(f"[red]Error: {e}[/red]")
+        console.print(f"[red]Error: {safe_block(e)}[/red]")
         sys.exit(1)
     except Exception as e:
-        console.print(f"[red]Unexpected error: {e}[/red]")
+        console.print(f"[red]Unexpected error: {safe_text(e)}[/red]")
         sys.exit(1)
 
 
@@ -174,10 +182,10 @@ def create(plugin_id: str, name: str, output: str | None) -> None:
         console.print(f"  4. Use: tf-generate -b {plugin_id} ...")
 
     except PluginError as e:
-        console.print(f"[red]Error: {e}[/red]")
+        console.print(f"[red]Error: {safe_block(e)}[/red]")
         sys.exit(1)
     except Exception as e:
-        console.print(f"[red]Unexpected error: {e}[/red]")
+        console.print(f"[red]Unexpected error: {safe_text(e)}[/red]")
         sys.exit(1)
 
 
@@ -189,8 +197,6 @@ def validate(file_path: str) -> None:
         file_path_obj = Path(file_path)
 
         # Load and validate using PluginLoader
-        import json
-
         with open(file_path_obj) as f:
             plugin_data = json.load(f)
 
@@ -200,25 +206,28 @@ def validate(file_path: str) -> None:
         loader = PluginLoader()
         loader._validate_plugin_structure(plugin_data, file_path_obj)
 
-        console.print(f"[green]✓[/green] Plugin validation passed: {plugin_id}")
+        # The file is not trusted yet: print its values as text
+        console.print(f"[green]✓[/green] Plugin validation passed: {safe_text(plugin_id)}")
         console.print("\n[bold]Plugin Details:[/bold]")
-        console.print(f"  ID: [cyan]{plugin_id}[/cyan]")
-        console.print(f"  Name: [green]{plugin_data.get('name', 'Unknown')}[/green]")
-        console.print(f"  Version: [yellow]{plugin_data.get('version', '0.0.0')}[/yellow]")
+        console.print(f"  ID: [cyan]{safe_text(plugin_id)}[/cyan]")
+        console.print(f"  Name: [green]{safe_text(plugin_data.get('name', 'Unknown'))}[/green]")
+        console.print(
+            f"  Version: [yellow]{safe_text(plugin_data.get('version', '0.0.0'))}[/yellow]"
+        )
         console.print(f"  Controls: [blue]{len(plugin_data.get('controls', []))}[/blue]")
 
         console.print("\n[cyan]To install this plugin:[/cyan]")
         console.print("  mkdir -p ~/.techfacts/baselines/")
-        console.print(f"  cp {file_path} ~/.techfacts/baselines/")
+        console.print(f"  cp {safe_text(file_path)} ~/.techfacts/baselines/")
 
     except PluginError as e:
-        console.print(f"[red]✗ Validation failed:[/red] {e}")
+        console.print(f"[red]✗ Validation failed:[/red] {safe_block(e)}")
         sys.exit(1)
     except json.JSONDecodeError as e:
-        console.print(f"[red]✗ Invalid JSON:[/red] {e}")
+        console.print(f"[red]✗ Invalid JSON:[/red] {safe_text(e)}")
         sys.exit(1)
     except Exception as e:
-        console.print(f"[red]Unexpected error: {e}[/red]")
+        console.print(f"[red]Unexpected error: {safe_text(e)}[/red]")
         sys.exit(1)
 
 

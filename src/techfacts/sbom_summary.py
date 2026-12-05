@@ -18,6 +18,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from techfacts.cli.terminal import safe_lines, safe_plain
+
 
 def parse_cyclonedx_sbom(sbom_data: dict[str, Any]) -> dict[str, Any]:
     """Extract summary metadata from CycloneDX SBOM.
@@ -264,15 +266,16 @@ def summarize_sbom(sbom_file_path: str) -> dict[str, Any] | None:
     Returns:
         Summary dict suitable for LifecycleProfile.sbom_data field, or None on error
     """
+    # The path can come from a template and the errors can quote the file: print both as text
     try:
         sbom_path = _validate_sbom_path(sbom_file_path)
 
         if not sbom_path.exists():
-            print(f"Error: SBOM file not found: {sbom_file_path}")
+            print(f"Error: SBOM file not found: {safe_plain(sbom_file_path)}")
             return None
 
         if not sbom_path.is_file():
-            print(f"Error: SBOM path is not a regular file: {sbom_file_path}")
+            print(f"Error: SBOM path is not a regular file: {safe_plain(sbom_file_path)}")
             return None
 
         with open(sbom_path) as f:
@@ -288,13 +291,13 @@ def summarize_sbom(sbom_file_path: str) -> dict[str, Any] | None:
             return None
 
     except ValueError as e:
-        print(f"Error: Invalid SBOM path: {e}")
+        print(f"Error: Invalid SBOM path: {safe_plain(e)}")
         return None
     except json.JSONDecodeError as e:
-        print(f"Error: Invalid JSON in SBOM file: {e}")
+        print(f"Error: Invalid JSON in SBOM file: {safe_plain(e)}")
         return None
     except Exception as e:
-        print(f"Error parsing SBOM: {e}")
+        print(f"Error parsing SBOM: {safe_plain(e)}")
         return None
 
 
@@ -354,14 +357,16 @@ if __name__ == "__main__":
     try:
         _validate_sbom_path(sbom_file)
     except ValueError as e:
-        print(f"Error: {e}")
+        print(f"Error: {safe_plain(e)}")
         sys.exit(1)
 
     summary = summarize_sbom(sbom_file)
 
     if summary:
-        print(format_summary_for_display(summary))
+        # Component names, licences and types come from the SBOM
+        print(safe_lines(format_summary_for_display(summary)))
         print("\nJSON Output:")
+        # json.dumps writes control characters as \u escapes
         print(json.dumps(summary, indent=2))
     else:
         sys.exit(1)

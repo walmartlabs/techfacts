@@ -25,6 +25,7 @@ from rich.panel import Panel
 from rich.prompt import Confirm
 
 from techfacts.cli.template_sections import ProductType, get_sections_for_type
+from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.crypto.signer import CryptoSigner
 from techfacts.version import SCHEMA_URL
 
@@ -123,6 +124,7 @@ def main(
         tf-init --type iot
         tf-init --path ./my-project
     """
+    install_safe_diagnostics()
 
     # Product-type template generation (fast path)
     if product_type:

@@ -143,7 +143,13 @@ format 1.0 and need regenerating.
   it. The label's BOM breakdown shows only the BOM files tf-generate loaded. Before, it read
   every `<prefix>-<type>.json` next to the first BOM and followed links, so a planted link could
   put another file's content into a published label.
-- Terminal output strips control and bidirectional characters from artifact text.
+- Terminal output replaces control and bidirectional characters, and escapes Rich markup, in
+  text from artifacts, templates, bundles, BOMs and plugin files: tf-generate file names, BOM
+  paths and errors, the deviation prompts, `python -m techfacts.cli.plugin` output, the diff
+  console report, `python -m techfacts.sbom_summary`, and the log records and Python warnings
+  each command prints. Before, an escape sequence in a template heading, profile key, file name
+  or CVE id could clear the screen or rewrite lines the operator had read. tf-generate prints an
+  unexpected error and its traceback the same way and exits 1 instead of re-raising the error.
 - The remote artifact client refuses to send a token or API key over plain HTTP. Its redirect
   handler stops at a redirect from HTTPS to HTTP and drops `Authorization`, `X-API-Key`,
   `Cookie` and `Proxy-Authorization` on a redirect to another origin. Before, `urllib` copied

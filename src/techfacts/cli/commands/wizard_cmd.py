@@ -31,6 +31,8 @@ from typing import Any
 import click
 from rich.console import Console
 
+from techfacts.cli.terminal import install_safe_diagnostics
+
 logger = logging.getLogger(__name__)
 console = Console()
 
@@ -735,4 +737,6 @@ def wizard(port: int, browser: bool) -> None:
     docs/wizard/index.html from a checkout of
     https://github.com/walmartlabs/techfacts in a browser.
     """
+    # Generate requests log and warn about uploaded template text
+    install_safe_diagnostics()
     start_server(port=port, open_browser=browser)
