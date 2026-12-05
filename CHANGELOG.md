@@ -143,6 +143,10 @@ format 1.0 and need regenerating.
   it. The label's BOM breakdown shows only the BOM files tf-generate loaded. Before, it read
   every `<prefix>-<type>.json` next to the first BOM and followed links, so a planted link could
   put another file's content into a published label.
+- Check results and the HTML label name a BOM file without its directory. Before, a finding
+  that named a BOM, such as TF-NET-001 for an SBOM without port data, showed the absolute path
+  tf-generate resolved, with the vendor's user name and directory layout or a bundle's
+  temporary directory.
 - Terminal output replaces control and bidirectional characters, and escapes Rich markup, in
   text from artifacts, templates, bundles, BOMs and plugin files: tf-generate file names, BOM
   paths and errors, the deviation prompts, `python -m techfacts.cli.plugin` output, the diff

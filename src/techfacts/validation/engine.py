@@ -12,12 +12,30 @@ SBOM/VEX files.
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import PurePath
 from typing import TYPE_CHECKING, Any
 
 from techfacts.baselines import Baseline, BaselineControl
 
 if TYPE_CHECKING:
     from techfacts.validation.file_loaders import SystemInventory
+
+# Result details that name a BOM file. A checker opens the file through the
+# inventory ref, which holds the path as resolved on the vendor's machine. Results
+# reach the published label, so a result keeps the file name only.
+_BOM_FILE_KEYS = frozenset({"sbom_ref", "vex_ref", "cbom_ref"})
+
+
+def _bom_file_names(details: dict[str, Any]) -> dict[str, Any]:
+    """A copy of details with each BOM file path cut to its file name.
+
+    Splits on both separators, so a Windows path names no directory either.
+    """
+    named = dict(details)
+    for key in _BOM_FILE_KEYS & named.keys():
+        if isinstance(named[key], str | PurePath):
+            named[key] = str(named[key]).replace("\\", "/").rsplit("/", 1)[-1]
+    return named
 
 
 class CheckResult(str, Enum):
@@ -103,12 +121,16 @@ class ControlChecker(ABC):
         details: dict[str, Any] | None = None,
         error: Exception | None = None,
     ) -> ControlCheckResult:
-        """Helper to create standardized result objects."""
+        """Helper to create standardized result objects.
+
+        A BOM file reference in details (sbom_ref, vex_ref, cbom_ref) keeps its
+        file name only.
+        """
         return ControlCheckResult(
             control_id=self.control.control_id,
             status=status,
             message=message,
-            details=details or {},
+            details=_bom_file_names(details or {}),
             error=error,
         )
 

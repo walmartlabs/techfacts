@@ -35,6 +35,7 @@ In scope:
 - A `bom_references` path or an `--auto-discover` match that reads a file outside the working directory and the template's directory
 - A web page that reads from or writes to a running `tf-wizard` server
 - A template, BOM or artifact that makes TechFacts run code or write files outside the requested output paths
+- A generated label or artifact that shows a local path from the machine that generated it
 - A template, BOM, artifact or plugin file that sends control sequences to the terminal of someone running TechFacts
 - Private keys written with permissions that let other users read them, and a key another user planted that TechFacts signs with
 - Known vulnerabilities in TechFacts' direct dependencies
@@ -50,7 +51,7 @@ Out of scope:
 TechFacts reads vendor templates, BOMs and artifacts and treats every one as untrusted input.
 
 - Signing uses Ed25519 (default) or RSA-4096 with RSASSA-PSS. Each `meta.signatures` entry signs the RFC 8785 canonical JSON of the artifact without its signatures.
-- `tf-generate` resolves `bom_references` paths and rejects any path outside the working directory and the template's directory. `--auto-discover` skips a file that links outside the working directory. The label's BOM breakdown shows only the BOM files the run loaded.
+- `tf-generate` resolves `bom_references` paths and rejects any path outside the working directory and the template's directory. `--auto-discover` skips a file that links outside the working directory. The label's BOM breakdown shows only the BOM files the run loaded. Check results and the label name a BOM by its file name, without the directory.
 - Validation makes no network calls and runs offline.
 - Custom baselines and plugins are JSON. No input file is executed as code.
 - HTML output escapes vendor and BOM values. The label and the executive dashboard carry a Content Security Policy that blocks script.

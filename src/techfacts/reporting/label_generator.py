@@ -3593,17 +3593,27 @@ def _build_detailed_findings(baseline_results: dict, component: Component) -> st
     return "".join(findings)
 
 
+# Detail keys that name a BOM file. ControlChecker._create_result keeps the file
+# name only, but a result built another way, such as by a plugin checker, can hold
+# the path, which names directories on the vendor's machine.
+_BOM_FILE_KEYS = frozenset({"sbom_ref", "vex_ref", "cbom_ref"})
+
+
 def _format_finding_details(details: dict) -> str:
     """Format finding details with structured rendering for nested objects.
 
     All values are HTML-escaped via ``_esc()`` to prevent XSS injection
     from vendor-supplied data that flows through checker result details.
+    A BOM file reference shows its file name only.
     """
     if not details:
         return ""
 
     items = []
     for key, value in details.items():
+        if key in _BOM_FILE_KEYS and isinstance(value, str):
+            value = value.replace("\\", "/").rsplit("/", 1)[-1]
+
         # Format the key as a label
         key_label = _esc(key.replace("_", " ").title())
 
