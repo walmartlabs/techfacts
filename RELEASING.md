@@ -1,6 +1,6 @@
 # Releasing TechFacts
 
-A pushed tag starts `.github/workflows/release.yml`. The build job installs the hash-pinned tools in `.github/release-requirements.txt`, builds the sdist and wheel, records their SHA-256 digests, uploads them and checks that the tag matches the package version. The sbom job installs the wheel, runs `tf-baselines --help` and writes a CycloneDX SBOM. The publish and release jobs check each file against the build job's digests, then publish to PyPI, sign the files with Sigstore and create the GitHub release.
+A pushed tag starts `.github/workflows/release.yml`. The build job installs the hash-pinned tools in `.github/release-requirements.txt`, builds the sdist and wheel, records their SHA-256 digests, uploads them and checks that the tag matches the package version. The sbom job installs the wheel, runs `tf-baselines --help` and writes a CycloneDX SBOM. The pypi job checks each file against the build job's digests and publishes to PyPI. The github-release job runs the same check, takes only the SBOM file from the sbom job, signs the files with Sigstore and creates the GitHub release.
 
 ## One-time setup
 

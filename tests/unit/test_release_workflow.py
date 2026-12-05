@@ -89,13 +89,35 @@ def test_publish_and_sign_check_the_build_digests_first():
         ("github-release", "sigstore/gh-action-sigstore-python"),
     ):
         steps = jobs[job]["steps"]
-        download = _index(steps, lambda step: _uses(step, "actions/download-artifact"))
+        downloads = [i for i, step in enumerate(steps) if _uses(step, "actions/download-artifact")]
         check = _index(steps, lambda step: "sha256sum --check --strict" in _runs(step))
         publish = _index(steps, lambda step, action=action: _uses(step, action))
 
-        assert steps[download]["with"]["name"] == "dist"
-        assert download < check < publish, job
+        # Every download comes before the check, and only the build's artifact goes to dist/
+        assert downloads and max(downloads) < check < publish, job
+        for i in downloads:
+            artifact = steps[i]["with"]
+            assert (artifact["name"] == "dist") == (artifact["path"].rstrip("/") == "dist"), job
         assert steps[check]["env"]["SHA256SUMS"] == "${{ needs.build.outputs.sha256sums }}"
+        # bash -e, the shell a step runs in, ignores a failed command before &&
+        assert "&&" not in _runs(steps[check])
+
+
+def test_release_takes_only_the_sbom_file_from_the_sbom_job():
+    # The sbom job runs the wheel's dependencies unpinned, so its artifact could
+    # carry a file named like the real wheel
+    jobs = _jobs()
+    sbom = "techfacts-${{ needs.build.outputs.version }}.cdx.json"
+    upload = next(step for step in jobs["sbom"]["steps"] if _uses(step, "actions/upload-artifact"))
+    steps = jobs["github-release"]["steps"]
+    take = _index(steps, lambda step: step.get("name") == "Add the SBOM to the release files")
+    sign = _index(steps, lambda step: _uses(step, "sigstore/gh-action-sigstore-python"))
+
+    assert upload["with"]["path"] == f"sbom/{sbom}"
+    assert steps[take]["env"]["SBOM"] == sbom
+    assert 'test "$(ls -A sbom)" = "$SBOM"' in _runs(steps[take])
+    assert "&&" not in _runs(steps[take])
+    assert take < sign
 
 
 def test_release_requirements_pin_every_package_with_a_hash():

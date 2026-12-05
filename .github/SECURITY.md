@@ -60,4 +60,4 @@ TechFacts reads vendor templates, BOMs and artifacts and treats every one as unt
 - Commands that create private keys write them with mode 0600 and never overwrite an existing file. They set file modes through the open file, never by path. `tf-init` creates its key directory with mode 0700.
 - `tf-init`, and `tf-generate` with its default key, refuse a private key that is a symbolic link or that another user owns.
 - Terminal output, log records and warnings replace control and bidirectional characters in text from artifacts, templates, BOMs and plugin files, and Rich output escapes markup in that text.
-- The release workflow builds with hash-pinned tools and uploads the sdist and wheel before any other step runs. The jobs that publish to PyPI and sign with Sigstore check each file against the digests the build job recorded.
+- The release workflow builds with hash-pinned tools and uploads the sdist and wheel before any other step runs. The jobs that publish to PyPI and sign with Sigstore check each file against the digests the build job recorded. The job that signs takes only the SBOM file from the job that writes the SBOM.

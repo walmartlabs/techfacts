@@ -10,7 +10,8 @@
 # .github/release-requirements.txt and uploads dist/ before any other step
 # runs. The sbom job installs the wheel and its dependencies. The pypi and
 # github-release jobs check each file against the digests the build job
-# recorded before they publish or sign it.
+# recorded before they publish or sign it. The github-release job takes only
+# the SBOM file from the sbom job.
 
 name: Release
 
@@ -117,7 +118,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom
-          path: sbom/
+          path: sbom/techfacts-${{ needs.build.outputs.version }}.cdx.json
           if-no-files-found: error
 
   pypi:
@@ -156,6 +157,10 @@ jobs:
         with:
           name: dist
           path: dist/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: sbom/
       - name: Check the files against the build job's digests
         working-directory: dist
         env:
@@ -164,10 +169,16 @@ jobs:
           echo "$SHA256SUMS" | base64 -d > "$RUNNER_TEMP/SHA256SUMS"
           sha256sum --check --strict "$RUNNER_TEMP/SHA256SUMS"
           test "$(ls -A | wc -l)" -eq "$(wc -l < "$RUNNER_TEMP/SHA256SUMS")"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sbom
-          path: dist/
+      # The sbom job runs the wheel's dependencies unpinned, so its artifact
+      # could hold a file named like the wheel. Take the SBOM and nothing else.
+      - name: Add the SBOM to the release files
+        env:
+          SBOM: techfacts-${{ needs.build.outputs.version }}.cdx.json
+        run: |
+          test "$(ls -A sbom)" = "$SBOM"
+          test -f "sbom/$SBOM"
+          test ! -L "sbom/$SBOM"
+          mv "sbom/$SBOM" dist/
       - uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
         with:
           inputs: >-
