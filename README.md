@@ -67,7 +67,7 @@ tf-baselines list
 
 ### Option A: Browser Wizard (recommended for first-time setup)
 
-`tf-wizard` serves `docs/wizard/index.html`, which ships in the repository but not in the PyPI package. Run it from the root of a clone; either install above works. Outside a clone it exits with status 1 and says where to get the page. Option B needs no clone.
+`tf-wizard` serves the wizard page that ships in the package, so either install above works from any directory.
 
 The wizard walks through all template fields in a guided browser interface and exports a completed Markdown template you can run directly with `tf-generate`.
 
@@ -77,7 +77,7 @@ tf-wizard --port 9000  # Custom port
 tf-wizard --no-browser # Start the server without opening a browser
 ```
 
-Alternatively, open `docs/wizard/index.html` directly in any browser for offline use. The wizard does not require the server to be running.
+Alternatively, open `docs/wizard/index.html` from a clone in a browser. The form and the template export work without the server. Generate Label runs Pyodide from `docs/wizard/pyodide/`, which browsers that block `file://` fetches refuse to load; serve `docs/wizard` over HTTP or use `tf-wizard` for labels.
 
 ### Option B: Generate from template directly
 

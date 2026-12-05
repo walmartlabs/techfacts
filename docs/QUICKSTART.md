@@ -25,13 +25,13 @@ TechFacts needs Python 3.11 or later. To work from source instead, clone `https:
 
 The vendor template is the primary input to `tf-generate`. It describes your product, security posture, network requirements, and references to your BOM files.
 
-**Option A: Use the browser wizard (from a source checkout)**
+**Option A: Use the browser wizard**
 
 ```bash
 tf-wizard
 ```
 
-This starts a local server at `http://localhost:8321` and opens your browser. The wizard walks through all sections and exports a completed Markdown template. It needs the repository's `docs/wizard/index.html`, so run it from a clone installed with `pip install -e .`. In a clone you can also open `docs/wizard/index.html` directly in any browser.
+This starts a local server at `http://localhost:8321` and opens your browser. The wizard walks through all sections and exports a completed Markdown template. In a clone you can also open `docs/wizard/index.html` directly in a browser; see [tf-wizard](CLI_GUIDE.md#tf-wizard) for what Generate Label needs then.
 
 **Option B: Start from a minimal template**
 

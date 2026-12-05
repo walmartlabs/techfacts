@@ -65,7 +65,7 @@ Vendor Template (.md or .json) + BOM files
 ```
 src/techfacts/
 ├── cli/
-│   ├── commands/           # generate_cmd.py (tf-generate), wizard_cmd.py (tf-wizard)
+│   ├── commands/           # generate_cmd.py (tf-generate), wizard_cmd.py and wizard.html (tf-wizard)
 │   ├── workflows/          # artifact_builder.py, validation_runner.py, bom_loader.py
 │   ├── generate.py, validate.py, sign.py, verify.py, validate_template.py,
 │   │   init.py, convert.py, export.py, demo.py, baselines.py  # the other commands
@@ -90,8 +90,10 @@ src/techfacts/
 └── schema/                 # JSON Schema validation
 
 docs/wizard/
-└── index.html              # Browser wizard (served by tf-wizard)
+└── index.html              # Browser wizard; tf-wizard serves the package copy, wizard.html
 ```
+
+After editing `docs/wizard/index.html`, run `python wizard/build_techfacts_wheel.py`. It copies the page to `src/techfacts/cli/commands/wizard.html` and rebuilds the wheel in `docs/wizard/dist/`; commit both. Tests fail while either copy is stale.
 
 ---
 

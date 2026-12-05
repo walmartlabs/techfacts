@@ -539,7 +539,9 @@ tf-wizard
 tf-wizard --port 9000 --no-browser
 ```
 
-`tf-wizard` serves `docs/wizard/index.html`. The page ships in the repository, not in the PyPI package, so tf-wizard looks next to an editable install (`pip install -e .`) and then in the current directory. Run it from the root of a clone; anywhere else it exits with status 1. The wizard also runs without a server: open `docs/wizard/index.html` from a clone in a browser.
+`tf-wizard` serves the wizard page that ships in the techfacts package, a copy of `docs/wizard/index.html`, and never a page from the current directory. If an installation lacks the page, tf-wizard exits with status 1. It answers only requests whose Host is `localhost` or `127.0.0.1` on its port.
+
+The wizard also runs without a server: open `docs/wizard/index.html` from a clone in a browser. Generate Label then runs tf-generate in Pyodide, loaded from `docs/wizard/pyodide/` and never from a CDN. Browsers that block fetches from `file://` URLs need the directory served over HTTP, for example `python -m http.server --bind 127.0.0.1 --directory docs/wizard`.
 
 ## BOM Auto-Scan from Vendor Template
 

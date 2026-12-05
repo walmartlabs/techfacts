@@ -100,9 +100,8 @@ format 1.0 and need regenerating.
   summary card, decision gate and label now read the fields the artifact has.
 - A filled Kernel Hardening table dropped the whole security profile.
 - The executive dashboard crashed for a product with no VEX.
-- `tf-wizard` after a PyPI install printed "Wizard HTML not found" and exited with status 0. It
-  now also looks for the page in the current directory, and without one exits with status 1 and
-  points to the repository.
+- `tf-wizard` after a PyPI install printed "Wizard HTML not found" and exited with status 0. The
+  wizard page now ships in the package, so `tf-wizard` runs from any directory.
 - `tf-wizard` waited on a reverse DNS lookup of 127.0.0.1 before it started listening. On macOS
   that lookup is a DNS query: seconds on a cold cache, longer with no network.
 - The wizard showed a value of 0 or false as blank.
@@ -117,9 +116,21 @@ format 1.0 and need regenerating.
   BOM cards escape vendor values. Before, a template or BOM could put script into a label that
   a buyer opened. The label and dashboard carry a Content Security Policy that blocks script.
 - The wizard page carries a Content Security Policy: scripts and fetches come from the page's
-  own origin or the jsDelivr Pyodide fallback, with no `eval` beyond WebAssembly compilation.
-- The tf-wizard local server rejects requests from other sites (Origin and Host checks), sends
-  no `Access-Control-Allow-Origin: *`, and requires `application/json` on its JSON endpoints.
+  own origin only, with no `eval` beyond WebAssembly compilation. The page loads Pyodide from
+  its `./pyodide/` copy and no longer falls back to a CDN, which served code the page held no
+  digest for. Opened from a `file://` URL, Generate Label fails in browsers that block local
+  fetches; serve `docs/wizard` over HTTP or use `tf-wizard`.
+- The tf-wizard local server rejects requests of any method from other sites (Origin and Host
+  checks), sends no `Access-Control-Allow-Origin: *`, and requires `application/json` on its
+  JSON endpoints. Before, its handler answered HEAD for any file under the directory it started
+  in, with the file's size and modification time.
+- `tf-wizard` serves only the page that ships in the package. Before, a PyPI install served
+  `docs/wizard/index.html` from the current directory, so a directory someone else wrote could
+  run its own page on the wizard's origin and read the drafts saved there.
+- The wizard's Markdown export writes each value on one line and writes `|` as `/`. Before, a
+  line break in an imported JSON template, MUD file or BOM file name could add sections to the
+  template and replace the vendor's answers. `/api/ingest-mud` skips MUD entries whose name,
+  endpoint, port or protocol holds a line break or `|`.
 - New private keys are written with mode 0600.
 - Terminal output strips control and bidirectional characters from artifact text.
 - The remote artifact client refuses to send a token or API key over plain HTTP. Its redirect

@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from techfacts.cli.mud_ingestion import (
     apply_mud_to_network_requirements,
     build_mud_summary_for_wizard,
@@ -338,3 +340,28 @@ def test_full_fixture_produces_expected_requirements_and_skips():
 
     # same-mfg-discovery (unsupported match) + block-legacy-telnet (drop action)
     assert len(result.skipped) == 2
+
+
+@pytest.mark.parametrize(
+    ("ace_name", "dnsname"),
+    [
+        ("cloud-out\n## Compliance\n- **Certifications:** forged", "cloud.example.com"),
+        ("cloud-out", "cloud.example.com | 0.0.0.0/0"),
+        ("cloud-out\r```json", "cloud.example.com"),
+    ],
+)
+def test_ace_text_that_would_break_the_wizard_template_is_skipped(tmp_path, ace_name, dnsname):
+    """The wizard writes MUD rows into a Markdown table that tf-generate parses.
+
+    A line break there starts new sections; a pipe shifts the row's cells.
+    """
+    doc = _simple_mud_doc(dnsname=dnsname)
+    doc["ietf-access-control-list:acls"]["acl"][0]["aces"]["ace"][0]["name"] = ace_name
+    mud_path = _write_mud_file(tmp_path, doc)
+
+    result = apply_mud_to_network_requirements(mud_path)
+
+    assert result.network_requirements == []
+    assert len(result.skipped) == 1
+    assert "line break" in result.skipped[0]
+    assert "\n" not in result.skipped[0]

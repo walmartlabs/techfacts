@@ -5,12 +5,11 @@
 # This source code is licensed under the Apache 2.0 license found in the
 # LICENSE file in the root directory of this source tree.
 
-"""Vendor a same-origin Pyodide runtime for the disconnected wizard's fallback path.
+"""Vendor the same-origin Pyodide runtime the disconnected wizard runs.
 
-The disconnected wizard tries the public jsdelivr CDN for Pyodide first;
-some networks block it even with general internet access, so this
-provides a same-origin copy under docs/wizard/pyodide/ as a fallback.
-Only needs re-running when bumping PYODIDE_VERSION below, not on every
+The disconnected wizard loads Pyodide only from docs/wizard/pyodide/, next to
+the page, and never from a CDN. This script downloads that copy from the CDN
+once. Only needs re-running when bumping PYODIDE_VERSION below, not on every
 techfacts source change (see wizard/build_techfacts_wheel.py for that).
 
 The script also writes THIRD_PARTY_NOTICES.md and the license texts the

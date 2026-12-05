@@ -43,24 +43,18 @@
 // this harness works around them without touching the code under test:
 //   1. Execute a <script src="..."> tag (loadScriptTag's DOM path).
 //      Worked around by providing a real loadPyodide global up front, the
-//      same function a CDN <script> tag would eventually define on
-//      window. This makes loadPyodideFromSource()'s
-//      `typeof loadPyodide === "undefined"` check false, so it skips
-//      loadScriptTag() entirely and calls the real
+//      same function ./pyodide/pyodide.js defines on window. This makes
+//      loadPyodideFromSource()'s `typeof loadPyodide === "undefined"`
+//      check false, so it skips loadScriptTag() and calls the real
 //      loadPyodide({indexURL}) it would have called next regardless.
-//   2. Prove the CDN fallback branch still works, now that
-//      ensurePyodideLoaded() tries the same-origin copy first. The
-//      provided loadPyodide wrapper makes the same-origin indexURL fail on
-//      purpose (simulating a broken/partial static-site mirror) so the
-//      real fallback-to-CDN code path actually runs, then resolves
-//      whichever indexURL is asked for next to the real vendored runtime
-//      at docs/wizard/pyodide/, since no sandboxed test run should depend
-//      on genuinely reaching the public jsdelivr CDN. Everything else
-//      inside ensurePyodideLoaded() (the same-origin/CDN try/catch,
-//      pyodide.loadPackage(...), micropip.install.callKwargs(...)) runs
-//      completely untouched and unmocked. This also means every run of
-//      this harness exercises the fallback branch for real, not just the
-//      same-origin happy path.
+//   2. Resolve the page's relative "./pyodide/" indexURL, which a browser
+//      resolves against the page URL. The provided loadPyodide wrapper
+//      records each indexURL the page asks for and loads the vendored
+//      runtime at docs/wizard/pyodide/. The run asserts that the page asked
+//      for "./pyodide/" and nothing else: the page has no CDN fallback.
+//      Everything else inside ensurePyodideLoaded()
+//      (pyodide.loadPackage(...), micropip.install.callKwargs(...)) runs
+//      untouched and unmocked.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -76,6 +70,7 @@ const SBOM_PATH = path.join(REPO_ROOT, "examples", "bom", "moxa-thingspro-gatewa
 
 const html = fs.readFileSync(HTML_PATH, "utf8");
 const scriptSrc = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const pyodideIndexURLs = [];
 
 function makeSandbox() {
   const sandbox = {
@@ -98,14 +93,7 @@ function makeSandbox() {
     setTimeout,
     clearTimeout,
     loadPyodide: async function (opts) {
-      const indexURL = opts && opts.indexURL;
-      if (typeof indexURL === "string" && indexURL.indexOf("cdn.jsdelivr.net") === -1) {
-        // This is the same-origin attempt, tried first. Force it to fail so
-        // the harness proves ensurePyodideLoaded() genuinely falls back to
-        // the CDN path, not just that the common same-origin-succeeds case
-        // works.
-        throw new Error("verify-harness: simulated same-origin load failure (forces CDN fallback)");
-      }
+      pyodideIndexURLs.push(opts && opts.indexURL);
       return realLoadPyodide({ indexURL: VENDORED_PYODIDE_DIR + "/" });
     },
   };
@@ -199,6 +187,8 @@ async function main() {
 
     const result = await api.generateArtifactViaPyodide();
 
+    assertEqual(JSON.stringify(pyodideIndexURLs), JSON.stringify(["./pyodide/"]),
+      "Pyodide loads from the page's own ./pyodide/ directory only");
     assertEqual(result.artifact_json.product_identity.vendor, "TestCo",
       "complete template: artifact_json.product_identity.vendor");
     assertTrue(result.label_html.toLowerCase().includes("<html"),

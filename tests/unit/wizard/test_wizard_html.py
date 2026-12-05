@@ -25,7 +25,7 @@ def wizard_html() -> str:
 
 
 def test_content_security_policy(wizard_html: str):
-    """The page restricts sources to itself and the jsDelivr Pyodide fallback."""
+    """The page loads script and data from its own origin only."""
     match = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', wizard_html)
     assert match, "docs/wizard/index.html has no Content-Security-Policy meta tag"
     directives = {
@@ -36,12 +36,12 @@ def test_content_security_policy(wizard_html: str):
     assert directives["default-src"] == ["'self'"]
     assert directives["object-src"] == ["'none'"]
     assert directives["base-uri"] == ["'none'"]
-    # Pyodide compiles WebAssembly; the CDN is the fallback when ./pyodide/ fails to load
+    # Pyodide compiles WebAssembly
     assert "'wasm-unsafe-eval'" in directives["script-src"]
     assert "'unsafe-eval'" not in directives["script-src"]
     for name in ("script-src", "connect-src"):
         hosts = [v for v in directives[name] if not v.startswith("'")]
-        assert hosts == ["https://cdn.jsdelivr.net"], name
+        assert hosts == [], name
 
 
 @pytest.fixture()
@@ -80,23 +80,17 @@ def test_wizard_has_embedded_css(wizard_html: str):
 
 
 def test_wizard_has_no_external_scripts(wizard_html: str):
-    """No static `<script src="...">` markup references an external host.
+    """No static `<script src="...">` markup.
 
-    Scope: this is a regex check over the file's literal markup only. It
-    cannot see, and is not meant to catch, Pyodide's deliberate CDN-first
-    runtime load in disconnected mode: ensurePyodideLoaded() dynamically
-    creates a <script> element pointing at
-    https://cdn.jsdelivr.net/pyodide/... via loadScriptTag(), with a
-    same-origin ./pyodide/ fallback if that fails. That runtime behavior is
-    a documented, considered design choice (see the comment above
-    ensurePyodideLoaded()), not something this test verifies one way or the
-    other.
+    Scope: this is a regex check over the file's literal markup only. At run
+    time ensurePyodideLoaded() adds a <script> element for the same-origin
+    ./pyodide/pyodide.js; test_content_security_policy and
+    test_pyodide_loads_only_from_the_page_origin cover that load.
     """
     script_src_pattern = re.compile(r"<script[^>]+src=")
     assert not script_src_pattern.search(wizard_html), (
         'Wizard\'s static markup must not contain inline <script src="...">; '
-        "a runtime-inserted script tag (e.g. Pyodide's CDN loader) is a "
-        "separate, deliberate exception this check does not cover"
+        "the runtime-inserted Pyodide loader is the one exception"
     )
 
 
@@ -406,13 +400,16 @@ def test_export_panel_not_gated_to_connected_mode(wizard_html: str):
     )
 
 
-def test_ensure_pyodide_loaded_has_a_fallback(wizard_html: str):
-    """ensurePyodideLoaded must try a same-origin fallback, not only the
-    public CDN, or the external-party air-gapped-except-for-internet
-    scenario breaks on any network that blocks jsdelivr."""
+def test_pyodide_loads_only_from_the_page_origin(wizard_html: str):
+    """The page runs the Pyodide copy it ships, never one from a CDN.
+
+    The page holds no digest for a CDN copy, so a fallback to one would run
+    whatever that host served, with access to the vendor's draft answers.
+    """
     body = _extract_function_body(wizard_html, "ensurePyodideLoaded")
-    assert "jsdelivr" in body.lower() or "cdn" in body.lower()
-    assert "./pyodide/" in body or "pyodide/" in body
+    assert 'loadPyodideFromSource("./pyodide/")' in body
+    assert "https://" not in body
+    assert "jsdelivr" not in wizard_html.lower()
 
 
 def _js_mapping(wizard_html: str, name: str) -> dict[str, str]:

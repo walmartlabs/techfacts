@@ -53,6 +53,7 @@ TechFacts reads vendor templates, BOMs and artifacts and treats every one as unt
 - Validation makes no network calls and runs offline.
 - Custom baselines and plugins are JSON. No input file is executed as code.
 - HTML output escapes vendor and BOM values. The label and the executive dashboard carry a Content Security Policy that blocks script.
-- `tf-wizard` listens on 127.0.0.1 only and rejects requests whose Origin or Host header names another site.
+- `tf-wizard` listens on 127.0.0.1 only, rejects requests of any method whose Origin or Host header names another site, and serves only the wizard page that ships in the package.
+- The wizard page loads its scripts and the Pyodide runtime from its own origin only.
 - Commands that create private keys write them with mode 0600 and never overwrite an existing file.
 - Terminal output strips control and bidirectional characters from artifact text.

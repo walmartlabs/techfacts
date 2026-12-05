@@ -15,6 +15,7 @@ silently overwritten or dropped.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -25,6 +26,12 @@ from techfacts.validation.mud_loader import MudAce, load_mud_from_file, parse_mu
 
 _RequirementKey = tuple[Any, Any, Any, Any]
 _EndpointKey = tuple[Any, Any]
+
+# The wizard writes each requirement as a row of a Markdown table that
+# tf-generate parses line by line, splitting cells on "|". These characters
+# end a line for that parser, for Python's universal newlines or for
+# str.splitlines().
+_TABLE_BREAKERS = re.compile(r"[\n\r\v\f\x1c-\x1e\x85\u2028\u2029|]")
 
 
 @dataclass
@@ -176,6 +183,14 @@ def apply_mud_to_network_requirements(
             # constraint, a stricter type) breaking this function's own
             # "never raises" contract.
             result.skipped.append(f"{ace.ace_name}: failed NetworkRequirement validation: {exc}")
+            continue
+
+        if any(isinstance(v, str) and _TABLE_BREAKERS.search(v) for v in mapped.values()):
+            # repr() keeps the reported name on one line
+            result.skipped.append(
+                f"{ace.ace_name!r}: its name, endpoint, port or protocol contains a line "
+                "break or '|', which would break the wizard's Markdown table"
+            )
             continue
 
         key = _requirement_key(mapped)
