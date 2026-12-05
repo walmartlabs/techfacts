@@ -8,20 +8,108 @@ Remote registry client for downloading TechFacts artifacts from URLs.
 
 Supports:
 - HTTP/HTTPS artifact downloads
-- Authentication (API keys, Bearer tokens)
-- Local caching to avoid redundant downloads
+- Authentication (API keys, Bearer tokens), sent over HTTPS only
+- Redirects that never leave HTTPS and drop credentials on another origin
+- Local caching of HTTPS downloads, readable by the owner only
 - URL validation and error handling
 """
 
 import hashlib
 import json
+import os
+from http.client import HTTPMessage
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import urlparse, urlsplit, urlunsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from techfacts.models.artifact import TechFactsArtifact
+
+# Request headers that carry a credential. urllib copies every request header
+# onto a redirected request, so _CredentialRedirectHandler removes these when a
+# redirect leaves the origin the caller named.
+_CREDENTIAL_HEADERS = frozenset({"authorization", "x-api-key", "cookie", "proxy-authorization"})
+
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+class InsecureTransportError(ValueError):
+    """A download would send credentials over plain HTTP or follow a redirect off HTTPS."""
+
+
+def redact_url(url: str) -> str:
+    """Return ``url`` without user info or fragment, with any query shown as ``?<redacted>``.
+
+    Pre-signed and tokenised registry URLs carry secrets in the query string.
+    Terminal lines, reports and error messages use this form.
+    """
+    parts = urlsplit(url)
+    netloc = parts.netloc.rpartition("@")[2]
+    return urlunsplit((parts.scheme, netloc, parts.path, "<redacted>" if parts.query else "", ""))
+
+
+def url_display_name(url: str) -> str:
+    """Return the last segment of the URL path, or the host when the path has none."""
+    parts = urlsplit(url)
+    return parts.path.rstrip("/").rpartition("/")[2] or (parts.hostname or "")
+
+
+def url_origin(url: str) -> str:
+    """Return ``scheme://host[:port]`` in lower case, without the scheme's default port."""
+    parts = urlsplit(url)
+    scheme = parts.scheme.lower()
+    host = parts.hostname or ""
+    if ":" in host:
+        host = f"[{host}]"
+    port = parts.port
+    if port is None or port == _DEFAULT_PORTS.get(scheme):
+        return f"{scheme}://{host}"
+    return f"{scheme}://{host}:{port}"
+
+
+def _carries_credentials(headers: dict[str, str]) -> bool:
+    return any(name.lower() in _CREDENTIAL_HEADERS for name in headers)
+
+
+class _CredentialRedirectHandler(HTTPRedirectHandler):
+    """Follow redirects without sending credentials to another origin.
+
+    The standard handler copies ``Authorization`` and ``X-API-Key`` onto the
+    redirected request, whatever host the ``Location`` header names, and it
+    follows a redirect from HTTPS to HTTP.
+    """
+
+    def redirect_request(
+        self,
+        req: Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> Request | None:
+        if urlsplit(req.full_url).scheme == "https" and urlsplit(newurl).scheme != "https":
+            fp.close()
+            raise InsecureTransportError(
+                f"Refusing a redirect from HTTPS to {redact_url(newurl)}: "
+                "a registry download that starts on HTTPS stays on HTTPS"
+            )
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and url_origin(newurl) != url_origin(req.full_url):
+            for name in list(new.headers):
+                if name.lower() in _CREDENTIAL_HEADERS:
+                    new.remove_header(name)
+        return new
+
+
+def urlopen(request: Request, timeout: float) -> Any:
+    """Open ``request`` and follow redirects through ``_CredentialRedirectHandler``.
+
+    Use this, not ``urllib.request.urlopen``, whose redirect handling forwards
+    credential headers to any host.
+    """
+    return build_opener(_CredentialRedirectHandler).open(request, timeout=timeout)
 
 
 class RemoteRegistryClient:
@@ -52,12 +140,13 @@ class RemoteRegistryClient:
         Initialize remote registry client.
 
         Args:
-            cache_dir: Directory for caching downloaded artifacts (default: ~/.techfacts/cache/)
+            cache_dir: Directory for caching downloaded artifacts (default: ~/.techfacts/cache/).
+                A new directory is created with mode 0700.
             timeout: Request timeout in seconds
             max_retries: Maximum retry attempts for failed requests
         """
         self.cache_dir = cache_dir or Path.home() / ".techfacts" / "cache"
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.cache_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
 
         self.timeout = timeout
         self.max_retries = max_retries
@@ -84,7 +173,9 @@ class RemoteRegistryClient:
             TechFactsArtifact parsed from remote JSON
 
         Raises:
-            ValueError: If URL is invalid or not HTTPS
+            ValueError: If URL is invalid
+            InsecureTransportError: If credentials would go over plain HTTP, or a
+                redirect leaves HTTPS
             HTTPError: If download fails (404, 403, etc.)
             json.JSONDecodeError: If response is not valid JSON
             pydantic.ValidationError: If JSON doesn't match TechFacts schema
@@ -96,15 +187,6 @@ class RemoteRegistryClient:
             ...     api_key="my-secret-key"
             ... )
         """
-        # Validate URL
-        self._validate_url(url)
-
-        # Check cache first (unless force_refresh)
-        if not force_refresh:
-            cached_artifact = self._get_from_cache(url)
-            if cached_artifact:
-                return cached_artifact
-
         # Build request headers
         request_headers = headers.copy() if headers else {}
 
@@ -116,6 +198,19 @@ class RemoteRegistryClient:
 
         if api_key:
             request_headers["X-API-Key"] = api_key
+
+        # Validate URL. Credentials travel over HTTPS only.
+        self._validate_url(url, sends_credentials=_carries_credentials(request_headers))
+
+        # Only HTTPS downloads use the cache: a plain-HTTP response could have
+        # been substituted in transit and must not outlive this call.
+        use_cache = urlsplit(url).scheme == "https"
+
+        # Check cache first (unless force_refresh)
+        if use_cache and not force_refresh:
+            cached_artifact = self._get_from_cache(url)
+            if cached_artifact:
+                return cached_artifact
 
         # Download artifact with retry logic
         last_error: HTTPError | TimeoutError | URLError | None = None
@@ -130,7 +225,7 @@ class RemoteRegistryClient:
                     artifact_data = json.loads(response_data)
                 except json.JSONDecodeError as e:
                     raise json.JSONDecodeError(
-                        f"Invalid JSON response from {url}",
+                        f"Invalid JSON response from {redact_url(url)}",
                         e.doc,
                         e.pos,
                     ) from e
@@ -139,7 +234,8 @@ class RemoteRegistryClient:
                 artifact = TechFactsArtifact(**artifact_data)
 
                 # Cache for future use
-                self._save_to_cache(url, artifact_data)
+                if use_cache:
+                    self._save_to_cache(url, artifact_data)
 
                 return artifact
 
@@ -150,7 +246,7 @@ class RemoteRegistryClient:
                     raise HTTPError(
                         e.url,
                         e.code,
-                        f"Failed to download artifact from {url}: HTTP {e.code}",
+                        f"Failed to download artifact from {redact_url(url)}: HTTP {e.code}",
                         e.hdrs,
                         e.fp,
                     ) from e
@@ -169,36 +265,45 @@ class RemoteRegistryClient:
 
         # All retries exhausted
         raise URLError(
-            f"Failed to download artifact from {url} after {self.max_retries} attempts: {last_error}"
+            f"Failed to download artifact from {redact_url(url)} "
+            f"after {self.max_retries} attempts: {last_error}"
         )
 
-    def _validate_url(self, url: str) -> None:
+    def _validate_url(self, url: str, sends_credentials: bool = False) -> None:
         """
-        Validate that URL is well-formed and uses HTTPS.
+        Validate that URL is well-formed and uses HTTP or HTTPS.
 
         Args:
             url: URL to validate
+            sends_credentials: The request carries a credential header
 
         Raises:
-            ValueError: If URL is invalid or not HTTPS
+            ValueError: If URL is invalid
+            InsecureTransportError: If a credential would go over plain HTTP
         """
         parsed = urlparse(url)
 
         if not parsed.scheme:
-            raise ValueError(f"Invalid URL (missing scheme): {url}")
+            raise ValueError(f"Invalid URL (missing scheme): {redact_url(url)}")
 
         if parsed.scheme not in ["http", "https"]:
-            raise ValueError(f"URL must use HTTP or HTTPS protocol: {url}")
+            raise ValueError(f"URL must use HTTP or HTTPS protocol: {redact_url(url)}")
 
         if not parsed.netloc:
-            raise ValueError(f"Invalid URL (missing host): {url}")
+            raise ValueError(f"Invalid URL (missing host): {redact_url(url)}")
 
-        # Warn if using HTTP (not HTTPS) but don't block
+        # Plain HTTP: refuse credentials, warn otherwise
         if parsed.scheme == "http":
+            if sends_credentials:
+                raise InsecureTransportError(
+                    f"Refusing to send registry credentials over plain HTTP to "
+                    f"{redact_url(url)}. Use an HTTPS URL."
+                )
+
             import warnings
 
             warnings.warn(
-                f"Using insecure HTTP connection: {url}. Consider using HTTPS.",
+                f"Using insecure HTTP connection: {redact_url(url)}. Consider using HTTPS.",
                 UserWarning,
                 stacklevel=2,
             )
@@ -246,14 +351,21 @@ class RemoteRegistryClient:
         """
         Save artifact to local cache.
 
+        The file gets mode 0600, because the download may have needed a
+        credential. ``fchmod`` also tightens an entry an older release wrote.
+
         Args:
             url: Artifact URL (used as cache key)
             artifact_data: Raw artifact JSON data
         """
         cache_path = self._get_cache_path(url)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
 
         try:
-            with open(cache_path, "w") as f:
+            fd = os.open(cache_path, flags, 0o600)
+            with os.fdopen(fd, "w") as f:
+                if hasattr(os, "fchmod"):
+                    os.fchmod(f.fileno(), 0o600)
                 json.dump(artifact_data, f, indent=2)
         except OSError as e:
             # Cache write failure is non-fatal - just log and continue

@@ -10,13 +10,21 @@ Provides remote registry support for downloading and caching TechFacts artifacts
 """
 
 from techfacts.registry.remote import (
+    InsecureTransportError,
     RemoteRegistryClient,
     is_url,
     load_artifact,
+    redact_url,
+    url_display_name,
+    url_origin,
 )
 
 __all__ = [
+    "InsecureTransportError",
     "RemoteRegistryClient",
     "is_url",
     "load_artifact",
+    "redact_url",
+    "url_display_name",
+    "url_origin",
 ]

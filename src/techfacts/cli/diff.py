@@ -28,16 +28,28 @@ from html import escape
 from pathlib import Path
 
 import click
+from click.core import ParameterSource
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.analysis.sbom_diff import SBOMDiff, load_artifact_from_file
+from techfacts.cli.terminal import safe_text
 from techfacts.exceptions import TechFactsError
 from techfacts.models.diff_report import DiffReport, DiffType, RiskLevel
-from techfacts.registry import is_url, load_artifact
+from techfacts.registry import (
+    InsecureTransportError,
+    is_url,
+    load_artifact,
+    redact_url,
+    url_display_name,
+    url_origin,
+)
 
 console = Console()
+
+TOKEN_ENV = "TECHFACTS_REGISTRY_TOKEN"
+API_KEY_ENV = "TECHFACTS_REGISTRY_API_KEY"
 
 
 @click.group(name="diff")
@@ -58,8 +70,19 @@ def diff_cli() -> None:
     help="Output format (default: console)",
 )
 @click.option("--verbose", "-v", is_flag=True, help="Show detailed component changes")
-@click.option("--auth-token", help="Bearer token for remote artifact authentication")
-@click.option("--api-key", help="API key for remote artifact authentication (X-API-Key header)")
+@click.option(
+    "--auth-token",
+    envvar=TOKEN_ENV,
+    show_envvar=True,
+    help="Bearer token for remote artifacts. Set the environment variable instead: "
+    "other local users can read a command line.",
+)
+@click.option(
+    "--api-key",
+    envvar=API_KEY_ENV,
+    show_envvar=True,
+    help="API key for remote artifacts, sent as X-API-Key. Set the environment variable instead.",
+)
 @click.option(
     "--force-refresh", is_flag=True, help="Skip cache and force re-download remote artifacts"
 )
@@ -80,33 +103,50 @@ def compare_artifacts(
 
     \b
     Local files:
-      tf-diff baseline.json updated.json
+      python -m techfacts.cli.diff artifacts baseline.json updated.json
 
     \b
     Remote URLs:
-      tf-diff https://registry.example.com/v1.0.0.json https://registry.example.com/v1.1.0.json
+      python -m techfacts.cli.diff artifacts https://registry.example.com/v1.0.0.json https://registry.example.com/v1.1.0.json
 
     \b
-    Mixed (local + remote):
-      tf-diff baseline.json https://registry.example.com/v1.1.0.json --api-key=secret
+    Mixed (local + remote), with the API key read without echo:
+      read -rs TECHFACTS_REGISTRY_API_KEY && export TECHFACTS_REGISTRY_API_KEY
+      python -m techfacts.cli.diff artifacts baseline.json https://registry.example.com/v1.1.0.json
 
-    Use this for OTA update risk assessment and supply chain change detection.
+    Credentials go to HTTPS URLs on one origin only. Use this for OTA update
+    risk assessment and supply chain change detection.
     """
     try:
+        _warn_about_command_line_credentials()
+
         # Determine if inputs are URLs or local files
         baseline_is_url = is_url(baseline_file)
         updated_is_url = is_url(updated_file)
 
+        # One credential, one origin: never hand a registry credential to a second host
+        if auth_token or api_key:
+            origins = sorted({url_origin(f) for f in (baseline_file, updated_file) if is_url(f)})
+            if len(origins) > 1:
+                console.print(
+                    "[red]Error: Refusing to send registry credentials to two origins "
+                    f"({safe_text(', '.join(origins))}). Download one artifact on its own "
+                    "and pass the local file.[/red]"
+                )
+                sys.exit(1)
+
         # Load baseline artifact
         if baseline_is_url:
-            console.print(f"[cyan]Downloading baseline:[/cyan] {baseline_file}")
+            console.print(
+                f"[cyan]Downloading baseline:[/cyan] {safe_text(redact_url(baseline_file))}"
+            )
             baseline = load_artifact(
                 baseline_file,
                 auth_token=auth_token,
                 api_key=api_key,
                 force_refresh=force_refresh,
             )
-            baseline_name = baseline_file.split("/")[-1]
+            baseline_name = url_display_name(baseline_file)
         else:
             baseline_path = Path(baseline_file)
             if not baseline_path.exists():
@@ -118,14 +158,16 @@ def compare_artifacts(
 
         # Load updated artifact
         if updated_is_url:
-            console.print(f"[cyan]Downloading updated:[/cyan] {updated_file}")
+            console.print(
+                f"[cyan]Downloading updated:[/cyan] {safe_text(redact_url(updated_file))}"
+            )
             updated = load_artifact(
                 updated_file,
                 auth_token=auth_token,
                 api_key=api_key,
                 force_refresh=force_refresh,
             )
-            updated_name = updated_file.split("/")[-1]
+            updated_name = url_display_name(updated_file)
         else:
             updated_path = Path(updated_file)
             if not updated_path.exists():
@@ -163,15 +205,30 @@ def compare_artifacts(
         else:
             sys.exit(0)  # Low/Medium risk (acceptable)
 
-    except TechFactsError as e:
-        console.print(f"[red]Error: {e}[/red]")
+    except (TechFactsError, InsecureTransportError) as e:
+        console.print(f"[red]Error: {safe_text(e)}[/red]")
         sys.exit(1)
     except json.JSONDecodeError as e:
-        console.print(f"[red]Invalid JSON in artifact file: {e}[/red]")
+        console.print(f"[red]Invalid JSON in artifact file: {safe_text(e)}[/red]")
         sys.exit(1)
     except Exception as e:
-        console.print(f"[red]Unexpected error: {e}[/red]")
+        console.print(f"[red]Unexpected error: {safe_text(e)}[/red]")
         sys.exit(1)
+
+
+def _warn_about_command_line_credentials() -> None:
+    """Point to the environment variable when a credential came from the command line."""
+    ctx = click.get_current_context()
+    for param, option, envvar in (
+        ("auth_token", "--auth-token", TOKEN_ENV),
+        ("api_key", "--api-key", API_KEY_ENV),
+    ):
+        if ctx.get_parameter_source(param) is ParameterSource.COMMANDLINE:
+            click.echo(
+                f"Warning: other local users can read {option} from the process list. "
+                f"Set {envvar} instead.",
+                err=True,
+            )
 
 
 def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> None:

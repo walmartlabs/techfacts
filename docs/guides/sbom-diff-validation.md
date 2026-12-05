@@ -79,9 +79,11 @@ The CVE key includes the component name and the severity. When you rename a comp
 | `--format` | `-f` | Output format: `console`, `json`, `html` | `console` |
 | `--output` | `-o` | Output file path for JSON or HTML | none |
 | `--verbose` | `-v` | List added, removed, and updated components in the console report | off |
-| `--auth-token` | | Bearer token for remote URLs | none |
-| `--api-key` | | API key for remote URLs (sent as `X-API-Key`) | none |
+| `--auth-token` | | Bearer token for remote URLs. Set `TECHFACTS_REGISTRY_TOKEN` instead. | none |
+| `--api-key` | | API key for remote URLs (sent as `X-API-Key`). Set `TECHFACTS_REGISTRY_API_KEY` instead. | none |
 | `--force-refresh` | | Skip the cache for remote URLs | off |
+
+The command reads both credentials from the environment variables. Other local users can read a command line from the process list, so the command prints a warning when a credential comes from `--auth-token` or `--api-key`. With a credential, both URLs must use HTTPS and share one origin. The [Remote Registry Guide](remote-registry-guide.md#security-considerations) explains the rules.
 
 Output rules, from the command source:
 
@@ -103,9 +105,9 @@ python -m techfacts.cli.diff artifacts baseline.json updated.json \
 python -m techfacts.cli.diff artifacts baseline.json updated.json \
   --format html --output report.html
 
-# Mixed local and remote comparison
-python -m techfacts.cli.diff artifacts baseline.json https://vendor.example.com/latest.json \
-  --auth-token "${TOKEN}"
+# Mixed local and remote comparison, token read without echo
+read -rs TECHFACTS_REGISTRY_TOKEN && export TECHFACTS_REGISTRY_TOKEN
+python -m techfacts.cli.diff artifacts baseline.json https://vendor.example.com/latest.json
 ```
 
 #### Exit Codes

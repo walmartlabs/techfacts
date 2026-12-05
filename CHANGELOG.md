@@ -122,6 +122,17 @@ format 1.0 and need regenerating.
   no `Access-Control-Allow-Origin: *`, and requires `application/json` on its JSON endpoints.
 - New private keys are written with mode 0600.
 - Terminal output strips control and bidirectional characters from artifact text.
+- The remote artifact client refuses to send a token or API key over plain HTTP. Its redirect
+  handler stops at a redirect from HTTPS to HTTP and drops `Authorization`, `X-API-Key`,
+  `Cookie` and `Proxy-Authorization` on a redirect to another origin. Before, `urllib` copied
+  them to whatever host a redirect named.
+- `python -m techfacts.cli.diff artifacts` reads `TECHFACTS_REGISTRY_TOKEN` and
+  `TECHFACTS_REGISTRY_API_KEY`, and warns when `--auth-token` or `--api-key` puts a credential
+  in the process list. With a credential, it refuses two URLs on different origins.
+- The download cache directory is created with mode 0700 and its files with mode 0600. Plain-HTTP
+  downloads are no longer cached.
+- The diff report names a remote artifact by its URL path. Terminal lines and errors replace
+  the URL query with `?<redacted>` and drop user info, so a pre-signed URL's secret stays out.
 
 ### Fixed before 1.0.0-rc1 (on main after 0.1.0)
 
