@@ -32,10 +32,10 @@ In scope:
 
 - Forging or altering a signed artifact so that `tf-verify` or `tf-validate --public-key` still accepts it
 - A template, BOM or artifact that runs script in a generated HTML label, dashboard, summary card, diff report or SVG badge
-- A `bom_references` path that reads a file outside the working directory and the template's directory
+- A `bom_references` path or an `--auto-discover` match that reads a file outside the working directory and the template's directory
 - A web page that reads from or writes to a running `tf-wizard` server
 - A template, BOM or artifact that makes TechFacts run code or write files outside the requested output paths
-- Private keys written with permissions that let other users read them
+- Private keys written with permissions that let other users read them, and a key another user planted that TechFacts signs with
 - Known vulnerabilities in TechFacts' direct dependencies
 
 Out of scope:
@@ -49,11 +49,12 @@ Out of scope:
 TechFacts reads vendor templates, BOMs and artifacts and treats every one as untrusted input.
 
 - Signing uses Ed25519 (default) or RSA-4096 with RSASSA-PSS. Each `meta.signatures` entry signs the RFC 8785 canonical JSON of the artifact without its signatures.
-- `tf-generate` resolves `bom_references` paths and rejects any path outside the working directory and the template's directory.
+- `tf-generate` resolves `bom_references` paths and rejects any path outside the working directory and the template's directory. `--auto-discover` skips a file that links outside the working directory. The label's BOM breakdown shows only the BOM files the run loaded.
 - Validation makes no network calls and runs offline.
 - Custom baselines and plugins are JSON. No input file is executed as code.
 - HTML output escapes vendor and BOM values. The label and the executive dashboard carry a Content Security Policy that blocks script.
 - `tf-wizard` listens on 127.0.0.1 only, rejects requests of any method whose Origin or Host header names another site, and serves only the wizard page that ships in the package.
 - The wizard page loads its scripts and the Pyodide runtime from its own origin only.
-- Commands that create private keys write them with mode 0600 and never overwrite an existing file.
+- Commands that create private keys write them with mode 0600 and never overwrite an existing file. They set file modes through the open file, never by path. `tf-init` creates its key directory with mode 0700.
+- `tf-init`, and `tf-generate` with its default key, refuse a private key that is a symbolic link or that another user owns.
 - Terminal output strips control and bidirectional characters from artifact text.

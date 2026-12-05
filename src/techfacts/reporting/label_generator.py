@@ -160,11 +160,13 @@ def generate_html_label(
         baseline_results: Dict of baseline validation results
         output_path: Path to output HTML file
         bom_dir: Optional directory containing BOM files for detailed breakdown.
-            The files must be named <product_bom_prefix>-<type>.json.
+            The files must be named <product_bom_prefix>-<type>.json. A name that
+            links to a file outside bom_dir is skipped.
         product_bom_prefix: Optional product-specific BOM file prefix
         bom_documents: Optional parsed BOMs keyed by lowercase type (sbom, vex, cbom,
             hbom, mbom, obom, saasbom), as load_bom_documents() returns them. Use this
-            when the BOM files have no predictable names. It wins over bom_dir.
+            to show exactly the BOM files you loaded, or when they have no
+            predictable names. It wins over bom_dir.
 
     Returns:
         Path to generated HTML file

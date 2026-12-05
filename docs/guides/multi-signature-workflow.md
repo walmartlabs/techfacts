@@ -204,7 +204,7 @@ openssl pkey -in auditor-private.pem -pubout -out auditor-public.pem
 ```
 
 - `tf-init` writes `.techfacts/keys/ed25519-private.pem` with mode 600, plus an optional RSA-4096 pair. `tf-generate` without `--key-file` uses `~/.techfacts/keys/ed25519-private.pem` and creates it on first use. Neither command overwrites an existing private key.
-- `tf-sign` and `tf-generate` warn when other users can read the private key. `tf-generate` and `tf-init` restrict the keys they manage to mode 600 when they reuse them.
+- `tf-sign` and `tf-generate` warn when other users can read the private key. `tf-generate` and `tf-init` restrict the keys they manage to mode 600 when they reuse them, and refuse a managed key that is a symbolic link or that another user owns. `tf-init` creates `.techfacts/keys` with mode 700.
 - In CI, store the private key in the secrets store. Write it with `umask 077` and delete it after signing.
 - Each party signs with its own key pair and keeps its private key to itself.
 

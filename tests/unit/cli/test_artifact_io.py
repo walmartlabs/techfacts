@@ -55,6 +55,24 @@ def test_existing_file_keeps_its_mode(tmp_path):
 
 
 @posix_only
+def test_mode_is_set_on_the_open_file(tmp_path, monkeypatch):
+    path = tmp_path / "artifact.json"
+    path.write_text("{}", encoding="utf-8")
+    path.chmod(0o640)
+
+    def chmod_by_path(*args, **kwargs):
+        # A path can name a link swapped in for the temporary file after the write
+        raise AssertionError(f"os.chmod called on {args[0]}")
+
+    monkeypatch.setattr("techfacts.cli.artifact_io.os.chmod", chmod_by_path)
+
+    write_artifact_json(_DOCUMENT, path)
+
+    assert stat.S_IMODE(path.stat().st_mode) == 0o640
+    assert json.loads(path.read_text(encoding="utf-8")) == _DOCUMENT
+
+
+@posix_only
 def test_symlink_is_written_through_to_its_target(tmp_path):
     target = tmp_path / "published" / "artifact.json"
     target.parent.mkdir()

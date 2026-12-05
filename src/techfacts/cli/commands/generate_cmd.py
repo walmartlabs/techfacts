@@ -352,19 +352,29 @@ def discover_bom_files(directory: Path) -> dict[str, list[str]]:
     A file counts when its name matches one of the type's patterns, such as
     ``app-sbom.json``, ``app.sbom.json`` or ``sbom.json``. Each type's list
     is sorted and holds each file once, so the first entry does not depend
-    on directory order.
+    on directory order. A symbolic link to a file outside ``directory`` is
+    skipped and named on the console: whoever planted it could otherwise pull
+    any file the operator can read into the artifact and label.
     """
-    return {
-        bom_type: sorted(
-            {
-                str(path)
-                for pattern in patterns
-                for path in directory.glob(pattern)
-                if path.is_file()
-            }
+    root = directory.resolve()
+    found: dict[str, list[str]] = {}
+    outside: set[str] = set()
+    for bom_type, patterns in BOM_DISCOVERY_PATTERNS.items():
+        inside: set[str] = set()
+        for path in {match for pattern in patterns for match in directory.glob(pattern)}:
+            if not path.is_file():
+                continue
+            if path.resolve().is_relative_to(root):
+                inside.add(str(path))
+            else:
+                outside.add(path.name)
+        found[bom_type] = sorted(inside)
+    for name in sorted(outside):
+        console.print(
+            f"  [yellow]![/yellow] Skipped {safe_text(name)}: it links to a file outside "
+            f"{safe_text(root)}"
         )
-        for bom_type, patterns in BOM_DISCOVERY_PATTERNS.items()
-    }
+    return found
 
 
 def _note_ignored(kind: str, others: list[str]) -> None:
@@ -807,36 +817,18 @@ def generate(
                 label_path = generate_executive_dashboard(artifact, baseline_results, export_label)
                 console.print(f"  [green]✓[/green] Executive Dashboard exported: {label_path}")
             else:
+                from techfacts.reporting.bom_breakdown import load_bom_documents
                 from techfacts.reporting.label_generator import generate_html_label
 
-                # Extract BOM directory from input files for complete BOM breakdown section
-                bom_dir = None
-                product_bom_prefix = None
-                if bom_files:
-                    bom_dir = Path(bom_files[0]).parent
-
-                    # Derive product prefix from actual BOM filenames (more reliable than product name)
-                    # Example: "moxa-thingspro-gateway-sbom.json" → "moxa-thingspro-gateway"
-                    first_bom_name = Path(bom_files[0]).stem  # e.g., "moxa-thingspro-gateway-sbom"
-
-                    # Remove BOM type suffixes to get the common prefix
-                    for suffix in ["-sbom", "-cbom", "-vex", "-hbom", "-mbom", "-obom", "-saasbom"]:
-                        if first_bom_name.endswith(suffix):
-                            product_bom_prefix = first_bom_name[: -len(suffix)]
-                            break
-
-                    # Fallback if no known suffix found (shouldn't happen with proper naming)
-                    if not product_bom_prefix:
-                        # Try to extract everything before the last hyphen
-                        parts = first_bom_name.rsplit("-", 1)
-                        product_bom_prefix = parts[0] if len(parts) > 1 else first_bom_name
-
+                # The BOM breakdown shows the files this run loaded, never other
+                # files that share their name prefix
                 label_path = generate_html_label(
                     artifact,
                     baseline_results,
                     export_label,
-                    bom_dir=bom_dir,
-                    product_bom_prefix=product_bom_prefix,
+                    bom_documents=load_bom_documents(
+                        [path for path in (sbom, vex, *bom_files) if path]
+                    ),
                 )
                 console.print(f"  [green]✓[/green] HTML Label exported: {label_path}")
 

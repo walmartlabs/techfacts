@@ -6,12 +6,15 @@
 """tf-generate --auto-discover: which BOM files it finds and which it loads."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
 
 from techfacts.cli.commands.generate_cmd import discover_bom_files, generate
+
+posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX symbolic links")
 
 SBOM = {
     "bomFormat": "CycloneDX",
@@ -62,6 +65,27 @@ def test_directories_and_subdirectories_are_not_searched(tmp_path):
     _touch(tmp_path / "nested", "app-sbom.json")
 
     assert discover_bom_files(tmp_path)["sbom"] == []
+
+
+@posix_only
+def test_link_to_a_file_outside_the_directory_is_skipped(tmp_path):
+    (tmp_path / "outside").mkdir()
+    (tmp_path / "outside" / "private.json").write_text(json.dumps(SBOM), encoding="utf-8")
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "app-sbom.json").symlink_to(tmp_path / "outside" / "private.json")
+
+    assert discover_bom_files(tmp_path / "work")["sbom"] == []
+
+
+@posix_only
+def test_link_to_a_file_inside_the_directory_is_found(tmp_path):
+    (tmp_path / "boms").mkdir()
+    (tmp_path / "boms" / "current.json").write_text(json.dumps(SBOM), encoding="utf-8")
+    (tmp_path / "app-sbom.json").symlink_to(tmp_path / "boms" / "current.json")
+
+    found = discover_bom_files(tmp_path)
+
+    assert [Path(p).name for p in found["sbom"]] == ["app-sbom.json"]
 
 
 @pytest.fixture
@@ -115,3 +139,16 @@ def test_no_bom_files_is_reported(workdir):
     result = _generate()
 
     assert "No BOM files found in current directory" in result.output
+
+
+@posix_only
+def test_link_out_of_the_directory_is_named_and_not_loaded(workdir, tmp_path_factory):
+    private = tmp_path_factory.mktemp("outside") / "private.json"
+    private.write_text(json.dumps(SBOM), encoding="utf-8")
+    Path("app-sbom.json").symlink_to(private)
+
+    result = _generate()
+
+    output = " ".join(result.output.split())
+    assert "Found SBOM" not in output
+    assert "Skipped app-sbom.json: it links to a file outside" in output

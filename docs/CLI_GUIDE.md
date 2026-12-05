@@ -117,6 +117,8 @@ bom/
 └── README.md                    # Where to put SBOM, VEX and CBOM files
 ```
 
+`tf-init` creates `.techfacts/keys` with mode 700 and warns when other users can write to an existing one. Run again, it reuses the keys it finds and prints each key's SHA-256 fingerprint: sign with a reused key only if you created it. It refuses a private key that is a symbolic link or that another user owns.
+
 ### Example Session
 
 ```bash
@@ -241,7 +243,7 @@ tf-generate -b TF_CORE_V1 -B sbom.json -B cbom.json -B hbom.json --no-interactiv
 `tf-generate` adds a vendor signature to `meta.signatures` unless you pass `--no-sign`.
 
 - `--key-file PATH` signs with that PEM private key. The key type sets the algorithm: Ed25519 or RSA-4096.
-- Without `--key-file`, `tf-generate` signs with `~/.techfacts/keys/ed25519-private.pem`. On first use it creates the key with mode 600 and writes `ed25519-public.pem` next to it. It never overwrites an existing private key.
+- Without `--key-file`, `tf-generate` signs with `~/.techfacts/keys/ed25519-private.pem`. On first use it creates the key with mode 600 and writes `ed25519-public.pem` next to it. It never overwrites an existing private key, and it refuses one that is a symbolic link or that another user owns.
 - The signer identity is `product_identity.vendor` from the template.
 
 ```bash

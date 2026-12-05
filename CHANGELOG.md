@@ -132,6 +132,17 @@ format 1.0 and need regenerating.
   template and replace the vendor's answers. `/api/ingest-mud` skips MUD entries whose name,
   endpoint, port or protocol holds a line break or `|`.
 - New private keys are written with mode 0600.
+- Key files and artifact files get their mode through the open file. Before, a chmod by path
+  could change another file if someone who can write to the directory swapped in a link.
+  `tf-init` creates `.techfacts/keys` with mode 0700 and warns when other users can write to it.
+- `tf-init`, and `tf-generate` with its default key, refuse a private key that is a symbolic
+  link, is not a regular file or belongs to another user: whoever planted it holds the key and
+  could sign as you. `tf-init` names a reused key by its fingerprint and warns when other users
+  could read it.
+- `tf-generate --auto-discover` skips a file that links outside the working directory and names
+  it. The label's BOM breakdown shows only the BOM files tf-generate loaded. Before, it read
+  every `<prefix>-<type>.json` next to the first BOM and followed links, so a planted link could
+  put another file's content into a published label.
 - Terminal output strips control and bidirectional characters from artifact text.
 - The remote artifact client refuses to send a token or API key over plain HTTP. Its redirect
   handler stops at a redirect from HTTPS to HTTP and drops `Authorization`, `X-API-Key`,
