@@ -1,0 +1,12 @@
+# Copyright (c) Walmart Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Build tools for .github/workflows/release.yml. release-requirements.txt pins
+# them and their dependencies with hashes. To update it, run in this directory:
+#
+#   uv pip compile --generate-hashes --python-version 3.13 --python-platform linux \
+#     release-requirements.in -o release-requirements.txt
+pip>=26.3
+build
+setuptools>=68.0
+wheel
