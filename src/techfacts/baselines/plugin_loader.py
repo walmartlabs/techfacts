@@ -241,9 +241,12 @@ class PluginLoader:
                 f"Expected semantic versioning (e.g., 1.0.0, 2.1.3)"
             )
 
-        for field in ("name", "description"):
-            if field in plugin_data:
-                self._check_text(plugin_data[field], f"Field '{field}'", plugin_file)
+        if "name" in plugin_data:
+            self._check_text(plugin_data["name"], "Field 'name'", plugin_file)
+        if "description" in plugin_data:
+            self._check_text(
+                plugin_data["description"], "Field 'description'", plugin_file, description=True
+            )
 
         # Validate controls array
         controls = plugin_data["controls"]
@@ -293,22 +296,34 @@ class PluginLoader:
                     f"and '-' (got: {safe_plain(control_id)})"
                 )
 
-            for field in ("title", "description"):
-                self._check_text(control[field], f"Control #{idx + 1} field '{field}'", plugin_file)
+            label = f"Control #{idx + 1} field"
+            self._check_text(control["title"], f"{label} 'title'", plugin_file)
+            self._check_text(
+                control["description"], f"{label} 'description'", plugin_file, description=True
+            )
 
     @staticmethod
-    def _check_text(value: object, label: str, plugin_file: Path) -> None:
+    def _check_text(
+        value: object, label: str, plugin_file: Path, *, description: bool = False
+    ) -> None:
         """Raise PluginError unless ``value`` is text free of control and bidirectional characters.
 
         Commands print these fields to the terminal, where such a character
-        could move the cursor or reorder what the operator reads.
+        could move the cursor or reorder what the operator reads. A description
+        may be null and may hold line breaks and tabs: commands print it
+        through safe_text, which puts it on one line.
         """
+        if description and value is None:
+            return
         if not isinstance(value, str):
             raise PluginError(
                 f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                 f"{label} must be a string (got: {type(value).__name__})"
             )
-        if _UNSAFE.search(value):
+        checked = (
+            value.replace("\n", "").replace("\r", "").replace("\t", "") if description else value
+        )
+        if _UNSAFE.search(checked):
             raise PluginError(
                 f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                 f"{label} contains a control, line break or bidirectional formatting "

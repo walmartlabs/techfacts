@@ -374,7 +374,8 @@ class TestPluginLoader:
                 {"title": "[link=https://example.invalid]T[/link]\x1b[2K"},
                 "Control #1 field 'title'",
             ),
-            ({"description": "line\nForged"}, "Control #1 field 'description'"),
+            ({"title": "line\nForged"}, "Control #1 field 'title'"),
+            ({"description": "line\n\x1b[2KForged"}, "Control #1 field 'description'"),
             ({"description": "a⁦b"}, "Control #1 field 'description'"),
         ],
     )
@@ -400,6 +401,21 @@ class TestPluginLoader:
             "version": "10.20.30",
             "description": "Société [x]",
             "controls": [{"id": "Org.Med_01-a", "title": "[x] Title", "description": "Text"}],
+        }
+
+        plugin_loader._validate_plugin_structure(plugin, Path("plugin.json"))
+
+    def test_validate_plugin_accepts_multiline_and_null_descriptions(self, plugin_loader):
+        # Commands print descriptions through safe_text, which keeps them on one line
+        plugin = {
+            "id": "TF_CUSTOM_SAFE_3_V1",
+            "name": "Name",
+            "version": "1.0.0",
+            "description": None,
+            "controls": [
+                {"id": "C-1", "title": "Title", "description": "First line\n\tSecond line\r\n"},
+                {"id": "C-2", "title": "Title", "description": None},
+            ],
         }
 
         plugin_loader._validate_plugin_structure(plugin, Path("plugin.json"))

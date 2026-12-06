@@ -77,7 +77,7 @@ Each control:
 | `params` | no | Object stored on the control |
 | `expected_value` | no | Stored on the control |
 
-TechFacts prints these fields to the terminal, so the loader rejects a plugin whose `name`, `description`, control `title` or control `description` holds a control character (a line break or tab included) or a bidirectional formatting character.
+TechFacts prints these fields to the terminal, so the loader rejects a plugin whose `name` or control `title` holds a control character (a line break or tab included) or a bidirectional formatting character. A `description` may span lines and hold tabs, but no other control or bidirectional formatting character, and may be `null`.
 
 ---
 
