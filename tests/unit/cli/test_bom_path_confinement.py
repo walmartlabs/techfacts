@@ -382,9 +382,11 @@ class TestTooLongLinkChain:
 class TestSwapAfterCheck:
     @pytest.mark.parametrize("source", list(_SOURCES))
     def test_swapping_a_checked_bom_for_a_link_loads_nothing_outside(
-        self, tmp_path, secret, monkeypatch, source
+        self, tmp_path, tmp_path_factory, secret, monkeypatch, source
     ):
         """The checked file becomes a link to another file before the pipeline reads it."""
+        # A private temp root keeps copies made by other test runs out of the count
+        monkeypatch.setattr(tempfile, "tempdir", str(tmp_path_factory.mktemp("bom-copies")))
         monkeypatch.chdir(tmp_path)
         shutil.copyfile(_EXAMPLE_SBOM, "app-sbom.json")
         real_generate_artifact = generate_cmd.generate_artifact
