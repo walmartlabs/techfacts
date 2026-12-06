@@ -17,7 +17,9 @@
 # The pypi and github-release jobs check each file against the digests the
 # build job recorded before they publish or sign it. The github-release job
 # takes only the SBOM file from the sbom job, and checks it against the
-# digest the sbom job recorded in its outputs.
+# digest the sbom job recorded in its outputs. The release-check job runs the
+# same steps up to signing, then appends a byte to a copy of the SBOM and
+# fails unless the same digest check refuses the copy.
 
 name: Release
 
@@ -300,6 +302,23 @@ jobs:
           test ! -L "sbom/$SBOM"
           echo "$SBOM_SHA256  sbom/$SBOM" | sha256sum --check --strict
           mv "sbom/$SBOM" dist/
+      # A check that accepts any file would pass every run. Append a byte to
+      # a copy of the SBOM, run the step above's check line on the copy, and
+      # fail if the check accepts it.
+      - name: Check that the SBOM digest check refuses a changed SBOM
+        env:
+          SBOM: techfacts-${{ needs.build.outputs.version }}.cdx.json
+          SBOM_SHA256: ${{ needs.sbom.outputs.sha256 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/changed-sbom/sbom"
+          cp "dist/$SBOM" "$RUNNER_TEMP/changed-sbom/sbom/$SBOM"
+          printf '\n' >> "$RUNNER_TEMP/changed-sbom/sbom/$SBOM"
+          cd "$RUNNER_TEMP/changed-sbom"
+          if echo "$SBOM_SHA256  sbom/$SBOM" | sha256sum --check --strict; then
+            echo "::error::The SBOM digest check accepted a changed SBOM"
+            exit 1
+          fi
+          echo "The SBOM digest check refused the changed SBOM."
       - name: List the files a release would sign and publish
         working-directory: dist
         run: ls -l

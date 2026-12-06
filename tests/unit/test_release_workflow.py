@@ -13,10 +13,12 @@ only and runs none of the code it installs, and the jobs that take the SBOM
 check it against the digest the SBOM job recorded.
 
 Pull requests, pushes to main and manual runs run the same jobs up to the
-release job's checks, and only a tag push publishes.
+release job's checks, and only a tag push publishes. The dry run then changes
+a copy of the SBOM and fails unless the same digest check refuses it.
 """
 
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -31,6 +33,9 @@ _TAG_PUSH = "github.event_name == 'push' && github.ref_type == 'tag'"
 _NOT_TAG_PUSH = "github.event_name != 'push' || github.ref_type != 'tag'"
 _VENV_BIN = "/tmp/techfacts-release/bin/"
 _BEFORE_THE_CHECK = ("actions/checkout", "actions/setup-python", "actions/download-artifact")
+_TAKE_SBOM = "Add the SBOM to the release files"
+_REFUSE_CHANGED_SBOM = "Check that the SBOM digest check refuses a changed SBOM"
+_LIST_FILES = "List the files a release would sign and publish"
 
 
 def _workflow() -> dict:
@@ -265,6 +270,62 @@ def test_jobs_check_the_sbom_digest_before_they_take_the_sbom():
         assert "${{" not in _runs(step), name
 
 
+def _lines(step: dict) -> list[str]:
+    return [line.strip() for line in _runs(step).splitlines()]
+
+
+def _dry_run_sbom_steps() -> tuple[dict, dict]:
+    """The dry run's step that takes the SBOM and the step that changes a copy."""
+    steps = _jobs()["release-check"]["steps"]
+    take = next(step for step in steps if step.get("name") == _TAKE_SBOM)
+    refuse = next(step for step in steps if step.get("name") == _REFUSE_CHANGED_SBOM)
+    return take, refuse
+
+
+def test_the_dry_run_checks_a_changed_sbom_right_after_taking_the_sbom():
+    # A check that accepts any file would pass every dry run; the release
+    # job's steps up to signing stay identical to the dry run's
+    steps = _jobs()["release-check"]["steps"]
+    take = _index(steps, lambda step: step.get("name") == _TAKE_SBOM)
+    refuse = _index(steps, lambda step: step.get("name") == _REFUSE_CHANGED_SBOM)
+    listing = _index(steps, lambda step: step.get("name") == _LIST_FILES)
+
+    assert take + 1 == refuse < listing
+    assert steps[refuse]["env"] == steps[take]["env"]
+    assert "${{" not in _runs(steps[refuse])
+    # bash -e, the shell a step runs in, ignores a failed command before &&
+    assert "&&" not in _runs(steps[refuse])
+
+
+def test_the_changed_sbom_step_changes_a_copy_and_runs_the_take_steps_check():
+    take, refuse = _dry_run_sbom_steps()
+    check = next(line for line in _lines(take) if "sha256sum --check" in line)
+    lines = _lines(refuse)
+    copy = next(i for i, line in enumerate(lines) if line.startswith('cp "dist/$SBOM" '))
+    target = lines[copy].removeprefix('cp "dist/$SBOM" ')
+
+    # The copy goes to a scratch directory as sbom/$SBOM, the path the take
+    # step's check line reads
+    assert re.fullmatch(r'"\$RUNNER_TEMP/[^"]+/sbom/\$SBOM"', target)
+    scratch = target.removesuffix('/sbom/$SBOM"') + '"'
+    change = next(i for i, line in enumerate(lines) if line.endswith(f" >> {target}"))
+    branch = lines.index(f"if {check}; then")
+
+    # and changes before the same check line runs on it
+    assert copy < change < branch
+    assert lines.index(f"cd {scratch}") < branch
+
+
+def test_the_changed_sbom_step_fails_when_the_check_accepts_the_copy():
+    take, refuse = _dry_run_sbom_steps()
+    check = next(line for line in _lines(take) if "sha256sum --check" in line)
+    lines = _lines(refuse)
+    branch = lines.index(f"if {check}; then")
+
+    assert lines[branch + 1].startswith('echo "::error::')
+    assert lines[branch + 2 : branch + 4] == ["exit 1", "fi"]
+
+
 def _gnu_sha256sum() -> str | None:
     # The runner has GNU coreutils; the macOS sha256sum has no --check option
     found = shutil.which("sha256sum")
@@ -280,8 +341,49 @@ def _gnu_sha256sum() -> str | None:
     return str(Path(found).parent) if result.returncode == 0 else None
 
 
-@pytest.mark.skipif(_gnu_sha256sum() is None, reason="needs GNU sha256sum, as on the runner")
+def _require_gnu_sha256sum() -> str:
+    """The directory of GNU sha256sum, for the tests that run the step scripts.
+
+    macOS has no GNU sha256sum unless one is installed, so the tests skip
+    there. The Linux runner has GNU coreutils, so there a missing sha256sum
+    fails the tests instead of letting every CI run skip them.
+    """
+    found = _gnu_sha256sum()
+    if found is not None:
+        return found
+    if sys.platform == "linux" and os.environ.get("GITHUB_ACTIONS") == "true":
+        pytest.fail("no GNU sha256sum on the Linux runner to run the SBOM step scripts with")
+    pytest.skip("needs GNU sha256sum, as on the runner")
+
+
+@pytest.mark.parametrize(
+    ("platform", "github_actions", "expected"),
+    [
+        ("linux", "true", pytest.fail.Exception),
+        ("linux", None, pytest.skip.Exception),
+        ("darwin", "true", pytest.skip.Exception),
+    ],
+    ids=["linux-runner", "linux-elsewhere", "macos-runner"],
+)
+def test_a_missing_gnu_sha256sum_fails_the_step_script_tests_only_on_the_linux_runner(
+    monkeypatch, platform, github_actions, expected
+):
+    monkeypatch.setattr(sys.modules[__name__], "_gnu_sha256sum", lambda: None)
+    monkeypatch.setattr(sys, "platform", platform)
+    if github_actions is None:
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    else:
+        monkeypatch.setenv("GITHUB_ACTIONS", github_actions)
+
+    # Catch both outcomes: a skip that escaped would skip this test as well
+    with pytest.raises((pytest.fail.Exception, pytest.skip.Exception)) as outcome:
+        _require_gnu_sha256sum()
+
+    assert outcome.type is expected
+
+
 def test_sbom_digest_check_refuses_a_changed_sbom(tmp_path):
+    gnu_sha256sum = _require_gnu_sha256sum()
     record = next(step for step in _jobs()["sbom"]["steps"] if step.get("id") == "sbom-digest")
     _, take = _sbom_steps()[0]
     sbom = "techfacts-1.0.0.cdx.json"
@@ -295,7 +397,7 @@ def test_sbom_digest_check_refuses_a_changed_sbom(tmp_path):
         return subprocess.run(
             ["bash", "-e", "-c", script],
             cwd=tmp_path,
-            env={"PATH": f"{_gnu_sha256sum()}:/usr/bin:/bin", "SBOM": sbom, **env},
+            env={"PATH": f"{gnu_sha256sum}:/usr/bin:/bin", "SBOM": sbom, **env},
             capture_output=True,
             text=True,
             check=False,
@@ -315,6 +417,61 @@ def test_sbom_digest_check_refuses_a_changed_sbom(tmp_path):
     taken = run(_runs(take), SBOM_SHA256=digest)
     assert taken.returncode == 0, taken.stderr
     assert (tmp_path / "dist" / sbom).exists()
+
+
+def test_the_changed_sbom_step_fails_if_sha256sum_accepts_any_file(tmp_path):
+    gnu_sha256sum = _require_gnu_sha256sum()
+    record = next(step for step in _jobs()["sbom"]["steps"] if step.get("id") == "sbom-digest")
+    take, refuse = _dry_run_sbom_steps()
+    sbom = "techfacts-1.0.0.cdx.json"
+    content = b'{"bomFormat": "CycloneDX"}\n'
+    (tmp_path / "sbom").mkdir()
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "sbom" / sbom).write_bytes(content)
+    output = tmp_path / "github_output"
+    output.touch()
+    # A sha256sum that reads its input and accepts it, whatever it holds
+    accepts_anything = tmp_path / "accepts-anything"
+    accepts_anything.mkdir()
+    (accepts_anything / "sha256sum").write_text("#!/bin/sh\ncat > /dev/null\nexit 0\n")
+    (accepts_anything / "sha256sum").chmod(0o755)
+
+    def run(script: str, sha256sum: str, **env: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["bash", "-e", "-c", script],
+            cwd=tmp_path,
+            env={"PATH": f"{sha256sum}:/usr/bin:/bin", "SBOM": sbom, **env},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    recorded = run(_runs(record), gnu_sha256sum, GITHUB_OUTPUT=str(output))
+    assert recorded.returncode == 0, recorded.stderr
+    digest = output.read_text().removeprefix("sha256=").strip()
+    taken = run(_runs(take), gnu_sha256sum, SBOM_SHA256=digest)
+    assert taken.returncode == 0, taken.stderr
+
+    runner_temp = tmp_path / "runner-temp"
+    runner_temp.mkdir()
+    refused = run(_runs(refuse), gnu_sha256sum, SBOM_SHA256=digest, RUNNER_TEMP=str(runner_temp))
+    # GNU sha256sum refuses the changed copy, so the step passes
+    assert refused.returncode == 0, refused.stdout + refused.stderr
+    assert f"sbom/{sbom}: FAILED" in refused.stdout.splitlines()
+    (copy,) = runner_temp.rglob(sbom)
+    assert copy.parent.name == "sbom"
+    assert copy.read_bytes()[: len(content)] == content
+    assert len(copy.read_bytes()) == len(content) + 1
+    # and the file in dist/ stays as the sbom job wrote it
+    assert (tmp_path / "dist" / sbom).read_bytes() == content
+
+    runner_temp = tmp_path / "runner-temp-2"
+    runner_temp.mkdir()
+    accepted = run(
+        _runs(refuse), str(accepts_anything), SBOM_SHA256=digest, RUNNER_TEMP=str(runner_temp)
+    )
+    assert accepted.returncode != 0
+    assert "::error::" in accepted.stdout
 
 
 def test_only_a_tag_push_publishes():
