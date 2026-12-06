@@ -348,6 +348,8 @@ examples/
 
 ## License
 
-Apache 2.0. See [LICENSE.txt](./LICENSE.txt).
+Code: Apache 2.0. See [LICENSE.txt](./LICENSE.txt) and [NOTICE](./NOTICE).
+
+Documentation: Creative Commons Attribution 4.0 International (CC BY 4.0). See [LICENSE-DOCS](./LICENSE-DOCS).
 
 Contributions, schema updates, and baseline definitions are welcome via pull request.
