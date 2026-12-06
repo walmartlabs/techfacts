@@ -8,7 +8,8 @@
 Code that runs in the build job between the build and the upload of dist/ could
 change the files. The build job installs only hash-pinned tools and uploads dist/
 before any other step runs. The jobs that publish and sign check each file
-against the digests the build job recorded.
+against the digests the build job recorded. The SBOM job installs from wheels
+only and runs none of the code it installs.
 """
 
 import re
@@ -17,6 +18,8 @@ from pathlib import Path
 import yaml
 
 _GITHUB = Path(__file__).resolve().parents[2] / ".github"
+_VENV_BIN = "/tmp/techfacts-release/bin/"
+_BEFORE_THE_CHECK = ("actions/checkout", "actions/setup-python", "actions/download-artifact")
 
 
 def _jobs() -> dict:
@@ -75,37 +78,56 @@ def test_build_job_runs_nothing_it_built():
     assert "tf-baselines" not in commands
 
 
-def test_publishing_waits_for_the_wheel_smoke_test():
+def test_sbom_job_runs_no_installed_code():
+    lines = [line.strip() for step in _jobs()["sbom"]["steps"] for line in _runs(step).splitlines()]
+    installs = [line for line in lines if "pip" in line and " install " in line]
+
+    assert installs
+    # pip builds nothing from source, so no package code runs while it installs
+    for line in installs:
+        assert "--only-binary :all:" in line
+    # and no step runs what pip installed
+    assert [line for line in lines if line.startswith(_VENV_BIN)] == []
+
+
+def test_publishing_waits_for_the_smoke_test():
     jobs = _jobs()
+    commands = [
+        line.strip() for step in jobs["smoke-test"]["steps"] for line in _runs(step).splitlines()
+    ]
 
-    assert "tf-baselines --help" in "\n".join(_runs(step) for step in jobs["sbom"]["steps"])
-    assert "sbom" in jobs["pypi"]["needs"]
+    assert f"{_VENV_BIN}tf-baselines --help" in commands
+    assert {"sbom", "smoke-test"} <= set(jobs["pypi"]["needs"])
 
 
-def test_publish_and_sign_check_the_build_digests_first():
-    jobs = _jobs()
-    for job, action in (
-        ("pypi", "pypa/gh-action-pypi-publish"),
-        ("github-release", "sigstore/gh-action-sigstore-python"),
-    ):
-        steps = jobs[job]["steps"]
+def test_jobs_check_the_build_digests_before_they_use_dist():
+    checked = set()
+    for name, job in _jobs().items():
+        steps = job["steps"]
         downloads = [i for i, step in enumerate(steps) if _uses(step, "actions/download-artifact")]
+        if not downloads:
+            continue
         check = _index(steps, lambda step: "sha256sum --check --strict" in _runs(step))
-        publish = _index(steps, lambda step, action=action: _uses(step, action))
 
-        # Every download comes before the check, and only the build's artifact goes to dist/
-        assert downloads and max(downloads) < check < publish, job
+        # Only checkout, Python setup and the downloads come before the check
+        assert max(downloads) < check, name
+        for step in steps[:check]:
+            assert any(_uses(step, action) for action in _BEFORE_THE_CHECK), name
+        # and only the build's artifact goes to dist/
         for i in downloads:
             artifact = steps[i]["with"]
-            assert (artifact["name"] == "dist") == (artifact["path"].rstrip("/") == "dist"), job
+            assert (artifact["name"] == "dist") == (artifact["path"].rstrip("/") == "dist"), name
         assert steps[check]["env"]["SHA256SUMS"] == "${{ needs.build.outputs.sha256sums }}"
         # bash -e, the shell a step runs in, ignores a failed command before &&
         assert "&&" not in _runs(steps[check])
+        checked.add(name)
+
+    assert checked == {"sbom", "smoke-test", "pypi", "github-release"}
 
 
 def test_release_takes_only_the_sbom_file_from_the_sbom_job():
-    # The sbom job runs the wheel's dependencies unpinned, so its artifact could
-    # carry a file named like the real wheel
+    # The sbom job installs packages that no digest covers, so its artifact
+    # could carry a file named like the real wheel
     jobs = _jobs()
     sbom = "techfacts-${{ needs.build.outputs.version }}.cdx.json"
     upload = next(step for step in jobs["sbom"]["steps"] if _uses(step, "actions/upload-artifact"))

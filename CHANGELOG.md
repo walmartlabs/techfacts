@@ -166,12 +166,13 @@ format 1.0 and need regenerating.
 - The download cache directory is created with mode 0700 and its files with mode 0600. Plain-HTTP
   downloads are no longer cached.
 - The release workflow builds with the hash-pinned tools in `.github/release-requirements.txt`
-  and uploads the sdist and wheel before any other step runs. A separate job installs the wheel
-  for the smoke test and SBOM, and the jobs that publish to PyPI and sign with Sigstore check
-  each file against the digests the build job recorded. The GitHub release job takes only the
-  SBOM file from the SBOM job's artifact. Before, the build job installed the wheel's
-  dependencies unpinned beside `dist/` and uploaded the files afterwards, so a compromised
-  dependency could change what the workflow published and signed.
+  and uploads the sdist and wheel before any other step runs. The SBOM job installs the wheel
+  and its dependencies from wheels only and runs none of their code; the smoke test runs in a
+  job of its own. The jobs that publish to PyPI and sign with Sigstore check each file against
+  the digests the build job recorded, and the GitHub release job takes only the SBOM file from
+  the SBOM job's artifact. Before, the build job installed the wheel's dependencies unpinned
+  beside `dist/` and uploaded the files afterwards, so a compromised dependency could change
+  what the workflow published and signed.
 - The diff report names a remote artifact by its URL path. Terminal lines and errors replace
   the URL query with `?<redacted>` and drop user info, so a pre-signed URL's secret stays out.
 
