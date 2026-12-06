@@ -10,21 +10,38 @@ change the files. The build job installs only hash-pinned tools and uploads dist
 before any other step runs. The jobs that publish and sign check each file
 against the digests the build job recorded. The SBOM job installs from wheels
 only and runs none of the code it installs.
+
+Pull requests, pushes to main and manual runs run the same jobs up to the
+release job's checks, and only a tag push publishes.
 """
 
 import re
+import subprocess
+import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 _GITHUB = Path(__file__).resolve().parents[2] / ".github"
+_TAG_PUSH = "github.event_name == 'push' && github.ref_type == 'tag'"
+_NOT_TAG_PUSH = "github.event_name != 'push' || github.ref_type != 'tag'"
 _VENV_BIN = "/tmp/techfacts-release/bin/"
 _BEFORE_THE_CHECK = ("actions/checkout", "actions/setup-python", "actions/download-artifact")
 
 
+def _workflow() -> dict:
+    return yaml.safe_load((_GITHUB / "workflows" / "release.yml").read_text(encoding="utf-8"))
+
+
 def _jobs() -> dict:
-    workflow = yaml.safe_load((_GITHUB / "workflows" / "release.yml").read_text(encoding="utf-8"))
-    return workflow["jobs"]
+    return _workflow()["jobs"]
+
+
+def _triggers() -> dict:
+    workflow = _workflow()
+    # YAML 1.1 reads the bare key `on` as True
+    return workflow.get("on", workflow.get(True))
 
 
 def _index(steps: list[dict], match) -> int:
@@ -37,6 +54,14 @@ def _runs(step: dict) -> str:
 
 def _uses(step: dict, action: str) -> bool:
     return step.get("uses", "").startswith(f"{action}@")
+
+
+def _version_script() -> str:
+    step = next(step for step in _jobs()["build"]["steps"] if step.get("id") == "version")
+    lines = _runs(step).splitlines()
+    assert lines[0] == "python - <<'EOF'"
+    assert lines[-1] == "EOF"
+    return "\n".join(lines[1:-1])
 
 
 def test_build_job_installs_only_hash_pinned_tools():
@@ -76,6 +101,38 @@ def test_build_job_runs_nothing_it_built():
 
     assert "dist/*.whl" not in commands
     assert "tf-baselines" not in commands
+
+
+@pytest.mark.parametrize(
+    ("ref_type", "tag", "passes"),
+    [
+        ("tag", "v1.0.0-rc1", True),
+        ("tag", "v1.0.0", False),
+        # A pull request's ref name, such as 12/merge, is not a version
+        ("branch", "12/merge", True),
+    ],
+)
+def test_version_step_checks_the_tag_only_on_a_tag(tmp_path, ref_type, tag, passes):
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist" / "techfacts-1.0.0rc1-py3-none-any.whl").write_bytes(b"")
+    output = tmp_path / "github_output"
+    output.touch()
+
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", _version_script()],
+        cwd=tmp_path,
+        env={"TAG": tag, "REF_TYPE": ref_type, "GITHUB_OUTPUT": str(output)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if passes:
+        assert result.returncode == 0, result.stderr
+        assert output.read_text() == "version=1.0.0rc1\nprerelease=true\n"
+    else:
+        assert result.returncode != 0
+        assert "does not match package version 1.0.0rc1" in result.stderr
 
 
 def test_sbom_job_runs_no_installed_code():
@@ -122,7 +179,7 @@ def test_jobs_check_the_build_digests_before_they_use_dist():
         assert "&&" not in _runs(steps[check])
         checked.add(name)
 
-    assert checked == {"sbom", "smoke-test", "pypi", "github-release"}
+    assert checked == {"sbom", "smoke-test", "pypi", "github-release", "release-check"}
 
 
 def test_release_takes_only_the_sbom_file_from_the_sbom_job():
@@ -140,6 +197,30 @@ def test_release_takes_only_the_sbom_file_from_the_sbom_job():
     assert 'test "$(ls -A sbom)" = "$SBOM"' in _runs(steps[take])
     assert "&&" not in _runs(steps[take])
     assert take < sign
+
+
+def test_only_a_tag_push_publishes():
+    triggers = _triggers()
+    jobs = _jobs()
+
+    assert triggers["push"] == {"branches": ["main"], "tags": ["v*"]}
+    assert triggers["pull_request"] == {"branches": ["main"]}
+    assert "workflow_dispatch" in triggers
+    assert jobs["pypi"]["if"] == _TAG_PUSH
+    assert jobs["github-release"]["if"] == _TAG_PUSH
+    assert jobs["release-check"]["if"] == _NOT_TAG_PUSH
+
+
+def test_other_runs_check_the_release_files_as_a_release_would():
+    jobs = _jobs()
+    release = jobs["github-release"]["steps"]
+    sign = _index(release, lambda step: _uses(step, "sigstore/gh-action-sigstore-python"))
+
+    # The same downloads, digest check and SBOM step, in the same order
+    assert jobs["release-check"]["steps"][:sign] == release[:sign]
+    assert {"build", "sbom", "smoke-test"} <= set(jobs["release-check"]["needs"])
+    # with the workflow's read-only token
+    assert "permissions" not in jobs["release-check"]
 
 
 def test_release_requirements_pin_every_package_with_a_hash():

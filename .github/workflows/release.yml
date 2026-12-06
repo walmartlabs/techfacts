@@ -6,6 +6,10 @@
 # through trusted publishing, signs the files with Sigstore and creates a
 # GitHub release. See RELEASING.md.
 #
+# Pull requests to main, pushes to main and manual runs run the same jobs up
+# to the release job's checks and publish nothing. Only a tag push runs the
+# pypi and github-release jobs.
+#
 # The build job installs only the hash-pinned tools in
 # .github/release-requirements.txt and uploads dist/ before any other step
 # runs. The sbom job installs the wheel and its dependencies from wheels only
@@ -18,8 +22,12 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags:
       - "v*"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -54,10 +62,12 @@ jobs:
           name: dist
           path: dist/
           if-no-files-found: error
-      - name: Check that the tag matches the package version
+      # A tag must name the package version. Other runs only read the version.
+      - name: Read the package version and check it against the tag
         id: version
         env:
           TAG: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
           python - <<'EOF'
           import os
@@ -65,13 +75,14 @@ jobs:
 
           from packaging.version import Version
 
-          tag = os.environ["TAG"]
           wheels = list(Path("dist").glob("techfacts-*.whl"))
           if len(wheels) != 1:
               raise SystemExit(f"expected one wheel in dist/, found {len(wheels)}")
           version = wheels[0].name.split("-")[1]
-          if Version(tag.removeprefix("v")) != Version(version):
-              raise SystemExit(f"tag {tag} does not match package version {version}")
+          if os.environ["REF_TYPE"] == "tag":
+              tag = os.environ["TAG"]
+              if Version(tag.removeprefix("v")) != Version(version):
+                  raise SystemExit(f"tag {tag} does not match package version {version}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
               out.write(f"version={version}\n")
               out.write(f"prerelease={str(Version(version).is_prerelease).lower()}\n")
@@ -156,6 +167,7 @@ jobs:
   pypi:
     name: Publish to PyPI
     needs: [build, sbom, smoke-test]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -180,6 +192,7 @@ jobs:
   github-release:
     name: GitHub release
     needs: [build, sbom, pypi]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -230,3 +243,39 @@ jobs:
           if [ "$PRERELEASE" = "true" ]; then prerelease="--prerelease"; fi
           gh release create "$TAG" dist/* --verify-tag --title "TechFacts $TAG" \
             --notes "See CHANGELOG.md for the changes in this release." $prerelease
+
+  # Pull requests, pushes to main and manual runs end here. This job runs the
+  # github-release job's checks on the same files with the read-only token.
+  release-check:
+    name: Release dry run
+    needs: [build, sbom, smoke-test]
+    if: github.event_name != 'push' || github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: sbom/
+      - name: Check the files against the build job's digests
+        working-directory: dist
+        env:
+          SHA256SUMS: ${{ needs.build.outputs.sha256sums }}
+        run: |
+          echo "$SHA256SUMS" | base64 -d > "$RUNNER_TEMP/SHA256SUMS"
+          sha256sum --check --strict "$RUNNER_TEMP/SHA256SUMS"
+          test "$(ls -A | wc -l)" -eq "$(wc -l < "$RUNNER_TEMP/SHA256SUMS")"
+      - name: Add the SBOM to the release files
+        env:
+          SBOM: techfacts-${{ needs.build.outputs.version }}.cdx.json
+        run: |
+          test "$(ls -A sbom)" = "$SBOM"
+          test -f "sbom/$SBOM"
+          test ! -L "sbom/$SBOM"
+          mv "sbom/$SBOM" dist/
+      - name: List the files a release would sign and publish
+        working-directory: dist
+        run: ls -l
