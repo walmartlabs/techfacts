@@ -9,19 +9,21 @@ Remote registry client for downloading TechFacts artifacts from URLs.
 Supports:
 - HTTP/HTTPS artifact downloads
 - Authentication (API keys, Bearer tokens), sent over HTTPS only
-- Redirects that never leave HTTPS and drop credentials on another origin
+- Redirects to HTTP and HTTPS URLs only, which never leave HTTPS and drop
+  credentials on another origin
 - Local caching of HTTPS downloads, readable by the owner only
-- URL validation and error handling
+- URL validation, with errors that show a URL without user info, query or fragment
 """
 
 import hashlib
+import io
 import json
 import os
 from http.client import HTTPException, HTTPMessage, InvalidURL
 from pathlib import Path
 from typing import IO, Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import SplitResult, urlsplit, urlunsplit
+from urllib.parse import SplitResult, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from techfacts.models.artifact import TechFactsArtifact
@@ -33,9 +35,16 @@ _CREDENTIAL_HEADERS = frozenset({"authorization", "x-api-key", "cookie", "proxy-
 
 _DEFAULT_PORTS = {"http": 80, "https": 443}
 
+# The most of an error response's body that a refused download keeps
+_ERROR_BODY_LIMIT = 64 * 1024
+
 
 class InsecureTransportError(ValueError):
-    """A download would send credentials over plain HTTP or follow a redirect off HTTPS."""
+    """A download would send credentials over plain HTTP or follow an unsafe redirect.
+
+    An unsafe redirect leaves HTTPS, or names a URL that is not HTTP or HTTPS.
+    The message shows a URL only as ``redact_url`` returns it.
+    """
 
 
 def _split(url: str) -> SplitResult | None:
@@ -93,17 +102,72 @@ def url_origin(url: str) -> str:
     return f"{scheme}://{host}:{port}"
 
 
+def _redacted_http_error(error: HTTPError, url: str) -> HTTPError:
+    """Return a copy of a refused download's ``error`` that shows URLs only as ``redact_url`` does.
+
+    ``error.url`` and ``error.filename`` hold the final URL, after redirects,
+    which can be a pre-signed URL with a token in its query. The copy holds up
+    to 64 KiB of the response body in memory and closes ``error``: an
+    HTTPError closes its response when it is collected, so a copy that shared
+    the response would lose its body.
+    """
+    try:
+        body = error.read(_ERROR_BODY_LIMIT)
+    except (OSError, HTTPException, ValueError):
+        body = b""
+    finally:
+        error.close()
+    return HTTPError(
+        redact_url(error.url),
+        error.code,
+        f"Failed to download artifact from {redact_url(url)}: HTTP {error.code}",
+        error.hdrs,
+        io.BytesIO(body),
+    )
+
+
 def _carries_credentials(headers: dict[str, str]) -> bool:
     return any(name.lower() in _CREDENTIAL_HEADERS for name in headers)
 
 
 class _CredentialRedirectHandler(HTTPRedirectHandler):
-    """Follow redirects without sending credentials to another origin.
+    """Follow redirects to HTTP and HTTPS only, without sending credentials to another origin.
 
     The standard handler copies ``Authorization`` and ``X-API-Key`` onto the
     redirected request, whatever host the ``Location`` header names, and it
-    follows a redirect from HTTPS to HTTP.
+    follows a redirect from HTTPS to HTTP. It also follows a redirect to
+    ``ftp://``, and it refuses other schemes with an ``HTTPError`` that quotes
+    the whole target, query included.
     """
+
+    def http_error_302(
+        self, req: Request, fp: IO[bytes], code: int, msg: str, headers: HTTPMessage
+    ) -> Any:
+        """Refuse a target that is not HTTP or HTTPS before the base class follows or quotes it."""
+        # The base class reads the same header: Location, else URI
+        location: str | None = None
+        if "location" in headers:
+            location = headers["location"]
+        elif "uri" in headers:
+            location = headers["uri"]
+        if location is not None:
+            try:
+                target = urljoin(req.full_url, location)
+            except ValueError:
+                # Only a Location that does not parse gets here, and redact_url
+                # shows it as "<invalid URL>"
+                target = location
+            parts = _split(target)
+            if parts is None or parts.scheme not in ("http", "https"):
+                fp.close()
+                raise InsecureTransportError(
+                    f"Refusing a redirect to {redact_url(target)}: "
+                    "a registry download follows redirects to HTTP and HTTPS URLs only"
+                )
+        return super().http_error_302(req, fp, code, msg, headers)
+
+    # The base class binds these names to its own http_error_302
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
     def redirect_request(
         self,
@@ -200,8 +264,9 @@ class RemoteRegistryClient:
         Raises:
             ValueError: If URL is invalid
             InsecureTransportError: If credentials would go over plain HTTP, or a
-                redirect leaves HTTPS
-            HTTPError: If download fails (404, 403, etc.)
+                redirect leaves HTTPS or names a URL that is not HTTP or HTTPS
+            HTTPError: If download fails (404, 403, etc.). Its ``url`` is the final
+                URL as ``redact_url`` returns it, and it chains no other exception.
             json.JSONDecodeError: If response is not valid JSON
             pydantic.ValidationError: If JSON doesn't match TechFacts schema
 
@@ -239,6 +304,7 @@ class RemoteRegistryClient:
 
         # Download artifact with retry logic
         last_error: HTTPError | TimeoutError | URLError | None = None
+        refused: HTTPError | None = None
         for attempt in range(self.max_retries):
             try:
                 response_data = self._fetch(url, request_headers)
@@ -266,15 +332,9 @@ class RemoteRegistryClient:
                 last_error = e
                 # Retry on 5xx errors, fail immediately on 4xx
                 if e.code < 500:
-                    raise HTTPError(
-                        e.url,
-                        e.code,
-                        f"Failed to download artifact from {redact_url(url)}: HTTP {e.code}",
-                        e.hdrs,
-                        e.fp,
-                    ) from e
-                # Wait before retry (simple exponential backoff)
-                if attempt < self.max_retries - 1:
+                    refused = _redacted_http_error(e, url)
+                elif attempt < self.max_retries - 1:
+                    # Wait before retry (simple exponential backoff)
                     import time
 
                     time.sleep(2**attempt)
@@ -285,6 +345,9 @@ class RemoteRegistryClient:
                     import time
 
                     time.sleep(2**attempt)
+            if refused is not None:
+                # Raised outside the handler, so e is neither its cause nor its context
+                raise refused from None
 
         # All retries exhausted
         raise URLError(

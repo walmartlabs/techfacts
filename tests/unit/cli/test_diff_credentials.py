@@ -10,10 +10,12 @@ to two hosts, and URL query secrets copied into the report and the terminal.
 """
 
 import http.client
+import io
 import json
 import socket
 import time
 from unittest.mock import MagicMock
+from urllib.error import HTTPError
 
 import pytest
 from click.testing import CliRunner
@@ -239,6 +241,27 @@ def test_fetch_errors_reach_the_terminal_redacted(monkeypatch, tmp_path, error):
     )
 
     assert result.exit_code == 1
+    assert "registry.example/base.json?<redacted>" in result.output
+    assert SECRET not in result.output
+
+
+def test_a_404_reaches_the_terminal_without_the_url_secret(monkeypatch, tmp_path):
+    # urllib names the final URL, here a pre-signed one, in the error it raises
+    not_found = HTTPError(
+        f"https://cdn.example.com/base.json?token={SECRET}",
+        404,
+        "Not Found",
+        http.client.HTTPMessage(),
+        io.BytesIO(b"no such artifact"),
+    )
+    monkeypatch.setattr(remote, "urlopen", MagicMock(side_effect=not_found))
+
+    result = _diff(
+        f"https://registry.example/base.json?sig={SECRET}", str(tmp_path / "missing.json")
+    )
+
+    assert result.exit_code == 1
+    assert "HTTP 404" in result.output
     assert "registry.example/base.json?<redacted>" in result.output
     assert SECRET not in result.output
 
