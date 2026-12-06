@@ -55,7 +55,8 @@ format 1.0 and need regenerating.
 
 ### Changed
 
-- Python 3.11 or later. ruff format replaces black. mypy reports no errors in `src/techfacts`.
+- Python 3.11.4 or later; 3.11.4 added the tarfile extraction filter tf-generate uses for
+  bundles. ruff format replaces black. mypy reports no errors in `src/techfacts`.
 - Deviations: a check that raised (ERROR) and a vendor-disclosed failure (DISCLOSED) each leave
   a deviation and count against compliance. Before, both read as passed controls.
 - TODO, TBD, TBA, "to be determined" and "unknown" answers never become claims. A yes/no field
@@ -80,6 +81,17 @@ format 1.0 and need regenerating.
   `ACCEPTED_MEDIUM`.
 - Package metadata gives the license as the SPDX expression `Apache-2.0` (PEP 639) and drops
   the `License ::` classifier. Building from source needs setuptools 77 or later.
+- `tf-wizard` prints and opens `http://127.0.0.1:PORT/#token=...` in place of
+  `http://localhost:PORT`. Browsers keep saved drafts per address, so drafts saved under the
+  localhost address stay there: open `http://localhost:PORT` on the same port to copy them out,
+  or enter them again.
+- The plugin loader rejects a plugin ID outside `TF_CUSTOM_[A-Z0-9_]+`, a control ID with
+  characters other than letters, digits, `.`, `_` and `-`, a version that is not
+  `MAJOR.MINOR.PATCH`, and a name or control text with control characters. It skips a plugin
+  whose `inherits_from` names no baseline or leads back to the plugin, and loads the others.
+- `tf-generate --sbom`, `--vex` and `--bom-file` accept regular files only, so a FIFO or
+  `/dev/stdin` fails. A `bom_references` path whose links cannot be resolved stops the run with
+  "Cannot read BOM reference".
 
 ### Removed
 
@@ -136,7 +148,16 @@ format 1.0 and need regenerating.
 - New private keys are written with mode 0600.
 - Key files and artifact files get their mode through the open file. Before, a chmod by path
   could change another file if someone who can write to the directory swapped in a link.
-  `tf-init` creates `.techfacts/keys` with mode 0700 and warns when other users can write to it.
+  `tf-init` creates `.techfacts/keys` with mode 0700.
+- `tf-init`, and `tf-generate` with its default key, refuse a `.techfacts` or `.techfacts/keys`
+  directory that is a symbolic link or belongs to another user, a `.techfacts` that other users
+  can write to, and a `.techfacts/keys` that group or other users can access. They warn when
+  the group can write to `.techfacts`. `tf-generate` reads its default key once, through these
+  checks, and signs with the bytes it checked. Before, it checked the key and then read it again
+  by name, so a link swapped in between could choose the signing key.
+- `tf-generate --key-file` and `tf-sign --key` read the key file once and refuse a FIFO, a
+  device or a key that a user other than you or root owns. They warn about a readable key and
+  no longer change its mode.
 - `tf-init`, and `tf-generate` with its default key, refuse a private key that is a symbolic
   link, is not a regular file or belongs to another user: whoever planted it holds the key and
   could sign as you. `tf-init` names a reused key by its fingerprint and warns when other users
@@ -145,6 +166,22 @@ format 1.0 and need regenerating.
   it. The label's BOM breakdown shows only the BOM files tf-generate loaded. Before, it read
   every `<prefix>-<type>.json` next to the first BOM and followed links, so a planted link could
   put another file's content into a published label.
+- tf-generate resolves `bom_references` paths and `--auto-discover` matches strictly. Before, a
+  chain of links longer than the system path limit passed the directory check while the open
+  followed it outside. tf-generate opens each BOM once, checks that the open file is the one
+  its resolved path names, and hands every later step a private copy, so swapping the file for
+  a link after the check changes nothing.
+- `tf-generate --input` checks every member of a `.zip` or `.tar.gz` bundle before it extracts
+  any and refuses links, hard links, devices, FIFOs, and absolute, backslash, drive-letter or
+  `..` names. A corrupt archive gives "Bundle error" in place of a traceback. A zip member
+  with `..` inside a file name, such as `my..sbom.json`, no longer fails.
+- The tf-wizard API requires a token that each run creates and puts in the URL fragment of the
+  address it prints and opens. The page keeps the token for the tab and sends it in the
+  `X-TechFacts-Token` header. A request without it gets status 401, so another local process or
+  user can no longer read or drive the wizard. MUD import warnings name the uploaded file in
+  place of the server's temporary path.
+- The wizard opens new tabs with `noopener`, and links in the label that open a new tab carry
+  `rel="noopener noreferrer"`, so the opened page cannot navigate the wizard or the label.
 - Check results and the HTML label name a BOM file without its directory. Before, a finding
   that named a BOM, such as TF-NET-001 for an SBOM without port data, showed the absolute path
   tf-generate resolved, with the vendor's user name and directory layout or a bundle's
@@ -172,9 +209,17 @@ format 1.0 and need regenerating.
   the digests the build job recorded, and the GitHub release job takes only the SBOM file from
   the SBOM job's artifact. Before, the build job installed the wheel's dependencies unpinned
   beside `dist/` and uploaded the files afterwards, so a compromised dependency could change
-  what the workflow published and signed.
+  what the workflow published and signed. The SBOM job records the SBOM's sha256, and the jobs
+  that attach the SBOM check it against that digest first.
+- `wizard/vendor_pyodide_runtime.py` checks the Pyodide npm tarball against the sha512 in
+  `wizard/package-lock.json` and each wheel against the sha256 in `pyodide-lock.json`, extracts
+  only regular files and directories, and replaces the vendored runtime only after every check
+  passes.
 - The diff report names a remote artifact by its URL path. Terminal lines and errors replace
   the URL query with `?<redacted>` and drop user info, so a pre-signed URL's secret stays out.
+- The remote artifact client refuses a URL with user info, whitespace, a control character, no
+  host or an invalid port before it sends a request. Errors from `urllib` and `http.client`
+  that quote the URL come out with the redacted URL and without the original error attached.
 
 ### Fixed before 1.0.0-rc1 (on main after 0.1.0)
 
