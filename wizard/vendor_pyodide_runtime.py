@@ -18,23 +18,31 @@ wheel, another Pyodide project under MPL-2.0) and the CPython license
 (copied from the running interpreter, which must match the CPython minor
 version Pyodide embeds, or from --cpython-license).
 
+The script checks the npm tarball against the sha512 integrity value in
+wizard/package-lock.json and each wheel against the sha256 in the tarball's
+pyodide-lock.json. It extracts only regular files and directories inside the
+package, and replaces docs/wizard/pyodide only after every check passes.
+
 Usage:
     python wizard/vendor_pyodide_runtime.py [--cpython-license PATH]
     python wizard/vendor_pyodide_runtime.py --notices-only [--cpython-license PATH]
 """
 
 import argparse
+import base64
 import email.parser
+import hashlib
 import json
 import shutil
 import subprocess
 import sys
 import sysconfig
 import tarfile
+import tempfile
 import urllib.request
 import zipfile
 from email.message import Message
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 PYODIDE_VERSION = "314.0.6"
 CDN_BASE = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full"
@@ -53,6 +61,8 @@ EXTRA_WHEELS = [
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _TARGET_DIR = _PROJECT_ROOT / "docs" / "wizard" / "pyodide"
+# Pins the sha512 of the pyodide npm tarball that npm pack fetches
+_LOCKFILE = _PROJECT_ROOT / "wizard" / "package-lock.json"
 
 # Exclude files that serve no purpose for the fallback runtime.
 # Use an exclude list rather than an allowlist to avoid silently breaking
@@ -83,9 +93,8 @@ def _should_vendor(item: Path) -> bool:
     return True
 
 
-def _npm_pack_core_runtime(tmp_dir: Path) -> Path:
-    """Use npm to fetch the core Pyodide runtime (JS/WASM/lock file), the
-    same files the `pyodide` npm package ships, pinned to PYODIDE_VERSION."""
+def _npm_pack(tmp_dir: Path) -> Path:
+    """Use npm to fetch the `pyodide` npm tarball for PYODIDE_VERSION into ``tmp_dir``."""
     subprocess.run(
         ["npm", "pack", f"pyodide@{PYODIDE_VERSION}"],
         cwd=tmp_dir,
@@ -95,13 +104,116 @@ def _npm_pack_core_runtime(tmp_dir: Path) -> Path:
     if len(tarballs) != 1:
         print(f"ERROR: expected one npm tarball, found {tarballs}", file=sys.stderr)
         sys.exit(1)
+    return tarballs[0]
+
+
+def _download(url: str) -> bytes:
+    """The bytes at ``url``."""
+    print(f"Downloading {url}")
+    with urllib.request.urlopen(url, timeout=120) as response:
+        return bytes(response.read())
+
+
+def _locked_integrity() -> str:
+    """The sha512 integrity value package-lock.json pins for PYODIDE_VERSION."""
+    entry = json.loads(_LOCKFILE.read_text(encoding="utf-8"))["packages"]["node_modules/pyodide"]
+    if entry["version"] != PYODIDE_VERSION:
+        raise SystemExit(
+            f"ERROR: {_LOCKFILE.name} pins pyodide {entry['version']}, not {PYODIDE_VERSION}. "
+            f"Run npm install pyodide@{PYODIDE_VERSION} in wizard/ first."
+        )
+    # An integrity value lists one or more space-separated algorithm-base64 hashes
+    sha512 = [value for value in str(entry["integrity"]).split() if value.startswith("sha512-")]
+    if len(sha512) != 1:
+        raise SystemExit(f"ERROR: {_LOCKFILE.name} pins no single sha512 integrity for pyodide")
+    return sha512[0]
+
+
+def _check_tarball(tarball: Path) -> None:
+    """Exit unless ``tarball`` matches the integrity value package-lock.json pins."""
+    expected = _locked_integrity()
+    digest = hashlib.sha512(tarball.read_bytes()).digest()
+    actual = "sha512-" + base64.b64encode(digest).decode("ascii")
+    if actual != expected:
+        raise SystemExit(
+            f"ERROR: {tarball.name} does not match {_LOCKFILE.name}: "
+            f"expected {expected}, got {actual}"
+        )
+
+
+def _extract(tarball: Path, extract_dir: Path) -> None:
+    """Extract ``tarball`` after checking that every member is a regular file or
+    directory inside ``extract_dir``."""
+    with tarfile.open(tarball) as tf:
+        members = tf.getmembers()
+        for member in members:
+            if not (member.isfile() or member.isdir()):
+                raise SystemExit(
+                    f"ERROR: {tarball.name} member {member.name} is not a regular file or directory"
+                )
+            name = PurePosixPath(member.name)
+            if name.is_absolute() or ".." in name.parts:
+                raise SystemExit(
+                    f"ERROR: {tarball.name} member {member.name} is outside the package"
+                )
+        tf.extractall(extract_dir, members=members, filter="data")
+
+
+def _npm_pack_core_runtime(tmp_dir: Path) -> Path:
+    """Fetch the core Pyodide runtime (JS/WASM/lock file), the same files the
+    `pyodide` npm package ships, pinned to PYODIDE_VERSION, and check it against
+    package-lock.json before extracting it."""
+    tarball = _npm_pack(tmp_dir)
+    _check_tarball(tarball)
 
     extract_dir = tmp_dir / "extracted"
     extract_dir.mkdir()
-    with tarfile.open(tarballs[0]) as tf:
-        tf.extractall(extract_dir)
+    _extract(tarball, extract_dir)
     # npm pack wraps contents in a top-level "package/" directory.
-    return extract_dir / "package"
+    package_dir = extract_dir / "package"
+    if not package_dir.is_dir():
+        raise SystemExit(f"ERROR: {tarball.name} has no package/ directory")
+    return package_dir
+
+
+def _checked_wheel(wheel_name: str, package_dir: Path) -> bytes:
+    """Download ``wheel_name`` and return it if it matches pyodide-lock.json.
+
+    The lock file comes from the npm tarball _npm_pack_core_runtime checked, so
+    its digests are as trustworthy as that tarball.
+    """
+    lock = json.loads((package_dir / "pyodide-lock.json").read_text(encoding="utf-8"))
+    locked = {package["file_name"]: package["sha256"] for package in lock["packages"].values()}
+    if wheel_name not in locked:
+        raise SystemExit(f"ERROR: pyodide-lock.json pins no {wheel_name}")
+    data = _download(f"{CDN_BASE}/{wheel_name}")
+    actual = hashlib.sha256(data).hexdigest()
+    if actual != locked[wheel_name]:
+        raise SystemExit(
+            f"ERROR: {wheel_name} does not match pyodide-lock.json: "
+            f"expected sha256 {locked[wheel_name]}, got {actual}"
+        )
+    return data
+
+
+def _replace_dir(staged: Path, target_dir: Path) -> None:
+    """Put a copy of ``staged`` in place of ``target_dir``.
+
+    The copy goes next to ``target_dir`` first, so a failed copy leaves
+    ``target_dir`` as it was, and the swap is two renames.
+    """
+    incoming = target_dir.with_name(f".{target_dir.name}.new")
+    outgoing = target_dir.with_name(f".{target_dir.name}.old")
+    for leftover in (incoming, outgoing):
+        if leftover.exists():
+            shutil.rmtree(leftover)
+    target_dir.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(staged, incoming)
+    if target_dir.exists():
+        target_dir.rename(outgoing)
+    incoming.rename(target_dir)
+    if outgoing.exists():
+        shutil.rmtree(outgoing)
 
 
 def _runtime_info(target_dir: Path) -> dict[str, str]:
@@ -236,9 +348,36 @@ def write_notices(target_dir: Path, cpython_license: Path | None) -> None:
     print(f"Wrote {NOTICES_NAME}, {MPL_LICENSE_NAME} and {CPYTHON_LICENSE_NAME}")
 
 
-def main(argv: list[str] | None = None) -> None:
-    import tempfile
+def vendor(target_dir: Path, cpython_license: Path | None) -> None:
+    """Download the runtime and the wheels and put them in ``target_dir``.
 
+    Everything lands in a temporary directory first. ``target_dir`` changes
+    only after every download matches its lock file and the notices are written.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        package_dir = _npm_pack_core_runtime(tmp_dir)
+        staged = tmp_dir / "staged"
+        staged.mkdir()
+
+        for item in package_dir.iterdir():
+            if not _should_vendor(item):
+                continue
+            dest = staged / item.name
+            if item.is_dir():
+                shutil.copytree(item, dest)
+            else:
+                shutil.copy2(item, dest)
+
+        for wheel_name in EXTRA_WHEELS:
+            (staged / wheel_name).write_bytes(_checked_wheel(wheel_name, package_dir))
+
+        write_notices(staged, cpython_license)
+        _replace_dir(staged, target_dir)
+    print(f"Done. Pyodide {PYODIDE_VERSION} is in {target_dir}, ready to commit.")
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cpython-license", type=Path, help="CPython LICENSE.txt to copy")
     parser.add_argument(
@@ -252,32 +391,7 @@ def main(argv: list[str] | None = None) -> None:
         write_notices(_TARGET_DIR, args.cpython_license)
         return
 
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_dir = Path(tmp)
-        package_dir = _npm_pack_core_runtime(tmp_dir)
-
-        if _TARGET_DIR.exists():
-            shutil.rmtree(_TARGET_DIR)
-        _TARGET_DIR.mkdir(parents=True)
-
-        for item in package_dir.iterdir():
-            if not _should_vendor(item):
-                continue
-            dest = _TARGET_DIR / item.name
-            if item.is_dir():
-                shutil.copytree(item, dest)
-            else:
-                shutil.copy2(item, dest)
-        print(f"Copied core Pyodide {PYODIDE_VERSION} runtime to {_TARGET_DIR}")
-
-        for wheel_name in EXTRA_WHEELS:
-            url = f"{CDN_BASE}/{wheel_name}"
-            dest = _TARGET_DIR / wheel_name
-            print(f"Downloading {url}")
-            urllib.request.urlretrieve(url, dest)
-
-        write_notices(_TARGET_DIR, args.cpython_license)
-        print(f"Done. {_TARGET_DIR} is ready to commit.")
+    vendor(_TARGET_DIR, args.cpython_license)
 
 
 if __name__ == "__main__":
