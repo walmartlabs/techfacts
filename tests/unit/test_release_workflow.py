@@ -9,13 +9,16 @@ Code that runs in the build job between the build and the upload of dist/ could
 change the files. The build job installs only hash-pinned tools and uploads dist/
 before any other step runs. The jobs that publish and sign check each file
 against the digests the build job recorded. The SBOM job installs from wheels
-only and runs none of the code it installs.
+only and runs none of the code it installs, and the jobs that take the SBOM
+check it against the digest the SBOM job recorded.
 
 Pull requests, pushes to main and manual runs run the same jobs up to the
 release job's checks, and only a tag push publishes.
 """
 
+import hashlib
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -216,6 +219,102 @@ def test_release_takes_only_the_sbom_file_from_the_sbom_job():
     assert 'test "$(ls -A sbom)" = "$SBOM"' in _runs(steps[take])
     assert "&&" not in _runs(steps[take])
     assert take < sign
+
+
+def _sbom_steps() -> list[tuple[str, dict]]:
+    return [
+        (name, step)
+        for name, job in _jobs().items()
+        for step in job["steps"]
+        if step.get("name") == "Add the SBOM to the release files"
+    ]
+
+
+def test_sbom_job_records_the_digest_of_the_sbom():
+    job = _jobs()["sbom"]
+    steps = job["steps"]
+    record = _index(steps, lambda step: step.get("id") == "sbom-digest")
+    scan = _index(steps, lambda step: _uses(step, "anchore/sbom-action"))
+    sbom = PurePosixPath(steps[scan]["with"]["output-file"])
+
+    assert job["outputs"]["sha256"] == "${{ steps.sbom-digest.outputs.sha256 }}"
+    assert scan < record
+    assert steps[record]["env"]["SBOM"] == sbom.name
+    assert f'digest="$(sha256sum -- "{sbom.parent}/$SBOM")"' in _runs(steps[record])
+    assert 'echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"' in _runs(steps[record])
+    assert "${{" not in _runs(steps[record])
+
+
+def test_jobs_check_the_sbom_digest_before_they_take_the_sbom():
+    # The sbom job's outputs come from the job itself; its artifact could
+    # change between the upload and the download
+    steps = _sbom_steps()
+    jobs = _jobs()
+
+    assert {name for name, _ in steps} == {"github-release", "release-check"}
+    for name, step in steps:
+        lines = [line.strip() for line in _runs(step).splitlines()]
+        check = lines.index('echo "$SBOM_SHA256  sbom/$SBOM" | sha256sum --check --strict')
+        move = next(i for i, line in enumerate(lines) if line.startswith("mv "))
+
+        assert "sbom" in jobs[name]["needs"], name
+        assert step["env"]["SBOM_SHA256"] == "${{ needs.sbom.outputs.sha256 }}", name
+        assert check < move, name
+        # bash -e, the shell a step runs in, ignores a failed command before &&
+        assert "&&" not in _runs(step), name
+        assert "${{" not in _runs(step), name
+
+
+def _gnu_sha256sum() -> str | None:
+    # The runner has GNU coreutils; the macOS sha256sum has no --check option
+    found = shutil.which("sha256sum")
+    if found is None:
+        return None
+    result = subprocess.run(
+        [found, "--check", "--strict"],
+        input=f"{hashlib.sha256(b'').hexdigest()}  /dev/null\n",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return str(Path(found).parent) if result.returncode == 0 else None
+
+
+@pytest.mark.skipif(_gnu_sha256sum() is None, reason="needs GNU sha256sum, as on the runner")
+def test_sbom_digest_check_refuses_a_changed_sbom(tmp_path):
+    record = next(step for step in _jobs()["sbom"]["steps"] if step.get("id") == "sbom-digest")
+    _, take = _sbom_steps()[0]
+    sbom = "techfacts-1.0.0.cdx.json"
+    (tmp_path / "sbom").mkdir()
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "sbom" / sbom).write_text('{"bomFormat": "CycloneDX"}\n')
+    output = tmp_path / "github_output"
+    output.touch()
+
+    def run(script: str, **env: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["bash", "-e", "-c", script],
+            cwd=tmp_path,
+            env={"PATH": f"{_gnu_sha256sum()}:/usr/bin:/bin", "SBOM": sbom, **env},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    recorded = run(_runs(record), GITHUB_OUTPUT=str(output))
+    assert recorded.returncode == 0, recorded.stderr
+    digest = output.read_text().removeprefix("sha256=").strip()
+    assert re.fullmatch(r"[0-9a-f]{64}", digest)
+
+    (tmp_path / "sbom" / sbom).write_text('{"bomFormat": "changed"}\n')
+    refused = run(_runs(take), SBOM_SHA256=digest)
+    assert refused.returncode != 0
+    assert not (tmp_path / "dist" / sbom).exists()
+
+    (tmp_path / "sbom" / sbom).write_text('{"bomFormat": "CycloneDX"}\n')
+    taken = run(_runs(take), SBOM_SHA256=digest)
+    assert taken.returncode == 0, taken.stderr
+    assert (tmp_path / "dist" / sbom).exists()
 
 
 def test_only_a_tag_push_publishes():

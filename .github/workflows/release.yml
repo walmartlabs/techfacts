@@ -16,7 +16,8 @@
 # and runs none of their code. The smoke-test job runs the installed wheel.
 # The pypi and github-release jobs check each file against the digests the
 # build job recorded before they publish or sign it. The github-release job
-# takes only the SBOM file from the sbom job.
+# takes only the SBOM file from the sbom job, and checks it against the
+# digest the sbom job recorded in its outputs.
 
 name: Release
 
@@ -92,6 +93,8 @@ jobs:
     name: SBOM
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.sbom-digest.outputs.sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -134,6 +137,15 @@ jobs:
           output-file: sbom/techfacts-${{ needs.build.outputs.version }}.cdx.json
           upload-artifact: false
           upload-release-assets: false
+      # The jobs that take the SBOM read this digest from the job's outputs,
+      # which only this job sets, and check the downloaded file against it.
+      - name: Record the digest of the SBOM
+        id: sbom-digest
+        env:
+          SBOM: techfacts-${{ needs.build.outputs.version }}.cdx.json
+        run: |
+          digest="$(sha256sum -- "sbom/$SBOM")"
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom
@@ -222,14 +234,17 @@ jobs:
           sha256sum --check --strict "$RUNNER_TEMP/SHA256SUMS"
           test "$(ls -A | wc -l)" -eq "$(wc -l < "$RUNNER_TEMP/SHA256SUMS")"
       # The sbom job installs packages that no digest covers. Take the SBOM
-      # from its artifact and nothing else.
+      # from its artifact and nothing else, and only if it matches the digest
+      # the sbom job recorded.
       - name: Add the SBOM to the release files
         env:
           SBOM: techfacts-${{ needs.build.outputs.version }}.cdx.json
+          SBOM_SHA256: ${{ needs.sbom.outputs.sha256 }}
         run: |
           test "$(ls -A sbom)" = "$SBOM"
           test -f "sbom/$SBOM"
           test ! -L "sbom/$SBOM"
+          echo "$SBOM_SHA256  sbom/$SBOM" | sha256sum --check --strict
           mv "sbom/$SBOM" dist/
       - uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
         with:
@@ -278,10 +293,12 @@ jobs:
       - name: Add the SBOM to the release files
         env:
           SBOM: techfacts-${{ needs.build.outputs.version }}.cdx.json
+          SBOM_SHA256: ${{ needs.sbom.outputs.sha256 }}
         run: |
           test "$(ls -A sbom)" = "$SBOM"
           test -f "sbom/$SBOM"
           test ! -L "sbom/$SBOM"
+          echo "$SBOM_SHA256  sbom/$SBOM" | sha256sum --check --strict
           mv "sbom/$SBOM" dist/
       - name: List the files a release would sign and publish
         working-directory: dist
