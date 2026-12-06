@@ -68,7 +68,7 @@ tf-generate --input template.md --all-baselines --no-interactive --no-sign
 ## 4. Development Constraints
 
 - **License:** Apache 2.0. No proprietary code. No MIT references.
-- **Language:** Python 3.11+ (3.11, 3.12, 3.13 tested), Pydantic v2, type hints. Use `pathlib` not `os.path`.
+- **Language:** Python 3.11.4+ (3.11, 3.12, 3.13 tested), Pydantic v2, type hints. Use `pathlib` not `os.path`.
 - **Venv:** `venv-techfacts/` (not `.venv`). Ruff via `python3 -m ruff`.
 - **Testing:** Pytest with fixtures, parametrization, mocking.
 - **No `0.0.0.0/0`** for ingress (TF-NET-002 hard constraint).

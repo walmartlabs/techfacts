@@ -50,7 +50,7 @@ TechFacts uses exception-based reporting. You validate against a baseline (e.g.,
 ## Installation
 
 ```bash
-# Install from PyPI (Python 3.11 or later)
+# Install from PyPI (Python 3.11.4 or later)
 python -m venv venv-techfacts
 source venv-techfacts/bin/activate
 pip install techfacts

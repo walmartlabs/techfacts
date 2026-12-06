@@ -17,7 +17,7 @@ tf-generate --version
 tf-baselines list
 ```
 
-TechFacts needs Python 3.11 or later. To work from source instead, clone `https://github.com/walmartlabs/techfacts.git` and run `pip install -e .` in the clone.
+TechFacts needs Python 3.11.4 or later. To work from source instead, clone `https://github.com/walmartlabs/techfacts.git` and run `pip install -e .` in the clone.
 
 ---
 

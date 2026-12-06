@@ -35,7 +35,7 @@ All contributors must follow the [Code of Conduct](CODE_OF_CONDUCT.md). Violatio
 git clone https://github.com/<your-fork>/techfacts.git
 cd techfacts
 
-# Create virtual environment (Python 3.11 or later)
+# Create virtual environment (Python 3.11.4 or later)
 python3 -m venv venv-techfacts
 source venv-techfacts/bin/activate
 
@@ -50,7 +50,7 @@ pytest -v -m "not integration"
 ```
 
 **Requirements:**
-- Python 3.11+ (CI tests 3.11, 3.12 and 3.13)
+- Python 3.11.4+ (CI tests 3.11, 3.12 and 3.13)
 - All dependencies declared in `pyproject.toml`
 - Virtual environment named `venv-techfacts/` (git ignores it)
 

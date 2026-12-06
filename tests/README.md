@@ -42,7 +42,7 @@ tests/
 ## Requirements
 
 ### Prerequisites
-- Python 3.11+ (CI tests 3.11, 3.12 and 3.13)
+- Python 3.11.4+ (CI tests 3.11, 3.12 and 3.13)
 - Node.js for the wizard tests (optional)
 - TechFacts development dependencies
 

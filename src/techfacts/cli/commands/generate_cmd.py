@@ -12,12 +12,13 @@ This module contains the main generate command and its helper functions.
 
 import json
 import shutil
+import stat
 import sys
 import tarfile
 import tempfile
 import traceback
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, TypedDict
 
 import click
@@ -106,6 +107,12 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
     paths (e.g. ``boms/sbom.json``) that resolve correctly once the bundle is
     extracted.
 
+    A bundle holds only regular files and directories. tf-generate checks
+    every member before it extracts any, and refuses the bundle when one is a
+    link, a hard link, a device or a FIFO, or when its name is absolute,
+    holds a backslash or a drive letter, or has a ``..`` part. The tar
+    ``data`` filter then applies the same rules a second time.
+
     Args:
         bundle_path: Path to the ``.zip`` or ``.tar.gz`` bundle file.
 
@@ -114,21 +121,32 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
         *tempdir_path* after use.
 
     Raises:
-        ValueError: If the bundle contains path-traversal entries or no
-            ``template.md`` file.
+        ValueError: If the bundle cannot be read, holds a member of the
+            kinds above, or holds no ``template.md`` file.
     """
     inp = Path(bundle_path)
     tempdir = tempfile.mkdtemp(prefix="tf-bundle-")
     try:
         if inp.suffix.lower() == ".zip":
             with zipfile.ZipFile(bundle_path, "r") as zf:
-                for member in zf.namelist():
-                    if ".." in member or member.startswith("/"):
-                        raise ValueError(f"Bundle contains unsafe path: {member}")
+                for info in zf.infolist():
+                    _check_bundle_name(info.filename, info.is_dir())
+                    kind = stat.S_IFMT(info.external_attr >> 16)
+                    if kind not in (0, stat.S_IFREG, stat.S_IFDIR):
+                        raise ValueError(
+                            f"Bundle member {info.filename} is not a regular file or directory"
+                        )
                 zf.extractall(tempdir)
         else:
             with tarfile.open(bundle_path, "r:gz") as tf:
-                tf.extractall(tempdir, filter="data")
+                members = tf.getmembers()
+                for member in members:
+                    _check_bundle_name(member.name, member.isdir())
+                    if not (member.isfile() or member.isdir()):
+                        raise ValueError(
+                            f"Bundle member {member.name} is not a regular file or directory"
+                        )
+                tf.extractall(tempdir, members=members, filter="data")
 
         candidates = sorted(Path(tempdir).glob("template.md"))
         if not candidates:
@@ -138,9 +156,27 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
 
         return str(candidates[0]), tempdir
 
+    except (tarfile.TarError, zipfile.BadZipFile) as e:
+        # Includes the data filter's refusals and an unreadable archive
+        shutil.rmtree(tempdir, ignore_errors=True)
+        raise ValueError(f"Cannot extract {inp.name}: {e}") from e
     except Exception:
         shutil.rmtree(tempdir, ignore_errors=True)
         raise
+
+
+def _check_bundle_name(name: str, is_dir: bool) -> None:
+    """Refuse a bundle member name that could land outside the extraction directory."""
+    parts = PurePosixPath(name).parts
+    if (
+        name.startswith(("/", "\\"))
+        or "\\" in name
+        or (parts and ":" in parts[0])
+        or ".." in parts
+        # "./" names the bundle's top directory; a file needs a name
+        or (not parts and not is_dir)
+    ):
+        raise ValueError(f"Bundle contains unsafe path: {name}")
 
 
 def bom_reference_roots(template_path: str | None) -> list[Path]:

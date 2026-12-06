@@ -43,7 +43,7 @@ The same artifact serves different audiences at different levels of detail:
 
 ### Installation
 
-TechFacts needs Python 3.11 or later (3.11, 3.12 and 3.13 are tested).
+TechFacts needs Python 3.11.4 or later (3.11, 3.12 and 3.13 are tested).
 
 ```bash
 pip install techfacts

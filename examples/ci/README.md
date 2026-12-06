@@ -91,6 +91,6 @@ that's not what you want.
 
 Both templates run `pip install "techfacts==${TECHFACTS_VERSION}"`, so a new
 TechFacts release changes your artifacts only when you raise the pin.
-TechFacts needs Python 3.11 or later; both templates use Python 3.13. The
+TechFacts needs Python 3.11.4 or later; both templates use Python 3.13. The
 GitHub Actions template pins every action to a commit SHA, with the release
 tag in a comment.
