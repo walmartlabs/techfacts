@@ -18,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from techfacts.cli.terminal import safe_lines, safe_plain
+from techfacts.cli.terminal import safe_plain
 
 
 def parse_cyclonedx_sbom(sbom_data: dict[str, Any]) -> dict[str, Any]:
@@ -308,28 +308,30 @@ def format_summary_for_display(summary: dict[str, Any]) -> str:
         summary: Summary dict from summarize_sbom()
 
     Returns:
-        Formatted string for CLI output
+        Formatted string for CLI output. Each value from the SBOM is
+        safe_plain text, so a line break in one cannot start a forged line.
     """
+    sbom_format = safe_plain(summary["format"]).upper()
     lines = []
     lines.append(f"\n{'=' * 60}")
-    lines.append(f"SBOM SUMMARY ({summary['format'].upper()} {summary['spec_version']})")
+    lines.append(f"SBOM SUMMARY ({sbom_format} {safe_plain(summary['spec_version'])})")
     lines.append(f"{'=' * 60}")
     lines.append(f"\nTotal Components: {summary['total_components']}")
 
     if summary["components_by_type"]:
         lines.append("\nComponents by Type:")
         for comp_type, count in summary["components_by_type"].items():
-            lines.append(f"  - {comp_type}: {count}")
+            lines.append(f"  - {safe_plain(comp_type)}: {count}")
 
     if summary["license_summary"]:
         lines.append("\nTop Licenses:")
         for license_id, count in list(summary["license_summary"].items())[:5]:
-            lines.append(f"  - {license_id}: {count} components")
+            lines.append(f"  - {safe_plain(license_id)}: {count} components")
 
     if summary["top_dependencies"]:
         lines.append("\nTop Dependencies:")
         for dep in summary["top_dependencies"][:5]:
-            lines.append(f"  - {dep}")
+            lines.append(f"  - {safe_plain(dep)}")
 
     if summary["known_vulnerabilities_count"] > 0:
         lines.append(f"\n⚠️  Known Vulnerabilities: {summary['known_vulnerabilities_count']}")
@@ -363,8 +365,8 @@ if __name__ == "__main__":
     summary = summarize_sbom(sbom_file)
 
     if summary:
-        # Component names, licences and types come from the SBOM
-        print(safe_lines(format_summary_for_display(summary)))
+        # format_summary_for_display writes each SBOM value as one line of safe_plain text
+        print(format_summary_for_display(summary))
         print("\nJSON Output:")
         # json.dumps writes control characters as \u escapes
         print(json.dumps(summary, indent=2))

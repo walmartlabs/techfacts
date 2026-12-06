@@ -54,28 +54,30 @@ Top-level fields:
 
 | Field | Required | Notes |
 |---|---|---|
-| `id` | yes | Must start with `TF_CUSTOM_` (for example `TF_CUSTOM_MEDICAL_V1`) |
-| `name` | yes | Human-readable name |
-| `version` | yes | Three integer parts separated by dots (`1.0.0`, `2.1.3`). `2026.2` is rejected. |
+| `id` | yes | `TF_CUSTOM_` followed by uppercase letters, digits and underscores (for example `TF_CUSTOM_MEDICAL_V1`) |
+| `name` | yes | Human-readable name, on one line |
+| `version` | yes | Three runs of ASCII digits separated by dots (`1.0.0`, `2.1.3`). `2026.2` and ` 1.0.0` are rejected. |
 | `controls` | yes | List with at least one control |
-| `description` | no | Free text |
+| `description` | no | Free text, on one line |
 | `author` | no | Free text. Defaults to `Community Plugin` |
 | `effective_date` | no | Free text. Defaults to `2026-01-01` |
-| `inherits_from` | no | One baseline ID, for example `TF_CORE_V1`. A missing parent raises an error. |
+| `inherits_from` | no | One baseline ID, for example `TF_CORE_V1`. If the parent is missing, or the chain leads back to the baseline itself, TechFacts skips the plugin and prints `[Plugin System] Failed to load plugin`. |
 
 Each control:
 
 | Field | Required | Notes |
 |---|---|---|
-| `id` | yes | Use at least three hyphen-separated segments, for example `ORG-MED-001`. A shorter ID such as `ORG-001` breaks artifact generation because the artifact's deviation ID pattern rejects it. |
-| `title` | yes | Short name |
-| `description` | yes | The requirement |
+| `id` | yes | Letters, digits, `.`, `_` and `-` only. Use at least three hyphen-separated segments, for example `ORG-MED-001`. A shorter ID such as `ORG-001` breaks artifact generation because the artifact's deviation ID pattern rejects it. |
+| `title` | yes | Short name, on one line |
+| `description` | yes | The requirement, on one line |
 | `category` | no | Defaults to `CUSTOM` |
 | `severity` | no | Defaults to `medium` |
 | `references` | no | List of strings, for example `["IEC 62443-4-2 CR 1.1"]` |
 | `check_logic` | no | Stored on the control. TechFacts does not run it. |
 | `params` | no | Object stored on the control |
 | `expected_value` | no | Stored on the control |
+
+TechFacts prints these fields to the terminal, so the loader rejects a plugin whose `name`, `description`, control `title` or control `description` holds a control character (a line break or tab included) or a bidirectional formatting character.
 
 ---
 

@@ -38,7 +38,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from techfacts.baselines.plugin_loader import PluginError, PluginLoader
+from techfacts.baselines.plugin_loader import PLUGIN_ID_PATTERN, PluginError, PluginLoader
 from techfacts.cli.terminal import install_safe_diagnostics, safe_block, safe_text
 
 # emoji=False: a plugin field such as ":white_check_mark:" prints as typed
@@ -150,10 +150,11 @@ def info(plugin_id: str) -> None:
 def create(plugin_id: str, name: str, output: str | None) -> None:
     """Create a new plugin template."""
     try:
-        # Validate plugin ID format
-        if not plugin_id.startswith("TF_CUSTOM_"):
+        # Validate plugin ID format, as validate and the registry do
+        if not PLUGIN_ID_PATTERN.fullmatch(plugin_id):
             console.print(
-                "[red]Error: Plugin ID must start with 'TF_CUSTOM_'[/red]\n"
+                "[red]Error: Plugin ID must start with 'TF_CUSTOM_' followed by uppercase "
+                "letters, digits and underscores[/red]\n"
                 "[yellow]Example: TF_CUSTOM_MEDICAL_V1[/yellow]"
             )
             sys.exit(1)

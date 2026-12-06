@@ -37,6 +37,7 @@ from typing import Any
 
 from rich.console import Console
 
+from techfacts.cli.terminal import safe_text
 from techfacts.exporters.artifact_facts import (
     bom_types,
     certificate_status,
@@ -48,6 +49,9 @@ from techfacts.reporting.label_generator import _esc, _esc_join
 from techfacts.version import FORMAT_VERSION
 
 console = Console()
+
+# A key size label such as "2048-bit", in ASCII digits
+_KEY_SIZE = re.compile(r"[0-9]+-bit")
 
 
 def _tls_version(version: str) -> tuple[str, str]:
@@ -494,7 +498,9 @@ class SummaryCardGenerator:
             driver.save_screenshot(str(output_path))
             driver.quit()
 
-            console.print(f"[green]✓[/green] Summary card PNG saved: [cyan]{output_path}[/cyan]")
+            console.print(
+                f"[green]✓[/green] Summary card PNG saved: [cyan]{safe_text(output_path)}[/cyan]"
+            )
 
         except ImportError:
             console.print(
@@ -505,10 +511,11 @@ class SummaryCardGenerator:
             # Save HTML instead
             html_path = output_path.with_suffix(".html")
             html_path.write_text(self.generate_html_card())
-            console.print(f"[yellow]HTML card saved instead: {html_path}[/yellow]")
+            console.print(f"[yellow]HTML card saved instead: {safe_text(html_path)}[/yellow]")
 
         except Exception as e:
-            console.print(f"[red]Error generating PNG:[/red] {e}")
+            # The message can quote artifact text
+            console.print(f"[red]Error generating PNG:[/red] {safe_text(e)}")
             console.print("[yellow]Tip: Ensure chromedriver is installed and in PATH[/yellow]")
 
     def _calculate_compliance_score(self) -> float:
@@ -709,9 +716,11 @@ class SummaryCardGenerator:
                 if key_is_weak(key_size, curve):
                     weak_found = True
 
+        # A key size comes from the artifact as it was written; show only plain numbers
+        numeric_sizes = [size for size in key_sizes if _KEY_SIZE.fullmatch(size)]
         return {
             "algorithms": sorted(algorithms)[:5],  # Top 5
-            "key_sizes": sorted(key_sizes, key=lambda x: int(x.split("-")[0]), reverse=True)[
+            "key_sizes": sorted(numeric_sizes, key=lambda x: int(x.split("-")[0]), reverse=True)[
                 :3
             ],  # Top 3
             "weak_found": weak_found,

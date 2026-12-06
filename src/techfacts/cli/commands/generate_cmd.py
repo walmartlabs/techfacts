@@ -401,7 +401,8 @@ def display_summary(
 
     # Artifact details
     console.print(f"[cyan]Product:[/cyan] {safe_text(artifact.product_identity.display_name())}")
-    console.print(f"[cyan]Baselines:[/cyan] {', '.join(artifact.meta.baseline_standards)}")
+    baselines = ", ".join(safe_text(b) for b in artifact.meta.baseline_standards)
+    console.print(f"[cyan]Baselines:[/cyan] {baselines}")
     console.print(f"[cyan]Assurance:[/cyan] {artifact.meta.assurance_level.value}")
     console.print(f"[cyan]Output:[/cyan] {output_path}")
 
@@ -422,7 +423,7 @@ def display_summary(
                 "green" if compliance >= 90 else "yellow" if compliance >= 70 else "red"
             )
             table.add_row(
-                baseline_id,
+                safe_text(baseline_id),
                 f"[{compliance_color}]{compliance:.1f}%[/{compliance_color}]",
                 str(deviation_count),
             )
@@ -614,7 +615,11 @@ def generate(
     # Auto-load all baselines if --all-baselines flag or no baselines specified
     if all_baselines or not baselines:
         registry_path = BaselineRegistry.get_bundled_registry_path()
-        registry = BaselineRegistry(registry_path)
+        try:
+            registry = BaselineRegistry(registry_path)
+        except TechFactsError as e:
+            console.print(f"[red]Error: {safe_text(e)}[/red]")
+            sys.exit(1)
         available_baselines = registry.list_baselines()
 
         # Filter out deprecated/disabled baselines
@@ -631,9 +636,9 @@ def generate(
                 "[dim]No baselines specified - auto-loading all available baselines...[/dim]"
             )
 
-        console.print(
-            f"[green]✓[/green] Loaded {len(baselines)} baselines: {', '.join(baselines)}\n"
-        )
+        # Plugin baseline IDs come from files in the user's home directory
+        loaded = ", ".join(safe_text(b) for b in baselines)
+        console.print(f"[green]✓[/green] Loaded {len(baselines)} baselines: {loaded}\n")
 
     # Auto-discover BOM files if requested
     if auto_discover:

@@ -21,7 +21,7 @@ from rich.prompt import Confirm, Prompt
 
 from techfacts.baselines.registry import Baseline, BaselineRegistry
 from techfacts.cli.profile_factory import SecurityProfilesFactory
-from techfacts.cli.terminal import one_line, safe_text
+from techfacts.cli.terminal import one_line, safe_plain, safe_text
 from techfacts.cli.workflows import ArtifactBuilder, BOMLoader, ValidationRunner
 from techfacts.cli.workflows.artifact_builder import apply_disclosures_to_results
 from techfacts.exceptions import TemplateError
@@ -397,8 +397,11 @@ def collect_vendor_context(
                 console.print(f"  • {safe_text(svc_name)}{safe_text(version_str)}")
             console.print()
 
+        # The default can quote the template's product name and version; Rich
+        # prints a default as text, so only control characters need replacing
         description = Prompt.ask(
-            "Component description", default=detected_description or "Operating system base image"
+            "Component description",
+            default=safe_plain(detected_description or "Operating system base image"),
         )
 
         use_case = Prompt.ask("Primary use case", default=detected_use_case or "Operating System")
@@ -472,13 +475,14 @@ def generate_artifact(
     # Upper-case IDs, keep the caller's order, drop repeats
     baseline_list = list(dict.fromkeys(b.upper() for b in baselines))
     console.print("\n[bold]Step 3: Multi-Baseline Security Validation[/bold]")
-    console.print(f"  [cyan]Baselines:[/cyan] {', '.join(baseline_list)}")
+    # Baseline IDs come from the command line or from plugin files
+    console.print(f"  [cyan]Baselines:[/cyan] {', '.join(safe_text(b) for b in baseline_list)}")
 
     combined_inventory = load_inventory(sbom, vex, vendor_template, sbom_summary, bom_files)
 
     baseline_results: dict[str, dict[str, Any]] = {}
     for baseline_id in baseline_list:
-        console.print(f"\n  [yellow]→ Validating against {baseline_id}...[/yellow]")
+        console.print(f"\n  [yellow]→ Validating against {safe_text(baseline_id)}...[/yellow]")
         baseline_obj, validation_result = run_validation(
             baseline_id, combined_inventory, vendor_template
         )
@@ -509,7 +513,7 @@ def generate_artifact(
     # Step 4: Collect deviations for each baseline
     console.print("\n[bold]Step 4: Multi-Baseline Deviation Analysis[/bold]")
     for baseline_id, result_data in baseline_results.items():
-        console.print(f"\n  [cyan]Analyzing deviations for {baseline_id}...[/cyan]")
+        console.print(f"\n  [cyan]Analyzing deviations for {safe_text(baseline_id)}...[/cyan]")
         deviations = collect_deviations(result_data["result"], result_data["baseline"], interactive)
         result_data["deviations"] = deviations
 

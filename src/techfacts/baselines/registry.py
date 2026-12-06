@@ -156,6 +156,8 @@ class BaselineRegistry:
         self.registry_path = registry_path or self.get_bundled_registry_path()
         self._baselines: dict[str, Baseline] = {}
         self._plugin_loader: PluginLoader | None = None
+        # IDs of baselines loaded from plugin files, which inheritance may drop
+        self._plugin_ids: set[str] = set()
         self.load_plugins = load_plugins
         self._load_all_baselines()
 
@@ -238,6 +240,7 @@ class BaselineRegistry:
 
                     # Add to registry
                     self._baselines[plugin_id] = plugin_baseline
+                    self._plugin_ids.add(plugin_id)
 
                     print(
                         f"[Plugin System] Loaded plugin: {safe_plain(plugin_id)} "
@@ -356,19 +359,38 @@ class BaselineRegistry:
         Resolve parent profile inheritance for all baselines.
 
         Child baselines inherit all controls from their parent, with child controls
-        overriding parent controls if they share the same ID.
+        overriding parent controls if they share the same ID. A plugin whose
+        parent is missing or whose chain forms a cycle is dropped with a
+        warning, as a plugin that fails validation is; a built-in baseline
+        with a broken chain still raises BaselineError.
         """
-        for baseline in self._baselines.values():
-            if baseline.parent_profile:
+        for baseline_id in list(self._baselines):
+            baseline = self._baselines.get(baseline_id)
+            if baseline is None or not baseline.parent_profile:
+                continue
+            try:
                 resolved_controls = self._get_inherited_controls(baseline)
-                baseline.set_resolved_controls(resolved_controls)
+            except BaselineError as e:
+                if baseline_id not in self._plugin_ids:
+                    raise
+                del self._baselines[baseline_id]
+                # The message quotes plugin file text
+                print(
+                    f"[Plugin System] Failed to load plugin '{safe_plain(baseline_id)}': "
+                    f"{safe_plain(e)}"
+                )
+                continue
+            baseline.set_resolved_controls(resolved_controls)
 
-    def _get_inherited_controls(self, baseline: Baseline) -> dict[str, BaselineControl]:
+    def _get_inherited_controls(
+        self, baseline: Baseline, chain: tuple[str, ...] = ()
+    ) -> dict[str, BaselineControl]:
         """
         Recursively resolve inherited controls from parent profiles.
 
         Args:
             baseline: The baseline to resolve inheritance for
+            chain: IDs of the baselines that inherit from ``baseline``, nearest last
 
         Returns:
             Complete control set including inherited controls
@@ -379,15 +401,20 @@ class BaselineRegistry:
         if not baseline.parent_profile:
             return baseline.controls.copy()
 
+        chain = (*chain, baseline.baseline_id)
+        if baseline.parent_profile in chain:
+            path = " -> ".join(safe_plain(item) for item in (*chain, baseline.parent_profile))
+            raise BaselineError(f"Inheritance cycle: {path}")
+
         parent = self._baselines.get(baseline.parent_profile)
         if not parent:
             raise BaselineError(
-                f"Parent profile '{baseline.parent_profile}' not found for "
-                f"baseline '{baseline.baseline_id}'"
+                f"Parent profile '{safe_plain(baseline.parent_profile)}' not found for "
+                f"baseline '{safe_plain(baseline.baseline_id)}'"
             )
 
         # Get parent's resolved controls (handles recursive inheritance)
-        parent_controls = self._get_inherited_controls(parent)
+        parent_controls = self._get_inherited_controls(parent, chain)
 
         # Merge: child controls override parent controls
         resolved = parent_controls.copy()
