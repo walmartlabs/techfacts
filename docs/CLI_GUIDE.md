@@ -50,7 +50,7 @@ TechFacts uses exception-based reporting. You validate against a baseline (e.g.,
 ## Installation
 
 ```bash
-# Install from PyPI (Python 3.11 or later)
+# Install from PyPI (Python 3.11.4 or later)
 python -m venv venv-techfacts
 source venv-techfacts/bin/activate
 pip install techfacts
@@ -534,7 +534,7 @@ tf-baselines recommend --type iot --crypto --network
 
 ### tf-wizard
 
-Start a local web server with a form that builds a vendor template. It listens on port 8321 by default and opens your browser.
+Start a local web server with a form that builds a vendor template. It listens on 127.0.0.1, port 8321 by default, prints its address and opens your browser there.
 
 ```bash
 tf-wizard
@@ -542,6 +542,8 @@ tf-wizard --port 9000 --no-browser
 ```
 
 `tf-wizard` serves the wizard page that ships in the techfacts package, a copy of `docs/wizard/index.html`, and never a page from the current directory. If an installation lacks the page, tf-wizard exits with status 1. It answers only requests whose Host is `localhost` or `127.0.0.1` on its port.
+
+Each start creates a new token and puts it in the address tf-wizard prints and opens, for example `http://127.0.0.1:8321/#token=...`. The browser never sends the part after `#` to the server: the page reads the token, keeps it for that browser tab and sends it with each request to the wizard's API. tf-wizard answers a request without the token with status 401, so other programs and other users on the machine cannot use the API. With `--no-browser`, open the printed address. A bookmark of `http://127.0.0.1:8321/` loads the form, but Generate Label and MUD import need the printed address.
 
 The wizard also runs without a server: open `docs/wizard/index.html` from a clone in a browser. Generate Label then runs tf-generate in Pyodide, loaded from `docs/wizard/pyodide/` and never from a CDN. Browsers that block fetches from `file://` URLs need the directory served over HTTP, for example `python -m http.server --bind 127.0.0.1 --directory docs/wizard`.
 

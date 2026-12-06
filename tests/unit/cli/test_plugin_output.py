@@ -33,16 +33,23 @@ def _plugin(**fields: object) -> dict[str, object]:
 
 def test_validate_prints_plugin_fields_as_text(tmp_path):
     path = tmp_path / "plugin.json"
-    path.write_text(
-        json.dumps(_plugin(id=f"TF_CUSTOM_{_FORGED}X_V1", name=f"Name{_FORGED}")),
-        encoding="utf-8",
-    )
+    path.write_text(json.dumps(_plugin(name="Name[green]X")), encoding="utf-8")
 
     result = CliRunner().invoke(plugin_cli, ["validate", str(path)])
 
     assert result.exit_code == 0, result.output
+    assert "Name[green]X" in result.output
+
+
+def test_validate_prints_a_rejected_id_as_text(tmp_path):
+    path = tmp_path / "plugin.json"
+    path.write_text(json.dumps(_plugin(id=f"TF_CUSTOM_{_FORGED}X_V1")), encoding="utf-8")
+
+    result = CliRunner().invoke(plugin_cli, ["validate", str(path)])
+
+    assert result.exit_code == 1
     assert _ESC not in result.output
-    assert "[green]X_V1" in result.output
+    assert "[green]X_V1" in result.output.replace("\n", "")
 
 
 def test_validate_prints_a_failure_as_text(tmp_path):
@@ -81,5 +88,6 @@ def test_registry_prints_plugin_ids_as_text(tmp_path, monkeypatch, capsys):
     BaselineRegistry()
 
     out = capsys.readouterr().out
-    assert "Loaded plugin" in out
+    # The ID fails validation, and the failure line quotes it as text
+    assert "Failed to load plugin" in out
     assert _ESC not in out

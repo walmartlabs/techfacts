@@ -17,7 +17,7 @@ tf-generate --version
 tf-baselines list
 ```
 
-TechFacts needs Python 3.11 or later. To work from source instead, clone `https://github.com/walmartlabs/techfacts.git` and run `pip install -e .` in the clone.
+TechFacts needs Python 3.11.4 or later. To work from source instead, clone `https://github.com/walmartlabs/techfacts.git` and run `pip install -e .` in the clone.
 
 ---
 
@@ -31,7 +31,7 @@ The vendor template is the primary input to `tf-generate`. It describes your pro
 tf-wizard
 ```
 
-This starts a local server at `http://localhost:8321` and opens your browser. The wizard walks through all sections and exports a completed Markdown template. In a clone you can also open `docs/wizard/index.html` directly in a browser; see [tf-wizard](CLI_GUIDE.md#tf-wizard) for what Generate Label needs then.
+This starts a local server at `http://127.0.0.1:8321` and opens your browser at the address it prints, which carries a token for this run. The wizard walks through all sections and exports a completed Markdown template. In a clone you can also open `docs/wizard/index.html` directly in a browser; see [tf-wizard](CLI_GUIDE.md#tf-wizard) for what Generate Label needs then.
 
 **Option B: Start from a minimal template**
 

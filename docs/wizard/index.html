@@ -2087,6 +2087,11 @@ tr.visible .expand-btn {
         </div>
     </div>
 
+    <!-- Shown when tf-wizard's API refuses this page for lack of its token -->
+    <div class="resume-banner" id="wizard-token-notice" role="alert">
+        <p>The wizard needs the address tf-wizard printed in the terminal, the one that ends in #token=. Open that address, or restart tf-wizard and open the address it prints.</p>
+    </div>
+
     <!-- Progress Bar -->
     <div class="progress-container" id="progress-container">
         <div class="progress-label">
@@ -4472,6 +4477,7 @@ document.addEventListener("DOMContentLoaded", function() {
     buildProductTypeCards();
     checkSavedProgress();
     revealConnectedModeFeatures();
+    if (window.TF_CONNECTED) initWizardToken();
 });
 
 function revealConnectedModeFeatures() {
@@ -7379,6 +7385,101 @@ function loadScriptTag(src) {
     });
 }
 
+// ==============================
+// tf-wizard API token
+// ==============================
+// tf-wizard opens this page at http://127.0.0.1:PORT/#token=... and its API
+// answers only requests that carry that token. The browser never sends the
+// fragment to the server. The page keeps the token in sessionStorage, which
+// survives a reload, and takes it out of the address bar.
+var WIZARD_TOKEN_KEY = "techfacts-wizard-token";
+var wizardToken = "";
+
+// The token in the address, or null when there is none. Removes the fragment
+// from the address bar and the history entry.
+function takeWizardTokenFromAddress() {
+    var match = /^#(?:.*&)?token=([^&]*)/.exec(window.location.hash || "");
+    if (!match) return null;
+    history.replaceState(history.state, "", window.location.pathname + window.location.search);
+    try {
+        return decodeURIComponent(match[1]);
+    } catch (e) {
+        return "";
+    }
+}
+
+function adoptWizardTokenFromAddress() {
+    var token = takeWizardTokenFromAddress();
+    if (token === null) return false;
+    wizardToken = token;
+    try {
+        sessionStorage.setItem(WIZARD_TOKEN_KEY, token);
+    } catch (e) {
+        // sessionStorage may be unavailable; the token then lasts until a reload
+    }
+    setWizardTokenNotice(!token);
+    return true;
+}
+
+function initWizardToken() {
+    if (!adoptWizardTokenFromAddress()) {
+        try {
+            wizardToken = sessionStorage.getItem(WIZARD_TOKEN_KEY) || "";
+        } catch (e) {
+            wizardToken = "";
+        }
+        setWizardTokenNotice(!wizardToken);
+    }
+    // Pasting the new address into this tab after a restart changes only the
+    // fragment, so the page does not reload
+    window.addEventListener("hashchange", adoptWizardTokenFromAddress);
+}
+
+function setWizardTokenNotice(show) {
+    var notice = document.getElementById("wizard-token-notice");
+    if (notice) notice.style.display = show ? "flex" : "none";
+}
+
+function wizardTokenRefused() {
+    setWizardTokenNotice(true);
+    var notice = document.getElementById("wizard-token-notice");
+    if (notice && notice.scrollIntoView) notice.scrollIntoView({ block: "start" });
+    var err = new Error("tf-wizard refused the request because the page lacks its token");
+    err.tokenRefused = true;
+    return err;
+}
+
+// fetch() for tf-wizard's API, with the token. When the page has no token or
+// tf-wizard refuses it, the page shows the token notice and the promise
+// rejects with an error whose tokenRefused is true.
+function wizardApiFetch(path, options) {
+    if (!wizardToken) return Promise.reject(wizardTokenRefused());
+    var request = Object.assign({}, options);
+    request.headers = Object.assign({}, request.headers, { "X-TechFacts-Token": wizardToken });
+    return fetch(path, request).then(function(resp) {
+        if (resp.status === 401) throw wizardTokenRefused();
+        return resp;
+    }, probeWizardSession);
+}
+
+// Called when a request to tf-wizard fails with no answer. tf-wizard refuses
+// an upload before it reads the body and closes the connection, and the
+// browser can report that as a network error instead of the 401. Asking
+// tf-wizard about the token tells a stale token from a stopped tf-wizard.
+// The page served without tf-wizard has no server to ask.
+function probeWizardSession(err) {
+    if (!window.TF_CONNECTED) throw err;
+    return fetch("/api/session", {
+        headers: { "X-TechFacts-Token": wizardToken },
+        cache: "no-store"
+    }).then(function(resp) {
+        if (resp.status === 401) throw wizardTokenRefused();
+        throw err;
+    }, function() {
+        throw new Error("tf-wizard is not running. Start tf-wizard and open the address it prints.");
+    });
+}
+
 function generateArtifactViaServer() {
     var btn = document.getElementById("btn-generate-label");
     if (btn) { btn.disabled = true; btn.textContent = "Generating..."; }
@@ -7396,7 +7497,7 @@ function generateArtifactViaServer() {
         return;
     }
 
-    fetch("/api/generate", {
+    wizardApiFetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ template_md: templateMd, bom_files: bomFiles })
@@ -7410,6 +7511,7 @@ function generateArtifactViaServer() {
             showGeneratedLabel(result.label_html);
         })
         .catch(function(err) {
+            if (err.tokenRefused) return;  // the token notice says what to do
             alert("Generation request failed: " + err.message);
         })
         .finally(function() {
@@ -7524,7 +7626,9 @@ function showGeneratedLabel(labelHtml) {
 
     var blob = new Blob([labelHtml], { type: "text/html" });
     var url = URL.createObjectURL(blob);
-    window.open(url, "_blank");
+    // noopener: the label links to pages the vendor chose, and none of them
+    // may reach this tab through window.opener. window.open then returns null.
+    window.open(url, "_blank", "noopener,noreferrer");
     // Give the new tab time to load the blob before revoking it; revoking
     // immediately can leave the tab with nothing to render.
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
@@ -8498,7 +8602,7 @@ function processMudFile(file) {
         formData.append("file", file);
         formData.append("template_md", generateMarkdown());
 
-        fetch("/api/ingest-mud", { method: "POST", body: formData })
+        wizardApiFetch("/api/ingest-mud", { method: "POST", body: formData })
             .then(function(resp) { return resp.json(); })
             .then(function(result) {
                 if (result.error) {
@@ -8509,6 +8613,7 @@ function processMudFile(file) {
                 showMudResultMessage(result);
             })
             .catch(function(err) {
+                if (err.tokenRefused) return;  // the token notice says what to do
                 alert("MUD upload failed: " + err.message);
             });
     };

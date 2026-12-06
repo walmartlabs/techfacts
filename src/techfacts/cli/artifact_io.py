@@ -40,11 +40,6 @@ def write_artifact_json(document: dict[str, Any], path: Path) -> None:
         raise
 
 
-def key_readable_by_others(path: Path) -> bool:
-    """True when group or other users can read the (private key) file."""
-    return os.name == "posix" and bool(path.stat().st_mode & 0o077)
-
-
 def _umask() -> int:
     mask = os.umask(0)
     os.umask(mask)

@@ -19,7 +19,7 @@ from typing import Literal
 import click
 from rich.console import Console
 
-from techfacts.cli.terminal import install_safe_diagnostics
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.exporters.badge import BadgeGenerator
 
 console = Console()
@@ -117,11 +117,11 @@ def export_badge(
         elif format == "png":
             output_path = artifact.parent / f"{artifact.stem}-{type}-badge.png"
         else:
-            # SVG to stdout
+            # SVG to stdout as it is: Rich would read text in brackets as markup
             if isinstance(badge_content, str):
-                console.print(badge_content)
+                click.echo(badge_content)
             else:
-                console.print(badge_content.decode("utf-8"))
+                click.echo(badge_content.decode("utf-8"))
             return
 
         # Write to file
@@ -132,15 +132,18 @@ def export_badge(
             output_path.write_bytes(badge_content)
             mode = "PNG"
 
-        console.print(f"[green]✓[/green] Badge exported: [cyan]{output_path}[/cyan] ({mode})")
+        console.print(
+            f"[green]✓[/green] Badge exported: [cyan]{safe_text(output_path)}[/cyan] ({mode})"
+        )
 
         # Show usage examples
         if format == "svg":
             console.print("\n[bold]Usage in README.md:[/bold]")
-            console.print(f"![TechFacts Badge]({output_path.name})")
+            console.print(f"![TechFacts Badge]({safe_text(output_path.name)})")
 
     except Exception as e:
-        console.print(f"[red]Error generating badge:[/red] {e}")
+        # The message can quote artifact text
+        console.print(f"[red]Error generating badge:[/red] {safe_text(e)}")
         raise click.Abort() from e
 
 
@@ -209,16 +212,19 @@ def export_summary_card(artifact: Path, format: Literal["html", "png"], output: 
 </html>
 """
             output.write_text(full_html)
-            console.print(f"[green]✓[/green] Summary card HTML saved: [cyan]{output}[/cyan]")
+            console.print(
+                f"[green]✓[/green] Summary card HTML saved: [cyan]{safe_text(output)}[/cyan]"
+            )
             console.print("\n[bold]Usage:[/bold]")
-            console.print(f"  Open in browser: open {output}")
+            console.print(f"  Open in browser: open {safe_text(output)}")
             console.print("  Embed in label: Insert <div> from file into HTML")
 
         elif format == "png":
             generator.generate_png_card(output)
 
     except Exception as e:
-        console.print(f"[red]Error generating summary card:[/red] {e}")
+        # The message can quote artifact text
+        console.print(f"[red]Error generating summary card:[/red] {safe_text(e)}")
         raise click.Abort() from e
 
 

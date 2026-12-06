@@ -6,10 +6,12 @@
 """Signing and verification of meta.signatures (techfacts.crypto.signer)."""
 
 import base64
+import contextlib
 import copy
 import json
 import os
 import re
+import signal
 import stat
 from datetime import UTC, datetime
 
@@ -518,3 +520,122 @@ def test_ensure_keypair_refuses_a_private_key_path_that_is_not_a_file(tmp_path):
 
     with pytest.raises(SignatureError, match="not a regular file"):
         CryptoSigner.ensure_keypair(private_path, tmp_path / "public.pem")
+
+
+def test_ensure_private_key_returns_the_key_it_checked(tmp_path):
+    private_path = tmp_path / "private.pem"
+    public_path = tmp_path / "public.pem"
+
+    created_pem, created = CryptoSigner.ensure_private_key(private_path, public_path)
+    reused_pem, reused = CryptoSigner.ensure_private_key(private_path, public_path)
+
+    assert (created, reused) == (True, False)
+    assert created_pem == reused_pem == private_path.read_bytes()
+
+
+class _Hung(BaseException):
+    """Raised when a read blocks; no handler for Exception swallows it."""
+
+
+@contextlib.contextmanager
+def fails_if_blocked(seconds=5):
+    """Interrupt a read that blocks, such as an open of a FIFO with no writer."""
+
+    def interrupt(signum, frame):
+        raise _Hung(f"blocked for {seconds} seconds")
+
+    previous = signal.signal(signal.SIGALRM, interrupt)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def fake_key_owner(monkeypatch, owner, user=1000):
+    """Make every opened file look owned by ``owner`` and this process run as ``user``."""
+    real_fstat = os.fstat
+
+    def fstat(fd):
+        fields = list(real_fstat(fd)[:10])
+        fields[4] = owner  # st_uid
+        return os.stat_result(fields)
+
+    monkeypatch.setattr("techfacts.crypto.signer.os.fstat", fstat)
+    monkeypatch.setattr("techfacts.crypto.signer.os.geteuid", lambda: user, raising=False)
+
+
+def _key_file(tmp_path, pem, mode=0o600):
+    path = tmp_path / "explicit-private.pem"
+    path.write_bytes(pem)
+    path.chmod(mode)
+    return path
+
+
+def test_read_private_key_returns_the_key_file(tmp_path, vendor_keys):
+    key = CryptoSigner.read_private_key(_key_file(tmp_path, vendor_keys[0]))
+
+    assert key.pem == vendor_keys[0]
+    assert key.readable_by_others is False
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX symbolic links")
+def test_read_private_key_follows_a_symbolic_link(tmp_path, vendor_keys):
+    # Kubernetes secret volumes present each key as a link into a data directory
+    target = _key_file(tmp_path, vendor_keys[0])
+    link = tmp_path / "mounted.pem"
+    link.symlink_to(target)
+
+    assert CryptoSigner.read_private_key(link).pem == vendor_keys[0]
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file owners")
+@pytest.mark.parametrize(
+    ("owner", "accepted"), [(1000, True), (0, True), (4242, False)], ids=["own", "root", "other"]
+)
+def test_read_private_key_refuses_a_key_another_user_owns(
+    tmp_path, monkeypatch, vendor_keys, owner, accepted
+):
+    path = _key_file(tmp_path, vendor_keys[0])
+    fake_key_owner(monkeypatch, owner)
+
+    if accepted:
+        assert CryptoSigner.read_private_key(path).pem == vendor_keys[0]
+    else:
+        with pytest.raises(SignatureError, match="another user owns it"):
+            CryptoSigner.read_private_key(path)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")
+@pytest.mark.parametrize("mode", [0o644, 0o444, 0o400])
+def test_read_private_key_reports_the_mode_and_never_changes_it(
+    tmp_path, monkeypatch, vendor_keys, mode
+):
+    path = _key_file(tmp_path, vendor_keys[0], mode)
+
+    def refuse(*args, **kwargs):
+        # A key on a read-only secret mount cannot change mode
+        raise AssertionError("changed the mode of an explicit key")
+
+    monkeypatch.setattr("techfacts.crypto.signer.os.chmod", refuse)
+    monkeypatch.setattr("techfacts.crypto.signer.os.fchmod", refuse)
+
+    key = CryptoSigner.read_private_key(path)
+
+    assert key.pem == vendor_keys[0]
+    assert key.readable_by_others is bool(mode & 0o077)
+    assert stat.S_IMODE(path.stat().st_mode) == mode
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX directories and FIFOs")
+@pytest.mark.parametrize("kind", ["directory", "fifo"])
+def test_read_private_key_refuses_a_path_that_is_not_a_file(tmp_path, kind):
+    path = tmp_path / "private.pem"
+    if kind == "directory":
+        path.mkdir()
+    else:
+        os.mkfifo(path)
+
+    with fails_if_blocked(), pytest.raises(SignatureError, match="not a regular file"):
+        CryptoSigner.read_private_key(path)

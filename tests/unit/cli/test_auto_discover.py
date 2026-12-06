@@ -88,6 +88,25 @@ def test_link_to_a_file_inside_the_directory_is_found(tmp_path):
     assert [Path(p).name for p in found["sbom"]] == ["app-sbom.json"]
 
 
+SECRET = {
+    **SBOM,
+    "components": [{"type": "library", "name": "SECRET-OUTSIDE-FILE", "version": "1"}],
+}
+
+
+def test_link_chain_too_long_to_resolve_is_skipped(tmp_path, too_long_link, capsys):
+    secret = tmp_path / "outside" / "secret.json"
+    secret.parent.mkdir()
+    secret.write_text(json.dumps(SECRET), encoding="utf-8")
+    (tmp_path / "work").mkdir()
+    too_long_link(tmp_path / "work" / "x-sbom.json", secret)
+
+    found = discover_bom_files(Path("."))
+
+    assert found["sbom"] == []
+    assert "Skipped x-sbom.json" in " ".join(capsys.readouterr().out.split())
+
+
 @pytest.fixture
 def workdir(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
@@ -152,3 +171,18 @@ def test_link_out_of_the_directory_is_named_and_not_loaded(workdir, tmp_path_fac
     output = " ".join(result.output.split())
     assert "Found SBOM" not in output
     assert "Skipped app-sbom.json: it links to a file outside" in output
+
+
+def test_link_chain_too_long_to_resolve_never_loads(workdir, tmp_path_factory, too_long_link):
+    secret = tmp_path_factory.mktemp("outside") / "secret.json"
+    secret.write_text(json.dumps(SECRET), encoding="utf-8")
+    too_long_link(workdir / "x-sbom.json", secret)
+
+    result = _generate()
+
+    output = " ".join(result.output.split())
+    assert "Found SBOM" not in output
+    assert "Skipped x-sbom.json" in output
+    assert "SECRET-OUTSIDE-FILE" not in output
+    if Path("out.json").exists():
+        assert "SECRET-OUTSIDE-FILE" not in Path("out.json").read_text(encoding="utf-8")

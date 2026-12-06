@@ -5,14 +5,43 @@
 
 """Unit tests for tf-baselines command suite."""
 
+import json
+import re
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 from click.testing import CliRunner
 
+from techfacts.baselines.registry import BaselineRegistry
 from techfacts.cli.baselines import (
     baselines_group,
 )
+from techfacts.cli.commands.generate_cmd import generate
+from techfacts.exceptions import BaselineError
+
+_ESC = chr(0x1B)
+_FORGED = f"{_ESC}[2J{_ESC}[H[bold red]FORGED\nVerification: PASSED"
+
+
+def _write_plugin(home: Path, file_name: str, **fields: object) -> None:
+    plugin_dir = home / ".techfacts" / "baselines"
+    plugin_dir.mkdir(parents=True, exist_ok=True)
+    plugin = {
+        "id": "TF_CUSTOM_DEMO_V1",
+        "name": "Demo",
+        "version": "1.0.0",
+        "controls": [{"id": "TF-CUSTOM-001", "title": "Title", "description": "Description"}],
+        **fields,
+    }
+    (plugin_dir / file_name).write_text(json.dumps(plugin), encoding="utf-8")
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    """Point the plugin directory at an empty temporary home."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    return tmp_path
 
 
 class TestBaselinesCommand:
@@ -361,3 +390,152 @@ class TestBaselinesIntegration:
         result = runner.invoke(baselines_group, ["show", "TF_NOPE_V9"])
         assert result.exit_code == 1
         assert "not found" in result.output
+
+
+class TestPluginInheritance:
+    """A plugin with a broken inheritance chain is dropped, and the registry still builds."""
+
+    def test_unknown_parent_drops_the_plugin(self, home, capsys):
+        _write_plugin(home, "a.json", id="TF_CUSTOM_A_V1", inherits_from=_FORGED)
+
+        registry = BaselineRegistry()
+
+        out = capsys.readouterr().out
+        assert registry.get_baseline("TF_CUSTOM_A_V1") is None
+        assert registry.get_baseline("TF_CORE_V1") is not None
+        assert "[Plugin System] Failed to load plugin 'TF_CUSTOM_A_V1'" in out
+        assert _ESC not in out
+        assert "\nVerification: PASSED" not in out
+
+    @pytest.mark.parametrize(
+        "plugins",
+        [
+            {"TF_CUSTOM_SELF_V1": "TF_CUSTOM_SELF_V1"},
+            {"TF_CUSTOM_ONE_V1": "TF_CUSTOM_TWO_V1", "TF_CUSTOM_TWO_V1": "TF_CUSTOM_ONE_V1"},
+        ],
+    )
+    def test_inheritance_cycle_drops_the_plugins(self, home, capsys, plugins):
+        for plugin_id, parent in plugins.items():
+            _write_plugin(home, f"{plugin_id}.json", id=plugin_id, inherits_from=parent)
+
+        registry = BaselineRegistry()
+
+        out = capsys.readouterr().out
+        for plugin_id in plugins:
+            assert registry.get_baseline(plugin_id) is None
+            assert f"[Plugin System] Failed to load plugin '{plugin_id}'" in out
+        assert "cycle" in out
+
+    def test_plugin_that_inherits_from_a_dropped_plugin_is_dropped(self, home, capsys):
+        _write_plugin(home, "a.json", id="TF_CUSTOM_A_V1", inherits_from="TF_NOPE_V9")
+        _write_plugin(home, "b.json", id="TF_CUSTOM_B_V1", inherits_from="TF_CUSTOM_A_V1")
+
+        registry = BaselineRegistry()
+
+        assert registry.get_baseline("TF_CUSTOM_A_V1") is None
+        assert registry.get_baseline("TF_CUSTOM_B_V1") is None
+
+    def test_plugin_that_inherits_from_a_built_in_baseline_keeps_its_controls(self, home):
+        _write_plugin(home, "ok.json", id="TF_CUSTOM_OK_V1", inherits_from="TF_CORE_V1")
+
+        registry = BaselineRegistry()
+
+        plugin = registry.get_baseline("TF_CUSTOM_OK_V1")
+        assert plugin is not None
+        assert "TF-CUSTOM-001" in plugin.get_all_controls()
+        assert "TF-CORE-013" in plugin.get_all_controls()
+
+    @pytest.mark.parametrize("parent", [_FORGED, "TF_CUSTOM_DEMO_V1"])
+    def test_list_succeeds_with_a_broken_plugin(self, home, parent):
+        _write_plugin(home, "a.json", inherits_from=parent)
+
+        result = CliRunner().invoke(baselines_group, ["list"])
+
+        assert result.exit_code == 0, result.output
+        assert "TF_CORE_V1" in result.output
+        assert "Failed to load plugin 'TF_CUSTOM_DEMO_V1'" in result.output
+        assert _ESC not in result.output
+
+
+class TestRegistryFailure:
+    """A registry that fails to build prints one error line and exits non-zero."""
+
+    _MESSAGE = f"broken {_ESC}[2J[bold red]registry"
+
+    @pytest.mark.parametrize(
+        "args", [["list"], ["show", "TF_CORE_V1"], ["diff", "TF_CORE_V1", "TF_CORE_V1"]]
+    )
+    def test_baselines_commands(self, args):
+        with patch(
+            "techfacts.cli.baselines.BaselineRegistry",
+            side_effect=BaselineError(self._MESSAGE),
+        ):
+            result = CliRunner().invoke(baselines_group, args)
+
+        assert result.exit_code == 1
+        assert not isinstance(result.exception, BaselineError)
+        assert _ESC not in result.output
+        assert "[bold red]registry" in result.output
+
+    def test_generate(self, tmp_path):
+        with patch(
+            "techfacts.cli.commands.generate_cmd.BaselineRegistry",
+            side_effect=BaselineError(self._MESSAGE),
+        ):
+            result = CliRunner().invoke(
+                generate, ["--all-baselines", "--output", str(tmp_path / "out.json")]
+            )
+
+        assert result.exit_code == 1
+        assert not isinstance(result.exception, BaselineError)
+        assert _ESC not in result.output
+        assert "[bold red]registry" in result.output
+
+
+class TestPluginFieldsPrintAsText:
+    """Plugin names, descriptions and control titles reach the terminal as text."""
+
+    @pytest.fixture
+    def plugin_home(self, home, monkeypatch):
+        monkeypatch.setenv("FORCE_COLOR", "1")
+        _write_plugin(
+            home,
+            "demo.json",
+            name="[bold red]NAME[/bold red]",
+            description="[blink]DESC[/blink]",
+            controls=[
+                {
+                    "id": "TF-CUSTOM-001",
+                    "title": "[link=https://example.invalid]TITLE[/link][blink]",
+                    "description": "d",
+                }
+            ],
+        )
+        return home
+
+    @pytest.mark.parametrize(
+        "args",
+        [
+            ["list"],
+            ["list", "--verbose"],
+            ["show", "TF_CUSTOM_DEMO_V1"],
+            ["diff", "TF_CORE_V1", "TF_CUSTOM_DEMO_V1"],
+            ["diff", "TF_CUSTOM_DEMO_V1", "TF_CORE_V1"],
+        ],
+    )
+    def test_no_live_markup(self, plugin_home, args):
+        result = CliRunner().invoke(baselines_group, args)
+
+        assert result.exit_code == 0, result.output
+        assert f"{_ESC}[5m" not in result.output
+        assert f"{_ESC}]8" not in result.output
+        assert f"{_ESC}[1;31m" not in result.output
+
+    def test_show_prints_markup_literally(self, plugin_home):
+        result = CliRunner().invoke(baselines_group, ["show", "TF_CUSTOM_DEMO_V1"])
+
+        # Rich's highlighter colours the brackets; drop its colour codes to read the text
+        text = re.sub(f"{_ESC}\\[[0-9;]*m", "", result.output)
+        assert result.exit_code == 0, result.output
+        assert "[bold red]NAME[/bold red]" in text
+        assert "[blink]DESC[/blink]" in text

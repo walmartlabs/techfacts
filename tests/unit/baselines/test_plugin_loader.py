@@ -317,6 +317,109 @@ class TestPluginLoader:
         assert plugin_loader._is_valid_semver("1.0.0.0") is False
         assert plugin_loader._is_valid_semver("1.0.x") is False
 
+    @pytest.mark.parametrize(
+        "version",
+        [
+            "\N{ARABIC-INDIC DIGIT ONE}.0.0",
+            "1.0.\N{FULLWIDTH DIGIT ZERO}",
+            " 1.0.0",
+            "1.0.0\n",
+            "1. 0.0",
+            "+1.0.0",
+            "1_0.0.0",
+            "1..0",
+            100,
+        ],
+    )
+    def test_semver_needs_ascii_digits_and_nothing_else(self, plugin_loader, version):
+        assert plugin_loader._is_valid_semver(version) is False
+
+    @pytest.mark.parametrize(
+        ("fields", "message"),
+        [
+            ({"id": "TF_CUSTOM_B[blink]"}, "Plugin ID must start with 'TF_CUSTOM_'"),
+            ({"id": "TF_CUSTOM_lower_V1"}, "Plugin ID must start with 'TF_CUSTOM_'"),
+            ({"id": "TF_CUSTOM_"}, "Plugin ID must start with 'TF_CUSTOM_'"),
+            ({"id": "TF_CUSTOM_X_V1\n"}, "Plugin ID must start with 'TF_CUSTOM_'"),
+            ({"id": 7}, "Plugin ID must start with 'TF_CUSTOM_'"),
+            ({"name": "Name\x1b[31m"}, "Field 'name'"),
+            ({"name": 7}, "Field 'name'"),
+            ({"description": "DESC\x1b]8;;https://example.invalid\x07"}, "Field 'description'"),
+            ({"description": "a‮b"}, "Field 'description'"),
+            ({"version": "1.0.0\x1b[2K"}, "Invalid version format"),
+        ],
+    )
+    def test_validate_plugin_rejects_unsafe_fields(self, plugin_loader, fields, message):
+        plugin = {
+            "id": "TF_CUSTOM_SAFE_V1",
+            "name": "Safe",
+            "version": "1.0.0",
+            "controls": [{"id": "TF-CUSTOM-001", "title": "Title", "description": "Text"}],
+            **fields,
+        }
+
+        with pytest.raises(PluginError, match=message) as raised:
+            plugin_loader._validate_plugin_structure(plugin, Path("plugin.json"))
+
+        assert "\x1b" not in str(raised.value)
+
+    @pytest.mark.parametrize(
+        ("control", "message"),
+        [
+            ({"id": "TF-[bold]CID"}, "Control #1 ID"),
+            ({"id": "TF CUSTOM 001"}, "Control #1 ID"),
+            ({"id": ""}, "Control #1 ID"),
+            ({"id": 1}, "Control #1 ID"),
+            (
+                {"title": "[link=https://example.invalid]T[/link]\x1b[2K"},
+                "Control #1 field 'title'",
+            ),
+            ({"title": "line\nForged"}, "Control #1 field 'title'"),
+            ({"description": "line\n\x1b[2KForged"}, "Control #1 field 'description'"),
+            ({"description": "a⁦b"}, "Control #1 field 'description'"),
+        ],
+    )
+    def test_validate_plugin_rejects_unsafe_control_fields(self, plugin_loader, control, message):
+        plugin = {
+            "id": "TF_CUSTOM_SAFE_V1",
+            "name": "Safe",
+            "version": "1.0.0",
+            "controls": [
+                {"id": "TF-CUSTOM-001", "title": "Title", "description": "Text", **control}
+            ],
+        }
+
+        with pytest.raises(PluginError, match=message) as raised:
+            plugin_loader._validate_plugin_structure(plugin, Path("plugin.json"))
+
+        assert "\x1b" not in str(raised.value)
+
+    def test_validate_plugin_accepts_markup_free_of_control_characters(self, plugin_loader):
+        plugin = {
+            "id": "TF_CUSTOM_SAFE_2_V1",
+            "name": "[bold]Name[/bold]",
+            "version": "10.20.30",
+            "description": "Société [x]",
+            "controls": [{"id": "Org.Med_01-a", "title": "[x] Title", "description": "Text"}],
+        }
+
+        plugin_loader._validate_plugin_structure(plugin, Path("plugin.json"))
+
+    def test_validate_plugin_accepts_multiline_and_null_descriptions(self, plugin_loader):
+        # Commands print descriptions through safe_text, which keeps them on one line
+        plugin = {
+            "id": "TF_CUSTOM_SAFE_3_V1",
+            "name": "Name",
+            "version": "1.0.0",
+            "description": None,
+            "controls": [
+                {"id": "C-1", "title": "Title", "description": "First line\n\tSecond line\r\n"},
+                {"id": "C-2", "title": "Title", "description": None},
+            ],
+        }
+
+        plugin_loader._validate_plugin_structure(plugin, Path("plugin.json"))
+
     def test_get_plugin_path(self, plugin_loader, temp_plugin_dir, valid_plugin_data):
         """Test getting plugin filesystem path."""
         plugin_file = temp_plugin_dir / "medical.json"

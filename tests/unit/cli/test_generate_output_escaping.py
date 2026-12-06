@@ -10,16 +10,21 @@ in one could move the cursor and rewrite warnings the operator reads, and Rich
 markup in one could restyle or hide the line.
 """
 
+import io
 import json
 import os
 import shutil
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+import rich
 from click.testing import CliRunner
+from rich.console import Console
 
 from techfacts.cli.commands.generate_cmd import generate
+from techfacts.cli.workflows import generate as generate_workflow
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SBOM = _REPO_ROOT / "examples" / "bom" / "acme-edgeguard-x9-sbom.json"
@@ -150,3 +155,27 @@ def test_unexpected_error(tmp_path, monkeypatch):
     assert "Unexpected error: boom" in _words(result.output)
     assert "[/red]" in result.output
     assert "RuntimeError" in result.stderr
+
+
+def test_template_product_in_the_description_prompt(monkeypatch):
+    buffer = io.StringIO()
+    # No colour, so any escape sequence in the output came from the template
+    prompt_console = Console(file=buffer, width=200, color_system=None)
+    monkeypatch.setattr(generate_workflow, "console", prompt_console)
+    monkeypatch.setattr(rich, "_console", prompt_console)
+    monkeypatch.setattr("sys.stdin", io.StringIO("\n\n\n"))
+    template = {
+        "product_identity": {
+            "product_name": f"[bold red]Widget{_ESC}[2J{_ESC}[H",
+            "version": "1\nFAKE LINE: signature verified",
+        }
+    }
+
+    generate_workflow.collect_vendor_context(True, SimpleNamespace(services={}), template)
+
+    output = buffer.getvalue()
+    prompt = output[output.index("Component description") : output.index("Primary use case")]
+    assert _ESC not in prompt
+    assert "\n" not in prompt
+    assert "[bold red]Widget" in prompt
+    assert "FAKE LINE" in prompt

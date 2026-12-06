@@ -38,11 +38,17 @@ print(f"Loaded: {baseline['id']} v{baseline['version']}")
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
-from techfacts.cli.terminal import safe_plain
+from techfacts.cli.terminal import _UNSAFE, safe_plain
 from techfacts.exceptions import TechFactsError
+
+# Commands print plugin and control IDs, so they hold no markup or control characters
+PLUGIN_ID_PATTERN = re.compile(r"TF_CUSTOM_[A-Z0-9_]+")
+CONTROL_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
+_SEMVER_PATTERN = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
 
 
 class PluginError(TechFactsError):
@@ -215,12 +221,14 @@ class PluginLoader:
                 f"}}"
             )
 
-        # Validate ID format (must start with TF_CUSTOM_)
+        # Validate ID format: commands print the ID, and a tag or escape sequence
+        # in it would restyle or rewrite the terminal
         plugin_id = plugin_data["id"]
-        if not plugin_id.startswith("TF_CUSTOM_"):
+        if not isinstance(plugin_id, str) or not PLUGIN_ID_PATTERN.fullmatch(plugin_id):
             raise PluginError(
                 f"Plugin validation failed: {safe_plain(plugin_file)}\n"
-                f"Plugin ID must start with 'TF_CUSTOM_' (got: {safe_plain(plugin_id)})\n"
+                f"Plugin ID must start with 'TF_CUSTOM_' followed by uppercase letters, "
+                f"digits and underscores (got: {safe_plain(plugin_id)})\n"
                 f"Example: TF_CUSTOM_MEDICAL_V1"
             )
 
@@ -231,6 +239,13 @@ class PluginLoader:
                 f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                 f"Invalid version format: {safe_plain(version)}\n"
                 f"Expected semantic versioning (e.g., 1.0.0, 2.1.3)"
+            )
+
+        if "name" in plugin_data:
+            self._check_text(plugin_data["name"], "Field 'name'", plugin_file)
+        if "description" in plugin_data:
+            self._check_text(
+                plugin_data["description"], "Field 'description'", plugin_file, description=True
             )
 
         # Validate controls array
@@ -273,7 +288,49 @@ class PluginLoader:
                     f"}}"
                 )
 
-    def _is_valid_semver(self, version: str) -> bool:
+            control_id = control["id"]
+            if not isinstance(control_id, str) or not CONTROL_ID_PATTERN.fullmatch(control_id):
+                raise PluginError(
+                    f"Plugin validation failed: {safe_plain(plugin_file)}\n"
+                    f"Control #{idx + 1} ID must contain only letters, digits, '.', '_' "
+                    f"and '-' (got: {safe_plain(control_id)})"
+                )
+
+            label = f"Control #{idx + 1} field"
+            self._check_text(control["title"], f"{label} 'title'", plugin_file)
+            self._check_text(
+                control["description"], f"{label} 'description'", plugin_file, description=True
+            )
+
+    @staticmethod
+    def _check_text(
+        value: object, label: str, plugin_file: Path, *, description: bool = False
+    ) -> None:
+        """Raise PluginError unless ``value`` is text free of control and bidirectional characters.
+
+        Commands print these fields to the terminal, where such a character
+        could move the cursor or reorder what the operator reads. A description
+        may be null and may hold line breaks and tabs: commands print it
+        through safe_text, which puts it on one line.
+        """
+        if description and value is None:
+            return
+        if not isinstance(value, str):
+            raise PluginError(
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
+                f"{label} must be a string (got: {type(value).__name__})"
+            )
+        checked = (
+            value.replace("\n", "").replace("\r", "").replace("\t", "") if description else value
+        )
+        if _UNSAFE.search(checked):
+            raise PluginError(
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
+                f"{label} contains a control, line break or bidirectional formatting "
+                f"character (got: {safe_plain(value)})"
+            )
+
+    def _is_valid_semver(self, version: object) -> bool:
         """
         Validate semantic versioning format (major.minor.patch).
 
@@ -281,19 +338,9 @@ class PluginLoader:
             version: Version string to validate
 
         Returns:
-            True if valid semver format
+            True if ``version`` is three runs of ASCII digits separated by dots
         """
-        parts = version.split(".")
-        if len(parts) != 3:
-            return False
-
-        try:
-            # All parts must be integers
-            for part in parts:
-                int(part)
-            return True
-        except ValueError:
-            return False
+        return isinstance(version, str) and _SEMVER_PATTERN.fullmatch(version) is not None
 
     def get_plugin_path(self, plugin_id: str) -> Path | None:
         """

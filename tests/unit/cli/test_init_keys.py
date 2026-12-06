@@ -56,7 +56,8 @@ def test_symlinked_key_stops_tf_init(tmp_path):
     planted = tmp_path / "planted.pem"
     planted.write_bytes(CryptoSigner.generate_keypair("Ed25519")[0])
     planted.chmod(0o600)
-    _keys(tmp_path).mkdir(parents=True)
+    (tmp_path / ".techfacts").mkdir(mode=0o755)
+    _keys(tmp_path).mkdir(mode=0o700)
     (_keys(tmp_path) / "ed25519-private.pem").symlink_to(planted)
 
     result, output = _init(tmp_path)
@@ -80,11 +81,84 @@ def test_key_other_users_could_read_is_reported(tmp_path):
 
 
 @posix_only
-def test_keys_directory_other_users_can_write_is_reported(tmp_path):
-    _keys(tmp_path).mkdir(parents=True)
-    _keys(tmp_path).chmod(0o777)
-
-    result, output = _init(tmp_path)
+def test_fresh_workspace_directories_get_their_modes(tmp_path):
+    previous = os.umask(0)
+    try:
+        result, _ = _init(tmp_path)
+    finally:
+        os.umask(previous)
 
     assert result.exit_code == 0, result.output
-    assert "Other users can write to .techfacts/keys" in output
+    assert stat.S_IMODE((tmp_path / ".techfacts").stat().st_mode) == 0o755
+    assert stat.S_IMODE(_keys(tmp_path).stat().st_mode) == 0o700
+
+
+def _assert_refused(workspace, output, result, reason):
+    assert result.exit_code == 1, result.output
+    assert reason in output
+    assert not list(workspace.parent.rglob("*-private.pem"))
+
+
+@posix_only
+@pytest.mark.parametrize("mode", [0o777, 0o750, 0o705])
+def test_keys_directory_other_users_can_access_stops_tf_init(tmp_path, mode):
+    workspace = tmp_path / "ws"
+    _keys(workspace).mkdir(parents=True)
+    _keys(workspace).chmod(mode)
+
+    result, output = _init(workspace)
+
+    _assert_refused(workspace, output, result, "other users can access it")
+
+
+@posix_only
+@pytest.mark.parametrize("mode", [0o777, 0o757, 0o703])
+def test_techfacts_directory_other_users_can_write_stops_tf_init(tmp_path, mode):
+    workspace = tmp_path / "ws"
+    (workspace / ".techfacts").mkdir(parents=True)
+    (workspace / ".techfacts").chmod(mode)
+
+    result, output = _init(workspace)
+
+    _assert_refused(workspace, output, result, "other users can write to it")
+
+
+@posix_only
+def test_group_writable_techfacts_directory_is_reported(tmp_path):
+    # A umask of 002 creates .techfacts as 0775, and the group is often the user's own
+    (tmp_path / ".techfacts").mkdir()
+    (tmp_path / ".techfacts").chmod(0o775)
+
+    with pytest.warns(UserWarning, match="group-writable"):
+        result, _ = _init(tmp_path)
+
+    assert result.exit_code == 0, result.output
+    assert (_keys(tmp_path) / "ed25519-private.pem").exists()
+
+
+@posix_only
+@pytest.mark.parametrize("linked", [".techfacts", ".techfacts/keys"])
+def test_linked_workspace_directory_stops_tf_init(tmp_path, linked):
+    # The link stands in for a directory another user set up
+    workspace = tmp_path / "ws"
+    shared = tmp_path / "shared"
+    shared.mkdir(mode=0o700)
+    (workspace / linked).parent.mkdir(parents=True, exist_ok=True)
+    (workspace / linked).symlink_to(shared)
+
+    result, output = _init(workspace)
+
+    _assert_refused(workspace, output, result, "symbolic link")
+    assert list(shared.iterdir()) == []
+
+
+@posix_only
+def test_techfacts_directory_another_user_owns_stops_tf_init(tmp_path, monkeypatch):
+    workspace = tmp_path / "ws"
+    (workspace / ".techfacts").mkdir(parents=True)
+    owner = (workspace / ".techfacts").stat().st_uid
+    monkeypatch.setattr("techfacts.crypto.signer.os.geteuid", lambda: owner + 1)
+
+    result, output = _init(workspace)
+
+    _assert_refused(workspace, output, result, "another user owns it")

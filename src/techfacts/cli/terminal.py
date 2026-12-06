@@ -11,10 +11,26 @@ import sys
 import warnings
 from typing import TextIO
 
-from rich.markup import escape
-
 # C0 controls, DEL, C1 controls and bidirectional formatting characters
 _UNSAFE = re.compile("[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]")
+
+# An opening bracket and the backslashes right before it
+_BRACKET = re.compile(r"(\\*)\[")
+
+
+def _escape_markup(text: str) -> str:
+    """Escape every "[" in ``text`` so Rich prints it, and the text around it, as written.
+
+    rich.markup.escape escapes only a "[" that starts a complete tag, so two
+    escaped values printed side by side, such as "Acme[bold red" and
+    "]Widget", can still join into a live tag. It also leaves a trailing run
+    of backslashes that escapes the caller's own closing tag. This escapes
+    every "[", doubles the backslashes before it so they stay literal, and
+    doubles a trailing run of backslashes for the same reason.
+    """
+    text = _BRACKET.sub(lambda match: match.group(1) * 2 + "\\[", text)
+    trailing = len(text) - len(text.rstrip("\\"))
+    return text + "\\" * trailing
 
 
 def safe_text(value: object) -> str:
@@ -23,9 +39,10 @@ def safe_text(value: object) -> str:
     Replaces control and bidirectional formatting characters with U+FFFD and
     escapes Rich markup. An artifact field can carry escape sequences that move
     the cursor or rewrite earlier lines; without this, a tampered artifact
-    could change what a verification report shows.
+    could change what a verification report shows. The result stays inert
+    when the caller joins it with other safe_text results or markup.
     """
-    return escape(_UNSAFE.sub("\ufffd", str(value)))
+    return _escape_markup(_UNSAFE.sub("\ufffd", str(value)))
 
 
 def safe_plain(value: object) -> str:
@@ -49,11 +66,14 @@ def safe_block(value: object) -> str:
     the message with safe_plain around each quoted value, so a line break in
     a value cannot start a forged line.
     """
-    return escape(safe_lines(str(value)))
+    return _escape_markup(safe_lines(str(value)))
 
 
 class _SafeFormatter(logging.Formatter):
-    """Format a log record, its traceback included, as safe_lines text."""
+    """Format a log record as one safe_plain line, followed by its traceback as safe_lines text."""
+
+    def formatMessage(self, record: logging.LogRecord) -> str:
+        return safe_plain(super().formatMessage(record))
 
     def format(self, record: logging.LogRecord) -> str:
         return safe_lines(super().format(record))
@@ -102,7 +122,8 @@ def install_safe_diagnostics() -> None:
         lineno: int,
         line: str | None = None,
     ) -> str:
-        return safe_lines(original(message, category, filename, lineno, line))
+        # The message becomes one line; the source line Python adds keeps its own line
+        return safe_lines(original(safe_plain(message), category, filename, lineno, line))
 
     formatwarning.techfacts_safe = True  # type: ignore[attr-defined]
     warnings.formatwarning = formatwarning

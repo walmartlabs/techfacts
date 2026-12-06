@@ -9,6 +9,7 @@ import logging
 import warnings
 
 import pytest
+from rich.text import Text
 
 from techfacts.cli.terminal import (
     install_safe_diagnostics,
@@ -57,22 +58,80 @@ def test_safe_block_keeps_line_breaks_and_escapes_markup():
     assert safe_block("a\n[red]b" + _ESC) == "a\n" + r"\[red]b" + _REPLACEMENT
 
 
+def _render(markup: str) -> Text:
+    return Text.from_markup(markup)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("Acme[bold red", "]Widget"),
+        ("lib[link=https://example.invalid/", "]9.9"),
+        ("lib[blink", "]1.0"),
+        ("x\\", "[bold]y"),
+        ("a\\[b", "]c"),
+    ],
+)
+def test_concatenated_safe_text_cannot_form_a_tag(first, second):
+    rendered = _render(f"[red]{safe_text(first)} {safe_text(second)}[/red]")
+
+    assert all(span.style == "red" for span in rendered.spans)
+    assert rendered.plain.replace("\\", "") == f"{first} {second}".replace("\\", "")
+
+
+@pytest.mark.parametrize("value", ["C:\\", "x\\\\", "a\\\\\\"])
+def test_trailing_backslashes_do_not_escape_the_closing_tag(value):
+    rendered = _render(f"[red]{safe_text(value)}[/red]")
+
+    assert rendered.plain == value
+    assert [(span.start, span.end, span.style) for span in rendered.spans] == [
+        (0, len(value), "red")
+    ]
+
+
+@pytest.mark.parametrize("value", ["[x]", "C:\\[bold]", "a[", "[ ]", "x [b", "a\\[b]"])
+def test_bracketed_text_renders_as_plain_text(value):
+    rendered = _render(safe_text(value))
+
+    assert rendered.plain == value
+    assert rendered.spans == []
+
+
 def test_cli_log_records_reach_stderr_neutralized(capsys):
     install_safe_diagnostics()
 
     logging.getLogger("techfacts.cli.md_parser").warning(
         "JSON code block in '%s' failed to parse", "intro" + _ESC + "[2J"
     )
+    logging.getLogger("techfacts.cli.md_parser").warning("key %s", "a\nFORGED")
 
     err = capsys.readouterr().err
     assert _ESC not in err
     assert "JSON code block in 'intro" + _REPLACEMENT + "[2J' failed to parse" in err
+    assert "key a" + _REPLACEMENT + "FORGED\n" in err
+    assert "\nFORGED" not in err
+
+
+def test_cli_log_records_keep_traceback_lines(capsys):
+    install_safe_diagnostics()
+
+    try:
+        raise ValueError("boom")
+    except ValueError:
+        logging.getLogger("techfacts.cli").exception("failed on %s", "a\nFORGED")
+
+    err = capsys.readouterr().err
+    assert "failed on a" + _REPLACEMENT + "FORGED\nTraceback (most recent call last):\n" in err
+    assert "ValueError: boom" in err
 
 
 def test_cli_warnings_are_formatted_neutralized():
     install_safe_diagnostics()
 
     text = warnings.formatwarning("key" + _ESC + "[2J", UserWarning, "profile_factory.py", 7)
+    forged = warnings.formatwarning(UserWarning("a\nFORGED"), UserWarning, "profile_factory.py", 7)
 
     assert _ESC not in text
     assert "key" + _REPLACEMENT + "[2J" in text
+    assert "a" + _REPLACEMENT + "FORGED" in forged
+    assert "\nFORGED" not in forged

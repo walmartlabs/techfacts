@@ -35,6 +35,7 @@ import copy
 import os
 import stat
 import tempfile
+import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -80,6 +81,14 @@ class SignatureResult:
     status: SignatureStatus
     detail: str
     key_fingerprint: str | None = None  # fingerprint of the supplied key that verified it
+
+
+@dataclass(frozen=True)
+class PrivateKeyFile:
+    """A private key read by ``CryptoSigner.read_private_key``."""
+
+    pem: bytes
+    readable_by_others: bool  # group or other users have access (POSIX only)
 
 
 class CryptoSigner:
@@ -155,6 +164,18 @@ class CryptoSigner:
         not a regular file, or belongs to another user: whoever planted that key
         holds it and could sign as this user.
         """
+        return CryptoSigner.ensure_private_key(private_path, public_path, algorithm)[1]
+
+    @staticmethod
+    def ensure_private_key(
+        private_path: Path, public_path: Path, algorithm: str = DEFAULT_ALGORITHM
+    ) -> tuple[bytes, bool]:
+        """Do what ``ensure_keypair`` does and return ``(private_pem, created)``.
+
+        ``private_pem`` holds the bytes that passed the checks. Sign with them:
+        a second read of ``private_path`` could read a file someone put there
+        after the check.
+        """
         if not private_path.exists() and not private_path.is_symlink():
             private_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             private_pem, public_pem = CryptoSigner.generate_keypair(algorithm)
@@ -163,18 +184,91 @@ class CryptoSigner:
             except FileExistsError:
                 # Another process created the key first and may not have written
                 # its public key yet, so write the one that matches its key
-                public_key = _load_private_key(_read_own_private_key(private_path)).public_key()
+                private_pem = _read_own_private_key(private_path)
+                public_key = _load_private_key(private_pem).public_key()
                 _replace_file(public_path, _public_pem(public_key), 0o644)
-                return False
+                return private_pem, False
             _replace_file(public_path, public_pem, 0o644)
-            return True
+            return private_pem, True
 
-        public_key = _load_private_key(_read_own_private_key(private_path)).public_key()
+        private_pem = _read_own_private_key(private_path)
+        public_key = _load_private_key(private_pem).public_key()
         if not public_path.exists():
             _replace_file(public_path, _public_pem(public_key), 0o644)
         elif _fingerprint(_load_public_key(public_path.read_bytes())) != _fingerprint(public_key):
             raise SignatureError(f"{public_path} does not match the private key {private_path}")
-        return False
+        return private_pem, False
+
+    @staticmethod
+    def read_private_key(path: Path) -> "PrivateKeyFile":
+        """Read a private key file that the user names, such as ``tf-sign --key``.
+
+        Opens the path once, follows symbolic links (Kubernetes secret volumes
+        present keys through links) and checks the file it opened: it must be
+        a regular file that this user or root owns. Never changes the file's
+        mode, since secret mounts are often read-only. Sign with the returned
+        bytes, not with a second read of the path.
+
+        Raises SignatureError when the file is not a regular file, such as a
+        FIFO, or another user owns it: whoever planted that key holds it and
+        could sign as this user. Windows has no POSIX owners or modes, so
+        there only the file type is checked.
+        """
+        # O_NONBLOCK: opening a FIFO with no writer returns instead of waiting
+        flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+        try:
+            fd = os.open(path, flags)
+        except OSError as e:
+            raise SignatureError(f"Cannot read private key {path}: {e.strerror}") from e
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                raise SignatureError(
+                    f"Refusing to use private key {path}: it is not a regular file"
+                )
+            if hasattr(os, "geteuid") and info.st_uid not in (os.geteuid(), 0):
+                raise SignatureError(
+                    f"Refusing to use private key {path}: another user owns it and could sign as you"
+                )
+            readable = os.name == "posix" and bool(info.st_mode & 0o077)
+            with os.fdopen(fd, "rb", closefd=False) as handle:
+                return PrivateKeyFile(pem=handle.read(), readable_by_others=readable)
+        finally:
+            os.close(fd)
+
+    @staticmethod
+    def make_key_dir(path: Path, mode: int) -> bool:
+        """Create the key directory ``path`` with ``mode`` unless it exists, then check it.
+
+        Returns True when it created the directory. Use it for ``.techfacts``
+        (mode 0755) and ``.techfacts/keys`` (mode 0700), parent first. Raises
+        SignatureError, existing or new, when the directory is a symbolic link,
+        is not a directory, belongs to another user, or gives group or other
+        users a permission that ``mode`` does not: whoever controls it can
+        swap the key TechFacts signs with.
+
+        A directory that ``mode`` lets the group read (``.techfacts``) may
+        also be group-writable, with a warning: a umask of 002 creates it that
+        way, and the group is often the user's own. Write access for other
+        users is refused.
+        """
+        try:
+            path.mkdir(mode=mode)
+        except FileExistsError:
+            created = False
+        else:
+            created = True
+        forbidden = ~mode & 0o077
+        if mode & 0o040:
+            forbidden &= ~0o020
+        _check_private_dir(path, forbidden)
+        if mode & 0o040 and hasattr(os, "geteuid") and path.lstat().st_mode & 0o020:
+            warnings.warn(
+                f"Key directory {path} is group-writable; group members could swap the "
+                f"keys in it. Run chmod g-w on it unless the group holds only you.",
+                stacklevel=2,
+            )
+        return created
 
     @staticmethod
     def key_algorithm(private_key_pem: bytes) -> str:
@@ -421,9 +515,11 @@ def _read_own_private_key(path: Path) -> bytes:
     if not stat.S_ISREG(info.st_mode):
         raise SignatureError(f"Refusing to use private key {path}: it is not a regular file")
 
-    # Check the file actually opened, in case someone replaced the path since
+    # Check the file actually opened, in case someone replaced the path since.
+    # O_NONBLOCK: a FIFO swapped in returns from open instead of waiting
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
-        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        fd = os.open(path, flags | getattr(os, "O_BINARY", 0))
     except OSError as e:
         raise SignatureError(f"Cannot read private key {path}: {e.strerror}") from e
     try:
@@ -441,6 +537,38 @@ def _read_own_private_key(path: Path) -> bytes:
             return handle.read()
     finally:
         os.close(fd)
+
+
+def _check_private_dir(path: Path, forbidden_mode_bits: int) -> None:
+    """Refuse a key directory that another user set up or can change.
+
+    The directory must not be a symbolic link, must belong to this user and
+    must have none of ``forbidden_mode_bits`` set. Checks nothing on systems
+    without POSIX owners.
+    """
+    if not hasattr(os, "geteuid"):
+        return
+    try:
+        info = path.lstat()
+    except OSError as e:
+        raise SignatureError(f"Cannot check key directory {path}: {e.strerror}") from e
+    refusal = f"Refusing to use key directory {path}"
+    if stat.S_ISLNK(info.st_mode):
+        raise SignatureError(f"{refusal}: it is a symbolic link")
+    if not stat.S_ISDIR(info.st_mode):
+        raise SignatureError(f"{refusal}: it is not a directory")
+    if info.st_uid != os.geteuid():
+        raise SignatureError(f"{refusal}: another user owns it and could plant a key in it")
+    if info.st_mode & forbidden_mode_bits:
+        access = "access" if forbidden_mode_bits & 0o044 else "write to"
+        permissions = "".join(
+            letter
+            for letter, bit in (("r", 4), ("w", 2), ("x", 1))
+            if (forbidden_mode_bits | forbidden_mode_bits >> 3) & bit
+        )
+        raise SignatureError(
+            f"{refusal}: group or other users can {access} it; run chmod go-{permissions} on it"
+        )
 
 
 def _load_private_key(pem: bytes) -> PrivateKey:

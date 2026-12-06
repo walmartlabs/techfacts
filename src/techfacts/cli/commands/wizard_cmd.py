@@ -17,11 +17,15 @@ Usage:
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
+import re
+import secrets
 import socketserver
 import tempfile
 import webbrowser
+from collections.abc import Mapping
 from functools import partial
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -48,6 +52,53 @@ _WIZARD_MISSING = (
 # cross-origin fetch send a CORS preflight, which this server never answers.
 _JSON_ENDPOINTS = {"/api/validate", "/api/generate", "/api/prefill-certifications"}
 
+# The paths that serve the wizard page. They are the only ones a client
+# without the token can GET.
+_PAGE_PATHS = ("/", "/index.html")
+
+# The page sends the token from the address tf-wizard printed in this header.
+_TOKEN_HEADER = "X-TechFacts-Token"
+_TOKEN_REFUSED = (
+    "This request lacks the wizard's token. Open the address tf-wizard printed "
+    "in the terminal, or restart tf-wizard."
+)
+
+
+def _upload_name(filename: str | None, default: str) -> str:
+    """An upload's file name without its folders, or default when nothing is left.
+
+    A client can send a name with folders in it, separated by / or by a
+    backslash.
+    """
+    return re.split(r"[/\\]", filename or "")[-1] or default
+
+
+def _client_message(
+    error: BaseException | str, temp_names: Mapping[Path, str] | None = None
+) -> str:
+    """The text of an error for the page, without this server's temp paths.
+
+    Parse and generation errors can quote the file they read, which the
+    handler wrote under a temp name. temp_names maps each temp file the
+    handler created to the name the user knows: the upload's file name, or
+    "template". Any other path in the temp directory becomes "<temp file>".
+    Each path counts as created and as resolved: on macOS the temp
+    directory under /var resolves to /private/var.
+    """
+    message = str(error)
+    names: dict[str, str] = {}
+    for path, name in (temp_names or {}).items():
+        names[str(path)] = name
+        names[str(path.resolve())] = name
+    # The longer form first: /var/folders/... is part of /private/var/folders/...
+    for form in sorted(names, key=len, reverse=True):
+        message = message.replace(form, names[form])
+    temp_dir = tempfile.gettempdir()
+    temp_dirs = sorted({temp_dir, str(Path(temp_dir).resolve())}, key=len, reverse=True)
+    # A path runs to the next space or quote, without punctuation that ends it
+    pattern = "(?:" + "|".join(map(re.escape, temp_dirs)) + r")[/\\][^\s'\"]*(?<![.,:;)\]])"
+    return re.sub(pattern, "<temp file>", message)
+
 
 class WizardHandler(BaseHTTPRequestHandler):
     """HTTP handler for the TechFacts wizard connected mode.
@@ -57,8 +108,9 @@ class WizardHandler(BaseHTTPRequestHandler):
     files in the working directory.
     """
 
-    def __init__(self, *args: Any, wizard_html: str = "", **kwargs: Any) -> None:
+    def __init__(self, *args: Any, wizard_html: str = "", token: str = "", **kwargs: Any) -> None:
         self._wizard_html = wizard_html
+        self._token = token
         super().__init__(*args, **kwargs)
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -66,25 +118,69 @@ class WizardHandler(BaseHTTPRequestHandler):
         logger.debug(format, *args)
 
     def parse_request(self) -> bool:
-        """Read the request line and headers, then refuse other sites.
+        """Read the request line and headers, then refuse other sites and clients.
 
         BaseHTTPRequestHandler calls this before it looks up the do_ method,
-        so the check covers every method, including ones the server lacks.
+        so the checks cover every method, including ones the server lacks,
+        and run before any handler reads the request body.
         """
         if not super().parse_request():
             return False
         reason = self._foreign_request_reason()
         if reason:
-            self._send_json({"error": reason}, status=HTTPStatus.FORBIDDEN)
+            self._refuse(HTTPStatus.FORBIDDEN, reason)
+            return False
+        if not self._is_page_request() and not self._has_token():
+            self._refuse(HTTPStatus.UNAUTHORIZED, _TOKEN_REFUSED)
             return False
         return True
 
+    def _refuse(self, status: HTTPStatus, reason: str) -> None:
+        """Answer an error without reading the request body, then close the connection.
+
+        On a kept-alive connection, BaseHTTPRequestHandler.handle would read
+        the unread body as the next request.
+        """
+        self.close_connection = True
+        self._send_json({"error": reason}, status=status, close=True)
+
+    def _is_page_request(self) -> bool:
+        """Whether the request asks for the wizard page, which needs no token.
+
+        The browser loads the page from the address tf-wizard printed and
+        never sends the #token=... fragment, so the page cannot carry it.
+        """
+        return self.command in ("GET", "HEAD") and self.path in _PAGE_PATHS
+
+    def _has_token(self) -> bool:
+        """Whether the request carries this run's token.
+
+        Any local process, and any other user on the machine, can connect to
+        127.0.0.1, and the Origin and Host checks stop only browsers.
+        """
+        sent = self.headers.get(_TOKEN_HEADER, "").encode("utf-8", errors="replace")
+        expected = self._token.encode("utf-8")
+        return bool(expected) and hmac.compare_digest(sent, expected)
+
     def do_GET(self) -> None:  # noqa: N802
-        """Serve wizard HTML on GET /."""
-        if self.path in ("/", "/index.html"):
+        """Serve wizard HTML on GET / and answer GET /api/session."""
+        if self.path in _PAGE_PATHS:
             self._send_html(self._wizard_html)
+        elif self.path == "/api/session":
+            self._handle_session()
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
+
+    def _handle_session(self) -> None:
+        """GET /api/session: answer 204 to a request that carries this run's token.
+
+        parse_request answers 401 to any other. The page asks after an API
+        request fails with no answer: the server refuses an upload before
+        it reads the body, and the browser can report the closed connection
+        instead of the 401.
+        """
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.end_headers()
 
     def _own_origins(self) -> set[str]:
         """Host values this server answers to: localhost or 127.0.0.1 on its port."""
@@ -114,10 +210,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         """Handle API endpoints."""
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if self.path in _JSON_ENDPOINTS and content_type != "application/json":
-            self._send_json(
-                {"error": "Content-Type must be application/json"},
-                status=HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
-            )
+            self._refuse(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/json")
             return
 
         if self.path == "/api/validate":
@@ -146,12 +239,17 @@ class WizardHandler(BaseHTTPRequestHandler):
             raise json.JSONDecodeError("Request body must be a JSON object", text, 0)
         return data
 
-    def _send_json(self, data: dict[str, Any], status: int = 200) -> None:
-        """Send a JSON response, without the body when answering HEAD."""
+    def _send_json(self, data: dict[str, Any], status: int = 200, *, close: bool = False) -> None:
+        """Send a JSON response, without the body when answering HEAD.
+
+        close tells the client that the server closes the connection after it.
+        """
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        if close:
+            self.send_header("Connection", "close")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -166,7 +264,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _handle_validate(self) -> None:
-        """POST /api/validate — validate a Markdown template."""
+        """POST /api/validate: validate a Markdown template."""
         try:
             data = self._read_json_body()
             template_md = data.get("template_md", "")
@@ -209,7 +307,8 @@ class WizardHandler(BaseHTTPRequestHandler):
                 _find_todos(parsed, "", warnings)
 
             except Exception as e:
-                errors.append(f"Parse error: {e}")
+                message = _client_message(e, {temp_path: "template"})
+                errors.append(f"Parse error: {message}")
             finally:
                 temp_path.unlink(missing_ok=True)
 
@@ -232,7 +331,7 @@ class WizardHandler(BaseHTTPRequestHandler):
             )
 
     def _handle_prefill_certifications(self) -> None:
-        """POST /api/prefill-certifications — apply certification pre-fills.
+        """POST /api/prefill-certifications: apply certification pre-fills.
 
         Request body: {"certifications": ["SOC 2 Type II", "ISO 27001", ...]}
 
@@ -269,17 +368,14 @@ class WizardHandler(BaseHTTPRequestHandler):
             )
         except Exception as exc:
             logger.exception("Error in prefill-certifications handler")
-            self._send_json({"error": str(exc)}, status=500)
+            self._send_json({"error": _client_message(exc)}, status=500)
 
     def _handle_upload_bom(self) -> None:
-        """POST /api/upload-bom — upload and analyze a BOM file."""
+        """POST /api/upload-bom: upload and analyze a BOM file."""
         try:
             content_type = self.headers.get("Content-Type", "")
             if "multipart/form-data" not in content_type:
-                self._send_json(
-                    {"error": "Expected multipart/form-data"},
-                    status=400,
-                )
+                self._refuse(HTTPStatus.BAD_REQUEST, "Expected multipart/form-data")
                 return
 
             content_length = int(self.headers.get("Content-Length", 0))
@@ -308,7 +404,8 @@ class WizardHandler(BaseHTTPRequestHandler):
             self._send_json(result)
 
         except Exception as e:
-            self._send_json({"error": str(e)}, status=500)
+            logger.exception("Error in upload-bom handler")
+            self._send_json({"error": _client_message(e)}, status=500)
 
     def _handle_ingest_mud(self) -> None:
         """Handle POST /api/ingest-mud: map a MUD file onto network requirements.
@@ -326,10 +423,11 @@ class WizardHandler(BaseHTTPRequestHandler):
         this handler's try/except only covers the multipart- and
         template-parsing steps around it.
         """
+        temp_names: dict[Path, str] = {}
         try:
             content_type = self.headers.get("Content-Type", "")
             if "multipart/form-data" not in content_type:
-                self._send_json({"error": "Expected multipart/form-data"}, status=400)
+                self._refuse(HTTPStatus.BAD_REQUEST, "Expected multipart/form-data")
                 return
 
             content_length = int(self.headers.get("Content-Length", 0))
@@ -365,6 +463,7 @@ class WizardHandler(BaseHTTPRequestHandler):
                 ) as f:
                     f.write(template_md)
                     template_temp_path = Path(f.name)
+                temp_names[template_temp_path] = "template"
                 try:
                     parsed_template = parse_markdown_template(template_temp_path)
                     connectivity = template_section(
@@ -377,17 +476,24 @@ class WizardHandler(BaseHTTPRequestHandler):
             with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
                 f.write(file_part["content"])
                 mud_temp_path = Path(f.name)
+            temp_names[mud_temp_path] = _upload_name(file_part["filename"], "mud.json")
 
             try:
                 from techfacts.cli.mud_ingestion import build_mud_summary_for_wizard
 
                 result = build_mud_summary_for_wizard(str(mud_temp_path), existing_requirements)
+                # The warnings name the file they read: show the upload's name,
+                # not the server's temp path
+                result["warnings"] = [
+                    _client_message(warning, temp_names) for warning in result["warnings"]
+                ]
                 self._send_json(result)
             finally:
                 mud_temp_path.unlink(missing_ok=True)
 
         except Exception as e:
-            self._send_json({"error": str(e)}, status=500)
+            logger.exception("Error in ingest-mud handler")
+            self._send_json({"error": _client_message(e, temp_names)}, status=500)
 
     def _handle_generate(self) -> None:
         """Handle POST /api/generate: generate artifact and HTML label.
@@ -404,6 +510,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         Response: {"artifact_json": {...}, "label_html": "<html>...",
         "compliance": {...}}.
         """
+        temp_names: dict[Path, str] = {}
         try:
             data = self._read_json_body()
             template_md = data.get("template_md", "")
@@ -418,6 +525,7 @@ class WizardHandler(BaseHTTPRequestHandler):
             ) as f:
                 f.write(template_md)
                 template_temp_path = Path(f.name)
+            temp_names[template_temp_path] = "template"
 
             bom_temp_paths: list[Path] = []
             try:
@@ -456,6 +564,9 @@ class WizardHandler(BaseHTTPRequestHandler):
                     ) as bf:
                         bf.write(content)
                         bom_temp_paths.append(Path(bf.name))
+                    temp_names[bom_temp_paths[-1]] = _upload_name(
+                        bom_entry.get("filename"), "bom.json"
+                    )
 
                 from techfacts.baselines.registry import BaselineRegistry
                 from techfacts.cli.workflows.generate import generate_artifact
@@ -518,7 +629,8 @@ class WizardHandler(BaseHTTPRequestHandler):
         except json.JSONDecodeError:
             self._send_json({"error": "Invalid JSON in request body"}, status=400)
         except Exception as e:
-            self._send_json({"error": str(e)}, status=500)
+            logger.exception("Error in generate handler")
+            self._send_json({"error": _client_message(e, temp_names)}, status=500)
 
 
 def _parse_multipart_form(body: bytes, content_type: str) -> dict[str, dict[str, Any]]:
@@ -692,10 +804,16 @@ def start_server(port: int = 8321, open_browser: bool = True) -> None:
         raise click.ClickException(_WIZARD_MISSING)
 
     wizard_html = _prepare_wizard_html(wizard_html_path)
-    handler = partial(WizardHandler, wizard_html=wizard_html)
+    # The API answers only requests that carry this token. The address below
+    # hands it to the page in the fragment, which the browser never sends,
+    # so the page HTML and the server's access log never hold it.
+    token = secrets.token_urlsafe(32)
+    handler = partial(WizardHandler, wizard_html=wizard_html, token=token)
     server = _WizardHTTPServer(("127.0.0.1", port), handler)
 
-    url = f"http://localhost:{port}"
+    # The address the socket listens on. localhost can resolve to ::1 or to
+    # another server, and the browser keeps drafts per address.
+    url = f"http://127.0.0.1:{server.server_address[1]}/#token={token}"
     console.print(f"\n[bold cyan]TechFacts Wizard[/bold cyan] running at [link={url}]{url}[/link]")
     console.print("[dim]Press Ctrl+C to stop[/dim]\n")
 

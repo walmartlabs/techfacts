@@ -169,7 +169,7 @@ Header goes first. Module docstring follows after a blank line.
 
 ## Code Standards
 
-- Python 3.11+, Pydantic v2, full type hints.
+- Python 3.11.4+, Pydantic v2, full type hints.
 - Use `pathlib.Path`, not `os.path`.
 - Lint with `python3 -m ruff check`. Format with `python3 -m ruff format`.
 - Target 85%+ test coverage. Use pytest fixtures and parametrization.

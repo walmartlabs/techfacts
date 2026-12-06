@@ -24,7 +24,8 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.registry import BaselineRegistry
-from techfacts.cli.terminal import install_safe_diagnostics
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
+from techfacts.exceptions import TechFactsError
 
 
 @click.group()
@@ -38,15 +39,22 @@ def baselines_group() -> None:
     install_safe_diagnostics()
 
 
+def _load_registry(console: Console) -> BaselineRegistry:
+    """Build the registry, or print the error and exit 1 if a baseline file is broken."""
+    try:
+        return BaselineRegistry(BaselineRegistry.get_bundled_registry_path())
+    except TechFactsError as e:
+        console.print(f"[red]Error: {safe_text(e)}[/red]")
+        sys.exit(1)
+
+
 @baselines_group.command(name="list")
 @click.option("--verbose", "-v", is_flag=True, help="Show detailed information for each baseline")
 def list_baselines(verbose: bool) -> None:
     """List all available TechFacts baselines."""
     console = Console()
 
-    # Load baseline registry
-    registry_path = BaselineRegistry.get_bundled_registry_path()
-    registry = BaselineRegistry(registry_path)
+    registry = _load_registry(console)
     baseline_ids = registry.list_baselines()
 
     console.print(
@@ -75,7 +83,7 @@ def list_baselines(verbose: bool) -> None:
             if len(description) > 60:
                 description = description[:57] + "..."
 
-            table.add_row(baseline_id, str(control_count), description)
+            table.add_row(safe_text(baseline_id), str(control_count), safe_text(description))
 
         console.print(table)
         console.print("\n[dim]Use --verbose for detailed information[/dim]")
@@ -89,17 +97,19 @@ def list_baselines(verbose: bool) -> None:
                 continue
             control_count = len(baseline.controls)
 
-            console.print(f"\n[bold cyan]{baseline_id}[/bold cyan]")
+            # Plugin baselines come from files in the user's home directory
+            console.print(f"\n[bold cyan]{safe_text(baseline_id)}[/bold cyan]")
             if hasattr(baseline, "name"):
-                console.print(f"  Name: {baseline.name}")
+                console.print(f"  Name: {safe_text(baseline.name)}")
             if hasattr(baseline, "version"):
-                console.print(f"  Version: {baseline.version}")
+                console.print(f"  Version: {safe_text(baseline.version)}")
             console.print(f"  Controls: {control_count}")
 
             # Show first 3 control IDs as preview
             control_ids = list(baseline.controls.keys())[:3]
             if control_ids:
-                console.print(f"  Sample Controls: {', '.join(control_ids)}...")
+                sample = ", ".join(safe_text(control_id) for control_id in control_ids)
+                console.print(f"  Sample Controls: {sample}...")
 
 
 @baselines_group.command(name="show")
@@ -108,31 +118,32 @@ def show_baseline(baseline_id: str) -> None:
     """Show detailed information about a specific baseline."""
     console = Console()
 
-    # Load baseline registry
-    registry_path = BaselineRegistry.get_bundled_registry_path()
-    registry = BaselineRegistry(registry_path)
+    registry = _load_registry(console)
 
     try:
         baseline = registry.get_baseline(baseline_id)
     except Exception:
-        console.print(f"[red]Error: Baseline '{baseline_id}' not found[/red]")
+        console.print(f"[red]Error: Baseline '{safe_text(baseline_id)}' not found[/red]")
         console.print("[dim]Use 'tf-baselines list' to see available baselines[/dim]")
         return
 
     if baseline is None:
-        console.print(f"[red]Error: Baseline '{baseline_id}' not found[/red]")
+        console.print(f"[red]Error: Baseline '{safe_text(baseline_id)}' not found[/red]")
         console.print("[dim]Use 'tf-baselines list' to see available baselines[/dim]")
         sys.exit(1)
 
     # Display baseline details
-    console.print(Panel.fit(f"[bold cyan]{baseline_id}[/bold cyan]", border_style="cyan"))
+    # Plugin baselines come from files in the user's home directory
+    console.print(
+        Panel.fit(f"[bold cyan]{safe_text(baseline_id)}[/bold cyan]", border_style="cyan")
+    )
 
     if hasattr(baseline, "name"):
-        console.print(f"\n[bold]Name:[/bold] {baseline.name}")
+        console.print(f"\n[bold]Name:[/bold] {safe_text(baseline.name)}")
     if hasattr(baseline, "version"):
-        console.print(f"[bold]Version:[/bold] {baseline.version}")
+        console.print(f"[bold]Version:[/bold] {safe_text(baseline.version)}")
     if hasattr(baseline, "description"):
-        console.print(f"[bold]Description:[/bold] {baseline.description}")
+        console.print(f"[bold]Description:[/bold] {safe_text(baseline.description)}")
 
     console.print(f"\n[bold]Total Controls:[/bold] {len(baseline.controls)}")
 
@@ -149,7 +160,7 @@ def show_baseline(baseline_id: str) -> None:
         if len(title) > 47:
             title = title[:44] + "..."
 
-        table.add_row(control_id, title, tier)
+        table.add_row(safe_text(control_id), safe_text(title), safe_text(tier))
 
     console.print("\n[bold]Controls:[/bold]")
     console.print(table)
@@ -273,28 +284,27 @@ def diff_baselines(baseline1: str, baseline2: str) -> None:
     """
     console = Console()
 
-    # Load baseline registry
-    registry_path = BaselineRegistry.get_bundled_registry_path()
-    registry = BaselineRegistry(registry_path)
+    registry = _load_registry(console)
 
     try:
         b1 = registry.get_baseline(baseline1)
         b2 = registry.get_baseline(baseline2)
     except Exception as e:
         console.print("[red]Error: Could not load baselines[/red]")
-        console.print(f"[dim]{str(e)}[/dim]")
+        console.print(f"[dim]{safe_text(e)}[/dim]")
         return
 
     missing = [name for name, found in ((baseline1, b1), (baseline2, b2)) if found is None]
     if b1 is None or b2 is None:
         for name in missing:
-            console.print(f"[red]Error: Baseline '{name}' not found[/red]")
+            console.print(f"[red]Error: Baseline '{safe_text(name)}' not found[/red]")
         console.print("[dim]Use 'tf-baselines list' to see available baselines[/dim]")
         sys.exit(1)
 
     console.print(
         Panel.fit(
-            f"[bold cyan]Comparing Baselines[/bold cyan]\n{baseline1} vs {baseline2}",
+            f"[bold cyan]Comparing Baselines[/bold cyan]\n"
+            f"{safe_text(baseline1)} vs {safe_text(baseline2)}",
             border_style="cyan",
         )
     )
@@ -307,17 +317,18 @@ def diff_baselines(baseline1: str, baseline2: str) -> None:
     only_in_2 = controls2 - controls1
     common = controls1 & controls2
 
-    # Summary statistics
+    # Summary statistics; baseline IDs and control fields can come from plugin files
+    name1, name2 = safe_text(baseline1), safe_text(baseline2)
     console.print("\n[bold]Summary:[/bold]")
-    console.print(f"  {baseline1}: {len(controls1)} controls")
-    console.print(f"  {baseline2}: {len(controls2)} controls")
+    console.print(f"  {name1}: {len(controls1)} controls")
+    console.print(f"  {name2}: {len(controls2)} controls")
     console.print(f"  Common: {len(common)} controls")
-    console.print(f"  Unique to {baseline1}: {len(only_in_1)} controls")
-    console.print(f"  Unique to {baseline2}: {len(only_in_2)} controls")
+    console.print(f"  Unique to {name1}: {len(only_in_1)} controls")
+    console.print(f"  Unique to {name2}: {len(only_in_2)} controls")
 
     # Show unique controls in baseline1
     if only_in_1:
-        console.print(f"\n[bold cyan]Unique to {baseline1}:[/bold cyan]")
+        console.print(f"\n[bold cyan]Unique to {name1}:[/bold cyan]")
         table = Table(show_header=True, header_style="bold magenta")
         table.add_column("Control ID", style="cyan", width=15)
         table.add_column("Title", style="white", width=60)
@@ -327,13 +338,13 @@ def diff_baselines(baseline1: str, baseline2: str) -> None:
             title = control.title if hasattr(control, "title") else control_id
             if len(title) > 57:
                 title = title[:54] + "..."
-            table.add_row(control_id, title)
+            table.add_row(safe_text(control_id), safe_text(title))
 
         console.print(table)
 
     # Show unique controls in baseline2
     if only_in_2:
-        console.print(f"\n[bold cyan]Unique to {baseline2}:[/bold cyan]")
+        console.print(f"\n[bold cyan]Unique to {name2}:[/bold cyan]")
         table = Table(show_header=True, header_style="bold magenta")
         table.add_column("Control ID", style="cyan", width=15)
         table.add_column("Title", style="white", width=60)
@@ -343,7 +354,7 @@ def diff_baselines(baseline1: str, baseline2: str) -> None:
             title = control.title if hasattr(control, "title") else control_id
             if len(title) > 57:
                 title = title[:54] + "..."
-            table.add_row(control_id, title)
+            table.add_row(safe_text(control_id), safe_text(title))
 
         console.print(table)
 
