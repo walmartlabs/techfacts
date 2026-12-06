@@ -25,6 +25,14 @@ def test_notices_match_the_vendored_files():
     assert committed == render_notices(PYODIDE_DIR), f"{NOTICES_NAME} is stale. {REGENERATE}"
 
 
+def test_notices_say_the_page_loads_this_copy_from_its_own_origin():
+    # The page has no CDN fallback; see test_pyodide_loads_only_from_the_page_origin
+    notices = " ".join(render_notices(PYODIDE_DIR).split())
+
+    assert "from its own origin and never from a CDN" in notices
+    assert "cannot reach" not in notices
+
+
 def test_every_wheel_is_listed():
     notices = (PYODIDE_DIR / NOTICES_NAME).read_text(encoding="utf-8")
 

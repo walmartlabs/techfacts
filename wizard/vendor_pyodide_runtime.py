@@ -23,6 +23,10 @@ wizard/package-lock.json and each wheel against the sha256 in the tarball's
 pyodide-lock.json. It extracts only regular files and directories inside the
 package, and replaces docs/wizard/pyodide only after every check passes.
 
+The Wizard runtime workflow (.github/workflows/wizard-runtime.yml) runs this
+script every week and when its inputs change, and fails if the result differs
+from the committed copy.
+
 Usage:
     python wizard/vendor_pyodide_runtime.py [--cpython-license PATH]
     python wizard/vendor_pyodide_runtime.py --notices-only [--cpython-license PATH]
@@ -64,9 +68,9 @@ _TARGET_DIR = _PROJECT_ROOT / "docs" / "wizard" / "pyodide"
 # Pins the sha512 of the pyodide npm tarball that npm pack fetches
 _LOCKFILE = _PROJECT_ROOT / "wizard" / "package-lock.json"
 
-# Exclude files that serve no purpose for the fallback runtime.
+# Exclude files that serve no purpose for the vendored runtime.
 # Use an exclude list rather than an allowlist to avoid silently breaking
-# the fallback if an allowlist misses something the runtime actually needs.
+# the runtime if an allowlist misses something it needs.
 _EXCLUDED_NAMES = {"console.html", "console-v2.html"}
 
 NOTICES_NAME = "THIRD_PARTY_NOTICES.md"
@@ -286,8 +290,8 @@ def render_notices(target_dir: Path = _TARGET_DIR) -> str:
     lines = [
         "# Third-party notices: docs/wizard/pyodide",
         "",
-        "The disconnected wizard loads this copy of the Pyodide runtime when it cannot reach the",
-        "jsDelivr CDN. TechFacts redistributes these files without changes.",
+        "The wizard page loads this copy of the Pyodide runtime from its own origin and never",
+        "from a CDN. TechFacts redistributes these files without changes.",
         "`wizard/vendor_pyodide_runtime.py` writes this file; do not edit it by hand.",
         "",
         f"## Pyodide {info['pyodide']}",

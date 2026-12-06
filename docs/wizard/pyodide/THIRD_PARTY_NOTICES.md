@@ -1,7 +1,7 @@
 # Third-party notices: docs/wizard/pyodide
 
-The disconnected wizard loads this copy of the Pyodide runtime when it cannot reach the
-jsDelivr CDN. TechFacts redistributes these files without changes.
+The wizard page loads this copy of the Pyodide runtime from its own origin and never
+from a CDN. TechFacts redistributes these files without changes.
 `wizard/vendor_pyodide_runtime.py` writes this file; do not edit it by hand.
 
 ## Pyodide 314.0.6

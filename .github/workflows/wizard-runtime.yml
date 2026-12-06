@@ -1,0 +1,74 @@
+# Copyright (c) Walmart Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Wizard runtime workflow. Downloads the Pyodide runtime the wizard page
+# loads and fails if it differs from the copy committed in
+# docs/wizard/pyodide/.
+#
+# wizard/vendor_pyodide_runtime.py fetches the pyodide npm tarball and checks
+# it against the sha512 in wizard/package-lock.json, checks each wheel it
+# downloads from the CDN against the sha256 in the tarball's
+# pyodide-lock.json, and writes the notices. A passing run shows that the npm
+# registry and the CDN still serve the files the lock files pin, that the
+# script's checks accept them, and that the committed copy holds exactly
+# those files and the notices the script writes. The CPython license text
+# comes from the committed copy, so this workflow does not check it.
+#
+# It runs when the script, the npm files, the committed runtime or this file
+# change, and every week, because the registry and the CDN can change what
+# they serve without a commit here.
+
+name: Wizard runtime
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - wizard/vendor_pyodide_runtime.py
+      - wizard/package.json
+      - wizard/package-lock.json
+      - docs/wizard/pyodide/**
+      - .github/workflows/wizard-runtime.yml
+  push:
+    branches: [main]
+    paths:
+      - wizard/vendor_pyodide_runtime.py
+      - wizard/package.json
+      - wizard/package-lock.json
+      - docs/wizard/pyodide/**
+      - .github/workflows/wizard-runtime.yml
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Download and compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # The script copies a CPython license text into the runtime. The
+      # runner's Python is not the CPython release Pyodide embeds, so its
+      # license text can differ. Pass the committed text, copied out of the
+      # directory the script replaces.
+      - name: Copy the committed CPython license
+        run: cp docs/wizard/pyodide/LICENSE-CPython.txt "$RUNNER_TEMP/LICENSE-CPython.txt"
+      # The script runs npm pack, and the runner ships npm.
+      - name: Download the Pyodide runtime
+        run: python -I wizard/vendor_pyodide_runtime.py --cpython-license "$RUNNER_TEMP/LICENSE-CPython.txt"
+      - name: Compare the download with the committed runtime
+        run: |
+          git status --porcelain --untracked-files=all -- docs/wizard
+          git diff --stat -- docs/wizard
+          if [ -n "$(git status --porcelain --untracked-files=all -- docs/wizard)" ]; then
+            echo "::error::The downloaded Pyodide runtime differs from the copy in docs/wizard/pyodide"
+            exit 1
+          fi
