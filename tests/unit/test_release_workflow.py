@@ -157,6 +157,15 @@ def test_sbom_job_creates_the_sbom_directory_before_the_scan():
     assert f"mkdir {directory}" in commands
 
 
+def test_sbom_action_runs_the_same_steps_on_a_pull_request_and_a_tag():
+    # On a tag push sbom-action looks for a release to attach SBOMs to, a path
+    # no pull request run takes. The github-release job signs and attaches it.
+    scan = next(step for step in _jobs()["sbom"]["steps"] if _uses(step, "anchore/sbom-action"))
+
+    assert scan["with"]["upload-artifact"] is False
+    assert scan["with"]["upload-release-assets"] is False
+
+
 def test_publishing_waits_for_the_smoke_test():
     jobs = _jobs()
     commands = [
