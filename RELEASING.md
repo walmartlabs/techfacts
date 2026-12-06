@@ -41,7 +41,9 @@ If the tag and `version.py` disagree, the build job fails before anything is pub
 
 ## Update the release tools
 
-`.github/release-requirements.txt` pins pip, build, setuptools, wheel and their dependencies with hashes. After you change `.github/release-requirements.in`, or to take new releases of the tools, regenerate it:
+`.github/release-requirements.txt` pins pip, build, setuptools, wheel and their dependencies with hashes. Dependabot's uv ecosystem opens a pull request when one of them has a new release. It reruns `uv pip compile` with the hashes and the Python version in the file's header, and the Release workflow on that pull request installs the new pins with `--require-hashes` and builds with them.
+
+After you change `.github/release-requirements.in`, regenerate the file yourself:
 
 ```bash
 cd .github
