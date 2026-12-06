@@ -17,8 +17,10 @@ Usage:
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
+import secrets
 import socketserver
 import tempfile
 import webbrowser
@@ -48,6 +50,17 @@ _WIZARD_MISSING = (
 # cross-origin fetch send a CORS preflight, which this server never answers.
 _JSON_ENDPOINTS = {"/api/validate", "/api/generate", "/api/prefill-certifications"}
 
+# The paths that serve the wizard page. They are the only ones a client
+# without the token can GET.
+_PAGE_PATHS = ("/", "/index.html")
+
+# The page sends the token from the address tf-wizard printed in this header.
+_TOKEN_HEADER = "X-TechFacts-Token"
+_TOKEN_REFUSED = (
+    "This request lacks the wizard's token. Open the address tf-wizard printed "
+    "in the terminal, or restart tf-wizard."
+)
+
 
 class WizardHandler(BaseHTTPRequestHandler):
     """HTTP handler for the TechFacts wizard connected mode.
@@ -57,8 +70,9 @@ class WizardHandler(BaseHTTPRequestHandler):
     files in the working directory.
     """
 
-    def __init__(self, *args: Any, wizard_html: str = "", **kwargs: Any) -> None:
+    def __init__(self, *args: Any, wizard_html: str = "", token: str = "", **kwargs: Any) -> None:
         self._wizard_html = wizard_html
+        self._token = token
         super().__init__(*args, **kwargs)
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -66,10 +80,11 @@ class WizardHandler(BaseHTTPRequestHandler):
         logger.debug(format, *args)
 
     def parse_request(self) -> bool:
-        """Read the request line and headers, then refuse other sites.
+        """Read the request line and headers, then refuse other sites and clients.
 
         BaseHTTPRequestHandler calls this before it looks up the do_ method,
-        so the check covers every method, including ones the server lacks.
+        so the checks cover every method, including ones the server lacks,
+        and run before any handler reads the request body.
         """
         if not super().parse_request():
             return False
@@ -77,11 +92,32 @@ class WizardHandler(BaseHTTPRequestHandler):
         if reason:
             self._send_json({"error": reason}, status=HTTPStatus.FORBIDDEN)
             return False
+        if not self._is_page_request() and not self._has_token():
+            self._send_json({"error": _TOKEN_REFUSED}, status=HTTPStatus.UNAUTHORIZED)
+            return False
         return True
+
+    def _is_page_request(self) -> bool:
+        """Whether the request asks for the wizard page, which needs no token.
+
+        The browser loads the page from the address tf-wizard printed and
+        never sends the #token=... fragment, so the page cannot carry it.
+        """
+        return self.command in ("GET", "HEAD") and self.path in _PAGE_PATHS
+
+    def _has_token(self) -> bool:
+        """Whether the request carries this run's token.
+
+        Any local process, and any other user on the machine, can connect to
+        127.0.0.1, and the Origin and Host checks stop only browsers.
+        """
+        sent = self.headers.get(_TOKEN_HEADER, "").encode("utf-8", errors="replace")
+        expected = self._token.encode("utf-8")
+        return bool(expected) and hmac.compare_digest(sent, expected)
 
     def do_GET(self) -> None:  # noqa: N802
         """Serve wizard HTML on GET /."""
-        if self.path in ("/", "/index.html"):
+        if self.path in _PAGE_PATHS:
             self._send_html(self._wizard_html)
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
@@ -382,6 +418,13 @@ class WizardHandler(BaseHTTPRequestHandler):
                 from techfacts.cli.mud_ingestion import build_mud_summary_for_wizard
 
                 result = build_mud_summary_for_wizard(str(mud_temp_path), existing_requirements)
+                # The warnings name the file they read: show the upload's name,
+                # not the server's temp path
+                upload_name = Path(file_part["filename"] or "mud.json").name
+                result["warnings"] = [
+                    warning.replace(str(mud_temp_path), upload_name)
+                    for warning in result["warnings"]
+                ]
                 self._send_json(result)
             finally:
                 mud_temp_path.unlink(missing_ok=True)
@@ -692,12 +735,16 @@ def start_server(port: int = 8321, open_browser: bool = True) -> None:
         raise click.ClickException(_WIZARD_MISSING)
 
     wizard_html = _prepare_wizard_html(wizard_html_path)
-    handler = partial(WizardHandler, wizard_html=wizard_html)
+    # The API answers only requests that carry this token. The address below
+    # hands it to the page in the fragment, which the browser never sends,
+    # so the page HTML and the server's access log never hold it.
+    token = secrets.token_urlsafe(32)
+    handler = partial(WizardHandler, wizard_html=wizard_html, token=token)
     server = _WizardHTTPServer(("127.0.0.1", port), handler)
 
     # The address the socket listens on. localhost can resolve to ::1 or to
     # another server, and the browser keeps drafts per address.
-    url = f"http://127.0.0.1:{server.server_address[1]}"
+    url = f"http://127.0.0.1:{server.server_address[1]}/#token={token}"
     console.print(f"\n[bold cyan]TechFacts Wizard[/bold cyan] running at [link={url}]{url}[/link]")
     console.print("[dim]Press Ctrl+C to stop[/dim]\n")
 

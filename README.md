@@ -74,7 +74,7 @@ The wizard walks through all template fields in a guided browser interface and e
 ```bash
 tf-wizard              # Serves on http://127.0.0.1:8321 and opens your browser
 tf-wizard --port 9000  # Custom port
-tf-wizard --no-browser # Start the server without opening a browser
+tf-wizard --no-browser # Start the server and print its address, with its token
 ```
 
 Alternatively, open `docs/wizard/index.html` from a clone in a browser. The form and the template export work without the server. Generate Label runs Pyodide from `docs/wizard/pyodide/`, which browsers that block `file://` fetches refuse to load; serve `docs/wizard` over HTTP or use `tf-wizard` for labels.
