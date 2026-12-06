@@ -257,7 +257,7 @@ TechFacts captures eight profiles per component:
 5. Review the deviations in the console output and artifact. Document justifications for any FAIL results.
 6. Sign the artifact with your private key (`tf-generate --key-file`, or `tf-sign --key` afterward) and publish it with your product release, or host it at `example.com/.well-known/techfacts/product-vX.Y.json`.
 
-See [SKILL.md](./SKILL.md) for the AI-assisted vendor interview workflow. Any major AI assistant (Claude, ChatGPT, Copilot, Cursor) can guide a vendor through template completion using that skill.
+See [SKILL.md](./SKILL.md) for the AI-assisted vendor interview workflow. Any major AI assistant (ChatGPT, Copilot, Cursor) can guide a vendor through template completion using that skill.
 
 ---
 

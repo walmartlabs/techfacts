@@ -795,35 +795,6 @@ To convert this to JSON for tooling that requires it: `tf-convert techfacts-temp
 
 This skill works with any AI assistant that accepts system prompts or instruction files. Copy the content above (from "## Role" through "## Rules") into your AI agent of choice using the instructions below.
 
-### Claude Code (Anthropic)
-
-Create a project-level instruction file:
-
-```bash
-# From the techfacts repo root
-cp SKILL.md .claude/instructions.md
-```
-
-Or reference it directly in Claude Code's CLAUDE.md:
-
-```markdown
-# CLAUDE.md
-See SKILL.md for TechFacts generation instructions.
-```
-
-Then start a conversation:
-
-```
-> Help me create a TechFacts template for our IoT gateway
-```
-
-### Claude (claude.ai / Projects)
-
-1. Create a new Project in Claude.
-2. Add `SKILL.md` and `techfacts-template.md` to the Project Knowledge.
-3. Set the Project Instructions to: "Follow the TechFacts Generation Skill instructions in SKILL.md to help users create TechFacts vendor templates."
-4. Start a conversation: "I need to create a TechFacts file for my product."
-
 ### ChatGPT (OpenAI)
 
 **Custom GPT:**
