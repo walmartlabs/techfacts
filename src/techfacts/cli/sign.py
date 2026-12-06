@@ -23,7 +23,7 @@ import click
 from pydantic import ValidationError
 from rich.console import Console
 
-from techfacts.cli.artifact_io import key_readable_by_others, write_artifact_json
+from techfacts.cli.artifact_io import write_artifact_json
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner
@@ -88,7 +88,11 @@ def main(
             raise click.UsageError(f"--identity is required for the {role} role")
         identity = TechFactsArtifact.model_validate(document).product_identity.vendor
 
-    if key_readable_by_others(key):
+    try:
+        private_key = CryptoSigner.read_private_key(key)
+    except SignatureError as e:
+        _fail(str(e))
+    if private_key.readable_by_others:
         console.print(
             f"[yellow]Warning: other users can read {safe_text(str(key))}; "
             f"run chmod 600 on it[/yellow]"
@@ -96,7 +100,7 @@ def main(
     try:
         signed = CryptoSigner.sign_artifact(
             document,
-            key.read_bytes(),
+            private_key.pem,
             role=role,
             signer_identity=identity,
             public_key_ref=public_key_ref,

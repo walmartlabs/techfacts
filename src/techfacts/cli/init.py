@@ -169,19 +169,21 @@ def main(
             bom_dir,
         ]
 
+        # Only the owner may add or replace files in .techfacts and next to the
+        # private keys. Raises on a directory that is a link, that another user
+        # owns or that other users can change.
+        key_dir_modes = {techfacts_dir: 0o755, keys_dir: 0o700}
+        workspace.mkdir(parents=True, exist_ok=True)
         for directory in directories:
-            if not directory.exists():
-                # Only the owner may add or replace files next to the private keys
-                mode = 0o700 if directory == keys_dir else 0o777
-                directory.mkdir(mode=mode, parents=True, exist_ok=True)
+            if directory in key_dir_modes:
+                created = CryptoSigner.make_key_dir(directory, key_dir_modes[directory])
+            else:
+                created = not directory.exists()
+                directory.mkdir(parents=True, exist_ok=True)
+            if created:
                 console.print(f"  [green]✓[/green] Created: {directory.relative_to(workspace)}")
             else:
                 console.print(f"  [yellow]⊘[/yellow] Exists: {directory.relative_to(workspace)}")
-        if os.name == "posix" and keys_dir.stat().st_mode & 0o022:
-            console.print(
-                "  [yellow]![/yellow] Other users can write to .techfacts/keys and could plant "
-                "a key there; run chmod 700 on it"
-            )
 
         # Create bom/README.md if it does not exist
         bom_readme = bom_dir / "README.md"

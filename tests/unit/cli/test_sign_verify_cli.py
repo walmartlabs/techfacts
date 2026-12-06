@@ -5,7 +5,11 @@
 
 """tf-sign, tf-verify, tf-validate --public-key and tf-generate --sign."""
 
+import contextlib
+import copy
 import json
+import os
+import signal
 import stat
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -13,11 +17,13 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
+from techfacts.cli.commands import generate_cmd
 from techfacts.cli.commands.generate_cmd import generate
 from techfacts.cli.sign import main as sign_main
 from techfacts.cli.validate import main as validate_main
 from techfacts.cli.verify import main as verify_main
 from techfacts.cli.verify import parse_key_spec
+from techfacts.crypto import signer
 from techfacts.crypto.signer import CryptoSigner
 from techfacts.version import SCHEMA_URL
 
@@ -369,6 +375,85 @@ def test_sign_replace_drops_existing_signatures(artifact_path, keys):
     assert [s["role"] for s in _signatures(artifact_path)] == ["vendor"]
 
 
+# Explicit private keys: tf-sign --key and tf-generate --key-file
+
+posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX FIFOs, owners and modes")
+
+
+class _Hung(BaseException):
+    """Raised when a read blocks; no handler for Exception swallows it."""
+
+
+@contextlib.contextmanager
+def _fails_if_blocked(seconds=5):
+    """Interrupt a read that blocks, such as an open of a FIFO with no writer."""
+
+    def interrupt(signum, frame):
+        raise _Hung(f"blocked for {seconds} seconds")
+
+    previous = signal.signal(signal.SIGALRM, interrupt)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def _fake_key_owner(monkeypatch, owner, user=1000):
+    """Make every opened file look owned by ``owner`` and this process run as ``user``."""
+    real_fstat = os.fstat
+
+    def fstat(fd):
+        fields = list(real_fstat(fd)[:10])
+        fields[4] = owner  # st_uid
+        return os.stat_result(fields)
+
+    monkeypatch.setattr("techfacts.crypto.signer.os.fstat", fstat)
+    monkeypatch.setattr("techfacts.crypto.signer.os.geteuid", lambda: user, raising=False)
+
+
+@posix_only
+def test_sign_refuses_a_key_that_is_a_fifo(artifact_path, tmp_path):
+    fifo = tmp_path / "key.pem"
+    os.mkfifo(fifo)
+    original = artifact_path.read_text(encoding="utf-8")
+
+    with _fails_if_blocked():
+        result = _invoke(sign_main, artifact_path, "--key", fifo)
+
+    assert result.exit_code == 1
+    assert "not a regular file" in result.output
+    assert artifact_path.read_text(encoding="utf-8") == original
+
+
+@posix_only
+@pytest.mark.parametrize(("owner", "accepted"), [(0, True), (4242, False)], ids=["root", "other"])
+def test_sign_refuses_a_key_another_user_owns(artifact_path, keys, monkeypatch, owner, accepted):
+    _fake_key_owner(monkeypatch, owner)
+    original = artifact_path.read_text(encoding="utf-8")
+
+    result = _invoke(sign_main, artifact_path, "--key", keys["vendor"][0])
+
+    if accepted:
+        assert result.exit_code == 0, result.output
+        assert len(_signatures(artifact_path)) == 1
+    else:
+        assert result.exit_code == 1
+        assert "another user owns it" in result.output
+        assert artifact_path.read_text(encoding="utf-8") == original
+
+
+@posix_only
+def test_sign_warns_about_a_key_other_users_can_read(artifact_path, keys):
+    keys["vendor"][0].chmod(0o644)
+
+    result = _sign(artifact_path, keys["vendor"][0])
+
+    assert "other users can read" in result.output
+    assert stat.S_IMODE(keys["vendor"][0].stat().st_mode) == 0o644
+
+
 # tf-validate --public-key
 
 
@@ -460,3 +545,86 @@ def test_generate_signs_with_the_key_file(home, tmp_path, keys):
     assert result.exit_code == 0, report
     assert report["signatures"][0]["signer_identity"] == "Siemens AG"
     assert not (home / ".techfacts" / "keys").exists()
+
+
+def _generate_fails(output, *args):
+    result = _invoke(
+        generate,
+        *("--input", _TEMPLATE, "--baseline", "TF_CORE_V1", "--no-interactive"),
+        *("--output", output, *args),
+    )
+    assert result.exit_code == 1, result.output
+    assert not output.exists()
+    return " ".join(result.output.split())
+
+
+@posix_only
+def test_generate_refuses_a_key_file_that_is_a_fifo(home, tmp_path):
+    fifo = tmp_path / "key.pem"
+    os.mkfifo(fifo)
+
+    with _fails_if_blocked():
+        output = _generate_fails(tmp_path / "artifact.json", "--key-file", fifo)
+
+    assert "not a regular file" in output
+
+
+@posix_only
+def test_generate_refuses_a_key_file_another_user_owns(home, tmp_path, keys, monkeypatch):
+    _fake_key_owner(monkeypatch, 4242)
+
+    output = _generate_fails(tmp_path / "artifact.json", "--key-file", keys["vendor"][0])
+
+    assert "another user owns it" in output
+
+
+@posix_only
+def test_generate_signs_with_the_default_key_it_checked(home, tmp_path, monkeypatch):
+    planted_pem = CryptoSigner.generate_keypair("Ed25519")[0]
+    planted = tmp_path / "planted.pem"
+    planted.write_bytes(planted_pem)
+    real_read = signer._read_own_private_key
+
+    def read_then_swap(path):
+        # Someone replaces the checked key with a link to their own key
+        pem = real_read(path)
+        path.unlink()
+        path.symlink_to(planted)
+        return pem
+
+    monkeypatch.setattr("techfacts.crypto.signer._read_own_private_key", read_then_swap)
+    keys_dir = home / ".techfacts" / "keys"
+    _generate(tmp_path / "first.json")  # creates the default key
+    own_pem = (keys_dir / "ed25519-private.pem").read_bytes()
+
+    signed = generate_cmd.sign_document(copy.deepcopy(_ARTIFACT), None)
+
+    fingerprint = signed["meta"]["signatures"][-1]["public_key_fingerprint"]
+    assert fingerprint == CryptoSigner.get_key_fingerprint(own_pem, is_private=True)
+    assert fingerprint != CryptoSigner.get_key_fingerprint(planted_pem, is_private=True)
+
+
+@posix_only
+@pytest.mark.parametrize("linked", ["techfacts", "keys"])
+def test_generate_refuses_a_linked_default_key_directory(home, tmp_path, linked):
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    if linked == "techfacts":
+        (home / ".techfacts").symlink_to(shared)
+    else:
+        (home / ".techfacts").mkdir()
+        (home / ".techfacts" / "keys").symlink_to(shared)
+
+    output = _generate_fails(tmp_path / "artifact.json")
+
+    assert "symbolic link" in output
+    assert list(shared.iterdir()) == []
+
+
+def test_generate_creates_a_missing_home_for_the_default_key(home, tmp_path):
+    home.rmdir()
+
+    signed = generate_cmd.sign_document(copy.deepcopy(_ARTIFACT), None)
+
+    assert (home / ".techfacts" / "keys" / "ed25519-private.pem").is_file()
+    assert len(signed["meta"]["signatures"]) == 1

@@ -11,7 +11,7 @@ import stat
 
 import pytest
 
-from techfacts.cli.artifact_io import key_readable_by_others, write_artifact_json
+from techfacts.cli.artifact_io import write_artifact_json
 
 _VENDOR = "Soci" + chr(0xE9) + "t" + chr(0xE9) + " G" + chr(0xE9) + "n" + chr(0xE9) + "rale"
 _DOCUMENT = {"meta": {"signatures": []}, "product_identity": {"vendor": _VENDOR}}
@@ -100,13 +100,3 @@ def test_failed_write_leaves_the_original_file(tmp_path, monkeypatch):
 
     assert path.read_text(encoding="utf-8") == '{"original": true}'
     assert [p.name for p in tmp_path.iterdir()] == ["artifact.json"]
-
-
-@posix_only
-@pytest.mark.parametrize(("mode", "readable"), [(0o600, False), (0o640, True), (0o604, True)])
-def test_key_readable_by_others(tmp_path, mode, readable):
-    key = tmp_path / "key.pem"
-    key.write_text("key", encoding="utf-8")
-    key.chmod(mode)
-
-    assert key_readable_by_others(key) is readable

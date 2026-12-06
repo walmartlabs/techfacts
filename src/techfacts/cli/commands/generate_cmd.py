@@ -26,7 +26,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.registry import BaselineRegistry
-from techfacts.cli.artifact_io import key_readable_by_others, write_artifact_json
+from techfacts.cli.artifact_io import write_artifact_json
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
 from techfacts.cli.terminal import install_safe_diagnostics, safe_lines, safe_text
 from techfacts.cli.workflows.generate import (
@@ -300,13 +300,26 @@ def sign_document(document: dict[str, Any], key_file: str | None) -> dict[str, A
 
     Without --key-file, signs with ~/.techfacts/keys/ed25519-private.pem and
     creates that key (mode 0600) on first use. The key type sets the algorithm.
+    Each key file is read once, through its checks, and signed with the
+    bytes that passed them.
     """
     if key_file:
         key_path = Path(key_file)
         console.print(f"  [dim]Using key file: {safe_text(key_path)}[/dim]")
+        key = CryptoSigner.read_private_key(key_path)
+        if key.readable_by_others:
+            console.print(
+                f"  [yellow]Warning: other users can read {safe_text(key_path)}; "
+                "run chmod 600 on it[/yellow]"
+            )
+        private_pem = key.pem
     else:
         key_path, public_path = default_key_paths()
-        if CryptoSigner.ensure_keypair(key_path, public_path):
+        key_path.parent.parent.parent.mkdir(parents=True, exist_ok=True)  # home
+        CryptoSigner.make_key_dir(key_path.parent.parent, 0o755)
+        CryptoSigner.make_key_dir(key_path.parent, 0o700)
+        private_pem, created = CryptoSigner.ensure_private_key(key_path, public_path)
+        if created:
             console.print("  [green]✓[/green] Generated Ed25519 key pair:")
             console.print(f"    Private: {safe_text(key_path)} (mode 600)")
             console.print(f"    Public:  {safe_text(public_path)}")
@@ -317,14 +330,9 @@ def sign_document(document: dict[str, Any], key_file: str | None) -> dict[str, A
             "tf-verify --public-key against it[/dim]"
         )
 
-    if key_readable_by_others(key_path):
-        console.print(
-            f"  [yellow]Warning: other users can read {safe_text(key_path)}; "
-            "run chmod 600 on it[/yellow]"
-        )
     signed = CryptoSigner.sign_artifact(
         document,
-        key_path.read_bytes(),
+        private_pem,
         role=SignerRole.VENDOR.value,
         signer_identity=document["product_identity"]["vendor"],
     )
