@@ -123,6 +123,13 @@ format 1.0 and need regenerating.
 - The minimal template from `tf-init` no longer declares `"format": "cyclonedx"` for an SBOM it
   has not seen. tf-generate detects CycloneDX or SPDX from the file.
 - The docs use `syft scan` in place of the deprecated `syft packages`.
+- After a `tf-wizard` restart, a tab that still held the old token and uploaded a large BOM
+  showed "Failed to fetch" in place of the token notice. The page now asks `GET /api/session`
+  when a request fails with no answer. A refused token shows the notice, and a stopped
+  `tf-wizard` gets a message to start it and open the address it prints.
+- `tf-generate --help` and its no-input message recommend `--input template.md`, as the
+  `--input` help does, and the help no longer calls the design "v2.0".
+- The vendored Pyodide runtime's notices no longer say the wizard falls back to a CDN.
 
 ### Security
 
@@ -178,8 +185,9 @@ format 1.0 and need regenerating.
 - The tf-wizard API requires a token that each run creates and puts in the URL fragment of the
   address it prints and opens. The page keeps the token for the tab and sends it in the
   `X-TechFacts-Token` header. A request without it gets status 401, so another local process or
-  user can no longer read or drive the wizard. MUD import warnings name the uploaded file in
-  place of the server's temporary path.
+  user can no longer read or drive the wizard. The server closes the connection after every
+  refusal. Error messages and MUD import warnings name the uploaded file, `template` or
+  `<temp file>` in place of the server's temporary paths; the terminal log keeps the full error.
 - The wizard opens new tabs with `noopener`, and links in the label that open a new tab carry
   `rel="noopener noreferrer"`, so the opened page cannot navigate the wizard or the label.
 - Check results and the HTML label name a BOM file without its directory. Before, a finding
@@ -210,16 +218,23 @@ format 1.0 and need regenerating.
   the SBOM job's artifact. Before, the build job installed the wheel's dependencies unpinned
   beside `dist/` and uploaded the files afterwards, so a compromised dependency could change
   what the workflow published and signed. The SBOM job records the SBOM's sha256, and the jobs
-  that attach the SBOM check it against that digest first.
+  that attach the SBOM check it against that digest first. The release dry run then appends a
+  byte to a copy of the SBOM and fails unless the same check refuses it.
 - `wizard/vendor_pyodide_runtime.py` checks the Pyodide npm tarball against the sha512 in
   `wizard/package-lock.json` and each wheel against the sha256 in `pyodide-lock.json`, extracts
   only regular files and directories, and replaces the vendored runtime only after every check
-  passes.
+  passes. A new Wizard runtime workflow runs the script against the npm registry and the CDN
+  every week and when its inputs change, and fails if the result differs from
+  `docs/wizard/pyodide/`.
 - The diff report names a remote artifact by its URL path. Terminal lines and errors replace
   the URL query with `?<redacted>` and drop user info, so a pre-signed URL's secret stays out.
 - The remote artifact client refuses a URL with user info, whitespace, a control character, no
   host or an invalid port before it sends a request. Errors from `urllib` and `http.client`
   that quote the URL come out with the redacted URL and without the original error attached.
+  An HTTP 4xx error shows the final URL, after redirects, the same way in its `url` and
+  `filename`, and chains no other error. The client follows redirects to HTTP and HTTPS URLs
+  only: a redirect to `ftp://`, `file://` or another scheme stops with an
+  `InsecureTransportError` that shows the redacted target, before anything connects to it.
 
 ### Fixed before 1.0.0-rc1 (on main after 0.1.0)
 
