@@ -13,6 +13,8 @@ This tool sets up:
 4. Template artifacts
 """
 
+import os
+import stat
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -23,6 +25,7 @@ from rich.panel import Panel
 from rich.prompt import Confirm
 
 from techfacts.cli.template_sections import ProductType, get_sections_for_type
+from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.crypto.signer import CryptoSigner
 from techfacts.version import SCHEMA_URL
 
@@ -121,6 +124,7 @@ def main(
         tf-init --type iot
         tf-init --path ./my-project
     """
+    install_safe_diagnostics()
 
     # Product-type template generation (fast path)
     if product_type:
@@ -156,9 +160,10 @@ def main(
         # Create directory structure
         console.print("\n[bold]Step 1: Creating Directory Structure[/bold]")
         bom_dir = workspace / "bom"
+        keys_dir = techfacts_dir / "keys"
         directories = [
             techfacts_dir,
-            techfacts_dir / "keys",
+            keys_dir,
             techfacts_dir / "artifacts",
             techfacts_dir / "templates",
             bom_dir,
@@ -166,10 +171,17 @@ def main(
 
         for directory in directories:
             if not directory.exists():
-                directory.mkdir(parents=True, exist_ok=True)
+                # Only the owner may add or replace files next to the private keys
+                mode = 0o700 if directory == keys_dir else 0o777
+                directory.mkdir(mode=mode, parents=True, exist_ok=True)
                 console.print(f"  [green]✓[/green] Created: {directory.relative_to(workspace)}")
             else:
                 console.print(f"  [yellow]⊘[/yellow] Exists: {directory.relative_to(workspace)}")
+        if os.name == "posix" and keys_dir.stat().st_mode & 0o022:
+            console.print(
+                "  [yellow]![/yellow] Other users can write to .techfacts/keys and could plant "
+                "a key there; run chmod 700 on it"
+            )
 
         # Create bom/README.md if it does not exist
         bom_readme = bom_dir / "README.md"
@@ -241,12 +253,27 @@ def _generate_keys(keys_dir: Path) -> None:
     for algorithm, prefix in pairs:
         private_path = keys_dir / f"{prefix}-private.pem"
         public_path = keys_dir / f"{prefix}-public.pem"
+        exposed = _readable_by_others(private_path)
+        # Raises on a key that is a symbolic link or that another user owns
         if CryptoSigner.ensure_keypair(private_path, public_path, algorithm):
             console.print(f"  [green]✓[/green] Generated {algorithm} keypair")
             console.print(f"    Private: {private_path.name} (mode 600)")
             console.print(f"    Public:  {public_path.name}")
-        else:
-            console.print(f"  [yellow]⊘[/yellow] {algorithm} keypair already exists")
+            continue
+
+        fingerprint = CryptoSigner.get_key_fingerprint(public_path.read_bytes())
+        console.print(
+            f"  [yellow]![/yellow] Reusing the {algorithm} key already in "
+            f"{keys_dir.parent.name}/{keys_dir.name} (sha256:{fingerprint[:16]}...)"
+        )
+        console.print(
+            "    Sign with it only if you created it: whoever wrote this file can sign as you"
+        )
+        if exposed:
+            console.print(
+                f"  [yellow]![/yellow] Other users could read {private_path.name}; tf-init "
+                "restricted it to mode 600. Replace the key if someone may have copied it"
+            )
 
     console.print(
         "\n  Sign with: tf-generate ... --key-file "
@@ -258,6 +285,15 @@ def _generate_keys(keys_dir: Path) -> None:
     console.print("    - Keep private keys secure and never commit to version control")
     console.print("    - Publish public keys to: https://example.com/.well-known/techfacts/")
     console.print("    - Rotate keys periodically")
+
+
+def _readable_by_others(private_path: Path) -> bool:
+    """True when the private key is a regular file that group or other users can read."""
+    try:
+        info = private_path.lstat()
+    except FileNotFoundError:
+        return False
+    return os.name == "posix" and stat.S_ISREG(info.st_mode) and bool(info.st_mode & 0o077)
 
 
 def _create_templates(templates_dir: Path) -> None:

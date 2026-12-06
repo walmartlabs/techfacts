@@ -5,11 +5,21 @@
 
 """safe_text: printing values from untrusted artifacts to the terminal."""
 
+import logging
+import warnings
+
 import pytest
 
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import (
+    install_safe_diagnostics,
+    safe_block,
+    safe_lines,
+    safe_plain,
+    safe_text,
+)
 
 _REPLACEMENT = chr(0xFFFD)
+_ESC = chr(0x1B)
 
 
 @pytest.mark.parametrize(
@@ -33,3 +43,36 @@ def test_printable_text_is_unchanged():
 
 def test_non_strings_are_converted():
     assert safe_text(42) == "42"
+
+
+def test_safe_plain_replaces_control_characters_and_keeps_brackets():
+    assert safe_plain("[red]a" + _ESC + "b") == "[red]a" + _REPLACEMENT + "b"
+
+
+def test_safe_lines_keeps_line_breaks_only():
+    assert safe_lines("a\n[red]b\r" + _ESC) == "a\n[red]b" + _REPLACEMENT + _REPLACEMENT
+
+
+def test_safe_block_keeps_line_breaks_and_escapes_markup():
+    assert safe_block("a\n[red]b" + _ESC) == "a\n" + r"\[red]b" + _REPLACEMENT
+
+
+def test_cli_log_records_reach_stderr_neutralized(capsys):
+    install_safe_diagnostics()
+
+    logging.getLogger("techfacts.cli.md_parser").warning(
+        "JSON code block in '%s' failed to parse", "intro" + _ESC + "[2J"
+    )
+
+    err = capsys.readouterr().err
+    assert _ESC not in err
+    assert "JSON code block in 'intro" + _REPLACEMENT + "[2J' failed to parse" in err
+
+
+def test_cli_warnings_are_formatted_neutralized():
+    install_safe_diagnostics()
+
+    text = warnings.formatwarning("key" + _ESC + "[2J", UserWarning, "profile_factory.py", 7)
+
+    assert _ESC not in text
+    assert "key" + _REPLACEMENT + "[2J" in text

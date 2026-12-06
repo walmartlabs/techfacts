@@ -97,7 +97,7 @@ version = {attr = "techfacts.version.__version__"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-techfacts = ["py.typed", "registry/core/*.json"]
+techfacts = ["py.typed", "registry/core/*.json", "cli/commands/wizard.html"]
 
 [tool.ruff]
 line-length = 100

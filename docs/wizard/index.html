@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Pyodide needs wasm-unsafe-eval and the jsDelivr fallback; the page itself uses inline script and style -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Pyodide needs wasm-unsafe-eval and loads only from ./pyodide/; the page itself uses inline script and style -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>TechFacts Wizard — Security Nutrition Label Generator</title>
 <style>
 /* ============================================================
@@ -7204,6 +7204,16 @@ var _BOM_TYPE_ORDER = ["SBOM", "CBOM", "VEX", "HBOM", "MBOM", "SaaSBOM", "OBOM"]
 
 function generateMarkdown(bomPathPrefix) {
     bomPathPrefix = bomPathPrefix || "";
+    // Values come from imported JSON templates, MUD files and file names as
+    // well as the form. md_parser reads this document line by line and splits
+    // table rows and disclosures on "|", so each value goes on one line and
+    // "|" becomes "/". Otherwise a value could start a section, add a table
+    // row or move text into another cell. The JSON export keeps values as given.
+    function inline(value) {
+        return String(value)
+            .replace(/[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]+/g, " ")
+            .replace(/\|/g, "/");
+    }
     let lines = [];
     lines.push("# TechFacts Vendor Template");
     lines.push("");
@@ -7220,7 +7230,7 @@ function generateMarkdown(bomPathPrefix) {
                 // A yes/no toggle the vendor never saw has no value and
                 // stays blank, so it makes no claim
                 const val = getFieldValueByIdx(idx, field.label);
-                lines.push("- **" + field.label + ":** " + (val || ""));
+                lines.push("- **" + field.label + ":** " + inline(val || ""));
             });
 
             // After all Lifecycle fields, append bom_references from uploaded files
@@ -7234,7 +7244,7 @@ function generateMarkdown(bomPathPrefix) {
                         if (!bf) return;
                         var fileName = bf.name || (bomType.toLowerCase() + ".json");
                         var path = bomPathPrefix ? bomPathPrefix + fileName : fileName;
-                        lines.push("- **" + bomType + ":** " + path);
+                        lines.push("- **" + bomType + ":** " + inline(path));
                     });
                 }
             }
@@ -7250,7 +7260,7 @@ function generateMarkdown(bomPathPrefix) {
                 // Skip completely empty rows and _starter metadata
                 var hasData = colLabels.some(function(label) { return (row[label] || "").trim(); });
                 if (!hasData) return;
-                var cells = colLabels.map(function(label) { return row[label] || ""; });
+                var cells = colLabels.map(function(label) { return inline(row[label] || ""); });
                 lines.push("| " + cells.join(" | ") + " |");
             });
         }
@@ -7264,7 +7274,9 @@ function generateMarkdown(bomPathPrefix) {
         lines.push("## Disclosures");
         lines.push("");
         disclosureEntries.forEach(function(d) {
-            lines.push("- **" + d.field + ":** " + d.reason + " | " + d.mitigation);
+            lines.push(
+                "- **" + inline(d.field) + ":** " + inline(d.reason) + " | " + inline(d.mitigation)
+            );
         });
         lines.push("");
     }
@@ -7301,23 +7313,17 @@ function downloadJSON() {
 }
 
 // ==============================
-// Pyodide runtime loading (same-origin first, CDN fallback)
+// Pyodide runtime loading (same origin only)
 // ==============================
-// The vendored ./pyodide/ copy is tried first, not the public jsdelivr
-// CDN, so the common case makes no external network call at all: this
-// page ships that copy with every deploy, so label generation stays
-// genuinely offline-capable rather than depending on a third-party host
-// being reachable. The jsdelivr CDN is a fallback for the case where the
-// same-origin copy itself fails to load (a broken/partial static-site
-// mirror, for instance), not the default path.
+// Pyodide loads from the ./pyodide/ copy that ships with this page, so label
+// generation sends no request to another host. The page holds no digest for
+// code on a CDN, so there is no CDN fallback: when ./pyodide/ fails to load,
+// Generate Label reports the error.
 //
-// Caveat: opening this file directly via a file:// URL, rather than
-// through an http(s) server, has not been verified across every stock
-// browser for the same-origin fetch this now tries first. Some browsers
-// restrict fetch() and relative script loads under file://, so that path
-// may behave differently browser to browser; if so, this falls through
-// to the CDN attempt, which then still needs real internet access. Treat
-// this as a known, documented limitation, not an unconsidered gap.
+// Opening this file from a file:// URL has not been tested in every browser.
+// Some browsers block fetch() and relative script loads under file://, and
+// Generate Label then fails. Serve docs/wizard over http instead, or run
+// tf-wizard, which generates labels on the local server.
 var _pyodideLoadPromise = null;
 
 function ensurePyodideLoaded() {
@@ -7325,15 +7331,7 @@ function ensurePyodideLoaded() {
 
     _pyodideLoadPromise = (async function() {
         try {
-            var pyodide;
-            try {
-                pyodide = await loadPyodideFromSource("./pyodide/");
-            } catch (sameOriginErr) {
-                console.warn("Same-origin Pyodide load failed, falling back to CDN:", sameOriginErr);
-                pyodide = await loadPyodideFromSource(
-                    "https://cdn.jsdelivr.net/pyodide/v314.0.6/full/"
-                );
-            }
+            var pyodide = await loadPyodideFromSource("./pyodide/");
 
             await pyodide.loadPackage(["pydantic", "rich"]);
             await pyodide.loadPackage("micropip");

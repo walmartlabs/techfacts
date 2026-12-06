@@ -24,23 +24,24 @@ import tempfile
 import webbrowser
 from functools import partial
 from http import HTTPStatus
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
 
 import click
 from rich.console import Console
 
+from techfacts.cli.terminal import install_safe_diagnostics
+
 logger = logging.getLogger(__name__)
 console = Console()
 
-# Where the page sits when techfacts runs from a source checkout (editable install).
-_WIZARD_HTML_PATH = Path(__file__).resolve().parents[3].parent / "docs" / "wizard" / "index.html"
-_WIZARD_HTML_RELATIVE = Path("docs") / "wizard" / "index.html"
+# A copy of docs/wizard/index.html that ships in the package.
+# wizard/build_techfacts_wheel.py refreshes it.
+_WIZARD_HTML_PATH = Path(__file__).with_name("wizard.html")
 _WIZARD_MISSING = (
-    "The wizard page (docs/wizard/index.html) is not part of the PyPI package. "
-    "Clone https://github.com/walmartlabs/techfacts and run tf-wizard from the "
-    "root of the checkout, or open docs/wizard/index.html from the checkout in a browser."
+    "The wizard page (techfacts/cli/commands/wizard.html) is missing from this "
+    "installation. Reinstall techfacts."
 )
 
 # POST endpoints that read a JSON body. Requiring application/json makes a
@@ -48,8 +49,13 @@ _WIZARD_MISSING = (
 _JSON_ENDPOINTS = {"/api/validate", "/api/generate", "/api/prefill-certifications"}
 
 
-class WizardHandler(SimpleHTTPRequestHandler):
-    """HTTP handler for the TechFacts wizard connected mode."""
+class WizardHandler(BaseHTTPRequestHandler):
+    """HTTP handler for the TechFacts wizard connected mode.
+
+    The handler serves the wizard page and its API and nothing else. It does
+    not derive from SimpleHTTPRequestHandler, whose HEAD and GET answer for
+    files in the working directory.
+    """
 
     def __init__(self, *args: Any, wizard_html: str = "", **kwargs: Any) -> None:
         self._wizard_html = wizard_html
@@ -58,6 +64,20 @@ class WizardHandler(SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         """Route access logs through Python logging."""
         logger.debug(format, *args)
+
+    def parse_request(self) -> bool:
+        """Read the request line and headers, then refuse other sites.
+
+        BaseHTTPRequestHandler calls this before it looks up the do_ method,
+        so the check covers every method, including ones the server lacks.
+        """
+        if not super().parse_request():
+            return False
+        reason = self._foreign_request_reason()
+        if reason:
+            self._send_json({"error": reason}, status=HTTPStatus.FORBIDDEN)
+            return False
+        return True
 
     def do_GET(self) -> None:  # noqa: N802
         """Serve wizard HTML on GET /."""
@@ -80,7 +100,8 @@ class WizardHandler(SimpleHTTPRequestHandler):
         A web page the user has open elsewhere can POST to this server: a
         form or a text/plain fetch needs no CORS preflight. The Origin
         header names that page, and a Host other than localhost means DNS
-        rebinding. Clients outside a browser (curl) send no Origin.
+        rebinding, which also lets that page read the answers to GET and
+        HEAD. Clients outside a browser (curl) send no Origin.
         """
         if self.headers.get("Host", "") not in self._own_origins():
             return "Host must be localhost or 127.0.0.1 on the wizard's port"
@@ -91,10 +112,6 @@ class WizardHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         """Handle API endpoints."""
-        reason = self._foreign_request_reason()
-        if reason:
-            self._send_json({"error": reason}, status=HTTPStatus.FORBIDDEN)
-            return
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if self.path in _JSON_ENDPOINTS and content_type != "application/json":
             self._send_json(
@@ -130,13 +147,14 @@ class WizardHandler(SimpleHTTPRequestHandler):
         return data
 
     def _send_json(self, data: dict[str, Any], status: int = 200) -> None:
-        """Send a JSON response."""
+        """Send a JSON response, without the body when answering HEAD."""
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _send_html(self, content: str) -> None:
         """Send an HTML response."""
@@ -637,17 +655,13 @@ def _prepare_wizard_html(wizard_html_path: Path) -> str:
     return html
 
 
-def find_wizard_html(cwd: Path | None = None) -> Path | None:
-    """Return the wizard page from the source checkout or the working directory.
+def find_wizard_html() -> Path | None:
+    """Return the wizard page that ships in the package, or None if it is missing.
 
-    A source checkout (editable install) has the page next to the package. A
-    PyPI install does not ship it, so the working directory is the fallback:
-    run tf-wizard from the root of a checkout.
+    The server never looks in the working directory: a page found there would
+    run on the wizard's origin, with its stored drafts and its API.
     """
-    for candidate in (_WIZARD_HTML_PATH, (cwd or Path.cwd()) / _WIZARD_HTML_RELATIVE):
-        if candidate.is_file():
-            return candidate
-    return None
+    return _WIZARD_HTML_PATH if _WIZARD_HTML_PATH.is_file() else None
 
 
 class _WizardHTTPServer(HTTPServer):
@@ -670,8 +684,8 @@ def start_server(port: int = 8321, open_browser: bool = True) -> None:
     """Start the wizard HTTP server.
 
     Raises:
-        click.ClickException: The wizard page is not in the checkout or the
-            working directory. Click prints the message and exits with status 1.
+        click.ClickException: The wizard page is missing from the package.
+            Click prints the message and exits with status 1.
     """
     wizard_html_path = find_wizard_html()
     if wizard_html_path is None:
@@ -718,9 +732,11 @@ def wizard(port: int, browser: bool) -> None:
     creating TechFacts vendor templates. The wizard guides you through
     each section with contextual help and validation.
 
-    The wizard page ships in the source repository, not in the PyPI
-    package. Run tf-wizard from the root of a checkout of
-    https://github.com/walmartlabs/techfacts. To use the wizard without
-    a server, open docs/wizard/index.html from the checkout in a browser.
+    The wizard page ships in the techfacts package, and tf-wizard serves
+    only that copy. To use the wizard without a server, open
+    docs/wizard/index.html from a checkout of
+    https://github.com/walmartlabs/techfacts in a browser.
     """
+    # Generate requests log and warn about uploaded template text
+    install_safe_diagnostics()
     start_server(port=port, open_browser=browser)

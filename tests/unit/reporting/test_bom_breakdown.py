@@ -14,12 +14,15 @@ import contextlib
 import io
 import json
 import logging
+import os
 import shutil
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
 
 from techfacts.baselines.registry import BaselineRegistry
+from techfacts.cli.commands.generate_cmd import generate
 from techfacts.cli.workflows.generate import generate_artifact
 from techfacts.reporting.bom_breakdown import (
     _build_bom_breakdown_section,
@@ -41,10 +44,23 @@ _PANEL_TITLES = {
     "obom": "Operations Bill of Materials (OBOM)",
     "saasbom": "Software-as-a-Service BOM (SaaSBOM)",
 }
+_OUTSIDE_PART = "OUTSIDE-PART-7731"
+
+posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX symbolic links")
 
 
 def _edgeguard_bom(bom_type: str) -> Path:
     return _BOM_DIR / f"{_PREFIX}-{bom_type}.json"
+
+
+def _link_to_an_outside_hbom(tmp_path: Path, link: Path) -> None:
+    """Point ``link`` at an HBOM outside its directory whose first part is _OUTSIDE_PART."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    hbom = json.loads(_edgeguard_bom("hbom").read_text(encoding="utf-8"))
+    hbom["components"][0]["name"] = _OUTSIDE_PART
+    (outside / "private-hbom.json").write_text(json.dumps(hbom), encoding="utf-8")
+    link.symlink_to(outside / "private-hbom.json")
 
 
 @pytest.fixture()
@@ -125,10 +141,33 @@ class TestBreakdownFromDocuments:
 
         assert title in section, f"no panel for {bom_type}"
 
-    def test_matches_the_section_the_cli_builds_from_file_names(self, generic_named_boms):
+    def test_matches_the_section_built_from_file_names(self, generic_named_boms):
         from_documents = build_bom_breakdown_from_documents(load_bom_documents(generic_named_boms))
 
         assert from_documents == _build_bom_breakdown_section(_BOM_DIR, _PREFIX)
+
+    @posix_only
+    def test_file_names_that_link_out_of_the_directory_are_skipped(self, tmp_path, caplog):
+        boms = tmp_path / "boms"
+        boms.mkdir()
+        shutil.copyfile(_edgeguard_bom("cbom"), boms / "acme-cbom.json")
+        _link_to_an_outside_hbom(tmp_path, boms / "acme-hbom.json")
+
+        with caplog.at_level(logging.WARNING):
+            section = _build_bom_breakdown_section(boms, "acme")
+
+        assert _PANEL_TITLES["cbom"] in section
+        assert _OUTSIDE_PART not in section
+        assert "acme-hbom.json" in caplog.text
+
+    def test_a_file_name_it_cannot_parse_is_logged_not_printed(self, tmp_path, caplog, capsys):
+        (tmp_path / "acme-hbom.json").write_text("{not json", encoding="utf-8")
+
+        with caplog.at_level(logging.WARNING):
+            _build_bom_breakdown_section(tmp_path, "acme")
+
+        assert "acme-hbom.json" in caplog.text
+        assert capsys.readouterr().out == ""
 
     def test_escapes_values_taken_from_the_bom(self):
         documents = {
@@ -177,3 +216,63 @@ class TestLabelBreakdown:
         generate_html_label(artifact, baseline_results, str(output))
 
         assert "\N{PACKAGE} Complete BOM Breakdown" not in output.read_text(encoding="utf-8")
+
+    def test_breakdown_failure_is_logged_not_printed(
+        self, tmp_path, edgeguard_artifact, monkeypatch, caplog, capsys
+    ):
+        artifact, baseline_results = edgeguard_artifact
+
+        def broken(documents):
+            raise ValueError("no breakdown for upload.json")
+
+        monkeypatch.setattr(
+            "techfacts.reporting.bom_breakdown.build_bom_breakdown_from_documents", broken
+        )
+
+        with caplog.at_level(logging.WARNING):
+            generate_html_label(
+                artifact,
+                baseline_results,
+                str(tmp_path / "label.html"),
+                bom_documents={"sbom": {"components": []}},
+            )
+
+        assert "no breakdown for upload.json" in caplog.text
+        assert "no breakdown for upload.json" not in capsys.readouterr().out
+
+    @posix_only
+    def test_tf_generate_label_shows_only_the_boms_it_loaded(self, tmp_path):
+        """A sibling file that shares the BOM name prefix stays out of the label."""
+        boms = tmp_path / "boms"
+        boms.mkdir()
+        shutil.copyfile(_edgeguard_bom("sbom"), boms / "acme-sbom.json")
+        shutil.copyfile(_edgeguard_bom("cbom"), boms / "acme-cbom.json")
+        _link_to_an_outside_hbom(tmp_path, boms / "acme-hbom.json")
+        template = json.loads(_TEMPLATE.read_text(encoding="utf-8"))
+        template["security_profiles"]["lifecycle"]["bom_references"] = {
+            "sbom": {"path": "boms/acme-sbom.json"},
+            "cbom": {"path": "boms/acme-cbom.json"},
+        }
+        (tmp_path / "template.json").write_text(json.dumps(template), encoding="utf-8")
+
+        result = CliRunner().invoke(
+            generate,
+            [
+                "--input",
+                str(tmp_path / "template.json"),
+                "--baseline",
+                "TF_CORE_V1",
+                "--no-interactive",
+                "--no-sign",
+                "--output",
+                str(tmp_path / "artifact.json"),
+                "--export-label",
+                str(tmp_path / "label.html"),
+            ],
+        )
+
+        assert result.exit_code == 0, result.output
+        label = (tmp_path / "label.html").read_text(encoding="utf-8")
+        assert "\N{PACKAGE} Complete BOM Breakdown" in label
+        assert _PANEL_TITLES["cbom"] in label
+        assert _OUTSIDE_PART not in label

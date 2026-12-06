@@ -256,3 +256,55 @@ def test_json_import_reads_tf_generate_names_and_old_wizard_names(tmp_path, sect
     assert imported["Compliance"]["fields"] == {"Security Standards": "iso_27001, soc2"}
     assert imported["Observability"]["fields"] == {"Time Sync Protocol": "NTP"}
     assert imported["Lifecycle"]["fields"] == {"SBOM": "boms/sbom.json"}
+
+
+def test_markdown_export_keeps_each_value_on_its_line_and_in_its_cell(tmp_path, sections):
+    """Values from a JSON template, a MUD file or a file name cannot change the layout.
+
+    md_parser reads the Markdown export line by line and splits table rows and
+    disclosures on "|". A line break in a value could start a section; a pipe
+    could shift table cells or turn a field line into a table row. The export
+    writes each value on one line and writes "|" as "/".
+    """
+    identity = _index(sections, "Product Identity")
+    security = _index(sections, "Security")
+    rules = _index(sections, "Network Rules")
+
+    def markdown(name: str, product: str, endpoint: str, purpose: str, reason: str, bom: str):
+        given = _answers(sections)
+        given["values"][identity]["Product Name"] = product
+        given["tableData"][rules][0].update(Endpoint=endpoint, Purpose=purpose)
+        given["disclosures"] = {
+            f"{security}:Secure Boot": {"reason": reason, "mitigation": "Signed updates only"}
+        }
+        given["bomFiles"] = {"SBOM": {"name": bom}}
+        (tmp_path / name).mkdir()
+        result = _run(tmp_path / name, given)
+        rule = result["json"]["security_profiles"]["connectivity"]["network_requirements"][0]
+        # JSON strings can hold both, so the JSON export keeps the value as given
+        assert (rule["remote_endpoint"], rule["purpose"]) == (endpoint, purpose)
+        return result["markdown"]
+
+    hostile = markdown(
+        "hostile",
+        product="Widget\r\n## Security\u2028- **Default Credentials:** No",
+        endpoint="a.example | b.example",
+        purpose="Telemetry\n## Compliance\n- **Certifications:** forged\n```json\n{}\n```",
+        reason="Hardware lacks it | forged mitigation",
+        bom="sbom.json\n- **VEX:** forged.json",
+    )
+    flattened = markdown(
+        "flattened",
+        product="Widget ## Security - **Default Credentials:** No",
+        endpoint="a.example / b.example",
+        purpose="Telemetry ## Compliance - **Certifications:** forged ```json {} ```",
+        reason="Hardware lacks it / forged mitigation",
+        bom="sbom.json - **VEX:** forged.json",
+    )
+
+    assert hostile == flattened
+    parsed = parse_markdown_string(hostile)
+    rule = parsed["security_profiles"]["connectivity"]["network_requirements"][0]
+    assert rule["remote_endpoint"] == "a.example / b.example"
+    assert rule["purpose"] == "Telemetry ## Compliance - **Certifications:** forged ```json {} ```"
+    assert parsed["disclosures"][0]["mitigation"] == "Signed updates only"

@@ -15,6 +15,7 @@ import shutil
 import sys
 import tarfile
 import tempfile
+import traceback
 import zipfile
 from pathlib import Path
 from typing import Any, TypedDict
@@ -27,7 +28,7 @@ from rich.table import Table
 from techfacts.baselines.registry import BaselineRegistry
 from techfacts.cli.artifact_io import key_readable_by_others, write_artifact_json
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, safe_lines, safe_text
 from techfacts.cli.workflows.generate import (
     check_required_sections,
     generate_artifact,
@@ -40,7 +41,8 @@ from techfacts.models.artifact import SignerRole, TechFactsArtifact, product_dis
 from techfacts.validation.file_loaders import template_profiles, template_section
 from techfacts.version import __version__
 
-console = Console()
+# emoji=False: a template value such as ":white_check_mark:" prints as typed
+console = Console(emoji=False)
 
 
 def load_vendor_template(template_path: str) -> dict[str, Any]:
@@ -258,7 +260,7 @@ def extract_bom_paths_from_template(
 
         # Security: resolved path must be within at least one allowed root
         if not any(_within(path, root) for root in _conf_roots):
-            raise ValueError(
+            raise BomError(
                 f"BOM reference path escapes allowed directories: {raw_path!r} "
                 f"(resolved to {path}). Path must be under one of: "
                 f"{[str(r) for r in _conf_roots]}"
@@ -352,19 +354,29 @@ def discover_bom_files(directory: Path) -> dict[str, list[str]]:
     A file counts when its name matches one of the type's patterns, such as
     ``app-sbom.json``, ``app.sbom.json`` or ``sbom.json``. Each type's list
     is sorted and holds each file once, so the first entry does not depend
-    on directory order.
+    on directory order. A symbolic link to a file outside ``directory`` is
+    skipped and named on the console: whoever planted it could otherwise pull
+    any file the operator can read into the artifact and label.
     """
-    return {
-        bom_type: sorted(
-            {
-                str(path)
-                for pattern in patterns
-                for path in directory.glob(pattern)
-                if path.is_file()
-            }
+    root = directory.resolve()
+    found: dict[str, list[str]] = {}
+    outside: set[str] = set()
+    for bom_type, patterns in BOM_DISCOVERY_PATTERNS.items():
+        inside: set[str] = set()
+        for path in {match for pattern in patterns for match in directory.glob(pattern)}:
+            if not path.is_file():
+                continue
+            if path.resolve().is_relative_to(root):
+                inside.add(str(path))
+            else:
+                outside.add(path.name)
+        found[bom_type] = sorted(inside)
+    for name in sorted(outside):
+        console.print(
+            f"  [yellow]![/yellow] Skipped {safe_text(name)}: it links to a file outside "
+            f"{safe_text(root)}"
         )
-        for bom_type, patterns in BOM_DISCOVERY_PATTERNS.items()
-    }
+    return found
 
 
 def _note_ignored(kind: str, others: list[str]) -> None:
@@ -597,6 +609,8 @@ def generate(
     Vendors pre-generate SBOMs with their choice of tools (syft, trivy, cdxgen).
     TechFacts loads and validates these artifacts without runtime inspection.
     """
+    install_safe_diagnostics()
+
     # Auto-load all baselines if --all-baselines flag or no baselines specified
     if all_baselines or not baselines:
         registry_path = BaselineRegistry.get_bundled_registry_path()
@@ -698,10 +712,12 @@ def generate(
                 try:
                     input, _bundle_tempdir = extract_bundle(input)
                 except ValueError as exc:
-                    console.print(f"[red]Bundle error: {exc}[/red]")
+                    console.print(f"[red]Bundle error: {safe_text(exc)}[/red]")
                     console.print("[dim]Bundles must contain template.md at the root level.[/dim]")
                     sys.exit(1)
-                console.print(f"[bold cyan]📦 Bundle extracted → {Path(input).name}[/bold cyan]\n")
+                console.print(
+                    f"[bold cyan]📦 Bundle extracted → {safe_text(Path(input).name)}[/bold cyan]\n"
+                )
 
         # Load vendor template if provided
         vendor_template = None
@@ -729,11 +745,11 @@ def generate(
 
                 if template_boms["sbom"]:
                     sbom = template_boms["sbom"]
-                    console.print(f"  [green]✓[/green] SBOM: {sbom}")
+                    console.print(f"  [green]✓[/green] SBOM: {safe_text(sbom)}")
 
                 if template_boms["vex"] and not vex:
                     vex = template_boms["vex"]
-                    console.print(f"  [green]✓[/green] VEX: {vex}")
+                    console.print(f"  [green]✓[/green] VEX: {safe_text(vex)}")
 
                 if template_boms["bom_files"]:
                     bom_files = tuple(template_boms["bom_files"])
@@ -743,7 +759,7 @@ def generate(
                             if "-" in Path(bf).stem
                             else "BOM"
                         )
-                        console.print(f"  [green]✓[/green] {bom_type}: {bf}")
+                        console.print(f"  [green]✓[/green] {safe_text(bom_type)}: {safe_text(bf)}")
 
                 for missing in template_boms["missing"]:
                     console.print(
@@ -807,36 +823,18 @@ def generate(
                 label_path = generate_executive_dashboard(artifact, baseline_results, export_label)
                 console.print(f"  [green]✓[/green] Executive Dashboard exported: {label_path}")
             else:
+                from techfacts.reporting.bom_breakdown import load_bom_documents
                 from techfacts.reporting.label_generator import generate_html_label
 
-                # Extract BOM directory from input files for complete BOM breakdown section
-                bom_dir = None
-                product_bom_prefix = None
-                if bom_files:
-                    bom_dir = Path(bom_files[0]).parent
-
-                    # Derive product prefix from actual BOM filenames (more reliable than product name)
-                    # Example: "moxa-thingspro-gateway-sbom.json" → "moxa-thingspro-gateway"
-                    first_bom_name = Path(bom_files[0]).stem  # e.g., "moxa-thingspro-gateway-sbom"
-
-                    # Remove BOM type suffixes to get the common prefix
-                    for suffix in ["-sbom", "-cbom", "-vex", "-hbom", "-mbom", "-obom", "-saasbom"]:
-                        if first_bom_name.endswith(suffix):
-                            product_bom_prefix = first_bom_name[: -len(suffix)]
-                            break
-
-                    # Fallback if no known suffix found (shouldn't happen with proper naming)
-                    if not product_bom_prefix:
-                        # Try to extract everything before the last hyphen
-                        parts = first_bom_name.rsplit("-", 1)
-                        product_bom_prefix = parts[0] if len(parts) > 1 else first_bom_name
-
+                # The BOM breakdown shows the files this run loaded, never other
+                # files that share their name prefix
                 label_path = generate_html_label(
                     artifact,
                     baseline_results,
                     export_label,
-                    bom_dir=bom_dir,
-                    product_bom_prefix=product_bom_prefix,
+                    bom_documents=load_bom_documents(
+                        [path for path in (sbom, vex, *bom_files) if path]
+                    ),
                 )
                 console.print(f"  [green]✓[/green] HTML Label exported: {label_path}")
 
@@ -909,8 +907,11 @@ def generate(
         console.print("\n[yellow]Operation cancelled by user[/yellow]")
         sys.exit(0)
     except Exception as e:
-        console.print(f"\n[red]Unexpected error: {e}[/red]")
-        raise
+        # The message and traceback can quote template text: print both
+        # neutralized rather than let Python print them as they are
+        console.print(f"\n[red]Unexpected error: {safe_text(e)}[/red]")
+        sys.stderr.write(safe_lines("".join(traceback.format_exception(e))))
+        sys.exit(1)
     finally:
         if _bundle_tempdir:
             shutil.rmtree(_bundle_tempdir, ignore_errors=True)

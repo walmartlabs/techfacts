@@ -41,6 +41,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from techfacts.cli.terminal import safe_plain
 from techfacts.exceptions import TechFactsError
 
 
@@ -134,11 +135,11 @@ class PluginLoader:
 
             except json.JSONDecodeError as e:
                 # Skip malformed JSON files
-                print(f"Warning: Skipping invalid JSON file: {plugin_file} ({e})")
+                print(safe_plain(f"Warning: Skipping invalid JSON file: {plugin_file} ({e})"))
                 continue
             except Exception as e:
                 # Skip files with unexpected errors
-                print(f"Warning: Error reading plugin {plugin_file}: {e}")
+                print(safe_plain(f"Warning: Error reading plugin {plugin_file}: {e}"))
                 continue
 
         return plugins
@@ -163,8 +164,8 @@ class PluginLoader:
         # Check if plugin exists
         if plugin_id not in self.discovered_plugins:
             raise PluginError(
-                f"Plugin '{plugin_id}' not found. "
-                f"Available plugins: {', '.join(self.discovered_plugins.keys())}"
+                f"Plugin '{safe_plain(plugin_id)}' not found. "
+                f"Available plugins: {safe_plain(', '.join(self.discovered_plugins.keys()))}"
             )
 
         plugin_file = self.discovered_plugins[plugin_id]
@@ -173,9 +174,13 @@ class PluginLoader:
             with open(plugin_file) as f:
                 plugin_data: dict[str, Any] = json.load(f)
         except json.JSONDecodeError as e:
-            raise PluginError(f"Invalid JSON in plugin file: {plugin_file}\nError: {e}") from e
+            raise PluginError(
+                f"Invalid JSON in plugin file: {safe_plain(plugin_file)}\nError: {safe_plain(e)}"
+            ) from e
         except Exception as e:
-            raise PluginError(f"Failed to load plugin file: {plugin_file}\nError: {e}") from e
+            raise PluginError(
+                f"Failed to load plugin file: {safe_plain(plugin_file)}\nError: {safe_plain(e)}"
+            ) from e
 
         # Validate plugin structure
         self._validate_plugin_structure(plugin_data, plugin_file)
@@ -199,7 +204,7 @@ class PluginLoader:
 
         if missing_fields:
             raise PluginError(
-                f"Plugin validation failed: {plugin_file}\n"
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                 f"Missing required fields: {', '.join(missing_fields)}\n"
                 f"Expected structure:\n"
                 f"{{\n"
@@ -214,8 +219,8 @@ class PluginLoader:
         plugin_id = plugin_data["id"]
         if not plugin_id.startswith("TF_CUSTOM_"):
             raise PluginError(
-                f"Plugin validation failed: {plugin_file}\n"
-                f"Plugin ID must start with 'TF_CUSTOM_' (got: {plugin_id})\n"
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
+                f"Plugin ID must start with 'TF_CUSTOM_' (got: {safe_plain(plugin_id)})\n"
                 f"Example: TF_CUSTOM_MEDICAL_V1"
             )
 
@@ -223,8 +228,8 @@ class PluginLoader:
         version = plugin_data["version"]
         if not self._is_valid_semver(version):
             raise PluginError(
-                f"Plugin validation failed: {plugin_file}\n"
-                f"Invalid version format: {version}\n"
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
+                f"Invalid version format: {safe_plain(version)}\n"
                 f"Expected semantic versioning (e.g., 1.0.0, 2.1.3)"
             )
 
@@ -232,13 +237,13 @@ class PluginLoader:
         controls = plugin_data["controls"]
         if not isinstance(controls, list):
             raise PluginError(
-                f"Plugin validation failed: {plugin_file}\n"
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                 f"Field 'controls' must be a list (got: {type(controls).__name__})"
             )
 
         if len(controls) == 0:
             raise PluginError(
-                f"Plugin validation failed: {plugin_file}\n"
+                f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                 f"Field 'controls' must contain at least one control"
             )
 
@@ -246,7 +251,7 @@ class PluginLoader:
         for idx, control in enumerate(controls):
             if not isinstance(control, dict):
                 raise PluginError(
-                    f"Plugin validation failed: {plugin_file}\n"
+                    f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                     f"Control #{idx + 1} must be a dictionary (got: {type(control).__name__})"
                 )
 
@@ -258,7 +263,7 @@ class PluginLoader:
 
             if missing_control_fields:
                 raise PluginError(
-                    f"Plugin validation failed: {plugin_file}\n"
+                    f"Plugin validation failed: {safe_plain(plugin_file)}\n"
                     f"Control #{idx + 1} missing required fields: {', '.join(missing_control_fields)}\n"
                     f"Expected control structure:\n"
                     f"{{\n"

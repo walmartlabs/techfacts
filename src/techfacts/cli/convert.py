@@ -23,7 +23,7 @@ from techfacts.cli.legacy_template import move_vulnerability_disclosure
 from techfacts.cli.md_parser import markdown_to_json, parse_markdown_string
 from techfacts.cli.template_keys import json_field, parse_section, table_lines
 from techfacts.cli.template_sections import ALL_SECTIONS, TemplateSection
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.validation.file_loaders import is_unfilled, template_profiles
 
 console = Console()
@@ -55,6 +55,7 @@ def main(input_file: str, output: str | None) -> None:
         tf-convert template.json                  # → template.md
         tf-convert template.md -o out.json        # explicit output path
     """
+    install_safe_diagnostics()
     path = Path(input_file)
 
     if path.suffix.lower() in (".md", ".markdown"):

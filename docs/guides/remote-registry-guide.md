@@ -25,9 +25,10 @@ One CLI command uses it: `python -m techfacts.cli.diff artifacts` (see the [Arti
 
 ### Features
 
-- **HTTP and HTTPS:** HTTPS is the intended scheme. HTTP works and prints a warning.
-- **Authentication:** Bearer token (`--auth-token`) and API key (`--api-key`, sent as `X-API-Key`)
-- **Caching:** One file per URL under `~/.techfacts/cache/`
+- **HTTP and HTTPS:** HTTPS is the intended scheme. HTTP works without credentials and prints a warning. The client refuses to send a credential over HTTP.
+- **Authentication:** Bearer token (`TECHFACTS_REGISTRY_TOKEN`) and API key (`TECHFACTS_REGISTRY_API_KEY`, sent as `X-API-Key`). The CLI also accepts `--auth-token` and `--api-key`.
+- **Redirects:** The client stops at a redirect from HTTPS to HTTP and drops credential headers on a redirect to another origin.
+- **Caching:** One file per HTTPS URL under `~/.techfacts/cache/`, readable by your account only
 - **Retries:** Up to 3 attempts with exponential backoff for 5xx responses and network errors
 - **Mixed mode:** Compare a local file with a remote URL
 
@@ -71,12 +72,12 @@ The client does not verify signatures. After a download, save the file and run `
 ### Data Flow
 
 1. **URL detection:** `is_url()` returns true for a path that starts with `http://` or `https://`.
-2. **URL validation:** The client rejects a URL with no scheme, no host, or a scheme other than `http` and `https`. For `http`, it issues a `UserWarning`.
-3. **Cache check:** The client looks for `~/.techfacts/cache/<sha256-of-url>.json`. A valid cache hit returns without any network request.
+2. **URL validation:** The client rejects a URL with no scheme, no host, or a scheme other than `http` and `https`. For `http`, it refuses a request that carries a credential and issues a `UserWarning` for any other.
+3. **Cache check:** For an `https` URL, the client looks for `~/.techfacts/cache/<sha256-of-url>.json`. A valid cache hit returns without any network request.
 4. **Authentication:** The client adds `Authorization` (Bearer token) and `X-API-Key` headers when you provide them.
-5. **Download:** `urllib.request.urlopen()` with a 30-second timeout and up to 3 attempts.
+5. **Download:** A `urllib.request` opener with a 30-second timeout and up to 3 attempts. Its redirect handler refuses a redirect from HTTPS to another scheme. On a redirect that changes the scheme, host or port, it removes `Authorization`, `X-API-Key`, `Cookie` and `Proxy-Authorization`.
 6. **Validation:** The client parses the JSON and builds a `TechFactsArtifact`.
-7. **Cache write:** The client saves the raw JSON after validation succeeds.
+7. **Cache write:** For an `https` URL, the client saves the raw JSON with mode 0600 after validation succeeds. It does not cache a plain-HTTP download.
 
 ### Dependencies
 
@@ -107,20 +108,26 @@ python -m techfacts.cli.diff artifacts \
 ### With Authentication
 
 ```bash
-# Bearer token
+# Bearer token, read without echo so it stays out of shell history
+read -rs TECHFACTS_REGISTRY_TOKEN && export TECHFACTS_REGISTRY_TOKEN
 python -m techfacts.cli.diff artifacts \
   https://api.vendor.example.com/artifacts/baseline.json \
-  https://api.vendor.example.com/artifacts/updated.json \
-  --auth-token "${REGISTRY_TOKEN}"
+  https://api.vendor.example.com/artifacts/updated.json
 
-# API key (X-API-Key header)
+# API key (X-API-Key header), copied from a CI secret
+export TECHFACTS_REGISTRY_API_KEY="${REGISTRY_API_KEY}"
 python -m techfacts.cli.diff artifacts \
   https://registry.example.com/v1.json \
-  https://registry.example.com/v2.json \
-  --api-key "${REGISTRY_API_KEY}"
+  https://registry.example.com/v2.json
 ```
 
-The CLI reads credentials from its options only. It does not read credentials from environment variables, so pass the variable with `--auth-token "${VAR}"` as shown.
+The CLI reads `TECHFACTS_REGISTRY_TOKEN` and `TECHFACTS_REGISTRY_API_KEY`. `--auth-token` and `--api-key` override the variables. Other local users can read a command line from the process list, so the CLI warns when you use either option:
+
+```
+Warning: other local users can read --api-key from the process list. Set TECHFACTS_REGISTRY_API_KEY instead.
+```
+
+With a credential, both URLs must use HTTPS and share one origin. See [Security Considerations](#security-considerations).
 
 ---
 
@@ -128,7 +135,7 @@ The CLI reads credentials from its options only. It does not read credentials fr
 
 ### 1. Bearer Token
 
-**Option:** `--auth-token`
+**Environment variable:** `TECHFACTS_REGISTRY_TOKEN` (option: `--auth-token`)
 
 **Header:** `Authorization: Bearer <token>`
 
@@ -136,23 +143,23 @@ If the token does not start with `Bearer `, the client adds the prefix:
 
 ```bash
 # Both send the same header
---auth-token "Bearer abc123"
---auth-token "abc123"
+export TECHFACTS_REGISTRY_TOKEN="Bearer abc123"
+export TECHFACTS_REGISTRY_TOKEN="abc123"
 ```
 
-With one `--auth-token`, the client sends the same header to every URL in the command.
+The CLI sends the token to every URL in the command, so it refuses two URLs on different origins.
 
 ### 2. API Key
 
-**Option:** `--api-key`
+**Environment variable:** `TECHFACTS_REGISTRY_API_KEY` (option: `--api-key`)
 
 **Header:** `X-API-Key: <key>`
 
 ```bash
+export TECHFACTS_REGISTRY_API_KEY="${REGISTRY_API_KEY}"
 python -m techfacts.cli.diff artifacts \
   https://registry.example.com/v1.json \
-  https://registry.example.com/v2.json \
-  --api-key "${REGISTRY_API_KEY}"
+  https://registry.example.com/v2.json
 ```
 
 ### 3. Custom Headers (Python API)
@@ -172,6 +179,8 @@ artifact = client.download_artifact(
     },
 )
 ```
+
+The client treats `Authorization`, `X-API-Key`, `Cookie` and `Proxy-Authorization` in `headers` as credentials: it refuses them over HTTP and drops them on a redirect to another origin.
 
 ### 4. Mutual TLS (mTLS)
 
@@ -195,6 +204,10 @@ python -m techfacts.cli.diff artifacts artifact.json local-build.json
 ### Cache Location
 
 **Directory:** `~/.techfacts/cache/`. The CLI has no option to change it. The Python class accepts `cache_dir`.
+
+**Permissions:** A download may have needed a credential, so the client creates the directory with mode 0700 and writes each file with mode 0600. A directory an earlier release created keeps its mode. Run `chmod 700 ~/.techfacts/cache` to tighten it.
+
+**Scope:** HTTPS downloads only. A plain-HTTP response could have been changed in transit, so the client neither caches it nor reads a cached copy.
 
 **File name:** SHA-256 hash of the URL, plus `.json` (64 hexadecimal characters).
 
@@ -266,10 +279,41 @@ print(info["total_size_mb"])
 
 **HTTPS** encrypts the transfer and authenticates the server through its certificate. Use HTTPS.
 
-**HTTP** sends the artifact and any credentials in plaintext. The client allows it and prints a warning. It does not prompt and has no override variable:
+**HTTP** sends the artifact in plaintext, and anyone on the network path can read or change it. The client refuses to send a credential over HTTP, before it connects:
 
 ```
-remote.py:100: UserWarning: Using insecure HTTP connection: http://127.0.0.1:18931/v1.json. Consider using HTTPS.
+Error: Refusing to send registry credentials over plain HTTP to http://127.0.0.1:18931/v1.json. Use an HTTPS URL.
+```
+
+Without a credential, the client allows HTTP, prints a warning, and skips the cache. It does not prompt and has no override variable:
+
+```
+UserWarning: Using insecure HTTP connection: http://127.0.0.1:18931/v1.json. Consider using HTTPS.
+```
+
+### Redirects
+
+The client follows redirects with two limits:
+
+- A redirect from HTTPS to another scheme stops the download with an error.
+- A redirect to another origin (a different scheme, host or port) arrives without `Authorization`, `X-API-Key`, `Cookie` and `Proxy-Authorization`. A registry that sends downloads to a CDN must give the CDN a URL that works without them, such as a pre-signed URL.
+
+### Credential Scope
+
+The CLI sends one token or key to every URL in the command. With a credential set, it refuses two URLs on different origins before it downloads anything:
+
+```
+Error: Refusing to send registry credentials to two origins (https://reg-a.example.com, https://reg-b.example.com). Download one artifact on its own and pass the local file.
+```
+
+Download the second artifact with its own credential, for example with `curl`, and pass the local file.
+
+### Secrets in URLs
+
+A pre-signed URL carries its secret in the query string. The diff report names a remote artifact by the last segment of the URL path, such as `v1.json`. Terminal lines and error messages drop user info and the fragment and replace the query with `?<redacted>`:
+
+```
+Downloading baseline: http://127.0.0.1:9/v1.json?<redacted>
 ```
 
 ### Signatures
@@ -298,13 +342,13 @@ The CLI and `RemoteRegistryClient` have no option to disable certificate validat
 
 ### Credential Storage
 
-Avoid passing a literal secret on the command line. It lands in shell history and the process list. Read it from a CI secret or a secrets manager:
+Set `TECHFACTS_REGISTRY_TOKEN` or `TECHFACTS_REGISTRY_API_KEY` from a CI secret or a secrets manager. A secret on the command line lands in shell history and the process list:
 
 ```bash
+export TECHFACTS_REGISTRY_TOKEN="$(aws secretsmanager get-secret-value --secret-id techfacts/token --query SecretString --output text)"
 python -m techfacts.cli.diff artifacts \
   https://vendor.example.com/v1.json \
-  https://vendor.example.com/v2.json \
-  --auth-token "$(aws secretsmanager get-secret-value --secret-id techfacts/token --query SecretString --output text)"
+  https://vendor.example.com/v2.json
 ```
 
 ### Network Security
@@ -343,11 +387,12 @@ jobs:
         run: pip install techfacts
 
       - name: Compare production against vendor baseline
+        env:
+          TECHFACTS_REGISTRY_API_KEY: ${{ secrets.VENDOR_API_KEY }}
         run: |
           python -m techfacts.cli.diff artifacts \
             https://vendor.example.com/artifacts/baseline-v1.0.0.json \
             software_artifacts/production.json \
-            --api-key "${{ secrets.VENDOR_API_KEY }}" \
             --format json \
             --output drift-report.json
         continue-on-error: true
@@ -375,11 +420,11 @@ supply-chain-monitor:
   image: python:3.12
   script:
     - pip install techfacts
+    - export TECHFACTS_REGISTRY_TOKEN="${VENDOR_ACCESS_TOKEN}"
     - |
       python -m techfacts.cli.diff artifacts \
         https://vendor.example.com/artifacts/v${BASELINE_VERSION}.json \
         https://vendor.example.com/artifacts/v${LATEST_VERSION}.json \
-        --auth-token "${VENDOR_ACCESS_TOKEN}" \
         --format html \
         --output supply-chain-report.html
   artifacts:
@@ -395,6 +440,7 @@ supply-chain-monitor:
 ```python
 #!/usr/bin/env python3
 """Compare a production artifact against a vendor-hosted baseline."""
+import os
 import sys
 
 from techfacts.analysis.sbom_diff import SBOMDiff
@@ -405,7 +451,7 @@ def main() -> int:
     production = load_artifact("production-artifact.json")
     vendor_baseline = load_artifact(
         "https://vendor.example.com/artifacts/baseline-v1.0.0.json",
-        auth_token="xyz789",
+        auth_token=os.environ["TECHFACTS_REGISTRY_TOKEN"],
     )
 
     report = SBOMDiff().compare_artifacts(vendor_baseline, production)
@@ -442,12 +488,13 @@ CMD ["--help"]
 ```bash
 docker build -t techfacts-diff .
 
+# -e with no value copies the variable from your shell
 docker run \
+  -e TECHFACTS_REGISTRY_API_KEY \
   -v "$(pwd)/cache:/root/.techfacts/cache" \
   techfacts-diff \
     https://vendor.example.com/v1.json \
-    https://vendor.example.com/v2.json \
-    --api-key "${REGISTRY_API_KEY}"
+    https://vendor.example.com/v2.json
 ```
 
 ---
@@ -492,10 +539,11 @@ The registry rejected the credentials. The client does not retry a 4xx response.
 
 1. Test the credentials with `curl`:
    ```bash
-   curl -H "X-API-Key: ${REGISTRY_API_KEY}" https://api.vendor.example.com/artifacts/v1.json
+   curl -H "X-API-Key: ${TECHFACTS_REGISTRY_API_KEY}" https://api.vendor.example.com/artifacts/v1.json
    ```
-2. Check that you used the right option: `--auth-token` for a Bearer token, `--api-key` for an API key.
-3. Request a fresh token from the vendor if it expired.
+2. Check that you set the right variable: `TECHFACTS_REGISTRY_TOKEN` for a Bearer token, `TECHFACTS_REGISTRY_API_KEY` for an API key.
+3. Check whether the registry redirects to another host. That host receives no credential (see [Redirects](#redirects)).
+4. Request a fresh token from the vendor if it expired.
 
 ### Issue: SSL certificate verification failed
 

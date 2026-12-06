@@ -737,33 +737,88 @@ class TestWizardServerRefusesOtherSites:
         assert resp.status == 403
         assert payload == {"error": "Host must be localhost or 127.0.0.1 on the wizard's port"}
 
+    @staticmethod
+    def _head(port: int, path: str):
+        conn = HTTPConnection("localhost", port, timeout=5)
+        conn.request("HEAD", path)
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        return resp
+
+    def test_head_tells_nothing_about_files_in_the_working_directory(self, tmp_path, monkeypatch):
+        """HEAD must not reveal which files exist where tf-wizard was started."""
+        (tmp_path / "ed25519-private.pem").write_text("private key", encoding="utf-8")
+        monkeypatch.chdir(tmp_path)
+        port = 18343
+        self._start_server(port)
+
+        present = self._head(port, "/ed25519-private.pem")
+        absent = self._head(port, "/missing.pem")
+
+        assert present.status != 200
+        assert present.getheader("Last-Modified") is None
+        assert (present.status, present.getheader("Content-Length")) == (
+            absent.status,
+            absent.getheader("Content-Length"),
+        )
+
+    def test_every_method_is_refused_to_a_host_other_than_localhost(self):
+        """DNS rebinding: a page on attacker.example gets no answer but the refusal."""
+        port = 18344
+        self._start_server(port)
+
+        for method in ("GET", "HEAD", "PUT"):
+            conn = HTTPConnection("localhost", port, timeout=5)
+            conn.request(method, "/", headers={"Host": f"attacker.example:{port}"})
+            resp = conn.getresponse()
+            resp.read()
+            conn.close()
+
+            assert resp.status == 403, method
+
 
 class TestWizardPageLookup:
-    """A PyPI install has no docs/wizard/index.html next to the package."""
+    """tf-wizard serves the page that ships in the package and no other."""
 
-    def test_missing_page_exits_nonzero_and_names_the_repository(self, tmp_path, monkeypatch):
+    def test_the_page_ships_in_the_package(self):
+        import tomllib
+
         from techfacts.cli.commands import wizard_cmd
 
-        monkeypatch.setattr(wizard_cmd, "_WIZARD_HTML_PATH", tmp_path / "absent" / "index.html")
+        page = Path(wizard_cmd.__file__).with_name("wizard.html")
+        pyproject = tomllib.loads((_REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+        assert wizard_cmd.find_wizard_html() == page
+        assert (
+            "cli/commands/wizard.html"
+            in pyproject["tool"]["setuptools"]["package-data"]["techfacts"]
+        )
+
+    def test_the_packaged_page_is_the_docs_page(self):
+        from techfacts.cli.commands import wizard_cmd
+
+        packaged = Path(wizard_cmd.__file__).with_name("wizard.html")
+        docs_page = _REPO_ROOT / "docs" / "wizard" / "index.html"
+
+        assert packaged.read_bytes() == docs_page.read_bytes(), (
+            "src/techfacts/cli/commands/wizard.html differs from docs/wizard/index.html. "
+            "Run `python wizard/build_techfacts_wheel.py` and commit the result."
+        )
+
+    def test_a_page_in_the_working_directory_is_never_served(self, tmp_path, monkeypatch):
+        """Before, a PyPI install served <cwd>/docs/wizard/index.html on the wizard origin."""
+        from techfacts.cli.commands import wizard_cmd
+
+        monkeypatch.setattr(wizard_cmd, "_WIZARD_HTML_PATH", tmp_path / "absent" / "wizard.html")
+        planted = tmp_path / "docs" / "wizard" / "index.html"
+        planted.parent.mkdir(parents=True)
+        planted.write_text("<html>planted</html>", encoding="utf-8")
         monkeypatch.chdir(tmp_path)
 
+        # Checked before the command runs: a found page would start a server that never returns
+        assert wizard_cmd.find_wizard_html() is None
         result = CliRunner().invoke(wizard, ["--no-browser"])
 
         assert result.exit_code == 1
-        assert "not part of the PyPI package" in result.output
-        assert "https://github.com/walmartlabs/techfacts" in result.output
-
-    def test_page_in_the_working_directory_is_found(self, tmp_path, monkeypatch):
-        from techfacts.cli.commands import wizard_cmd
-
-        monkeypatch.setattr(wizard_cmd, "_WIZARD_HTML_PATH", tmp_path / "absent" / "index.html")
-        page = tmp_path / "docs" / "wizard" / "index.html"
-        page.parent.mkdir(parents=True)
-        page.write_text("<html></html>", encoding="utf-8")
-
-        assert wizard_cmd.find_wizard_html(cwd=tmp_path) == page
-
-    def test_checkout_page_wins_over_the_working_directory(self, tmp_path):
-        from techfacts.cli.commands import wizard_cmd
-
-        assert wizard_cmd.find_wizard_html(cwd=tmp_path) == wizard_cmd._WIZARD_HTML_PATH
+        assert "Reinstall techfacts" in result.output

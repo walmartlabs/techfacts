@@ -442,3 +442,79 @@ def test_generate_keypair_never_overwrites_a_private_key(tmp_path):
 
     assert (tmp_path / "private_key.pem").read_bytes() == original
     assert stat.S_IMODE((tmp_path / "private_key.pem").stat().st_mode) == 0o600
+
+
+def _forbid_chmod_by_path(monkeypatch):
+    """Fail on os.chmod: a path can name a link swapped in after the write."""
+
+    def chmod_by_path(*args, **kwargs):
+        raise AssertionError(f"os.chmod called on {args[0]}")
+
+    monkeypatch.setattr("techfacts.crypto.signer.os.chmod", chmod_by_path)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")
+def test_new_key_files_get_their_modes_on_the_open_file(tmp_path, monkeypatch):
+    private_path = tmp_path / "private.pem"
+    public_path = tmp_path / "public.pem"
+    _forbid_chmod_by_path(monkeypatch)
+
+    assert CryptoSigner.ensure_keypair(private_path, public_path) is True
+
+    assert stat.S_IMODE(private_path.stat().st_mode) == 0o600
+    assert stat.S_IMODE(public_path.stat().st_mode) == 0o644
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")
+def test_a_readable_private_key_is_restricted_on_the_open_file(tmp_path, monkeypatch):
+    private_path = tmp_path / "private.pem"
+    public_path = tmp_path / "public.pem"
+    CryptoSigner.ensure_keypair(private_path, public_path)
+    private_path.chmod(0o644)
+    _forbid_chmod_by_path(monkeypatch)
+
+    assert CryptoSigner.ensure_keypair(private_path, public_path) is False
+
+    assert stat.S_IMODE(private_path.stat().st_mode) == 0o600
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX symbolic links")
+@pytest.mark.parametrize("target_exists", [True, False], ids=["planted-key", "dangling"])
+def test_ensure_keypair_refuses_a_private_key_that_is_a_symbolic_link(
+    tmp_path, vendor_keys, target_exists
+):
+    planted = tmp_path / "planted.pem"
+    if target_exists:
+        planted.write_bytes(vendor_keys[0])
+        planted.chmod(0o600)
+    keys_dir = tmp_path / "keys"
+    keys_dir.mkdir()
+    private_path = keys_dir / "private.pem"
+    private_path.symlink_to(planted)
+    public_path = keys_dir / "public.pem"
+
+    with pytest.raises(SignatureError, match="symbolic link"):
+        CryptoSigner.ensure_keypair(private_path, public_path)
+
+    assert not public_path.exists()
+    assert planted.exists() is target_exists
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX file owners")
+def test_ensure_keypair_refuses_a_private_key_another_user_owns(tmp_path, monkeypatch):
+    private_path = tmp_path / "private.pem"
+    public_path = tmp_path / "public.pem"
+    CryptoSigner.ensure_keypair(private_path, public_path)
+    owner = private_path.stat().st_uid
+    monkeypatch.setattr("techfacts.crypto.signer.os.geteuid", lambda: owner + 1)
+
+    with pytest.raises(SignatureError, match="another user"):
+        CryptoSigner.ensure_keypair(private_path, public_path)
+
+
+def test_ensure_keypair_refuses_a_private_key_path_that_is_not_a_file(tmp_path):
+    private_path = tmp_path / "private.pem"
+    private_path.mkdir()
+
+    with pytest.raises(SignatureError, match="not a regular file"):
+        CryptoSigner.ensure_keypair(private_path, tmp_path / "public.pem")

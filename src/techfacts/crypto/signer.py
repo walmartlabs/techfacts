@@ -33,6 +33,7 @@ import binascii
 import contextlib
 import copy
 import os
+import stat
 import tempfile
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -149,8 +150,12 @@ class CryptoSigner:
         reused (and restricted to mode 0600 if other users could read it), and a
         missing public key is derived from it. Use this only for key paths that
         TechFacts manages, such as the default key and the tf-init workspace.
+
+        Raises SignatureError when the private key path is a symbolic link, is
+        not a regular file, or belongs to another user: whoever planted that key
+        holds it and could sign as this user.
         """
-        if not private_path.exists():
+        if not private_path.exists() and not private_path.is_symlink():
             private_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             private_pem, public_pem = CryptoSigner.generate_keypair(algorithm)
             try:
@@ -158,16 +163,13 @@ class CryptoSigner:
             except FileExistsError:
                 # Another process created the key first and may not have written
                 # its public key yet, so write the one that matches its key
-                public_key = _load_private_key(private_path.read_bytes()).public_key()
+                public_key = _load_private_key(_read_own_private_key(private_path)).public_key()
                 _replace_file(public_path, _public_pem(public_key), 0o644)
                 return False
             _replace_file(public_path, public_pem, 0o644)
             return True
 
-        if os.name == "posix" and private_path.stat().st_mode & 0o077:
-            with contextlib.suppress(PermissionError):  # not our file; callers warn
-                private_path.chmod(0o600)
-        public_key = _load_private_key(private_path.read_bytes()).public_key()
+        public_key = _load_private_key(_read_own_private_key(private_path)).public_key()
         if not public_path.exists():
             _replace_file(public_path, _public_pem(public_key), 0o644)
         elif _fingerprint(_load_public_key(public_path.read_bytes())) != _fingerprint(public_key):
@@ -367,7 +369,7 @@ def _write_new_file(path: Path, data: bytes, mode: int) -> None:
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
-        os.chmod(temporary, mode)
+            _set_mode(handle.fileno(), temporary, mode)
         try:
             os.link(temporary, path)
         except FileExistsError:
@@ -386,11 +388,59 @@ def _replace_file(path: Path, data: bytes, mode: int) -> None:
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
-        os.chmod(temporary, mode)
+            _set_mode(handle.fileno(), temporary, mode)
         os.replace(temporary, path)
     except BaseException:
         Path(temporary).unlink(missing_ok=True)
         raise
+
+
+def _set_mode(fd: int, path: str, mode: int) -> None:
+    """Set the mode of the open file ``fd``, which was created at ``path``.
+
+    A chmod by path changes whatever the path names by then, such as a link to
+    another file that someone who can write to the directory swapped in.
+    """
+    if hasattr(os, "fchmod"):
+        os.fchmod(fd, mode)
+    else:  # Windows before Python 3.13
+        os.chmod(path, mode)
+
+
+def _read_own_private_key(path: Path) -> bytes:
+    """Read a private key file that this user owns, never through a symbolic link.
+
+    A key that other users can read is restricted to mode 0600 first.
+    """
+    try:
+        info = path.lstat()
+    except OSError as e:
+        raise SignatureError(f"Cannot read private key {path}: {e.strerror}") from e
+    if stat.S_ISLNK(info.st_mode):
+        raise SignatureError(f"Refusing to use private key {path}: it is a symbolic link")
+    if not stat.S_ISREG(info.st_mode):
+        raise SignatureError(f"Refusing to use private key {path}: it is not a regular file")
+
+    # Check the file actually opened, in case someone replaced the path since
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    except OSError as e:
+        raise SignatureError(f"Cannot read private key {path}: {e.strerror}") from e
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise SignatureError(f"Refusing to use private key {path}: it is not a regular file")
+        if hasattr(os, "geteuid") and info.st_uid != os.geteuid():
+            raise SignatureError(
+                f"Refusing to use private key {path}: another user owns it and could sign as you"
+            )
+        if os.name == "posix" and info.st_mode & 0o077:
+            with contextlib.suppress(PermissionError):  # file systems without modes
+                os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "rb", closefd=False) as handle:
+            return handle.read()
+    finally:
+        os.close(fd)
 
 
 def _load_private_key(pem: bytes) -> PrivateKey:

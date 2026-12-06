@@ -9,9 +9,9 @@ This module creates collapsible sections for each BOM type (SBOM, VEX, CBOM, HBO
 providing component-level detail that isn't shown elsewhere in the label.
 
 Two entry points feed it. ``build_bom_breakdown_from_documents`` takes parsed BOM
-content keyed by type, which ``load_bom_documents`` builds from files under any name.
-``_build_bom_breakdown_section`` is the CLI path and reads files named
-``<product>-<type>.json``.
+content keyed by type, which ``load_bom_documents`` builds from files under any name;
+tf-generate and tf-wizard use it. ``_build_bom_breakdown_section`` reads files named
+``<product>-<type>.json`` from one directory.
 """
 
 import html
@@ -243,8 +243,10 @@ def build_bom_breakdown_from_documents(documents: Mapping[str, dict[str, Any]]) 
 def _build_bom_breakdown_section(bom_dir: Path, product_bom_prefix: str) -> str:
     """Build the breakdown from BOM files named ``<product_bom_prefix>-<type>.json``.
 
-    This is the CLI's naming convention. A caller that holds BOMs under other names
-    passes ``load_bom_documents`` output to ``build_bom_breakdown_from_documents``.
+    A caller that holds BOMs under other names, or that should show only the
+    files it loaded, passes ``load_bom_documents`` output to
+    ``build_bom_breakdown_from_documents``. A file name here that links to a
+    file outside ``bom_dir`` is skipped with a warning.
 
     Args:
         bom_dir: Directory containing BOM files
@@ -255,16 +257,26 @@ def _build_bom_breakdown_section(bom_dir: Path, product_bom_prefix: str) -> str:
     """
     from techfacts.bom.types import load_json_with_encoding
 
+    root = bom_dir.resolve()
     documents: dict[str, dict[str, Any]] = {}
     for bom_config in _bom_type_configs():
         bom_file = bom_dir / f"{product_bom_prefix}-{bom_config['type']}.json"
         if not bom_file.exists():
             continue
+        if not bom_file.resolve().is_relative_to(root):
+            logger.warning(
+                "Skipping %s in the BOM breakdown: it links to a file outside %s",
+                bom_file.name,
+                root,
+            )
+            continue
         try:
             documents[bom_config["type"]] = load_json_with_encoding(str(bom_file))
         except Exception as e:
-            # Skip this BOM if there's an error
-            print(f"Warning: Could not parse {bom_file.name}: {e}")
+            # Logged, not printed: a CLI prints techfacts log records without control characters
+            logger.warning(
+                "Skipping %s in the BOM breakdown: cannot parse it: %s", bom_file.name, e
+            )
 
     return build_bom_breakdown_from_documents(documents)
 

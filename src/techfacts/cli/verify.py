@@ -40,7 +40,7 @@ import click
 from rich.console import Console
 from rich.table import Table
 
-from techfacts.cli.terminal import safe_text
+from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner, SignatureResult
 from techfacts.exceptions import SignatureError
@@ -110,6 +110,7 @@ def main(
     json_output: bool,
 ) -> None:
     """Verify the signatures in ARTIFACT_FILE."""
+    install_safe_diagnostics()
     try:
         specs = [parse_key_spec(spec) for spec in key_specs]
     except ValueError as e:

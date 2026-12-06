@@ -41,6 +41,19 @@ updates:
           - "pyyaml"
           - "python-dateutil"
 
+  # Hash-pinned build tools for the release workflow (.github/release-requirements.txt)
+  - package-ecosystem: "pip"
+    directory: "/.github"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "techfacts/maintainers"
+    labels:
+      - "ci"
+      - "automated"
+
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"

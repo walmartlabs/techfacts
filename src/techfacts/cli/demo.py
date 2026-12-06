@@ -27,6 +27,7 @@ from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 
+from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.version import DOCS_URL, __version__
 
 # Embedded sample SBOM (simplified Siemens S7-1500 PLC)
@@ -170,6 +171,7 @@ def main(output: str, baseline: str, clean: bool) -> None:
         tf-demo --output ./demo    # Custom location
         tf-demo --baseline TF_CRYPTO_ASSURANCE_V1  # Different baseline
     """
+    install_safe_diagnostics()
     console = Console()
     output_dir = Path(output)
 

@@ -10,10 +10,12 @@ from rich.panel import Panel
 from rich.prompt import Confirm, Prompt
 from rich.table import Table
 
+from techfacts.cli.terminal import safe_text
 from techfacts.models.artifact import Deviation, DeviationStatus, RiskLevel
 from techfacts.validation.engine import CheckResult, ControlCheckResult, ValidationResult
 
-console = Console()
+# emoji=False: a checker message that quotes ":white_check_mark:" prints as typed
+console = Console(emoji=False)
 
 # A failed check is a known failure. A check that needs a human (MANUAL) or that
 # raised (ERROR) verified nothing: the deviation says so, and the control still
@@ -93,7 +95,9 @@ class InteractiveDeviationCollector:
             if auto_accept_manual and result.status == CheckResult.MANUAL:
                 deviation = self._create_auto_accepted_deviation(result)
                 self.deviations.append(deviation)
-                console.print(f"[dim]Auto-accepted manual check: {result.control_id}[/dim]")
+                console.print(
+                    f"[dim]Auto-accepted manual check: {safe_text(result.control_id)}[/dim]"
+                )
                 continue
 
             prompted = self._prompt_for_deviation(result)
@@ -112,12 +116,14 @@ class InteractiveDeviationCollector:
         table.add_column("Status", width=12)
         table.add_column("Issue", width=60)
 
+        # Messages quote template and BOM text: truncate, then neutralize
         for result in non_compliant:
             status_color = "red" if result.status == CheckResult.FAIL else "yellow"
+            message = result.message[:57] + "..." if len(result.message) > 60 else result.message
             table.add_row(
-                result.control_id,
+                safe_text(result.control_id),
                 f"[{status_color}]{result.status.value}[/{status_color}]",
-                result.message[:57] + "..." if len(result.message) > 60 else result.message,
+                safe_text(message),
             )
 
         console.print(table)
@@ -133,12 +139,13 @@ class InteractiveDeviationCollector:
             Deviation model or None if skipped
         """
         # Display control information
-        panel_content = f"""[bold]Control:[/bold] {result.control_id}
+        panel_content = f"""[bold]Control:[/bold] {safe_text(result.control_id)}
 [bold]Status:[/bold] {result.status.value}
-[bold]Issue:[/bold] {result.message}"""
+[bold]Issue:[/bold] {safe_text(result.message)}"""
 
         if result.details:
-            panel_content += f"\n[bold]Details:[/bold] {self._format_details(result.details)}"
+            details = safe_text(self._format_details(result.details))
+            panel_content += f"\n[bold]Details:[/bold] {details}"
 
         console.print(
             Panel(

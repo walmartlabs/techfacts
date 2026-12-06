@@ -100,9 +100,8 @@ format 1.0 and need regenerating.
   summary card, decision gate and label now read the fields the artifact has.
 - A filled Kernel Hardening table dropped the whole security profile.
 - The executive dashboard crashed for a product with no VEX.
-- `tf-wizard` after a PyPI install printed "Wizard HTML not found" and exited with status 0. It
-  now also looks for the page in the current directory, and without one exits with status 1 and
-  points to the repository.
+- `tf-wizard` after a PyPI install printed "Wizard HTML not found" and exited with status 0. The
+  wizard page now ships in the package, so `tf-wizard` runs from any directory.
 - `tf-wizard` waited on a reverse DNS lookup of 127.0.0.1 before it started listening. On macOS
   that lookup is a DNS query: seconds on a cold cache, longer with no network.
 - The wizard showed a value of 0 or false as blank.
@@ -117,11 +116,62 @@ format 1.0 and need regenerating.
   BOM cards escape vendor values. Before, a template or BOM could put script into a label that
   a buyer opened. The label and dashboard carry a Content Security Policy that blocks script.
 - The wizard page carries a Content Security Policy: scripts and fetches come from the page's
-  own origin or the jsDelivr Pyodide fallback, with no `eval` beyond WebAssembly compilation.
-- The tf-wizard local server rejects requests from other sites (Origin and Host checks), sends
-  no `Access-Control-Allow-Origin: *`, and requires `application/json` on its JSON endpoints.
+  own origin only, with no `eval` beyond WebAssembly compilation. The page loads Pyodide from
+  its `./pyodide/` copy and no longer falls back to a CDN, which served code the page held no
+  digest for. Opened from a `file://` URL, Generate Label fails in browsers that block local
+  fetches; serve `docs/wizard` over HTTP or use `tf-wizard`.
+- The tf-wizard local server rejects requests of any method from other sites (Origin and Host
+  checks), sends no `Access-Control-Allow-Origin: *`, and requires `application/json` on its
+  JSON endpoints. Before, its handler answered HEAD for any file under the directory it started
+  in, with the file's size and modification time.
+- `tf-wizard` serves only the page that ships in the package. Before, a PyPI install served
+  `docs/wizard/index.html` from the current directory, so a directory someone else wrote could
+  run its own page on the wizard's origin and read the drafts saved there.
+- The wizard's Markdown export writes each value on one line and writes `|` as `/`. Before, a
+  line break in an imported JSON template, MUD file or BOM file name could add sections to the
+  template and replace the vendor's answers. `/api/ingest-mud` skips MUD entries whose name,
+  endpoint, port or protocol holds a line break or `|`.
 - New private keys are written with mode 0600.
-- Terminal output strips control and bidirectional characters from artifact text.
+- Key files and artifact files get their mode through the open file. Before, a chmod by path
+  could change another file if someone who can write to the directory swapped in a link.
+  `tf-init` creates `.techfacts/keys` with mode 0700 and warns when other users can write to it.
+- `tf-init`, and `tf-generate` with its default key, refuse a private key that is a symbolic
+  link, is not a regular file or belongs to another user: whoever planted it holds the key and
+  could sign as you. `tf-init` names a reused key by its fingerprint and warns when other users
+  could read it.
+- `tf-generate --auto-discover` skips a file that links outside the working directory and names
+  it. The label's BOM breakdown shows only the BOM files tf-generate loaded. Before, it read
+  every `<prefix>-<type>.json` next to the first BOM and followed links, so a planted link could
+  put another file's content into a published label.
+- Check results and the HTML label name a BOM file without its directory. Before, a finding
+  that named a BOM, such as TF-NET-001 for an SBOM without port data, showed the absolute path
+  tf-generate resolved, with the vendor's user name and directory layout or a bundle's
+  temporary directory.
+- Terminal output replaces control and bidirectional characters, and escapes Rich markup, in
+  text from artifacts, templates, bundles, BOMs and plugin files: tf-generate file names, BOM
+  paths and errors, the deviation prompts, `python -m techfacts.cli.plugin` output, the diff
+  console report, `python -m techfacts.sbom_summary`, and the log records and Python warnings
+  each command prints. Before, an escape sequence in a template heading, profile key, file name
+  or CVE id could clear the screen or rewrite lines the operator had read. tf-generate prints an
+  unexpected error and its traceback the same way and exits 1 instead of re-raising the error.
+- The remote artifact client refuses to send a token or API key over plain HTTP. Its redirect
+  handler stops at a redirect from HTTPS to HTTP and drops `Authorization`, `X-API-Key`,
+  `Cookie` and `Proxy-Authorization` on a redirect to another origin. Before, `urllib` copied
+  them to whatever host a redirect named.
+- `python -m techfacts.cli.diff artifacts` reads `TECHFACTS_REGISTRY_TOKEN` and
+  `TECHFACTS_REGISTRY_API_KEY`, and warns when `--auth-token` or `--api-key` puts a credential
+  in the process list. With a credential, it refuses two URLs on different origins.
+- The download cache directory is created with mode 0700 and its files with mode 0600. Plain-HTTP
+  downloads are no longer cached.
+- The release workflow builds with the hash-pinned tools in `.github/release-requirements.txt`
+  and uploads the sdist and wheel before any other step runs. A separate job installs the wheel
+  for the smoke test and SBOM, and the jobs that publish to PyPI and sign with Sigstore check
+  each file against the digests the build job recorded. The GitHub release job takes only the
+  SBOM file from the SBOM job's artifact. Before, the build job installed the wheel's
+  dependencies unpinned beside `dist/` and uploaded the files afterwards, so a compromised
+  dependency could change what the workflow published and signed.
+- The diff report names a remote artifact by its URL path. Terminal lines and errors replace
+  the URL query with `?<redacted>` and drop user info, so a pre-signed URL's secret stays out.
 
 ### Fixed before 1.0.0-rc1 (on main after 0.1.0)
 

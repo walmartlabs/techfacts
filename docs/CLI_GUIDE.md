@@ -117,6 +117,8 @@ bom/
 └── README.md                    # Where to put SBOM, VEX and CBOM files
 ```
 
+`tf-init` creates `.techfacts/keys` with mode 700 and warns when other users can write to an existing one. Run again, it reuses the keys it finds and prints each key's SHA-256 fingerprint: sign with a reused key only if you created it. It refuses a private key that is a symbolic link or that another user owns.
+
 ### Example Session
 
 ```bash
@@ -241,7 +243,7 @@ tf-generate -b TF_CORE_V1 -B sbom.json -B cbom.json -B hbom.json --no-interactiv
 `tf-generate` adds a vendor signature to `meta.signatures` unless you pass `--no-sign`.
 
 - `--key-file PATH` signs with that PEM private key. The key type sets the algorithm: Ed25519 or RSA-4096.
-- Without `--key-file`, `tf-generate` signs with `~/.techfacts/keys/ed25519-private.pem`. On first use it creates the key with mode 600 and writes `ed25519-public.pem` next to it. It never overwrites an existing private key.
+- Without `--key-file`, `tf-generate` signs with `~/.techfacts/keys/ed25519-private.pem`. On first use it creates the key with mode 600 and writes `ed25519-public.pem` next to it. It never overwrites an existing private key, and it refuses one that is a symbolic link or that another user owns.
 - The signer identity is `product_identity.vendor` from the template.
 
 ```bash
@@ -539,7 +541,9 @@ tf-wizard
 tf-wizard --port 9000 --no-browser
 ```
 
-`tf-wizard` serves `docs/wizard/index.html`. The page ships in the repository, not in the PyPI package, so tf-wizard looks next to an editable install (`pip install -e .`) and then in the current directory. Run it from the root of a clone; anywhere else it exits with status 1. The wizard also runs without a server: open `docs/wizard/index.html` from a clone in a browser.
+`tf-wizard` serves the wizard page that ships in the techfacts package, a copy of `docs/wizard/index.html`, and never a page from the current directory. If an installation lacks the page, tf-wizard exits with status 1. It answers only requests whose Host is `localhost` or `127.0.0.1` on its port.
+
+The wizard also runs without a server: open `docs/wizard/index.html` from a clone in a browser. Generate Label then runs tf-generate in Pyodide, loaded from `docs/wizard/pyodide/` and never from a CDN. Browsers that block fetches from `file://` URLs need the directory served over HTTP, for example `python -m http.server --bind 127.0.0.1 --directory docs/wizard`.
 
 ## BOM Auto-Scan from Vendor Template
 

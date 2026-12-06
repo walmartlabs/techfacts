@@ -60,7 +60,8 @@ def test_crypto_checker_does_not_pass_an_unreadable_cbom(
 
     assert result.status == status
     assert result.message.startswith("Cannot read the CBOM: the file ")
-    assert result.details["cbom_ref"] == unreadable
+    # The file name only: results reach the published label
+    assert result.details["cbom_ref"] == "cbom.json"
 
 
 def test_readable_cbom_without_weak_ciphers_still_passes(tmp_path):

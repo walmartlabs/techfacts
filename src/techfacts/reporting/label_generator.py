@@ -16,6 +16,7 @@ joins markup, and never escape a fragment that is already HTML.
 """
 
 import html
+import logging
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,8 @@ from techfacts.models.artifact import (
 )
 from techfacts.models.sl_capability import FRScore, IEC62443SLScore
 from techfacts.parsers.cbom_refs import key_is_weak
+
+logger = logging.getLogger(__name__)
 
 
 def _esc(value: object) -> str:
@@ -160,11 +163,13 @@ def generate_html_label(
         baseline_results: Dict of baseline validation results
         output_path: Path to output HTML file
         bom_dir: Optional directory containing BOM files for detailed breakdown.
-            The files must be named <product_bom_prefix>-<type>.json.
+            The files must be named <product_bom_prefix>-<type>.json. A name that
+            links to a file outside bom_dir is skipped.
         product_bom_prefix: Optional product-specific BOM file prefix
         bom_documents: Optional parsed BOMs keyed by lowercase type (sbom, vex, cbom,
             hbom, mbom, obom, saasbom), as load_bom_documents() returns them. Use this
-            when the BOM files have no predictable names. It wins over bom_dir.
+            to show exactly the BOM files you loaded, or when they have no
+            predictable names. It wins over bom_dir.
 
     Returns:
         Path to generated HTML file
@@ -3588,17 +3593,27 @@ def _build_detailed_findings(baseline_results: dict, component: Component) -> st
     return "".join(findings)
 
 
+# Detail keys that name a BOM file. ControlChecker._create_result keeps the file
+# name only, but a result built another way, such as by a plugin checker, can hold
+# the path, which names directories on the vendor's machine.
+_BOM_FILE_KEYS = frozenset({"sbom_ref", "vex_ref", "cbom_ref"})
+
+
 def _format_finding_details(details: dict) -> str:
     """Format finding details with structured rendering for nested objects.
 
     All values are HTML-escaped via ``_esc()`` to prevent XSS injection
     from vendor-supplied data that flows through checker result details.
+    A BOM file reference shows its file name only.
     """
     if not details:
         return ""
 
     items = []
     for key, value in details.items():
+        if key in _BOM_FILE_KEYS and isinstance(value, str):
+            value = value.replace("\\", "/").rsplit("/", 1)[-1]
+
         # Format the key as a label
         key_label = _esc(key.replace("_", " ").title())
 
@@ -5283,7 +5298,8 @@ def _build_bom_breakdown_wrapper(
             return _build_bom_breakdown_section(bom_dir, product_bom_prefix)
         return ""
     except Exception as e:
-        print(f"Warning: Could not build BOM breakdown section: {e}")
+        # Logged, not printed: a CLI prints techfacts log records without control characters
+        logger.warning("Could not build the BOM breakdown section: %s", e)
         return ""
 
 

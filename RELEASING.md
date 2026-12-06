@@ -1,6 +1,6 @@
 # Releasing TechFacts
 
-A pushed tag starts `.github/workflows/release.yml`. The workflow builds the sdist and wheel, checks that the tag matches the package version, writes a CycloneDX SBOM of the installed wheel, publishes to PyPI, signs the files with Sigstore and creates the GitHub release.
+A pushed tag starts `.github/workflows/release.yml`. The build job installs the hash-pinned tools in `.github/release-requirements.txt`, builds the sdist and wheel, records their SHA-256 digests, uploads them and checks that the tag matches the package version. The sbom job installs the wheel, runs `tf-baselines --help` and writes a CycloneDX SBOM. The pypi job checks each file against the build job's digests and publishes to PyPI. The github-release job runs the same check, takes only the SBOM file from the sbom job, signs the files with Sigstore and creates the GitHub release.
 
 ## One-time setup
 
@@ -39,6 +39,16 @@ The workflow marks a release candidate as a GitHub pre-release. pip installs a r
 
 If the tag and `version.py` disagree, the build job fails before anything is published. PyPI never accepts the same version twice, so a bad release needs a new version number.
 
+## Update the release tools
+
+`.github/release-requirements.txt` pins pip, build, setuptools, wheel and their dependencies with hashes. After you change `.github/release-requirements.in`, or to take new releases of the tools, regenerate it:
+
+```bash
+cd .github
+uv pip compile --generate-hashes --python-version 3.13 --python-platform linux \
+  release-requirements.in -o release-requirements.txt
+```
+
 ## Verify a release
 
 Each file on the GitHub release has a Sigstore bundle (`.sigstore.json`) next to it. To check a wheel:
@@ -51,4 +61,4 @@ python -m sigstore verify identity \
   techfacts-1.0.0rc1-py3-none-any.whl
 ```
 
-The SBOM (`techfacts-<version>.cdx.json`) lists the packages installed with the wheel on the build runner.
+The SBOM (`techfacts-<version>.cdx.json`) lists the wheel and the packages installed with it on the release runner.
