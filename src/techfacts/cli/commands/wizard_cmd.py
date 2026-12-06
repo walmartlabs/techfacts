@@ -20,10 +20,12 @@ from __future__ import annotations
 import hmac
 import json
 import logging
+import re
 import secrets
 import socketserver
 import tempfile
 import webbrowser
+from collections.abc import Mapping
 from functools import partial
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -60,6 +62,42 @@ _TOKEN_REFUSED = (
     "This request lacks the wizard's token. Open the address tf-wizard printed "
     "in the terminal, or restart tf-wizard."
 )
+
+
+def _upload_name(filename: str | None, default: str) -> str:
+    """An upload's file name without its folders, or default when nothing is left.
+
+    A client can send a name with folders in it, separated by / or by a
+    backslash.
+    """
+    return re.split(r"[/\\]", filename or "")[-1] or default
+
+
+def _client_message(
+    error: BaseException | str, temp_names: Mapping[Path, str] | None = None
+) -> str:
+    """The text of an error for the page, without this server's temp paths.
+
+    Parse and generation errors can quote the file they read, which the
+    handler wrote under a temp name. temp_names maps each temp file the
+    handler created to the name the user knows: the upload's file name, or
+    "template". Any other path in the temp directory becomes "<temp file>".
+    Each path counts as created and as resolved: on macOS the temp
+    directory under /var resolves to /private/var.
+    """
+    message = str(error)
+    names: dict[str, str] = {}
+    for path, name in (temp_names or {}).items():
+        names[str(path)] = name
+        names[str(path.resolve())] = name
+    # The longer form first: /var/folders/... is part of /private/var/folders/...
+    for form in sorted(names, key=len, reverse=True):
+        message = message.replace(form, names[form])
+    temp_dir = tempfile.gettempdir()
+    temp_dirs = sorted({temp_dir, str(Path(temp_dir).resolve())}, key=len, reverse=True)
+    # A path runs to the next space or quote, without punctuation that ends it
+    pattern = "(?:" + "|".join(map(re.escape, temp_dirs)) + r")[/\\][^\s'\"]*(?<![.,:;)\]])"
+    return re.sub(pattern, "<temp file>", message)
 
 
 class WizardHandler(BaseHTTPRequestHandler):
@@ -226,7 +264,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _handle_validate(self) -> None:
-        """POST /api/validate — validate a Markdown template."""
+        """POST /api/validate: validate a Markdown template."""
         try:
             data = self._read_json_body()
             template_md = data.get("template_md", "")
@@ -269,7 +307,8 @@ class WizardHandler(BaseHTTPRequestHandler):
                 _find_todos(parsed, "", warnings)
 
             except Exception as e:
-                errors.append(f"Parse error: {e}")
+                message = _client_message(e, {temp_path: "template"})
+                errors.append(f"Parse error: {message}")
             finally:
                 temp_path.unlink(missing_ok=True)
 
@@ -292,7 +331,7 @@ class WizardHandler(BaseHTTPRequestHandler):
             )
 
     def _handle_prefill_certifications(self) -> None:
-        """POST /api/prefill-certifications — apply certification pre-fills.
+        """POST /api/prefill-certifications: apply certification pre-fills.
 
         Request body: {"certifications": ["SOC 2 Type II", "ISO 27001", ...]}
 
@@ -329,10 +368,10 @@ class WizardHandler(BaseHTTPRequestHandler):
             )
         except Exception as exc:
             logger.exception("Error in prefill-certifications handler")
-            self._send_json({"error": str(exc)}, status=500)
+            self._send_json({"error": _client_message(exc)}, status=500)
 
     def _handle_upload_bom(self) -> None:
-        """POST /api/upload-bom — upload and analyze a BOM file."""
+        """POST /api/upload-bom: upload and analyze a BOM file."""
         try:
             content_type = self.headers.get("Content-Type", "")
             if "multipart/form-data" not in content_type:
@@ -365,7 +404,8 @@ class WizardHandler(BaseHTTPRequestHandler):
             self._send_json(result)
 
         except Exception as e:
-            self._send_json({"error": str(e)}, status=500)
+            logger.exception("Error in upload-bom handler")
+            self._send_json({"error": _client_message(e)}, status=500)
 
     def _handle_ingest_mud(self) -> None:
         """Handle POST /api/ingest-mud: map a MUD file onto network requirements.
@@ -383,6 +423,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         this handler's try/except only covers the multipart- and
         template-parsing steps around it.
         """
+        temp_names: dict[Path, str] = {}
         try:
             content_type = self.headers.get("Content-Type", "")
             if "multipart/form-data" not in content_type:
@@ -422,6 +463,7 @@ class WizardHandler(BaseHTTPRequestHandler):
                 ) as f:
                     f.write(template_md)
                     template_temp_path = Path(f.name)
+                temp_names[template_temp_path] = "template"
                 try:
                     parsed_template = parse_markdown_template(template_temp_path)
                     connectivity = template_section(
@@ -434,6 +476,7 @@ class WizardHandler(BaseHTTPRequestHandler):
             with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
                 f.write(file_part["content"])
                 mud_temp_path = Path(f.name)
+            temp_names[mud_temp_path] = _upload_name(file_part["filename"], "mud.json")
 
             try:
                 from techfacts.cli.mud_ingestion import build_mud_summary_for_wizard
@@ -441,17 +484,16 @@ class WizardHandler(BaseHTTPRequestHandler):
                 result = build_mud_summary_for_wizard(str(mud_temp_path), existing_requirements)
                 # The warnings name the file they read: show the upload's name,
                 # not the server's temp path
-                upload_name = Path(file_part["filename"] or "mud.json").name
                 result["warnings"] = [
-                    warning.replace(str(mud_temp_path), upload_name)
-                    for warning in result["warnings"]
+                    _client_message(warning, temp_names) for warning in result["warnings"]
                 ]
                 self._send_json(result)
             finally:
                 mud_temp_path.unlink(missing_ok=True)
 
         except Exception as e:
-            self._send_json({"error": str(e)}, status=500)
+            logger.exception("Error in ingest-mud handler")
+            self._send_json({"error": _client_message(e, temp_names)}, status=500)
 
     def _handle_generate(self) -> None:
         """Handle POST /api/generate: generate artifact and HTML label.
@@ -468,6 +510,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         Response: {"artifact_json": {...}, "label_html": "<html>...",
         "compliance": {...}}.
         """
+        temp_names: dict[Path, str] = {}
         try:
             data = self._read_json_body()
             template_md = data.get("template_md", "")
@@ -482,6 +525,7 @@ class WizardHandler(BaseHTTPRequestHandler):
             ) as f:
                 f.write(template_md)
                 template_temp_path = Path(f.name)
+            temp_names[template_temp_path] = "template"
 
             bom_temp_paths: list[Path] = []
             try:
@@ -520,6 +564,9 @@ class WizardHandler(BaseHTTPRequestHandler):
                     ) as bf:
                         bf.write(content)
                         bom_temp_paths.append(Path(bf.name))
+                    temp_names[bom_temp_paths[-1]] = _upload_name(
+                        bom_entry.get("filename"), "bom.json"
+                    )
 
                 from techfacts.baselines.registry import BaselineRegistry
                 from techfacts.cli.workflows.generate import generate_artifact
@@ -582,7 +629,8 @@ class WizardHandler(BaseHTTPRequestHandler):
         except json.JSONDecodeError:
             self._send_json({"error": "Invalid JSON in request body"}, status=400)
         except Exception as e:
-            self._send_json({"error": str(e)}, status=500)
+            logger.exception("Error in generate handler")
+            self._send_json({"error": _client_message(e, temp_names)}, status=500)
 
 
 def _parse_multipart_form(body: bytes, content_type: str) -> dict[str, dict[str, Any]]:

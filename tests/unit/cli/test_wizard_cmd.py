@@ -8,6 +8,7 @@
 import json
 import re
 import socket
+import tempfile
 import threading
 import time
 from http.client import HTTPConnection
@@ -1210,3 +1211,176 @@ class TestWizardPageLookup:
 
         assert result.exit_code == 1
         assert "Reinstall techfacts" in result.output
+
+
+# --- Error messages name uploads, not the server's temp files ---
+
+_TEMPLATE_WITH_SECTIONS = (
+    "## Product Identity\n\n- **Vendor:** TestCo\n- **Product Name:** Widget\n"
+    "- **Version:** 1.0\n\n## Vendor Governance\n\n- **SDLC Attestation:** No\n"
+)
+_GENERATE_PAYLOAD = json.dumps(
+    {
+        "template_md": _TEMPLATE_WITH_SECTIONS,
+        "bom_files": [{"filename": "C:\\fakepath\\vendor-sbom.json", "content": "{}"}],
+    }
+)
+_TEMPLATE_UNREADABLE = "Cannot read template (resolved template)"
+
+
+def _unreadable(path: str | Path) -> OSError:
+    """The error a failed read raises, quoting the file as given and as resolved."""
+    return OSError(f"Cannot read {path} (resolved {Path(path).resolve()})")
+
+
+@pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ("vendor-sbom.json", "vendor-sbom.json"),
+        ("C:\\fakepath\\vendor-sbom.json", "vendor-sbom.json"),
+        ("../../vendor-sbom.json", "vendor-sbom.json"),
+        ("uploads/", "bom.json"),
+        ("", "bom.json"),
+        (None, "bom.json"),
+    ],
+)
+def test_an_upload_is_named_by_the_last_part_of_its_file_name(filename, expected):
+    assert wizard_cmd._upload_name(filename, "bom.json") == expected
+
+
+def test_temp_paths_are_replaced_as_created_and_as_resolved(tmp_path, monkeypatch):
+    """On macOS the temp directory under /var resolves to /private/var."""
+    real = tmp_path / "real"
+    real.mkdir()
+    link = tmp_path / "link"
+    link.symlink_to(real, target_is_directory=True)
+    monkeypatch.setattr(tempfile, "tempdir", str(link))
+    upload, other = link / "tmpabc.json", link / "tmpxyz.html"
+    error = OSError(f"{upload} is {upload.resolve()}; {other}, {other.resolve()} and /srv/x.json.")
+
+    message = wizard_cmd._client_message(error, {upload: "vendor-sbom.json"})
+
+    assert message == (
+        "vendor-sbom.json is vendor-sbom.json; <temp file>, <temp file> and /srv/x.json."
+    )
+
+
+class TestWizardErrorsNameUploads:
+    """The server writes each upload to a temp file before it parses it, and
+    parse and generation errors quote the file they read. The page shows
+    those errors, so they name what the user uploaded."""
+
+    _start_server = TestWizardServer._start_server
+
+    @staticmethod
+    def _post(port: int, path: str, token: str, body, content_type: str = "application/json"):
+        conn = HTTPConnection("127.0.0.1", port, timeout=15)
+        conn.request(
+            "POST", path, body=body, headers={"Content-Type": content_type, _TOKEN_HEADER: token}
+        )
+        resp = conn.getresponse()
+        payload = resp.read().decode("utf-8")
+        conn.close()
+        for temp_dir in {tempfile.gettempdir(), str(Path(tempfile.gettempdir()).resolve())}:
+            assert temp_dir not in payload, path
+        return resp.status, json.loads(payload)
+
+    def test_a_generation_error_names_the_bom_upload(self, monkeypatch):
+        def generate_artifact(**kwargs):
+            raise _unreadable(kwargs["bom_files"][0])
+
+        monkeypatch.setattr("techfacts.cli.workflows.generate.generate_artifact", generate_artifact)
+        port = 18375
+        token = self._start_server(port)
+
+        status, body = self._post(port, "/api/generate", token, _GENERATE_PAYLOAD)
+
+        assert (status, body) == (
+            500,
+            {"error": "Cannot read vendor-sbom.json (resolved vendor-sbom.json)"},
+        )
+
+    @pytest.mark.parametrize(
+        ("port", "path", "expected"),
+        [
+            (
+                18376,
+                "/api/validate",
+                (
+                    200,
+                    {
+                        "valid": False,
+                        "errors": [f"Parse error: {_TEMPLATE_UNREADABLE}"],
+                        "warnings": [],
+                    },
+                ),
+            ),
+            (18377, "/api/generate", (500, {"error": _TEMPLATE_UNREADABLE})),
+        ],
+    )
+    def test_a_template_error_names_the_template(self, monkeypatch, port, path, expected):
+        def parse_markdown_template(filepath):
+            raise _unreadable(filepath)
+
+        monkeypatch.setattr(
+            "techfacts.cli.md_parser.parse_markdown_template", parse_markdown_template
+        )
+        token = self._start_server(port)
+
+        assert self._post(port, path, token, _GENERATE_PAYLOAD) == expected
+
+    @pytest.mark.parametrize(
+        ("port", "failing", "named"),
+        [
+            (18378, "techfacts.cli.mud_ingestion.build_mud_summary_for_wizard", "device-mud.json"),
+            (18379, "techfacts.cli.md_parser.parse_markdown_template", "template"),
+        ],
+        ids=["mud-file", "template"],
+    )
+    def test_an_ingest_mud_error_names_the_upload(self, monkeypatch, port, failing, named):
+        def fail(path, *args):
+            raise _unreadable(path)
+
+        monkeypatch.setattr(failing, fail)
+        token = self._start_server(port)
+        form, form_type = _build_multipart_body(
+            fields={"template_md": "## Connectivity\n\n- **Note:** see the MUD file\n"},
+            files={"file": ("uploads/device-mud.json", _FIXTURE_MUD_PATH.read_bytes())},
+        )
+
+        status, body = self._post(port, "/api/ingest-mud", token, form, form_type)
+
+        assert (status, body) == (500, {"error": f"Cannot read {named} (resolved {named})"})
+
+    def test_any_other_temp_path_becomes_a_placeholder(self, monkeypatch):
+        """A path in the temp directory that no upload of this request explains."""
+        cache = Path(tempfile.gettempdir()) / "tf-cache" / "index.json"
+
+        def fail(*args, **kwargs):
+            raise _unreadable(cache)
+
+        for target in (
+            "techfacts.cli.workflows.generate.generate_artifact",
+            "techfacts.cli.commands.wizard_cmd._analyze_bom",
+            "techfacts.cli.certification_prefill.build_prefill_summary_for_wizard",
+        ):
+            monkeypatch.setattr(target, fail)
+        port = 18380
+        token = self._start_server(port)
+        form, form_type = _build_multipart_body(fields={}, files={"file": ("bom.json", b"{}")})
+
+        for path, body, content_type in (
+            ("/api/generate", _GENERATE_PAYLOAD, "application/json"),
+            ("/api/upload-bom", form, form_type),
+            (
+                "/api/prefill-certifications",
+                '{"certifications": ["ISO 27001"]}',
+                "application/json",
+            ),
+        ):
+            status, result = self._post(port, path, token, body, content_type)
+
+            assert (status, result) == (
+                500,
+                {"error": "Cannot read <temp file> (resolved <temp file>)"},
+            ), path
