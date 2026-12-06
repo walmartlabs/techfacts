@@ -35,6 +35,7 @@ import copy
 import os
 import stat
 import tempfile
+import warnings
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -245,6 +246,11 @@ class CryptoSigner:
         is not a directory, belongs to another user, or gives group or other
         users a permission that ``mode`` does not: whoever controls it can
         swap the key TechFacts signs with.
+
+        A directory that ``mode`` lets the group read (``.techfacts``) may
+        also be group-writable, with a warning: a umask of 002 creates it that
+        way, and the group is often the user's own. Write access for other
+        users is refused.
         """
         try:
             path.mkdir(mode=mode)
@@ -252,7 +258,16 @@ class CryptoSigner:
             created = False
         else:
             created = True
-        _check_private_dir(path, ~mode & 0o077)
+        forbidden = ~mode & 0o077
+        if mode & 0o040:
+            forbidden &= ~0o020
+        _check_private_dir(path, forbidden)
+        if mode & 0o040 and hasattr(os, "geteuid") and path.lstat().st_mode & 0o020:
+            warnings.warn(
+                f"Key directory {path} is group-writable; group members could swap the "
+                f"keys in it. Run chmod g-w on it unless the group holds only you.",
+                stacklevel=2,
+            )
         return created
 
     @staticmethod

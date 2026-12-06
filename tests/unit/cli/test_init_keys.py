@@ -112,7 +112,7 @@ def test_keys_directory_other_users_can_access_stops_tf_init(tmp_path, mode):
 
 
 @posix_only
-@pytest.mark.parametrize("mode", [0o777, 0o775, 0o757])
+@pytest.mark.parametrize("mode", [0o777, 0o757, 0o703])
 def test_techfacts_directory_other_users_can_write_stops_tf_init(tmp_path, mode):
     workspace = tmp_path / "ws"
     (workspace / ".techfacts").mkdir(parents=True)
@@ -121,6 +121,19 @@ def test_techfacts_directory_other_users_can_write_stops_tf_init(tmp_path, mode)
     result, output = _init(workspace)
 
     _assert_refused(workspace, output, result, "other users can write to it")
+
+
+@posix_only
+def test_group_writable_techfacts_directory_is_reported(tmp_path):
+    # A umask of 002 creates .techfacts as 0775, and the group is often the user's own
+    (tmp_path / ".techfacts").mkdir()
+    (tmp_path / ".techfacts").chmod(0o775)
+
+    with pytest.warns(UserWarning, match="group-writable"):
+        result, _ = _init(tmp_path)
+
+    assert result.exit_code == 0, result.output
+    assert (_keys(tmp_path) / "ed25519-private.pem").exists()
 
 
 @posix_only
