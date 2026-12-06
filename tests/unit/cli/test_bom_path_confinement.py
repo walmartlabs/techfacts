@@ -17,11 +17,32 @@ Covers:
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
+from click.testing import CliRunner
 
-from techfacts.cli.commands.generate_cmd import extract_bom_paths_from_template
+from techfacts.cli.commands import generate_cmd
+from techfacts.cli.commands.generate_cmd import extract_bom_paths_from_template, generate
+from techfacts.exceptions import BomError
+
+posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX symbolic links")
+
+_EXAMPLE_SBOM = (
+    Path(__file__).resolve().parents[3] / "examples" / "bom" / "acme-edgeguard-x9-sbom.json"
+)
+_SECRET = "SECRET-OUTSIDE-FILE"
+_SECRET_SBOM = {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.6",
+    "metadata": {"component": {"type": "application", "name": _SECRET, "version": "1"}},
+    "components": [
+        {"type": "library", "name": _SECRET, "version": "1", "purl": f"pkg:pypi/{_SECRET}@1"}
+    ],
+}
 
 # ---------------------------------------------------------------------------
 # Fixtures — project layout in tmp_path
@@ -284,3 +305,184 @@ class TestLookupOrder:
         assert result["sbom"] is None
         assert result["bom_files"] == []
         assert result["vex"] == str((tmp_path / "vex.json").resolve())
+
+
+# ---------------------------------------------------------------------------
+# Each BOM is read once, from a private copy of the file that passed the checks
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def secret(tmp_path_factory) -> Path:
+    """A BOM outside the working directory and the template's directory."""
+    path = tmp_path_factory.mktemp("outside") / "secret.json"
+    path.write_text(json.dumps(_SECRET_SBOM), encoding="utf-8")
+    return path
+
+
+def _vendor_template(bom_references: dict[str, object] | None = None) -> dict[str, object]:
+    lifecycle = {"bom_references": bom_references} if bom_references else {}
+    return {
+        "product_identity": {"vendor": "Example", "product_name": "Gateway", "version": "1.0"},
+        "vendor_governance": {"sdlc_attestation": True},
+        "security_profiles": {
+            "compliance": {"security_contact": "security@example.com"},
+            "lifecycle": lifecycle,
+        },
+    }
+
+
+_SOURCES = {
+    "template": [],
+    "auto-discover": ["--auto-discover"],
+    "explicit": ["--sbom", "app-sbom.json"],
+}
+
+
+def _generate_from(source: str):
+    """Run tf-generate in the cwd with app-sbom.json named the way source says."""
+    refs = {"sbom": "app-sbom.json"} if source == "template" else None
+    Path("vendor.json").write_text(json.dumps(_vendor_template(refs)), encoding="utf-8")
+    return CliRunner().invoke(
+        generate,
+        [
+            "--input",
+            "vendor.json",
+            "--baseline",
+            "TF_CORE_V1",
+            "--no-interactive",
+            "--no-sign",
+            "--output",
+            "out.json",
+            "--export-label",
+            "label.html",
+            *_SOURCES[source],
+        ],
+    )
+
+
+def _bom_copy_dirs() -> set[Path]:
+    return set(Path(tempfile.gettempdir()).glob("tf-boms-*"))
+
+
+class TestTooLongLinkChain:
+    def test_reference_through_a_too_long_link_chain_is_refused(
+        self, tmp_path, secret, too_long_link
+    ):
+        """Non-strict resolve stops at PATH_MAX and called this link inside the cwd."""
+        (tmp_path / "work").mkdir()
+        too_long_link(tmp_path / "work" / "x-sbom.json", secret)
+        template = {"bom_references": {"sbom": "x-sbom.json"}}
+
+        with pytest.raises(BomError, match="x-sbom.json"):
+            extract_bom_paths_from_template(template, None)
+
+
+@posix_only
+class TestSwapAfterCheck:
+    @pytest.mark.parametrize("source", list(_SOURCES))
+    def test_swapping_a_checked_bom_for_a_link_loads_nothing_outside(
+        self, tmp_path, secret, monkeypatch, source
+    ):
+        """The checked file becomes a link to another file before the pipeline reads it."""
+        monkeypatch.chdir(tmp_path)
+        shutil.copyfile(_EXAMPLE_SBOM, "app-sbom.json")
+        real_generate_artifact = generate_cmd.generate_artifact
+
+        def swap_then_generate(**kwargs):
+            Path("app-sbom.json").unlink()
+            Path("app-sbom.json").symlink_to(secret)
+            return real_generate_artifact(**kwargs)
+
+        monkeypatch.setattr(generate_cmd, "generate_artifact", swap_then_generate)
+        copies_before = _bom_copy_dirs()
+
+        result = _generate_from(source)
+
+        assert result.exit_code == 0, result.output
+        for output in ("out.json", "label.html"):
+            text = Path(output).read_text(encoding="utf-8")
+            assert _SECRET not in text, output
+            assert "tf-boms-" not in text, output
+        assert _bom_copy_dirs() == copies_before
+
+    def test_file_swapped_between_open_and_resolve_is_refused(self, tmp_path, secret, monkeypatch):
+        """The descriptor holds the outside file; the name now leads to an inside one."""
+        from techfacts.cli.bom_copies import BomCopies, UnsafeBomFile
+
+        root = tmp_path.resolve()
+        link = tmp_path / "app-sbom.json"
+        link.symlink_to(secret)
+        real_resolve = Path.resolve
+
+        def swap_then_resolve(self, strict=False):
+            if self.name == link.name and self.is_symlink():
+                self.unlink()
+                self.write_text("{}", encoding="utf-8")
+            return real_resolve(self, strict=strict)
+
+        monkeypatch.setattr(Path, "resolve", swap_then_resolve)
+        copies = BomCopies()
+        try:
+            with pytest.raises(UnsafeBomFile, match="changed"):
+                copies.copy(link, [root])
+        finally:
+            copies.remove()
+
+    def test_special_file_is_refused(self, tmp_path):
+        from techfacts.cli.bom_copies import BomCopies, UnsafeBomFile
+
+        fifo = tmp_path / "app-sbom.json"
+        os.mkfifo(fifo)
+        copies = BomCopies()
+        try:
+            with pytest.raises(UnsafeBomFile, match="not a regular file"):
+                copies.copy(fifo)
+        finally:
+            copies.remove()
+
+    def test_copy_keeps_the_file_name_and_remove_deletes_it(self, tmp_path):
+        from techfacts.cli.bom_copies import BomCopies
+
+        (tmp_path / "app-sbom.json").write_text('{"a": 1}', encoding="utf-8")
+        copies = BomCopies()
+        first = Path(copies.copy(tmp_path / "app-sbom.json", [tmp_path.resolve()]))
+        second = Path(copies.copy(tmp_path / "app-sbom.json"))
+
+        assert first.name == second.name == "app-sbom.json"
+        assert first != second
+        assert first.read_text(encoding="utf-8") == '{"a": 1}'
+        assert first.parent.parent.name.startswith("tf-boms-")
+        copies.remove()
+        assert not first.parent.parent.exists()
+
+
+@posix_only
+class TestFileNamesInOutput:
+    @pytest.mark.parametrize("source", list(_SOURCES))
+    def test_artifact_and_check_results_name_the_bom_as_given(self, tmp_path, monkeypatch, source):
+        monkeypatch.chdir(tmp_path)
+        shutil.copyfile(_EXAMPLE_SBOM, "app-sbom.json")
+        real_generate_artifact = generate_cmd.generate_artifact
+        sbom_refs: set[str] = set()
+
+        def record_refs(**kwargs):
+            artifact, baseline_results = real_generate_artifact(**kwargs)
+            for data in baseline_results.values():
+                for check in data["result"].check_results:
+                    if "sbom_ref" in check.details:
+                        sbom_refs.add(check.details["sbom_ref"])
+            return artifact, baseline_results
+
+        monkeypatch.setattr(generate_cmd, "generate_artifact", record_refs)
+
+        result = _generate_from(source)
+
+        assert result.exit_code == 0, result.output
+        artifact = json.loads(Path("out.json").read_text(encoding="utf-8"))
+        sbom = artifact["components"][0]["security_profiles"]["lifecycle"]["bom_references"]["sbom"]
+        # The template gives a string; tf-generate writes an object for a file it names
+        assert (sbom if isinstance(sbom, str) else sbom["path"]) == "app-sbom.json"
+        assert sbom_refs == {"app-sbom.json"}
+        label = Path("label.html").read_text(encoding="utf-8")
+        assert "tf-boms-" not in json.dumps(artifact) + label

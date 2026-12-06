@@ -51,7 +51,7 @@ Out of scope:
 TechFacts reads vendor templates, BOMs and artifacts and treats every one as untrusted input.
 
 - Signing uses Ed25519 (default) or RSA-4096 with RSASSA-PSS. Each `meta.signatures` entry signs the RFC 8785 canonical JSON of the artifact without its signatures.
-- `tf-generate` resolves `bom_references` paths and rejects any path outside the working directory and the template's directory. `--auto-discover` skips a file that links outside the working directory. The label's BOM breakdown shows only the BOM files the run loaded. Check results and the label name a BOM by its file name, without the directory.
+- `tf-generate` resolves `bom_references` paths, following every link, and rejects any path outside the working directory and the template's directory. `--auto-discover` skips a file that links outside the working directory or whose path it cannot resolve. `tf-generate` opens each BOM file once and refuses one that is not a regular file. For a `bom_references` path or an `--auto-discover` match it also checks that the open file is the file its resolved path names inside those directories. Every later step reads a private copy of the bytes it checked, so swapping the file for a link afterwards changes nothing. The label's BOM breakdown shows only the BOM files the run loaded. Check results and the label name a BOM by its file name, without the directory.
 - Validation makes no network calls and runs offline.
 - Custom baselines and plugins are JSON. No input file is executed as code.
 - HTML output escapes vendor and BOM values. The label and the executive dashboard carry a Content Security Policy that blocks script.
