@@ -9,7 +9,10 @@ Covers credentials that only the command line could carry, one credential sent
 to two hosts, and URL query secrets copied into the report and the terminal.
 """
 
+import http.client
 import json
+import socket
+import time
 from unittest.mock import MagicMock
 
 import pytest
@@ -53,10 +56,29 @@ BASELINE = "https://registry.example/v1/base.json?X-Amz-Signature=supersecret"
 UPDATED = "https://registry.example/v1/new.json?X-Amz-Signature=supersecret"
 
 
+SECRET = "s3cr3t-value"
+
+
 @pytest.fixture(autouse=True)
 def no_registry_credentials_in_the_environment(monkeypatch):
     monkeypatch.delenv("TECHFACTS_REGISTRY_TOKEN", raising=False)
     monkeypatch.delenv("TECHFACTS_REGISTRY_API_KEY", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch, tmp_path):
+    """Fail the test if it opens a socket or resolves a name; keep the cache out of HOME."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the test tried to reach the network")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    for name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(name.lower(), raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
 
 
 @pytest.fixture
@@ -175,4 +197,62 @@ def test_credentials_over_http_are_refused_before_any_request(monkeypatch, tmp_p
     assert result.exit_code == 1
     assert "HTTPS" in result.output
     assert "Unexpected error" not in result.output
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        pytest.param(f"https://user:{SECRET}@registry.example/base.json", id="user-info"),
+        pytest.param(f"https://registry.example/base.json?sig={SECRET}\n", id="newline"),
+        pytest.param(f"https://registry.example/a b.json?sig={SECRET}", id="space"),
+        pytest.param(f"https://registry.example:{SECRET}/base.json", id="port-not-a-number"),
+        pytest.param(f"https://[::1/base.json?sig={SECRET}", id="broken-ipv6"),
+    ],
+)
+def test_unsafe_remote_url_is_refused_without_echoing_its_secret(monkeypatch, tmp_path, url):
+    opened = MagicMock()
+    monkeypatch.setattr(remote, "urlopen", opened)
+
+    result = _diff(url, str(tmp_path / "missing.json"))
+
+    assert result.exit_code == 1
+    assert "Invalid URL" in result.output
+    assert SECRET not in result.output
+    opened.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        pytest.param(http.client.InvalidURL(f"nonnumeric port: '{SECRET}'"), id="InvalidURL"),
+        pytest.param(ValueError(f"URL can't contain control characters. '{SECRET}'"), id="Value"),
+        pytest.param(http.client.BadStatusLine(SECRET), id="BadStatusLine"),
+    ],
+)
+def test_fetch_errors_reach_the_terminal_redacted(monkeypatch, tmp_path, error):
+    monkeypatch.setattr(remote, "urlopen", MagicMock(side_effect=error))
+    monkeypatch.setattr(time, "sleep", lambda seconds: None)
+
+    result = _diff(
+        f"https://registry.example/base.json?sig={SECRET}", str(tmp_path / "missing.json")
+    )
+
+    assert result.exit_code == 1
+    assert "registry.example/base.json?<redacted>" in result.output
+    assert SECRET not in result.output
+
+
+def test_origin_check_does_not_echo_an_invalid_url(monkeypatch):
+    opened = MagicMock()
+    monkeypatch.setattr(remote, "urlopen", opened)
+
+    result = _diff(
+        f"https://user:{SECRET}@exa\uff03mple.example/base.json",
+        "https://registry.example/new.json",
+        env={"TECHFACTS_REGISTRY_TOKEN": "env-token"},
+    )
+
+    assert result.exit_code == 1
+    assert SECRET not in result.output
     opened.assert_not_called()

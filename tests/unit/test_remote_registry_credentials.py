@@ -9,15 +9,19 @@ Covers credentials sent over plain HTTP, credentials forwarded on redirects,
 and a download cache that other local users can read.
 """
 
+import http.client
 import json
 import os
+import socket
 import socketserver
 import stat
 import threading
+import traceback
 from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler
 from unittest.mock import MagicMock, patch
+from urllib.error import URLError
 from urllib.request import Request
 
 import pytest
@@ -26,10 +30,15 @@ from techfacts.registry import remote
 from techfacts.registry.remote import (
     InsecureTransportError,
     RemoteRegistryClient,
+    is_url,
     redact_url,
     url_display_name,
     url_origin,
 )
+
+SECRET = "s3cr3t-value"
+
+_PROXY_VARIABLES = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")
 
 ARTIFACT = {
     "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
@@ -292,3 +301,173 @@ def test_download_errors_do_not_echo_the_url_query(tmp_path):
             client.download_artifact("https://registry.example/a.json?X-Amz-Signature=supersecret")
 
     assert "supersecret" not in str(raised.value)
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    """Fail the test if it opens a socket or resolves a name, and ignore proxy settings."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("the test tried to reach the network")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    for name in _PROXY_VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(name.lower(), raising=False)
+
+
+def _chain(exc: BaseException | None) -> Iterator[BaseException]:
+    seen: set[int] = set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        yield exc
+        exc = exc.__cause__ or exc.__context__
+
+
+def _assert_no_secret(exc: BaseException) -> None:
+    for link in _chain(exc):
+        assert SECRET not in str(link), f"{type(link).__name__}: {link}"
+        assert SECRET not in repr(link.args)
+    assert exc.__cause__ is None
+    assert SECRET not in "".join(traceback.format_exception(exc))
+
+
+UNSAFE_URLS = [
+    pytest.param(f"https://user:{SECRET}@registry.example/a.json", id="user-and-password"),
+    pytest.param(f"https://{SECRET}@registry.example/a.json", id="user"),
+    pytest.param(f"https://@registry.example/a.json?token={SECRET}", id="empty-user-info"),
+    pytest.param(f"https://registry.example/a\n.json?token={SECRET}", id="newline"),
+    pytest.param(f"https://registry.example/a\t.json?token={SECRET}", id="tab"),
+    pytest.param(f"https://registry.example/a .json?token={SECRET}", id="space"),
+    pytest.param(f"https://registry.example/a\x7f.json?token={SECRET}", id="delete"),
+    pytest.param(f"https://registry.example/a\x01.json?token={SECRET}", id="control"),
+    pytest.param(f"https://registry.example/a.json?token={SECRET} ", id="trailing-space"),
+    pytest.param(f"https://registry.example/a.json?token={SECRET}\u00a0", id="unicode-space"),
+    pytest.param(f"https://registry.example:99999/a.json?token={SECRET}", id="port-out-of-range"),
+    pytest.param(f"https://registry.example:abc/a.json?token={SECRET}", id="port-not-a-number"),
+    pytest.param(f"https://[::1/a.json?token={SECRET}", id="broken-ipv6"),
+    pytest.param(f"https://:443/a.json?token={SECRET}", id="port-without-host"),
+    pytest.param(f"https:///a.json?token={SECRET}", id="no-host"),
+    pytest.param(f"ftp://registry.example/a.json?token={SECRET}", id="ftp"),
+    pytest.param(f"file:///etc/a.json?token={SECRET}", id="file"),
+]
+
+
+@pytest.mark.usefixtures("no_network")
+@pytest.mark.parametrize("url", UNSAFE_URLS)
+def test_unsafe_urls_are_refused_before_any_request(tmp_path, url):
+    client = RemoteRegistryClient(cache_dir=tmp_path, max_retries=1)
+
+    with patch.object(remote, "urlopen") as opened:
+        with pytest.raises(ValueError) as raised:
+            client.download_artifact(url)
+
+    opened.assert_not_called()
+    _assert_no_secret(raised.value)
+
+
+@pytest.mark.usefixtures("no_network")
+@pytest.mark.parametrize("url", UNSAFE_URLS)
+def test_validate_url_refuses_unsafe_urls_without_echoing_them(tmp_path, url):
+    client = RemoteRegistryClient(cache_dir=tmp_path)
+
+    with pytest.raises(ValueError) as raised:
+        client._validate_url(url)
+
+    _assert_no_secret(raised.value)
+
+
+SAFE_URL = f"https://registry.example/a.json?X-Amz-Signature={SECRET}"
+
+FETCH_ERRORS = [
+    pytest.param(
+        http.client.InvalidURL(f"nonnumeric port: '{SECRET}'"), ValueError, id="InvalidURL"
+    ),
+    pytest.param(
+        ValueError(f"URL can't contain control characters. '/a.json?sig={SECRET}'"),
+        ValueError,
+        id="ValueError",
+    ),
+    pytest.param(http.client.BadStatusLine(f"HTTP/1.1 {SECRET}"), URLError, id="BadStatusLine"),
+    pytest.param(http.client.IncompleteRead(SECRET.encode()), URLError, id="IncompleteRead"),
+]
+
+
+@pytest.mark.usefixtures("no_network")
+@pytest.mark.parametrize(("error", "expected"), FETCH_ERRORS)
+@pytest.mark.parametrize("stage", ["open", "read"])
+def test_fetch_errors_do_not_echo_the_url(tmp_path, error, expected, stage):
+    client = RemoteRegistryClient(cache_dir=tmp_path, max_retries=1)
+    if stage == "open":
+        opener = MagicMock(side_effect=error)
+    else:
+        response = MagicMock()
+        response.read.side_effect = error
+        response.__enter__.return_value = response
+        opener = MagicMock(return_value=response)
+
+    with patch.object(remote, "urlopen", opener):
+        with pytest.raises(expected) as raised:
+            client.download_artifact(SAFE_URL)
+
+    assert "registry.example/a.json?<redacted>" in str(raised.value)
+    _assert_no_secret(raised.value)
+
+
+@pytest.mark.usefixtures("no_network")
+def test_a_refused_redirect_keeps_its_own_error(tmp_path):
+    client = RemoteRegistryClient(cache_dir=tmp_path, max_retries=1)
+    refused = InsecureTransportError("Refusing a redirect from HTTPS to http://registry.example/")
+
+    with patch.object(remote, "urlopen", MagicMock(side_effect=refused)):
+        with pytest.raises(InsecureTransportError) as raised:
+            client.download_artifact(SAFE_URL)
+
+    assert raised.value is refused
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        f"https://[::1/a.json?token={SECRET}",
+        f"http://[{SECRET}",
+        f"https://user:{SECRET}@exa\uff03mple.example/a.json",
+        f"https://user:{SECRET}/a.json",
+        "https://registry.example:99999/a.json",
+        "https://registry.example:abc/a.json",
+    ],
+)
+def test_redact_url_never_raises(url):
+    assert redact_url(url) == "<invalid URL>"
+
+
+def test_url_origin_does_not_echo_an_invalid_url():
+    with pytest.raises(ValueError) as raised:
+        url_origin(f"https://user:{SECRET}@exa\uff03mple.example/a.json")
+
+    _assert_no_secret(raised.value)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("https://registry.example/a.json", True),
+        ("http://registry.example/a.json", True),
+        ("HTTPS://registry.example/a.json", True),
+        ("Http://registry.example/a.json", True),
+        (f"https://[::1/a.json?token={SECRET}", True),
+        ("https:/registry.example/a.json", False),
+        ("https:registry.example/a.json", False),
+        ("ftp://registry.example/a.json", False),
+        ("file:///tmp/a.json", False),
+        ("/tmp/https://a.json", False),
+        ("./a.json", False),
+        ("C:\\artifacts\\a.json", False),
+        (" https://registry.example/a.json", False),
+        ("", False),
+    ],
+)
+def test_is_url_accepts_only_an_http_or_https_prefix(value, expected):
+    assert is_url(value) is expected

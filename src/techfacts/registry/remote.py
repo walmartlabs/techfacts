@@ -17,11 +17,11 @@ Supports:
 import hashlib
 import json
 import os
-from http.client import HTTPMessage
+from http.client import HTTPException, HTTPMessage, InvalidURL
 from pathlib import Path
 from typing import IO, Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse, urlsplit, urlunsplit
+from urllib.parse import SplitResult, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from techfacts.models.artifact import TechFactsArtifact
@@ -38,15 +38,34 @@ class InsecureTransportError(ValueError):
     """A download would send credentials over plain HTTP or follow a redirect off HTTPS."""
 
 
+def _split(url: str) -> SplitResult | None:
+    """Return the parts of ``url``, or None when the URL or its port does not parse.
+
+    The parse errors quote the URL, credentials included, so callers raise their
+    own error outside the ``except`` block and keep the original off ``__context__``.
+    """
+    try:
+        parts = urlsplit(url)
+        _ = parts.port
+    except (ValueError, TypeError, AttributeError):
+        return None
+    return parts
+
+
 def redact_url(url: str) -> str:
     """Return ``url`` without user info or fragment, with any query shown as ``?<redacted>``.
 
     Pre-signed and tokenised registry URLs carry secrets in the query string.
-    Terminal lines, reports and error messages use this form.
+    Terminal lines, reports and error messages use this form. A string that
+    does not parse, or whose port is not a port number, comes back as
+    ``<invalid URL>``: no part of it is safe to show. This function never raises.
     """
-    parts = urlsplit(url)
+    parts = _split(url)
+    if parts is None:
+        return "<invalid URL>"
     netloc = parts.netloc.rpartition("@")[2]
-    return urlunsplit((parts.scheme, netloc, parts.path, "<redacted>" if parts.query else "", ""))
+    query = "<redacted>" if parts.query else ""
+    return urlunsplit((parts.scheme, netloc, parts.path, query, ""))
 
 
 def url_display_name(url: str) -> str:
@@ -56,8 +75,14 @@ def url_display_name(url: str) -> str:
 
 
 def url_origin(url: str) -> str:
-    """Return ``scheme://host[:port]`` in lower case, without the scheme's default port."""
-    parts = urlsplit(url)
+    """Return ``scheme://host[:port]`` in lower case, without the scheme's default port.
+
+    Raises:
+        ValueError: If ``url`` does not parse. The message shows ``redact_url(url)`` only.
+    """
+    parts = _split(url)
+    if parts is None:
+        raise ValueError(f"Invalid URL: {redact_url(url)}")
     scheme = parts.scheme.lower()
     host = parts.hostname or ""
     if ":" in host:
@@ -216,9 +241,7 @@ class RemoteRegistryClient:
         last_error: HTTPError | TimeoutError | URLError | None = None
         for attempt in range(self.max_retries):
             try:
-                request = Request(url, headers=request_headers)
-                with urlopen(request, timeout=self.timeout) as response:
-                    response_data = response.read()
+                response_data = self._fetch(url, request_headers)
 
                 # Parse JSON
                 try:
@@ -269,6 +292,32 @@ class RemoteRegistryClient:
             f"after {self.max_retries} attempts: {last_error}"
         )
 
+    def _fetch(self, url: str, headers: dict[str, str]) -> bytes:
+        """Return the response body for ``url``.
+
+        http.client raises ``InvalidURL``, other ``HTTPException`` types and
+        ``ValueError`` with the request target, a header value or response bytes
+        in the message, and any of these can hold a credential. They leave here as
+        a ``ValueError`` or ``URLError`` that names ``redact_url(url)`` only, raised
+        outside the handler so the original is neither the cause nor the context.
+        """
+        failure: Exception
+        try:
+            with urlopen(Request(url, headers=headers), timeout=self.timeout) as response:
+                body: bytes = response.read()
+            return body
+        except (URLError, TimeoutError, InsecureTransportError):
+            # Their messages carry no request target; download_artifact handles them
+            raise
+        except (InvalidURL, ValueError):
+            failure = ValueError(f"Invalid registry request for {redact_url(url)}")
+        except HTTPException as error:
+            # A protocol error, such as a dropped connection: retried like URLError
+            failure = URLError(
+                f"Failed to download artifact from {redact_url(url)}: {type(error).__name__}"
+            )
+        raise failure from None
+
     def _validate_url(self, url: str, sends_credentials: bool = False) -> None:
         """
         Validate that URL is well-formed and uses HTTP or HTTPS.
@@ -277,11 +326,23 @@ class RemoteRegistryClient:
             url: URL to validate
             sends_credentials: The request carries a credential header
 
+        Every message shows ``redact_url(url)`` only. The standard library quotes
+        the whole URL when it rejects one, so a URL it would reject stops here.
+
         Raises:
             ValueError: If URL is invalid
             InsecureTransportError: If a credential would go over plain HTTP
         """
-        parsed = urlparse(url)
+        # Checked before parsing: urlsplit silently drops tabs and newlines
+        if any(char.isspace() or not char.isprintable() for char in url):
+            raise ValueError(
+                "Invalid URL (spaces and control characters must be percent-encoded): "
+                f"{redact_url(url)}"
+            )
+
+        parsed = _split(url)
+        if parsed is None:
+            raise ValueError(f"Invalid URL: {redact_url(url)}")
 
         if not parsed.scheme:
             raise ValueError(f"Invalid URL (missing scheme): {redact_url(url)}")
@@ -289,7 +350,14 @@ class RemoteRegistryClient:
         if parsed.scheme not in ["http", "https"]:
             raise ValueError(f"URL must use HTTP or HTTPS protocol: {redact_url(url)}")
 
-        if not parsed.netloc:
+        if "@" in parsed.netloc:
+            raise ValueError(
+                "Invalid URL (credentials in the URL are not supported; pass a token "
+                "or API key instead): "
+                f"{redact_url(url)}"
+            )
+
+        if not parsed.hostname:
             raise ValueError(f"Invalid URL (missing host): {redact_url(url)}")
 
         # Plain HTTP: refuse credentials, warn otherwise
@@ -420,6 +488,10 @@ def is_url(path: str) -> bool:
     """
     Check if a path string is a URL (http/https).
 
+    The test is the prefix, case-insensitive, not a parse: a malformed URL still
+    goes to the download path, which refuses it without echoing it, and a local
+    path never goes to the network.
+
     Args:
         path: File path or URL string
 
@@ -432,11 +504,7 @@ def is_url(path: str) -> bool:
         >>> is_url("/tmp/artifact.json")
         False
     """
-    try:
-        parsed = urlparse(path)
-        return parsed.scheme in ["http", "https"]
-    except Exception:
-        return False
+    return isinstance(path, str) and path[:8].lower().startswith(("http://", "https://"))
 
 
 def load_artifact(
