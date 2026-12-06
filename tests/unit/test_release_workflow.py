@@ -18,7 +18,7 @@ release job's checks, and only a tag push publishes.
 import re
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 import yaml
@@ -145,6 +145,16 @@ def test_sbom_job_runs_no_installed_code():
         assert "--only-binary :all:" in line
     # and no step runs what pip installed
     assert [line for line in lines if line.startswith(_VENV_BIN)] == []
+
+
+def test_sbom_job_creates_the_sbom_directory_before_the_scan():
+    # sbom-action writes output-file but does not create its directory
+    steps = _jobs()["sbom"]["steps"]
+    scan = _index(steps, lambda step: _uses(step, "anchore/sbom-action"))
+    directory = PurePosixPath(steps[scan]["with"]["output-file"]).parent
+    commands = [line.strip() for step in steps[:scan] for line in _runs(step).splitlines()]
+
+    assert f"mkdir {directory}" in commands
 
 
 def test_publishing_waits_for_the_smoke_test():

@@ -121,6 +121,9 @@ jobs:
           python -m pip install --require-hashes --only-binary :all: -r .github/release-requirements.txt
           python -m venv --without-pip /tmp/techfacts-release
           python -m pip --python /tmp/techfacts-release/bin/python install --only-binary :all: dist/*.whl
+      # sbom-action writes output-file but does not create its directory.
+      - name: Create the SBOM directory
+        run: mkdir sbom
       - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: /tmp/techfacts-release
