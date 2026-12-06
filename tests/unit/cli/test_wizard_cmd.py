@@ -124,7 +124,7 @@ class TestWizardServer:
         # Wait for server to start
         for _ in range(20):
             try:
-                conn = HTTPConnection("localhost", port, timeout=1)
+                conn = HTTPConnection("127.0.0.1", port, timeout=1)
                 conn.request("GET", "/")
                 conn.getresponse()
                 conn.close()
@@ -154,7 +154,7 @@ class TestWizardServer:
         port = 18321
         self._start_server(port)
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request("GET", "/")
             resp = conn.getresponse()
             body = resp.read().decode("utf-8")
@@ -181,7 +181,7 @@ class TestWizardServer:
         payload = json.dumps({"template_md": template_md})
 
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/validate",
@@ -206,7 +206,7 @@ class TestWizardServer:
 
         payload = json.dumps({"template_md": ""})
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/validate",
@@ -233,7 +233,7 @@ class TestWizardServer:
             files={"file": ("sample-device-mud.json", mud_content)},
         )
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/ingest-mud",
@@ -266,7 +266,7 @@ class TestWizardServer:
             files={"file": ("bad.json", b"{not json")},
         )
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/ingest-mud",
@@ -301,7 +301,7 @@ class TestWizardServer:
             files={"file": ("sample-device-mud.json", mud_content)},
         )
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/ingest-mud",
@@ -325,7 +325,7 @@ class TestWizardServer:
 
         body, content_type = _build_multipart_body(fields={"template_md": ""}, files={})
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/ingest-mud",
@@ -372,7 +372,7 @@ class TestWizardServer:
         )
 
         try:
-            conn = HTTPConnection("localhost", port, timeout=15)
+            conn = HTTPConnection("127.0.0.1", port, timeout=15)
             conn.request(
                 "POST",
                 "/api/generate",
@@ -424,7 +424,7 @@ class TestWizardServer:
             }
         )
 
-        conn = HTTPConnection("localhost", port, timeout=60)
+        conn = HTTPConnection("127.0.0.1", port, timeout=60)
         conn.request(
             "POST",
             "/api/generate",
@@ -477,7 +477,7 @@ class TestWizardServer:
         )
 
         try:
-            conn = HTTPConnection("localhost", port, timeout=15)
+            conn = HTTPConnection("127.0.0.1", port, timeout=15)
             conn.request(
                 "POST",
                 "/api/generate",
@@ -511,7 +511,7 @@ class TestWizardServer:
         payload = json.dumps({"template_md": template_md, "bom_files": []})
 
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/generate",
@@ -537,7 +537,7 @@ class TestWizardServer:
         payload = json.dumps({"template_md": template_md})
 
         try:
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST",
                 "/api/generate",
@@ -571,7 +571,7 @@ class TestWizardServer:
             }
         )
 
-        conn = HTTPConnection("localhost", port, timeout=30)
+        conn = HTTPConnection("127.0.0.1", port, timeout=30)
         conn.request(
             "POST", "/api/generate", body=payload, headers={"Content-Type": "application/json"}
         )
@@ -595,7 +595,7 @@ class TestWizardServer:
         )
         payload = json.dumps({"template_md": template_md})
 
-        conn = HTTPConnection("localhost", port, timeout=5)
+        conn = HTTPConnection("127.0.0.1", port, timeout=5)
         conn.request(
             "POST", "/api/validate", body=payload, headers={"Content-Type": "application/json"}
         )
@@ -619,7 +619,7 @@ class TestWizardServer:
             files={"file": ("sample-device-mud.json", _FIXTURE_MUD_PATH.read_bytes())},
         )
 
-        conn = HTTPConnection("localhost", port, timeout=5)
+        conn = HTTPConnection("127.0.0.1", port, timeout=5)
         conn.request("POST", "/api/ingest-mud", body=body, headers={"Content-Type": content_type})
         resp = conn.getresponse()
         result = json.loads(resp.read().decode("utf-8"))
@@ -635,7 +635,7 @@ class TestWizardServer:
         self._start_server(port)
 
         for raw_body in ("[]", '"template"', "null", "7"):
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(
                 "POST", "/api/validate", body=raw_body, headers={"Content-Type": "application/json"}
             )
@@ -648,6 +648,37 @@ class TestWizardServer:
             assert body["errors"] == ["Invalid JSON in request body"]
 
 
+def test_the_wizard_opens_at_the_address_it_listens_on(monkeypatch):
+    """The server listens on 127.0.0.1, and localhost can resolve to ::1 or to
+    another server. Drafts in browser storage also belong to the address."""
+    from io import StringIO
+
+    from rich.console import Console
+
+    from techfacts.cli.commands import wizard_cmd
+
+    opened: list[str] = []
+    printed = StringIO()
+    monkeypatch.setattr(wizard_cmd.webbrowser, "open", opened.append)
+    monkeypatch.setattr(wizard_cmd, "console", Console(file=printed, width=200))
+    port = 18345
+
+    threading.Thread(
+        target=wizard_cmd.start_server,
+        kwargs={"port": port, "open_browser": True},
+        daemon=True,
+    ).start()
+    for _ in range(50):
+        if opened:
+            break
+        time.sleep(0.1)
+
+    assert len(opened) == 1
+    assert opened[0].startswith(f"http://127.0.0.1:{port}")
+    assert opened[0] in printed.getvalue()
+    assert "localhost" not in printed.getvalue()
+
+
 class TestWizardServerRefusesOtherSites:
     """A page on another site, or a DNS-rebound host, cannot drive the wizard API."""
 
@@ -657,7 +688,7 @@ class TestWizardServerRefusesOtherSites:
 
     @staticmethod
     def _post(port: int, path: str, body, headers: dict[str, str]):
-        conn = HTTPConnection("localhost", port, timeout=5)
+        conn = HTTPConnection("127.0.0.1", port, timeout=5)
         conn.request("POST", path, body=body, headers=headers)
         resp = conn.getresponse()
         payload = resp.read().decode("utf-8")
@@ -739,7 +770,7 @@ class TestWizardServerRefusesOtherSites:
 
     @staticmethod
     def _head(port: int, path: str):
-        conn = HTTPConnection("localhost", port, timeout=5)
+        conn = HTTPConnection("127.0.0.1", port, timeout=5)
         conn.request("HEAD", path)
         resp = conn.getresponse()
         resp.read()
@@ -769,7 +800,7 @@ class TestWizardServerRefusesOtherSites:
         self._start_server(port)
 
         for method in ("GET", "HEAD", "PUT"):
-            conn = HTTPConnection("localhost", port, timeout=5)
+            conn = HTTPConnection("127.0.0.1", port, timeout=5)
             conn.request(method, "/", headers={"Host": f"attacker.example:{port}"})
             resp = conn.getresponse()
             resp.read()

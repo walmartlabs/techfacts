@@ -695,7 +695,9 @@ def start_server(port: int = 8321, open_browser: bool = True) -> None:
     handler = partial(WizardHandler, wizard_html=wizard_html)
     server = _WizardHTTPServer(("127.0.0.1", port), handler)
 
-    url = f"http://localhost:{port}"
+    # The address the socket listens on. localhost can resolve to ::1 or to
+    # another server, and the browser keeps drafts per address.
+    url = f"http://127.0.0.1:{server.server_address[1]}"
     console.print(f"\n[bold cyan]TechFacts Wizard[/bold cyan] running at [link={url}]{url}[/link]")
     console.print("[dim]Press Ctrl+C to stop[/dim]\n")
 
