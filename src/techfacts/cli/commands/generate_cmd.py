@@ -284,7 +284,7 @@ def extract_bom_paths_from_template(
         elif isinstance(ref_entry, dict):
             raw_path = ref_entry.get("path") or ref_entry.get("ref")
         elif isinstance(ref_entry, list):
-            # Multiple files for same type — return first valid one
+            # Multiple files for the same type: return the first that resolves
             for item in ref_entry:
                 resolved = resolve_path(item)
                 if resolved:
@@ -338,7 +338,7 @@ def extract_bom_paths_from_template(
         elif key_lower == "vex":
             result["vex"] = resolved
         else:
-            # cbom, hbom, mbom, obom, saasbom — all go to bom_files
+            # cbom, hbom, mbom, obom and saasbom all go to bom_files
             result["bom_files"].append(resolved)
 
     return result
@@ -626,7 +626,7 @@ def display_summary(
     "--input",
     "-i",
     type=click.Path(exists=True),
-    help="Vendor template file (.md recommended, .json supported) or a bundle archive (.zip, .tar.gz) created by tf-wizard. Bundles contain template.md and BOM files pre-packaged with correct relative paths — no separate --bom-file args needed.",
+    help="Vendor template file (.md recommended, .json supported) or a bundle archive (.zip, .tar.gz) created by tf-wizard. A bundle holds template.md and the BOM files at the paths the template names, so it needs no --bom-file.",
 )
 @click.option(
     "--tier-level",
@@ -681,15 +681,14 @@ def generate(
     """
     Generate TechFacts artifact from a vendor template or pre-generated BOM files.
 
-    Recommended: tf-generate --input template.json --all-baselines --no-interactive
+    Recommended: tf-generate --input template.md --all-baselines --no-interactive
 
     The vendor template contains product identity, governance, security profiles,
-    and bom_references paths. When bom_references are present in the template,
-    BOM files are auto-scanned — no --sbom or --bom-file args needed.
+    and bom_references paths. tf-generate loads the BOM files that bom_references
+    names, so you need no --sbom or --bom-file.
 
-    v2.0 - Static Aggregator Architecture:
     Vendors pre-generate SBOMs with their choice of tools (syft, trivy, cdxgen).
-    TechFacts loads and validates these artifacts without runtime inspection.
+    TechFacts loads and validates these files without inspecting a running system.
     """
     install_safe_diagnostics()
 
@@ -780,13 +779,13 @@ def generate(
             console.print("[red]Error: No input provided.[/red]")
             console.print()
             console.print(
-                "[bold]Recommended:[/bold] tf-generate --input template.json --all-baselines"
+                "[bold]Recommended:[/bold] tf-generate --input template.md --all-baselines"
             )
             console.print(
                 "  The vendor template includes product info, security profiles, and bom_references."
             )
             console.print(
-                "  BOM files are auto-scanned from the template — no separate --sbom/--bom-file needed."
+                "  tf-generate loads the BOM files bom_references names; you need no --sbom or --bom-file."
             )
             console.print()
             console.print(
@@ -887,7 +886,7 @@ def generate(
                         '"./bom/product-sbom.json"}}, '
                         "or pass --sbom or --bom-file"
                     )
-                console.print("[green]✓[/green] BOM auto-scan complete — no CLI args needed\n")
+                console.print("[green]✓[/green] Loaded the BOM files the template names\n")
 
         # Steps 1-7: run the generation pipeline (product identity through
         # artifact assembly). See generate_artifact() for the step-by-step
