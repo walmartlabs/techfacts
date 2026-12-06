@@ -6,6 +6,8 @@
 """Tests for tf-wizard CLI command (connected mode)."""
 
 import json
+import re
+import socket
 import threading
 import time
 from http.client import HTTPConnection
@@ -71,6 +73,28 @@ def _build_multipart_body(
     lines.append(f"--{boundary}--".encode())
     body = b"\r\n".join(lines)
     return body, f"multipart/form-data; boundary={boundary}"
+
+
+def _raw_request(
+    port: int, method: str, path: str, headers: dict[str, str], body: bytes = b""
+) -> bytes:
+    """One HTTP/1.1 request as bytes, for tests that send on a raw socket."""
+    fields = {"Host": f"127.0.0.1:{port}", **headers}
+    if body:
+        fields["Content-Length"] = str(len(body))
+    head = "".join(f"{name}: {value}\r\n" for name, value in fields.items())
+    return f"{method} {path} HTTP/1.1\r\n{head}\r\n".encode() + body
+
+
+def _read_until_closed(client: socket.socket) -> tuple[bytes, bool]:
+    """Everything the server sent, and whether it then closed the connection."""
+    reply = b""
+    try:
+        while chunk := client.recv(65536):
+            reply += chunk
+    except TimeoutError:
+        return reply, False
+    return reply, True
 
 
 def test_parse_multipart_form_extracts_file_and_text_field():
@@ -880,6 +904,121 @@ class TestWizardApiToken:
             reply = client.recv(4096)
 
         assert reply.startswith(b"HTTP/1.0 401 ")
+
+    @pytest.mark.parametrize(
+        ("port", "protocol"),
+        [(18370, "HTTP/1.0"), (18371, "HTTP/1.1")],
+        ids=["as-shipped", "keep-alive"],
+    )
+    def test_a_refusal_closes_the_connection_instead_of_reading_the_body(
+        self, monkeypatch, port, protocol
+    ):
+        """The server answers these before it reads the body. On a kept-alive
+        connection, BaseHTTPRequestHandler would read that body as the next
+        request. tf-wizard speaks HTTP/1.0, which closes every connection; the
+        keep-alive case covers a switch to HTTP/1.1."""
+        monkeypatch.setattr(wizard_cmd.WizardHandler, "protocol_version", protocol)
+        token = self._start_server(port)
+        smuggled = _raw_request(port, "GET", "/api/session", {_TOKEN_HEADER: token})
+        json_type = {"Content-Type": "application/json", "Connection": "keep-alive"}
+
+        for status, path, headers in (
+            (401, "/api/validate", {**json_type, _TOKEN_HEADER: "stale-token"}),
+            (
+                403,
+                "/api/validate",
+                {**json_type, _TOKEN_HEADER: token, "Origin": "https://attacker.invalid"},
+            ),
+            (
+                403,
+                "/api/validate",
+                {**json_type, _TOKEN_HEADER: token, "Host": f"attacker.invalid:{port}"},
+            ),
+            (
+                415,
+                "/api/validate",
+                {**json_type, _TOKEN_HEADER: token, "Content-Type": "text/plain"},
+            ),
+            (400, "/api/upload-bom", {**json_type, _TOKEN_HEADER: token}),
+            (400, "/api/ingest-mud", {**json_type, _TOKEN_HEADER: token}),
+        ):
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+                client.sendall(_raw_request(port, "POST", path, headers, smuggled))
+                reply, closed = _read_until_closed(client)
+            head, _, rest = reply.partition(b"\r\n\r\n")
+            length = re.search(rb"\r\nContent-Length: (\d+)\r\n", head + b"\r\n")
+            assert length, reply
+
+            assert head.startswith(f"{protocol} {status} ".encode()), (status, path, reply)
+            assert rest[int(length.group(1)) :] == b"", f"{path} answered the body: {reply!r}"
+            assert closed, (status, path)
+            assert b"\r\nConnection: close\r\n" in head + b"\r\n", (status, path)
+
+    def test_the_session_check_needs_the_token(self):
+        """The page asks GET /api/session after a request fails without an answer."""
+        port = 18372
+        token = self._start_server(port)
+
+        resp, payload = self._request(port, "GET", "/api/session", {_TOKEN_HEADER: token})
+
+        assert (resp.status, payload) == (204, "")
+        for headers in ({}, {_TOKEN_HEADER: "stale-token"}):
+            resp, payload = self._request(port, "GET", "/api/session", headers)
+
+            assert resp.status == 401, headers
+            assert "address tf-wizard printed" in json.loads(payload)["error"]
+
+    def test_the_session_check_reads_no_body(self):
+        """A client that announces a body and never sends it still gets the answer."""
+        port = 18373
+        token = self._start_server(port)
+        replies = {}
+
+        for sent in (token, None, "stale-token"):
+            headers = {"Content-Length": "1000000"}
+            if sent is not None:
+                headers[_TOKEN_HEADER] = sent
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+                client.sendall(_raw_request(port, "GET", "/api/session", headers))
+                replies[sent], closed = _read_until_closed(client)
+
+            assert closed, sent
+
+        assert replies[token].startswith(b"HTTP/1.0 204 ")
+        assert replies[token].endswith(b"\r\n\r\n"), "a 204 has no body"
+        assert replies[None].startswith(b"HTTP/1.0 401 ")
+        assert replies["stale-token"].startswith(b"HTTP/1.0 401 ")
+
+    def test_after_a_dropped_upload_the_session_check_names_the_stale_token(self):
+        """A tab from before a restart sends a large BOM with the old token.
+
+        The server refuses before it reads the body and closes the
+        connection with the upload unread, so the client can see a reset
+        instead of the 401. The page's session check then gets the answer.
+        """
+        port = 18374
+        token = self._start_server(port)
+        upload = json.dumps({"template_md": "x" * (8 * 1024 * 1024), "bom_files": []}).encode()
+        request = _raw_request(
+            port,
+            "POST",
+            "/api/generate",
+            {"Content-Type": "application/json", _TOKEN_HEADER: "stale-token"},
+            upload,
+        )
+
+        reset = False
+        with socket.create_connection(("127.0.0.1", port), timeout=10) as client:
+            try:
+                client.sendall(request)
+                reply = client.recv(65536)
+            except (BrokenPipeError, ConnectionResetError):
+                reply, reset = b"", True
+
+        assert reset or reply.startswith(b"HTTP/1.0 401 "), reply[:200]
+        stale, _ = self._request(port, "GET", "/api/session", {_TOKEN_HEADER: "stale-token"})
+        fresh, _ = self._request(port, "GET", "/api/session", {_TOKEN_HEADER: token})
+        assert (stale.status, fresh.status) == (401, 204)
 
 
 class TestWizardServerRefusesOtherSites:

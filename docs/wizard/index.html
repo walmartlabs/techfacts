@@ -7459,6 +7459,24 @@ function wizardApiFetch(path, options) {
     return fetch(path, request).then(function(resp) {
         if (resp.status === 401) throw wizardTokenRefused();
         return resp;
+    }, probeWizardSession);
+}
+
+// Called when a request to tf-wizard fails with no answer. tf-wizard refuses
+// an upload before it reads the body and closes the connection, and the
+// browser can report that as a network error instead of the 401. Asking
+// tf-wizard about the token tells a stale token from a stopped tf-wizard.
+// The page served without tf-wizard has no server to ask.
+function probeWizardSession(err) {
+    if (!window.TF_CONNECTED) throw err;
+    return fetch("/api/session", {
+        headers: { "X-TechFacts-Token": wizardToken },
+        cache: "no-store"
+    }).then(function(resp) {
+        if (resp.status === 401) throw wizardTokenRefused();
+        throw err;
+    }, function() {
+        throw new Error("tf-wizard is not running. Start tf-wizard and open the address it prints.");
     });
 }
 

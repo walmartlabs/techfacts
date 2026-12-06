@@ -30,8 +30,12 @@ _FUNCTIONS = (
     "setWizardTokenNotice",
     "wizardTokenRefused",
     "wizardApiFetch",
+    "probeWizardSession",
 )
+_NOT_RUNNING = "tf-wizard is not running. Start tf-wizard and open the address it prints."
 
+# scenario.responses answers each fetch in turn: a status, or "reject" for a
+# network error such as the reset a refused upload can end in
 _HARNESS = r"""
 const fs = require("fs");
 const vm = require("vm");
@@ -41,9 +45,11 @@ const notice = { style: { display: "none" }, scrollIntoView() {} };
 const stored = Object.assign({}, scenario.stored || {});
 const replaced = [];
 const fetched = [];
+const rejections = [];
 const listeners = {};
 const context = vm.createContext({
     window: {
+        TF_CONNECTED: !scenario.hosted,
         location: { hash: scenario.hash || "", pathname: "/", search: scenario.search || "" },
         addEventListener(name, listener) { listeners[name] = listener; },
     },
@@ -55,7 +61,12 @@ const context = vm.createContext({
     document: { getElementById(id) { return id === "wizard-token-notice" ? notice : null; } },
     fetch(path, options) {
         fetched.push({ path: path, options: options });
-        return Promise.resolve({ status: scenario.status || 200 });
+        const answer = (scenario.responses || [scenario.status || 200])[fetched.length - 1];
+        if (answer === "reject") {
+            rejections.push(new TypeError("Failed to fetch"));
+            return Promise.reject(rejections[rejections.length - 1]);
+        }
+        return Promise.resolve({ status: answer });
     },
 });
 (async () => {
@@ -76,6 +87,8 @@ const context = vm.createContext({
             out.outcome = "resolved";
         } catch (err) {
             out.outcome = err.tokenRefused ? "tokenRefused" : "error: " + err.message;
+            // Which fetch rejected with this very error object, or -1
+            out.rethrown = rejections.indexOf(err);
         }
     }
     Object.assign(out, {
@@ -124,13 +137,17 @@ def _run(tmp_path: Path, html: str, scenario: dict) -> dict:
 
 
 def test_every_api_request_goes_through_the_token_helper(wizard_html: str) -> None:
-    paths = re.findall(r"""["']/api/[^"']*["']""", wizard_html)
+    probe = _function(wizard_html, "probeWizardSession")
+    paths = re.findall(r"""["']/api/[^"']*["']""", wizard_html.replace(probe, ""))
     sent_with_token = re.findall(r"""wizardApiFetch\(\s*["']/api/[^"']*["']""", wizard_html)
 
     assert paths, "the page calls tf-wizard's API"
     assert len(sent_with_token) == len(paths)
     assert "fetch(path, request)" in _function(wizard_html, "wizardApiFetch")
     assert '"X-TechFacts-Token": wizardToken' in _function(wizard_html, "wizardApiFetch")
+    # The check after a failed request sends the token too
+    assert re.findall(r"""["']/api/[^"']*["']""", probe) == ['"/api/session"']
+    assert '"X-TechFacts-Token": wizardToken' in probe
 
 
 def test_the_token_leaves_the_address_bar(wizard_html: str) -> None:
@@ -242,3 +259,85 @@ def test_other_fragments_keep_the_token(tmp_path: Path, wizard_html: str) -> Non
 
     assert out["token"] == "abc"
     assert out["replaced"] == ["/"]
+
+
+# --- A request that fails with no answer ---
+# tf-wizard refuses an upload before it reads the body and closes the
+# connection, so the browser can report a network error instead of the 401.
+
+
+@needs_node
+def test_a_refused_upload_that_drops_the_connection_shows_the_notice(
+    tmp_path: Path, wizard_html: str
+) -> None:
+    out = _run(
+        tmp_path,
+        wizard_html,
+        {"stored": {_STORAGE_KEY: "old"}, "call": True, "responses": ["reject", 401]},
+    )
+
+    assert out["outcome"] == "tokenRefused"
+    assert out["notice"] == "flex"
+    assert out["fetched"][1] == {
+        "path": "/api/session",
+        "options": {"headers": {"X-TechFacts-Token": "old"}, "cache": "no-store"},
+    }
+
+
+@needs_node
+def test_a_dropped_connection_with_an_accepted_token_keeps_the_error(
+    tmp_path: Path, wizard_html: str
+) -> None:
+    out = _run(
+        tmp_path,
+        wizard_html,
+        {"stored": {_STORAGE_KEY: "abc"}, "call": True, "responses": ["reject", 204]},
+    )
+
+    assert out["outcome"] == "error: Failed to fetch"
+    assert out["rethrown"] == 0, "the error of the first request, unchanged"
+    assert out["notice"] == "none"
+    assert [request["path"] for request in out["fetched"]] == ["/api/generate", "/api/session"]
+
+
+@needs_node
+def test_a_dropped_connection_without_tf_wizard_says_to_start_it(
+    tmp_path: Path, wizard_html: str
+) -> None:
+    out = _run(
+        tmp_path,
+        wizard_html,
+        {"stored": {_STORAGE_KEY: "abc"}, "call": True, "responses": ["reject", "reject"]},
+    )
+
+    assert out["outcome"] == f"error: {_NOT_RUNNING}"
+    assert out["notice"] == "none"
+    assert len(out["fetched"]) == 2
+
+
+@needs_node
+@pytest.mark.parametrize("status", [200, 401, 500])
+def test_a_request_with_an_answer_never_asks_about_the_token(
+    tmp_path: Path, wizard_html: str, status: int
+) -> None:
+    out = _run(
+        tmp_path, wizard_html, {"stored": {_STORAGE_KEY: "abc"}, "call": True, "status": status}
+    )
+
+    assert out["outcome"] == {401: "tokenRefused"}.get(status, "resolved")
+    assert [request["path"] for request in out["fetched"]] == ["/api/generate"]
+
+
+@needs_node
+def test_the_page_served_without_tf_wizard_never_asks_about_the_token(
+    tmp_path: Path, wizard_html: str
+) -> None:
+    out = _run(
+        tmp_path,
+        wizard_html,
+        {"hosted": True, "stored": {_STORAGE_KEY: "abc"}, "call": True, "responses": ["reject"]},
+    )
+
+    assert out["outcome"] == "error: Failed to fetch"
+    assert out["rethrown"] == 0
+    assert [request["path"] for request in out["fetched"]] == ["/api/generate"]

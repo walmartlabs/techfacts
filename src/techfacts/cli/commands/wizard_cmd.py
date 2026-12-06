@@ -90,12 +90,21 @@ class WizardHandler(BaseHTTPRequestHandler):
             return False
         reason = self._foreign_request_reason()
         if reason:
-            self._send_json({"error": reason}, status=HTTPStatus.FORBIDDEN)
+            self._refuse(HTTPStatus.FORBIDDEN, reason)
             return False
         if not self._is_page_request() and not self._has_token():
-            self._send_json({"error": _TOKEN_REFUSED}, status=HTTPStatus.UNAUTHORIZED)
+            self._refuse(HTTPStatus.UNAUTHORIZED, _TOKEN_REFUSED)
             return False
         return True
+
+    def _refuse(self, status: HTTPStatus, reason: str) -> None:
+        """Answer an error without reading the request body, then close the connection.
+
+        On a kept-alive connection, BaseHTTPRequestHandler.handle would read
+        the unread body as the next request.
+        """
+        self.close_connection = True
+        self._send_json({"error": reason}, status=status, close=True)
 
     def _is_page_request(self) -> bool:
         """Whether the request asks for the wizard page, which needs no token.
@@ -116,11 +125,24 @@ class WizardHandler(BaseHTTPRequestHandler):
         return bool(expected) and hmac.compare_digest(sent, expected)
 
     def do_GET(self) -> None:  # noqa: N802
-        """Serve wizard HTML on GET /."""
+        """Serve wizard HTML on GET / and answer GET /api/session."""
         if self.path in _PAGE_PATHS:
             self._send_html(self._wizard_html)
+        elif self.path == "/api/session":
+            self._handle_session()
         else:
             self.send_error(HTTPStatus.NOT_FOUND)
+
+    def _handle_session(self) -> None:
+        """GET /api/session: answer 204 to a request that carries this run's token.
+
+        parse_request answers 401 to any other. The page asks after an API
+        request fails with no answer: the server refuses an upload before
+        it reads the body, and the browser can report the closed connection
+        instead of the 401.
+        """
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.end_headers()
 
     def _own_origins(self) -> set[str]:
         """Host values this server answers to: localhost or 127.0.0.1 on its port."""
@@ -150,10 +172,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         """Handle API endpoints."""
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if self.path in _JSON_ENDPOINTS and content_type != "application/json":
-            self._send_json(
-                {"error": "Content-Type must be application/json"},
-                status=HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
-            )
+            self._refuse(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/json")
             return
 
         if self.path == "/api/validate":
@@ -182,12 +201,17 @@ class WizardHandler(BaseHTTPRequestHandler):
             raise json.JSONDecodeError("Request body must be a JSON object", text, 0)
         return data
 
-    def _send_json(self, data: dict[str, Any], status: int = 200) -> None:
-        """Send a JSON response, without the body when answering HEAD."""
+    def _send_json(self, data: dict[str, Any], status: int = 200, *, close: bool = False) -> None:
+        """Send a JSON response, without the body when answering HEAD.
+
+        close tells the client that the server closes the connection after it.
+        """
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
+        if close:
+            self.send_header("Connection", "close")
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -312,10 +336,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         try:
             content_type = self.headers.get("Content-Type", "")
             if "multipart/form-data" not in content_type:
-                self._send_json(
-                    {"error": "Expected multipart/form-data"},
-                    status=400,
-                )
+                self._refuse(HTTPStatus.BAD_REQUEST, "Expected multipart/form-data")
                 return
 
             content_length = int(self.headers.get("Content-Length", 0))
@@ -365,7 +386,7 @@ class WizardHandler(BaseHTTPRequestHandler):
         try:
             content_type = self.headers.get("Content-Type", "")
             if "multipart/form-data" not in content_type:
-                self._send_json({"error": "Expected multipart/form-data"}, status=400)
+                self._refuse(HTTPStatus.BAD_REQUEST, "Expected multipart/form-data")
                 return
 
             content_length = int(self.headers.get("Content-Length", 0))
