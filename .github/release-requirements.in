@@ -8,5 +8,5 @@
 #     release-requirements.in -o release-requirements.txt
 pip>=26.3
 build
-setuptools>=68.0
+setuptools>=77.0
 wheel

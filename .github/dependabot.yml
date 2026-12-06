@@ -41,8 +41,11 @@ updates:
           - "pyyaml"
           - "python-dateutil"
 
-  # Hash-pinned build tools for the release workflow (.github/release-requirements.txt)
-  - package-ecosystem: "pip"
+  # Hash-pinned build tools for the release workflow (.github/release-requirements.txt).
+  # The uv ecosystem reruns `uv pip compile`, the tool that wrote the file, with
+  # the hashes and the Python version in its header. The pip ecosystem would
+  # rewrite it with pip-compile.
+  - package-ecosystem: "uv"
     directory: "/.github"
     schedule:
       interval: "weekly"
