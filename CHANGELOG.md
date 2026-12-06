@@ -78,6 +78,8 @@ format 1.0 and need regenerating.
   custom baseline that contains them fails to load with "Invalid JSON".
 - The interactive risk-level prompt has no default. Pressing Enter used to record
   `ACCEPTED_MEDIUM`.
+- Package metadata gives the license as the SPDX expression `Apache-2.0` (PEP 639) and drops
+  the `License ::` classifier. Building from source needs setuptools 77 or later.
 
 ### Removed
 
