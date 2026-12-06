@@ -7524,7 +7524,9 @@ function showGeneratedLabel(labelHtml) {
 
     var blob = new Blob([labelHtml], { type: "text/html" });
     var url = URL.createObjectURL(blob);
-    window.open(url, "_blank");
+    // noopener: the label links to pages the vendor chose, and none of them
+    // may reach this tab through window.opener. window.open then returns null.
+    window.open(url, "_blank", "noopener,noreferrer");
     // Give the new tab time to load the blob before revoking it; revoking
     // immediately can leave the tab with nothing to render.
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);

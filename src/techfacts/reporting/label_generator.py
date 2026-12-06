@@ -3430,7 +3430,7 @@ def _build_sl_capability_section(sl_score: IEC62443SLScore | None) -> str:
         "SL 4 = state-sponsored attack with extended resources. "
         "Overall SL-C equals the lowest FR score. "
         'See <a href="https://www.isa.org/standards-and-publications/isa-standards/'
-        'isa-iec-62443-series-of-standards" target="_blank" rel="noopener" '
+        'isa-iec-62443-series-of-standards" target="_blank" rel="noopener noreferrer" '
         'style="color: #2563eb;">ISA/IEC 62443 Series</a> for the full standard.'
         "</div>"
     )
@@ -4899,8 +4899,15 @@ def _build_compliance_incident_response_section(compliance: ComplianceProfile | 
         # A bare address gets a mailto link; a contact that is a web URL links to it.
         contact_href = _safe_href(security_contact) or _safe_href(f"mailto:{security_contact}")
         if contact_href:
+            # A web page opens in a new tab, like the label's other links, with
+            # no handle on the label's tab
+            new_tab = (
+                ' target="_blank" rel="noopener noreferrer"'
+                if urlsplit(contact_href).scheme.lower() in {"http", "https"}
+                else ""
+            )
             vdp_parts.append(
-                f'<p style="margin: 4px 0;"><strong>Security Contact:</strong> <a href="{_esc(contact_href)}">{_esc(security_contact)}</a></p>'
+                f'<p style="margin: 4px 0;"><strong>Security Contact:</strong> <a href="{_esc(contact_href)}"{new_tab}>{_esc(security_contact)}</a></p>'
             )
         else:
             vdp_parts.append(
