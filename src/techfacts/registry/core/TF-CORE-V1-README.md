@@ -104,11 +104,12 @@ syft scan <target> -o cyclonedx-json > bom/product-sbom.json
 
 **Requirement**: When the SBOM components carry known vulnerabilities, the vendor must publish a VEX document with exploit status and remediation guidance.
 
-**Data source**: the vulnerability summary from the SBOM and the VEX file named in `bom_references`.
+**Data source**: the VEX file named in `bom_references`. TechFacts counts known vulnerabilities from the VEX only; it does not look them up for the SBOM components.
 
 **Result**:
-- PASS: no vulnerabilities are known (a VEX file is optional), or the VEX covers at least 80% of the known vulnerabilities.
-- FAIL: vulnerabilities exist and no VEX is provided, the VEX has zero statements, or it covers under 80%.
+- PASS: the VEX lists no vulnerabilities, or it covers at least 80% of the known vulnerabilities.
+- FAIL: the VEX has zero statements for known vulnerabilities, or it covers under 80%.
+- MANUAL: no VEX is supplied, so TechFacts cannot tell whether the SBOM components carry known vulnerabilities.
 
 VEX freshness is checked by `TF-VEX-004` in `TF_VEX_VALIDATION_V1`.
 

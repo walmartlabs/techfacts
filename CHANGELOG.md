@@ -151,6 +151,10 @@ format 1.0 and need regenerating.
   wizard left out its OBOM panel. A BOM that holds only data and file components, at least one
   of them data, now counts as an OBOM. The wizard also counts operational properties per
   component, as tf-generate does, so both name the same type for every example BOM.
+- Without a VEX, the label showed "0 critical CVEs" in green, the decision gate wrote
+  `critical_cve_count: 0`, and TF-CORE-014 passed. tf-generate counts CVEs from the VEX only,
+  so none of the three knew the count. The label now reads "Not reported (no VEX supplied)",
+  `critical_cve_count` is `null`, and TF-CORE-014 needs manual review.
 
 ### Security
 

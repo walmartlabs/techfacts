@@ -38,9 +38,13 @@ def _make_component(
     tls_enforced: bool = True,
     eol_date: str | None = None,
     update_mechanism: str | None = None,
-    critical_vulns: int = 0,
+    critical_vulns: int | None = 0,
 ):
-    """Build a component with configurable security profile data."""
+    """Build a component with configurable security profile data.
+
+    ``critical_vulns=None`` builds a component without a vulnerability summary,
+    as tf-generate does when the vendor supplies no VEX.
+    """
     requirements = [
         NetworkRequirement(direction="inbound", port_range="443", purpose="HTTPS")
         for _ in range(inbound_ports)
@@ -65,7 +69,9 @@ def _make_component(
                 eol_date=eol_date, update_mechanism=update_mechanism, rollback_supported=True
             ),
             observability=ObservabilityProfile(
-                vulnerability_summary=VulnerabilitySummary(
+                vulnerability_summary=None
+                if critical_vulns is None
+                else VulnerabilitySummary(
                     total_vulnerabilities=critical_vulns, critical_count=critical_vulns
                 )
             ),
@@ -129,6 +135,14 @@ def test_vulnerability_status_clean():
     """Zero critical CVEs shown."""
     html = _summary({"passed": 20, "failed": 0, "manual": 0, "total": 20}, critical_vulns=0)
     assert '<span class="value risk-ok">0 critical CVEs</span>' in html
+
+
+def test_vulnerability_status_without_a_vex():
+    """Without a VEX the label cannot count CVEs, so it must not show a green zero."""
+    html = _summary({"passed": 20, "failed": 0, "manual": 0, "total": 20}, critical_vulns=None)
+
+    assert '<span class="value risk-unknown">Not reported (no VEX supplied)</span>' in html
+    assert "0 critical CVEs" not in html
 
 
 def test_vulnerability_status_critical():

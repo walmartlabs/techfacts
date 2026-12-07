@@ -158,16 +158,16 @@ class VEXPublicationChecker(ControlChecker):
                         "guidance": "VEX publication demonstrates proactive vulnerability management",
                     },
                 )
-            else:
-                return self._create_result(
-                    status=CheckResult.PASS,
-                    message="No vulnerabilities detected - VEX not required",
-                    details={
-                        "vulnerabilities": 0,
-                        "vex_required": False,
-                        "guidance": "VEX publication is optional when no vulnerabilities present",
-                    },
-                )
+            # The vulnerability summary comes from the VEX, so without one an
+            # empty summary means "not known", not "none"
+            return self._create_result(
+                status=CheckResult.MANUAL,
+                message="No VEX supplied, so known vulnerabilities cannot be counted",
+                details={
+                    "required": "VEX document with exploit status and remediation guidance",
+                    "guidance": "Generate VEX using: grype <target> -o cyclonedx-vex > vex.json",
+                },
+            )
 
         # Vulnerabilities exist - VEX is required
         if not inventory.vex_ref:

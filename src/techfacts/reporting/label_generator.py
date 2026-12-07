@@ -851,8 +851,12 @@ def _build_executive_summary(
     if observability:
         vuln_summary = getattr(observability, "vulnerability_summary", None)
 
-    critical_count = getattr(vuln_summary, "critical_count", 0) if vuln_summary else 0
-    if critical_count > 0:
+    # tf-generate counts CVEs from the VEX only, so without one there is no count
+    critical_count = getattr(vuln_summary, "critical_count", 0) if vuln_summary else None
+    if critical_count is None:
+        vuln_text = "Not reported (no VEX supplied)"
+        vuln_class = "value risk-unknown"
+    elif critical_count > 0:
         cve_noun = "CVE" if critical_count == 1 else "CVEs"
         vuln_text = f"{critical_count} critical unpatched {cve_noun}"
         vuln_class = "value risk-high"
