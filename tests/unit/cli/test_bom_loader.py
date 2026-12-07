@@ -6,7 +6,7 @@
 """
 Unit tests for BOMLoader workflow.
 
-Tests BOM loading, classification, and aggregation logic extracted
+Tests BOM loading and aggregation logic extracted
 from generate.py during Phase 1 architecture refactoring.
 """
 
@@ -68,22 +68,6 @@ class TestBOMLoader:
 
         return str(vex_path)
 
-    @pytest.fixture
-    def sample_cbom(self, tmp_path):
-        """Create sample CBOM file."""
-        cbom_data = {
-            "bomFormat": "CycloneDX",
-            "specVersion": "1.4",
-            "version": 1,
-            "components": [{"name": "AES-256", "type": "cryptographic-asset", "version": "1.0"}],
-        }
-
-        cbom_path = tmp_path / "cbom.json"
-        with open(cbom_path, "w") as f:
-            json.dump(cbom_data, f)
-
-        return str(cbom_path)
-
     def test_load_single_sbom(self, bom_loader, sample_sbom_cyclonedx):
         """Test loading a single SBOM file."""
         inventory = bom_loader.load_boms([sample_sbom_cyclonedx])
@@ -123,21 +107,6 @@ class TestBOMLoader:
         """Test that loading missing file raises FileNotFoundError."""
         with pytest.raises(FileNotFoundError):
             bom_loader.load_boms(["/nonexistent/file.json"])
-
-    def test_classify_sbom_type(self, bom_loader, sample_sbom_cyclonedx):
-        """Test SBOM type classification."""
-        bom_type = bom_loader.classify_bom_type(sample_sbom_cyclonedx)
-        assert bom_type == "SBOM"
-
-    def test_classify_vex_type(self, bom_loader, sample_vex_cyclonedx):
-        """Test VEX type classification."""
-        bom_type = bom_loader.classify_bom_type(sample_vex_cyclonedx)
-        assert bom_type == "VEX"
-
-    def test_classify_cbom_type(self, bom_loader, sample_cbom):
-        """Test CBOM type classification."""
-        bom_type = bom_loader.classify_bom_type(sample_cbom)
-        assert bom_type == "CBOM"
 
     def test_extract_bom_metadata(self, bom_loader, sample_sbom_cyclonedx):
         """Test BOM metadata extraction."""

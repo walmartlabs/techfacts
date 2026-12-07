@@ -3,16 +3,16 @@
 # This source code is licensed under the Apache 2.0 license found in the
 # LICENSE file in the root directory of this source tree.
 
-"""BOM Loader Workflow - Multi-BOM aggregation and classification.
+"""BOM Loader Workflow - Multi-BOM loading and aggregation.
 
 Extracted from generate.py (Phase 1, Task 1.2) to enable:
 - Reusable BOM loading logic
-- Testable BOM classification
 - Clear separation of concerns
 
 Responsibilities:
     1. Load BOM files from paths
-    2. Classify BOM types (SBOM, VEX, CBOM, HBOM, MBOM, etc.)
+    2. Leave each BOM's type to content detection
+       (techfacts.bom.aggregator.detect_bom_type)
     3. Aggregate multiple BOMs into SystemInventory
     4. Extract metadata (versions, timestamps, suppliers)
 
@@ -37,7 +37,7 @@ from techfacts.validation import (
 
 class BOMLoader:
     """
-    BOM file loading and classification workflow.
+    BOM file loading and aggregation workflow.
 
     This class provides a clean interface for loading and aggregating
     multiple BOM types (SBOM, VEX, CBOM, HBOM, MBOM, SaaS, ML, OBOM).
@@ -98,91 +98,6 @@ class BOMLoader:
         )
 
         return inventory
-
-    def classify_bom_type(self, bom_path: str) -> str:
-        """
-        Classify BOM type from file contents.
-
-        Detection logic:
-            - SBOM: CycloneDX/SPDX with components
-            - VEX: CycloneDX/CSAF with vulnerabilities
-            - CBOM: CycloneDX with crypto components
-            - HBOM: CycloneDX with hardware components
-            - MBOM: CycloneDX with supplier metadata
-            - SaaS BOM: CycloneDX with cloud services
-            - ML BOM: CycloneDX with ML models
-            - OBOM: CycloneDX with operational data
-
-        Args:
-            bom_path: Path to BOM file
-
-        Returns:
-            BOM type string (e.g., 'SBOM', 'VEX', 'CBOM')
-
-        Raises:
-            FileNotFoundError: BOM file not found
-            ValueError: Unable to classify BOM type
-        """
-        from techfacts.bom.types import load_json_with_encoding
-
-        bom_file = Path(bom_path)
-        if not bom_file.exists():
-            raise FileNotFoundError(f"BOM file not found: {bom_path}")
-
-        # Use encoding-aware loader (handles UTF-16, UTF-32, UTF-8 BOM)
-        bom_data = load_json_with_encoding(str(bom_file))
-
-        # CycloneDX format detection
-        if "bomFormat" in bom_data and bom_data["bomFormat"] == "CycloneDX":
-            # VEX: Has vulnerabilities array
-            if "vulnerabilities" in bom_data:
-                return "VEX"
-
-            # Check components for type classification
-            components = bom_data.get("components", [])
-            if not components:
-                return "SBOM"  # Default for empty CycloneDX
-
-            # CBOM: Has crypto components
-            crypto_types = ["cryptographic-asset", "crypto-material"]
-            if any(c.get("type") in crypto_types for c in components):
-                return "CBOM"
-
-            # HBOM: Has hardware components
-            hardware_types = ["device", "hardware-device", "hardware"]
-            if any(c.get("type") in hardware_types for c in components):
-                return "HBOM"
-
-            # MBOM: Has supplier metadata
-            if any(c.get("supplier") for c in components):
-                return "MBOM"
-
-            # SaaS BOM: Has cloud service components
-            if any(c.get("type") == "service" for c in components):
-                return "SaaSBOM"
-
-            # ML BOM: Has machine learning components
-            ml_types = ["machine-learning-model", "ml-model"]
-            if any(c.get("type") in ml_types for c in components):
-                return "ML-BOM"
-
-            # OBOM: Has operational metadata
-            if "operations" in bom_data.get("metadata", {}):
-                return "OBOM"
-
-            # Default to SBOM for software components
-            return "SBOM"
-
-        # SPDX format detection
-        elif "spdxVersion" in bom_data:
-            return "SBOM"
-
-        # CSAF VEX detection
-        elif "document" in bom_data and "csaf_version" in bom_data.get("document", {}):
-            return "VEX"
-
-        else:
-            raise BomError(f"Unable to classify BOM type for: {bom_path}")
 
     def extract_bom_metadata(self, bom_path: str) -> dict[str, Any]:
         """

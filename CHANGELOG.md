@@ -109,6 +109,8 @@ format 1.0 and need regenerating.
 - Internal CI configuration (`.looper.yml`, `sonar-project.properties`).
 - Invented data: MBOM manufacturing steps, compliance framework mappings, certificate key sizes
   and dates the BOM does not state, supplier locations, package counts and protocol ports.
+- `BOMLoader.classify_bom_type`. No code called it, and it typed BOMs by a different rule than
+  tf-generate uses.
 
 ### Fixed
 
@@ -145,6 +147,10 @@ format 1.0 and need regenerating.
   every requirement, "Needs manual review" or "Not assessed". The artifact keeps the enum
   values.
 - The label said "1 critical unpatched CVEs".
+- tf-generate and the wizard typed the Moxa example OBOM as UNKNOWN, so the label and the
+  wizard left out its OBOM panel. A BOM that holds only data and file components, at least one
+  of them data, now counts as an OBOM. The wizard also counts operational properties per
+  component, as tf-generate does, so both name the same type for every example BOM.
 
 ### Security
 

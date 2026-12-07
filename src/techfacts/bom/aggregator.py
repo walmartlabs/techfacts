@@ -35,6 +35,7 @@ def detect_bom_type(bom_data: dict[str, Any]) -> BomType:
     6. HBOM - Check for device types with cdx:device properties (before supplier logic)
     7. MBOM - Check supplier logic with manufacturing keywords
     8. SBOM - Default for library/application components
+    9. OBOM - Only data and file components, at least one of them data
 
     Args:
         bom_data: Parsed CycloneDX or SPDX BOM JSON
@@ -229,6 +230,12 @@ def detect_bom_type(bom_data: dict[str, Any]) -> BomType:
     # 8. Default to SBOM for library/application components
     if any(ct in component_types for ct in ["library", "application", "framework"]):
         return BomType.SBOM
+
+    # 9. OBOM - runtime settings as data components, plus the files that hold
+    # them. The Moxa example OBOM names its settings eth0_ip, ntp_enabled and
+    # so on, with no operational keyword for step 3 to find.
+    if "data" in component_types and all(ct in ("data", "file") for ct in component_types):
+        return BomType.OBOM
 
     return BomType.UNKNOWN
 

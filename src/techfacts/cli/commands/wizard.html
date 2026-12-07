@@ -7756,12 +7756,13 @@ function getFieldValueByIdx(idx, fieldLabel) {
  *   0. SPDX → SBOM
  *   1. VEX (CSAF, CycloneDX vulns, Grype native)
  *   2. SaaSBOM (services[])
- *   3. OBOM (operational metadata properties)
+ *   3. OBOM (operational metadata properties, or 2+ components with one)
  *   4. MBOM (formulation[])
  *   5. CBOM (cryptographic-asset components >50%)
  *   6. HBOM (device components >50% with properties)
  *   7. MBOM (supplier + manufacturing keywords)
  *   8. SBOM (library/application default)
+ *   9. OBOM (only data and file components, at least one data)
  */
 function detectBomType(data) {
     // 0. SPDX format (always SBOM)
@@ -7804,16 +7805,13 @@ function detectBomType(data) {
     // Also check component-level properties for operational keywords
     var obomKeywords = ["monitoring", "backup", "logging", "health", "migration", "service_type", "audit_logging", "snmp", "watchdog"];
     if (components.length > 0) {
-        var obomHits = 0;
-        for (var ci = 0; ci < components.length; ci++) {
-            var cProps = components[ci].properties || [];
-            for (var pi = 0; pi < cProps.length; pi++) {
-                var cpName = (cProps[pi].name || "").toLowerCase();
-                for (var ki = 0; ki < obomKeywords.length; ki++) {
-                    if (cpName.indexOf(obomKeywords[ki]) !== -1) { obomHits++; break; }
-                }
-            }
-        }
+        // Count components, not property names, as the Python does
+        var obomHits = components.filter(function(c) {
+            return (c.properties || []).some(function(prop) {
+                var name = (prop.name || "").toLowerCase();
+                return obomKeywords.some(function(kw) { return name.indexOf(kw) !== -1; });
+            });
+        }).length;
         // If multiple components have operational properties, it's an OBOM
         if (obomHits >= 2) return "OBOM";
     }
@@ -7889,6 +7887,12 @@ function detectBomType(data) {
     // 8. Default SBOM for library/application/framework
     if (componentTypes.some(function(t) { return t === "library" || t === "application" || t === "framework"; })) {
         return "SBOM";
+    }
+
+    // 9. OBOM: runtime settings as data components, plus the files that hold them
+    if (componentTypes.indexOf("data") !== -1 &&
+        componentTypes.every(function(t) { return t === "data" || t === "file"; })) {
+        return "OBOM";
     }
 
     return "UNKNOWN";
