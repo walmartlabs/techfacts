@@ -33,12 +33,8 @@ const [code, cases] = process.argv.slice(2).map((path) => fs.readFileSync(path, 
 const context = vm.createContext({ CASES: cases });
 vm.runInContext('"use strict";\n' + code + `
 var RESULT = JSON.stringify(JSON.parse(CASES).map(function (c) {
-    if (c.json !== undefined) {
-        var notes = moveLegacyDisclosure(c.json);
-        return { json: c.json, notes: notes };
-    }
-    foldDisclosureSection(c.sections);
-    return { sections: c.sections };
+    var notes = moveLegacyDisclosure(c.json);
+    return { json: c.json, notes: notes };
 }));`, context);
 process.stdout.write(context.RESULT);
 """
@@ -50,7 +46,7 @@ _URL = "https://acme.example.com/security.txt"
 def _run(tmp_path: Path, *cases: dict) -> list[dict]:
     html = _WIZARD_HTML.read_text(encoding="utf-8")
     helpers = html[
-        html.index("var LEGACY_DISCLOSURE_LABELS") : html.index("function parseMarkdownTemplate")
+        html.index("var LEGACY_DISCLOSURE_KEYS") : html.index("function parseMarkdownTemplate")
     ]
     files = {"helpers.js": helpers, "cases.json": json.dumps(list(cases)), "harness.js": _HARNESS}
     for name, text in files.items():
@@ -200,32 +196,3 @@ def test_json_import_creates_security_profiles(tmp_path):
     (result,) = _run(tmp_path, {"json": {"vulnerability_disclosure": {"contact": _CONTACT}}})
 
     assert result["json"] == {"security_profiles": {"compliance": {"security_contact": _CONTACT}}}
-
-
-def test_markdown_import_folds_the_heading_into_compliance(tmp_path):
-    sections = {
-        "Vulnerability Disclosure": {
-            "fields": {"Contact Email": _CONTACT, "PGP Key": "0x1234ABCD", "Security Contact": ""},
-            "table": [],
-        },
-        "Compliance": {
-            "fields": {
-                "Assurance Level": "certified",
-                "Security Contact": "TODO: your PSIRT address",
-            },
-            "table": [],
-        },
-    }
-
-    (result,) = _run(tmp_path, {"sections": sections})
-
-    assert result["sections"] == {
-        "Compliance": {
-            "fields": {
-                "Assurance Level": "certified",
-                "Security Contact": _CONTACT,
-                "PGP Key ID": "0x1234ABCD",
-            },
-            "table": [],
-        }
-    }

@@ -7,6 +7,140 @@
 
 import json
 
+import pytest
+
+from techfacts.cli.md_parser import (
+    _COLUMN_ALIASES,
+    _KEY_MAP,
+    _SECTION_MAP,
+    _normalize_column,
+    _normalize_key,
+    parse_markdown_string,
+)
+from wizard.update_section_data import serialize_all_sections, serialize_parser_names
+
+
+def _read(heading: str, lines: list[str]) -> dict:
+    """What tf-generate reads from one section with these lines."""
+    try:
+        return parse_markdown_string(f"## {heading}\n\n" + "\n".join(lines) + "\n")
+    except ValueError:  # No parseable sections
+        return {}
+
+
+def _answer(item: dict) -> str:
+    kind = item.get("field_type") or item.get("col_type")
+    return {"bool": "Yes", "number": "7"}.get(kind, "a, b")
+
+
+def _field_lines(label: str, field: dict) -> list[str]:
+    return [f"- **{label}:** {_answer(field)}"]
+
+
+def _column_lines(label: str, column: dict) -> list[str]:
+    # md_parser reads a data row only when it has 2 or more cells
+    return [f"| {label} | Zz Other |", "|---|---|", f"| {_answer(column)} | 1 |"]
+
+
+def _sections_with(kind: str) -> list[tuple[dict, dict]]:
+    return [
+        pytest.param(section, item, id=f"{section['heading']}/{item['label']}")
+        for section in serialize_all_sections()
+        for item in section[kind] or []
+    ]
+
+
+@pytest.mark.parametrize("section", serialize_all_sections(), ids=lambda s: s["heading"])
+def test_heading_aliases_are_the_other_headings_for_the_section(section):
+    """The wizard imports a section under each heading tf-generate reads into it."""
+    own = section["heading"].lower()
+    others = sorted(
+        h for h, path in _SECTION_MAP.items() if path == section["json_path"] and h != own
+    )
+
+    assert section.get("aliases", []) == others
+    lines = (
+        _field_lines(section["fields"][0]["label"], section["fields"][0])
+        if section["fields"]
+        else _column_lines(section["table_columns"][0]["label"], section["table_columns"][0])
+    )
+    for alias in others:
+        assert _read(alias, lines) == _read(section["heading"], lines) != {}
+
+
+@pytest.mark.parametrize(("section", "field"), _sections_with("fields"))
+def test_field_aliases_are_the_labels_tf_generate_reads_into_the_field(section, field):
+    """A label is an alias when md_parser stores its answer where it stores the field's."""
+    expected = _read(section["heading"], _field_lines(field["label"], field))
+    reads_same = sorted(
+        label
+        for label in _KEY_MAP
+        if label != field["label"].lower()
+        and _read(section["heading"], _field_lines(label, field)) == expected
+    )
+
+    assert expected != {}
+    assert field.get("aliases", []) == reads_same
+
+
+@pytest.mark.parametrize(("section", "column"), _sections_with("table_columns"))
+def test_column_aliases_are_the_headers_tf_generate_reads_into_the_column(section, column):
+    expected = _read(section["heading"], _column_lines(column["label"], column))
+    reads_same = sorted(
+        header
+        for header in _COLUMN_ALIASES
+        if header != column["label"].lower()
+        and _read(section["heading"], _column_lines(header, column)) == expected
+    )
+
+    assert expected != {}
+    assert column.get("aliases", []) == reads_same
+
+
+def _labels_named(key: str, normalize) -> list[str]:
+    """Forms of ``key`` that md_parser gives the name ``key``.
+
+    "port" is not one for the key "port": md_parser names that header "port_range".
+    """
+    forms = {key, key.replace("_", " "), key.replace("_", "-"), key.upper()}
+    return sorted(form for form in forms if normalize(form) == key)
+
+
+@pytest.mark.parametrize(("section", "field"), _sections_with("fields"))
+def test_field_md_key_is_the_key_md_parser_gives_the_label(section, field):
+    """The wizard matches each label md_parser gives this key, such as "network_required"."""
+    assert field["md_key"] == _normalize_key(field["label"])
+    expected = _read(section["heading"], _field_lines(field["label"], field))
+    for label in _labels_named(field["md_key"], _normalize_key):
+        assert _read(section["heading"], _field_lines(label, field)) == expected, label
+
+
+@pytest.mark.parametrize(("section", "column"), _sections_with("table_columns"))
+def test_column_md_key_is_the_key_md_parser_gives_the_header(section, column):
+    assert column["md_key"] == _normalize_column(column["label"])
+    expected = _read(section["heading"], _column_lines(column["label"], column))
+    for header in _labels_named(column["md_key"], _normalize_column):
+        assert _read(section["heading"], _column_lines(header, column)) == expected, header
+
+
+def test_a_key_md_parser_maps_elsewhere_is_no_label_for_it():
+    """The wizard must not read a "port" header into Listen Port."""
+    assert _normalize_column("Listen Port") == "port"
+    assert _normalize_column("port") == "port_range"
+    assert _labels_named("port", _normalize_column) == []
+
+
+@pytest.mark.parametrize("section", serialize_all_sections(), ids=lambda s: s["heading"])
+def test_md_keys_differ_within_a_section(section):
+    items = section["fields"] or section["table_columns"]
+    keys = [item["md_key"] for item in items]
+
+    assert len(keys) == len(set(keys))
+
+
+def test_parser_names_are_md_parser_maps():
+    assert serialize_parser_names() == {"labels": dict(_KEY_MAP), "headers": dict(_COLUMN_ALIASES)}
+
 
 def test_serialize_all_sections_returns_list():
     """serialize_all_sections returns a list of dicts."""

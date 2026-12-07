@@ -271,6 +271,54 @@ class TestTableParsing:
         assert wireless[0]["technology"] == "wifi_5ghz"
         assert wireless[0]["enabled"] is True
 
+    def test_key_value_lines_beside_a_table_stay_in_their_section(self):
+        """The table's rows replace the section's key-value lines, which must not reach the next section."""
+        md = """
+## Kernel Hardening
+
+- **kernel.dmesg_restrict:** 1
+
+| Flag | Enabled |
+|---|---|
+| ASLR | Yes |
+
+## Physical
+
+- **Has TPM:** Yes
+"""
+        data = parse_markdown_string(md)
+        assert data["security_profiles"]["physical"] == {"has_tpm": True}
+        assert len(data["security_profiles"]["security"]["kernel_hardening_flags"]) == 1
+
+    def test_a_pipe_in_a_list_item_value_starts_no_table(self):
+        """A list item is a key-value line, even when its value holds a "|"."""
+        md = """
+## Product Identity
+
+- **Vendor:** Acme
+- **Product Name:** Widget | Pro
+- **Version:** 2.1
+"""
+        data = parse_markdown_string(md)
+        assert data["product_identity"] == {
+            "vendor": "Acme",
+            "product_name": "Widget | Pro",
+            "version": "2.1",
+        }
+
+    def test_a_list_item_after_a_table_header_is_no_row(self):
+        md = """
+## Network Rules
+
+| Direction | Port | Protocol |
+|---|---|---|
+- **Note:** inbound | 22 | TCP
+| outbound | 443 | TCP |
+"""
+        data = parse_markdown_string(md)
+        rules = data["security_profiles"]["connectivity"]["network_requirements"]
+        assert rules == [{"direction": "outbound", "port_range": "443", "protocol": "TCP"}]
+
 
 class TestObservabilityParsing:
     """Tests for observability with nested time_sync_config."""

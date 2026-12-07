@@ -152,6 +152,22 @@ def test_embedded_section_data_is_current(embedded_sections: list[dict]):
     )
 
 
+def test_embedded_parser_names_are_current(wizard_html: str):
+    """The Markdown import names each label and header with md_parser's own maps."""
+    from wizard.update_section_data import serialize_parser_names
+
+    start, end = "// === MD_PARSER_NAMES_START ===", "// === MD_PARSER_NAMES_END ==="
+    match = re.search(
+        rf"{re.escape(start)}\n\s*const MD_PARSER_NAMES = (.+?);\s*\n\s*{re.escape(end)}",
+        wizard_html,
+        re.DOTALL,
+    )
+    assert match, f"Could not find MD_PARSER_NAMES between {start} and {end} markers"
+    assert json.loads(match.group(1)) == serialize_parser_names(), (
+        "Run: PYTHONPATH=src python wizard/update_section_data.py --update"
+    )
+
+
 def test_embedded_applies_to_match(embedded_sections: list[dict]):
     """Embedded applies_to sets match template_sections."""
     from techfacts.cli.template_sections import ALL_SECTIONS
@@ -429,22 +445,61 @@ def test_legacy_disclosure_keys_match_tf_generate(wizard_html: str):
     assert list(keys.items()) == list(_DISCLOSURE_FIELDS.items())
 
 
-def test_legacy_disclosure_labels_match_tf_generate(wizard_html: str, embedded_sections):
-    """The Markdown import renames each pre-1.0 label to the Compliance field
-    that tf-generate reads it as."""
+def _js_words(wizard_html: str, name: str) -> list[str]:
+    """Read a one-line ``var NAME = [...];`` list of strings from the wizard script."""
+    match = re.search(rf"var {name} = (\[.*?\]);", wizard_html)
+    assert match, f"{name} not found in {_WIZARD_HTML.name}"
+    return json.loads(match.group(1))
+
+
+def test_yes_no_words_match_tf_generate(wizard_html: str):
+    """The Markdown import reads as Yes or No the words tf-generate reads as true or false."""
+    from techfacts.cli.md_parser import _BOOL_FALSE, _BOOL_TRUE
+
+    assert set(_js_words(wizard_html, "YES_WORDS")) == _BOOL_TRUE
+    assert set(_js_words(wizard_html, "NO_WORDS")) == _BOOL_FALSE
+
+
+def test_each_yes_no_question_reads_the_words_as_tf_generate_does(
+    wizard_html: str, embedded_sections
+):
+    """tf-generate reads each word the same way under every yes/no field and column,
+    so the import can store it as Yes or No."""
     from techfacts.cli.md_parser import parse_markdown_string
+    from techfacts.cli.template_keys import table_lines
 
-    def field_name(label: str) -> list[str]:
-        data = parse_markdown_string(f"## Compliance\n\n- **{label}:** x\n")
-        return list(data["security_profiles"]["compliance"])
+    def walk(node: object, path: str) -> object:
+        for part in path.split("."):
+            node = node.get(part) if isinstance(node, dict) else None
+        return node
 
-    compliance = next(s for s in embedded_sections if s["heading"] == "Compliance")
-    step_labels = {field["label"] for field in compliance["fields"]}
-    labels = _js_mapping(wizard_html, "LEGACY_DISCLOSURE_LABELS")
+    words = [(True, word) for word in _js_words(wizard_html, "YES_WORDS")]
+    words += [(False, word) for word in _js_words(wizard_html, "NO_WORDS")]
+    misread = []
+    for section in embedded_sections:
+        heading = f"## {section['heading']}\n\n"
+        for field in section["fields"] or ():
+            if field["json_type"] != "bool":
+                continue
+            for value, word in words:
+                data = parse_markdown_string(f"{heading}- **{field['label']}:** {word}\n")
+                if walk(data, f"{section['json_path']}.{field['key']}") is not value:
+                    misread.append((section["heading"], field["label"], word))
+        columns = section["table_columns"] or ()
+        for index, column in enumerate(columns):
+            if column["json_type"] != "bool":
+                continue
+            for value, word in words:
+                cells = [word if i == index else "" for i in range(len(columns))]
+                lines = table_lines([col["label"] for col in columns], [cells])
+                rows = walk(
+                    parse_markdown_string(heading + "\n".join(lines) + "\n"), section["json_path"]
+                )
+                read = walk(rows[0], column["key"]) if isinstance(rows, list) and rows else None
+                if read is not value:
+                    misread.append((section["heading"], column["label"], word))
 
-    assert set(labels.values()) <= step_labels
-    for old, new in labels.items():
-        assert field_name(old) == field_name(new), old
+    assert misread == []
 
 
 def test_compliance_fields_match_the_model(wizard_html: str):

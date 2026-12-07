@@ -176,6 +176,201 @@ _COLUMN_ALIASES: dict[str, str] = {
     "version": "version",
 }
 
+# Labels whose key is not the label in snake_case. Other labels become
+# snake_case keys.
+_KEY_MAP: dict[str, str] = {
+    # Product identity
+    "vendor": "vendor",
+    "product name": "product_name",
+    "product": "product_name",
+    "version": "version",
+    "cpe": "cpe",
+    "swid": "swid",
+    # Governance
+    "certifications": "certifications",
+    "privacy policy": "privacy_policy",
+    "sdlc attestation": "sdlc_attestation",
+    "background checks": "background_checks",
+    "sdlc practices": "sdlc_practices",
+    # Vulnerability disclosure (compliance profile). The short labels are
+    # the ones the separate Vulnerability Disclosure section used.
+    "security contact": "security_contact",
+    "contact email": "security_contact",
+    "policy url": "vulnerability_disclosure_policy_url",
+    "disclosure policy": "vulnerability_disclosure_policy_url",
+    "vdp url": "vulnerability_disclosure_policy_url",
+    "pgp key": "pgp_key_id",
+    "pgp key id": "pgp_key_id",
+    "iso 29147": "iso_29147_compliant",
+    "cve publication process": "cve_publication_process",
+    "coordinated disclosure window (days)": "coordinated_disclosure_window_days",
+    # Connectivity
+    "network required": "network_required",
+    "allows unrestricted outbound": "allows_unrestricted_outbound",
+    "ipv6 supported": "ipv6_supported",
+    "vpn required": "vpn_required",
+    "remote access methods": "remote_access_methods",
+    "network segmentation required": "network_segmentation_required",
+    "multicast required": "multicast_required",
+    "multicast purpose": "multicast_purpose",
+    "nat compatible": "nat_compatible",
+    "firewall zone recommendation": "firewall_zone_recommendation",
+    # Security (basic)
+    "authentication required": "authentication_required",
+    "default credentials": "default_credentials_present",
+    "default credentials details": "default_credentials_details",
+    "session timeout": "session_timeout_minutes",
+    "session timeout (min)": "session_timeout_minutes",
+    "tls enforced": "tls_enforced",
+    "tls versions": "tls_versions",
+    "firewall enabled": "firewall_enabled",
+    "secure boot": "secure_boot_enabled",
+    # Security (extended)
+    "mfa supported": "mfa_supported",
+    "mfa enforced by default": "mfa_enforced_by_default",
+    "sso supported": "sso_supported",
+    "rbac supported": "rbac_supported",
+    "verified boot": "verified_boot_enabled",
+    "debug interfaces disabled": "debug_interfaces_disabled",
+    "security modules": "security_modules",
+    "secure erase supported": "secure_erase_supported",
+    "encrypted backups": "encrypted_backups",
+    "fips 140 compliance": "fips_140_compliance",
+    "identity provisioning": "identity_provisioning_method",
+    "identity deprovisioning": "identity_deprovisioning_supported",
+    "access review frequency": "access_review_frequency",
+    "privileged access management": "privileged_access_management",
+    "service account supported": "service_account_supported",
+    "waf enabled": "waf_enabled",
+    "ddos protection": "ddos_protection",
+    "data masking supported": "data_masking_supported",
+    "third party security tools": "third_party_security_tools",
+    # Physical
+    "tpm": "has_tpm",
+    "has tpm": "has_tpm",
+    "tamper detection": "has_tamper_detection",
+    "has tamper detection": "has_tamper_detection",
+    "tamper response actions": "tamper_response_actions",
+    "tamper evident packaging": "tamper_evident_packaging",
+    "requires physical key": "requires_physical_key",
+    "has hardware root of trust": "has_hardware_root_of_trust",
+    "secure enclave technology": "secure_enclave_technology",
+    "supports sleep mode": "supports_sleep_mode",
+    "sleep power (mw)": "sleep_power_consumption_mw",
+    "supports wake on lan": "supports_wake_on_lan",
+    "form factor": "form_factor",
+    "deployment environment": "deployment_environment",
+    "intended deployment regions": "intended_deployment_regions",
+    "hazardous location rated": "hazardous_location_rated",
+    "hardware certifications": "hardware_certifications",
+    "hazloc classification": "hazloc_classification",
+    "meets cra": "meets_cyber_resilience_act",
+    "has hsm": "has_hsm",
+    "fips 140 level": "fips_140_level",
+    # Physical / Environmental
+    "operating temp min (c)": "operating_temp_min_celsius",
+    "operating temp max (c)": "operating_temp_max_celsius",
+    "humidity min (%)": "operating_humidity_min_percent",
+    "humidity max (%)": "operating_humidity_max_percent",
+    "ip rating": "ip_rating",
+    "shock rating (g)": "shock_rating_g",
+    "vibration rating": "vibration_rating",
+    # Observability
+    "remote logging": "supports_remote_logging",
+    "supports remote logging": "supports_remote_logging",
+    "time sync protocol": "protocol",
+    "time source": "external_time_source",
+    "required for operation": "required_for_operation",
+    "log retention": "log_retention_policy",
+    "log retention policy": "log_retention_policy",
+    "default management disabled": "default_management_disabled",
+    "supports automation": "supports_automation",
+    "read only monitoring mode": "read_only_monitoring_mode",
+    "time zone configurable": "time_zone_configurable",
+    "clock drift tolerance (ppm)": "clock_drift_tolerance_ppm",
+    "health check endpoint": "health_check_endpoint",
+    "metrics export formats": "metrics_export_formats",
+    "supports distributed tracing": "supports_distributed_tracing",
+    "alerting mechanisms": "alerting_mechanisms",
+    # Lifecycle
+    "update mechanism": "update_mechanism",
+    "rollback supported": "rollback_supported",
+    "eol date": "eol_date",
+    "end of life": "eol_date",
+    "update frequency": "update_frequency",
+    "patch frequency": "update_frequency",
+    # Cloud
+    "backup supported": "backup_supported",
+    "backup frequency": "backup_frequency",
+    "backup encrypted": "backup_encrypted",
+    "backup storage": "backup_storage_location",
+    "rto (hours)": "rto_hours",
+    "rpo (hours)": "rpo_hours",
+    "dr plan url": "dr_plan_url",
+    "cloud required": "requires_cloud_connectivity",
+    "requires cloud": "requires_cloud_connectivity",
+    "cloud provider": "cloud_providers",
+    "cloud providers": "cloud_providers",
+    "data residency": "data_residency_regions",
+    "offline operation": "offline_graceful_degradation",
+    # AI Transparency
+    "contains ai/ml": "contains_ai_ml",
+    "model purpose": "model_purpose",
+    "model card": "model_card_ref",
+    "model card url": "model_card_ref",
+    "training data source": "training_data_source",
+    "privacy preserving": "privacy_preserving",
+    "bias testing performed": "bias_testing_performed",
+    "adversarial robustness tested": "adversarial_robustness_tested",
+    "model update mechanism": "model_update_mechanism",
+    # Compliance
+    "security standards": "security_standards_compliance",
+    "assurance level": "assurance_level",
+    "incident notification sla (hours)": "incident_notification_hours",
+    "critical patch sla (hours)": "patch_sla_critical_hours",
+    "high patch sla (hours)": "patch_sla_high_hours",
+    "third party attestations": "third_party_attestations",
+    # Network infrastructure
+    "ip assignment": "ip_assignment_method",
+    "ip protocol": "ip_protocol_support",
+    "mtu": "mtu_requirement",
+    "multicast": "multicast_requirement",
+    "vlan capable": "vlan_capable",
+    "native vlan id": "native_vlan_id",
+    "nat compatibility": "nat_compatibility",
+    "dhcp client identifier": "dhcp_client_identifier",
+    "infrastructure notes": "infrastructure_notes",
+    "option 42 ntp": "option_42_ntp_servers",
+    "option 6 dns": "option_6_dns_servers",
+    "option 66 tftp": "option_66_tftp_server",
+    "option 67 bootfile": "option_67_bootfile_name",
+    "dns servers": "custom_dns_servers",
+    "requires dns": "requires_dns",
+    "requires reverse dns": "requires_reverse_dns",
+    "dnssec required": "dnssec_required",
+    "dns search domains": "dns_search_domains",
+    "dscp marking required": "dscp_marking_required",
+    "latency sensitive": "latency_sensitive",
+    "jitter tolerance (ms)": "jitter_tolerance_ms",
+    # BOM types
+    "802.1x": "supports_802_1x",
+    "supports 802.1x": "supports_802_1x",
+    "macsec": "supports_macsec",
+    "supports macsec": "supports_macsec",
+    "ipsec": "supports_ipsec",
+    "supports ipsec": "supports_ipsec",
+    "sbom": "sbom",
+    "cbom": "cbom",
+    "hbom": "hbom",
+    "mbom": "mbom",
+    "obom": "obom",
+    "saasbom": "saasbom",
+    "vex": "vex",
+}
+
+# A "- " or "* " list item: a key-value line
+_LIST_ITEM = re.compile(r"^\s*[-*]\s")
+
 # Values that should be parsed as booleans
 _BOOL_TRUE = {"yes", "true", "enabled", "supported", "required"}
 _BOOL_FALSE = {"no", "false", "disabled", "not supported", "none"}
@@ -395,14 +590,14 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
         # Detect section headers (## Level 2 or ### Level 3)
         header_match = re.match(r"^#{2,3}\s+(.+)$", line)
         if header_match:
-            # Flush previous section
+            # Flush previous section. Its table rows replace its key-value
+            # lines, and neither carries into the next section.
             if current_json_path and table_rows:
                 _set_nested(result, current_json_path, table_rows)
-                table_rows = []
-                table_headers = None
             elif current_json_path and kv_pairs:
                 _merge_kv_into_result(result, current_json_path, kv_pairs)
-                kv_pairs = {}
+            table_rows = []
+            kv_pairs = {}
 
             heading_lower = _section_heading(header_match.group(1)).lower()
             current_section = heading_lower
@@ -410,9 +605,14 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
             table_headers = None
             continue
 
+        # A list item is a key-value line, never a table row, even when its
+        # value holds a "|"
+        list_item = _LIST_ITEM.match(line) is not None
+
         # Detect table header row (skip for disclosures section which uses | as separator)
         if (
             "|" in line
+            and not list_item
             and table_headers is None
             and current_json_path
             and current_json_path != "disclosures"
@@ -428,7 +628,7 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
             continue
 
         # Detect table data row
-        if table_headers and "|" in line:
+        if table_headers and "|" in line and not list_item:
             cells = _parse_table_row(line)
             if cells and len(cells) >= 2:
                 row = _build_row(table_headers, cells)
@@ -525,198 +725,8 @@ def _normalize_column(raw: str) -> str:
 def _normalize_key(raw: str) -> str:
     """Normalize a key-value key to snake_case."""
     clean = raw.strip().lower()
-    # Handle common display names
-    key_map = {
-        # Product identity
-        "vendor": "vendor",
-        "product name": "product_name",
-        "product": "product_name",
-        "version": "version",
-        "cpe": "cpe",
-        "swid": "swid",
-        # Governance
-        "certifications": "certifications",
-        "privacy policy": "privacy_policy",
-        "sdlc attestation": "sdlc_attestation",
-        "background checks": "background_checks",
-        "sdlc practices": "sdlc_practices",
-        # Vulnerability disclosure (compliance profile). The short labels are
-        # the ones the separate Vulnerability Disclosure section used.
-        "security contact": "security_contact",
-        "contact email": "security_contact",
-        "policy url": "vulnerability_disclosure_policy_url",
-        "disclosure policy": "vulnerability_disclosure_policy_url",
-        "vdp url": "vulnerability_disclosure_policy_url",
-        "pgp key": "pgp_key_id",
-        "pgp key id": "pgp_key_id",
-        "iso 29147": "iso_29147_compliant",
-        "cve publication process": "cve_publication_process",
-        "coordinated disclosure window (days)": "coordinated_disclosure_window_days",
-        # Connectivity
-        "network required": "network_required",
-        "allows unrestricted outbound": "allows_unrestricted_outbound",
-        "ipv6 supported": "ipv6_supported",
-        "vpn required": "vpn_required",
-        "remote access methods": "remote_access_methods",
-        "network segmentation required": "network_segmentation_required",
-        "multicast required": "multicast_required",
-        "multicast purpose": "multicast_purpose",
-        "nat compatible": "nat_compatible",
-        "firewall zone recommendation": "firewall_zone_recommendation",
-        # Security (basic)
-        "authentication required": "authentication_required",
-        "default credentials": "default_credentials_present",
-        "default credentials details": "default_credentials_details",
-        "session timeout": "session_timeout_minutes",
-        "session timeout (min)": "session_timeout_minutes",
-        "tls enforced": "tls_enforced",
-        "tls versions": "tls_versions",
-        "firewall enabled": "firewall_enabled",
-        "secure boot": "secure_boot_enabled",
-        # Security (extended)
-        "mfa supported": "mfa_supported",
-        "mfa enforced by default": "mfa_enforced_by_default",
-        "sso supported": "sso_supported",
-        "rbac supported": "rbac_supported",
-        "verified boot": "verified_boot_enabled",
-        "debug interfaces disabled": "debug_interfaces_disabled",
-        "security modules": "security_modules",
-        "secure erase supported": "secure_erase_supported",
-        "encrypted backups": "encrypted_backups",
-        "fips 140 compliance": "fips_140_compliance",
-        "identity provisioning": "identity_provisioning_method",
-        "identity deprovisioning": "identity_deprovisioning_supported",
-        "access review frequency": "access_review_frequency",
-        "privileged access management": "privileged_access_management",
-        "service account supported": "service_account_supported",
-        "waf enabled": "waf_enabled",
-        "ddos protection": "ddos_protection",
-        "data masking supported": "data_masking_supported",
-        "third party security tools": "third_party_security_tools",
-        # Physical
-        "tpm": "has_tpm",
-        "has tpm": "has_tpm",
-        "tamper detection": "has_tamper_detection",
-        "has tamper detection": "has_tamper_detection",
-        "tamper response actions": "tamper_response_actions",
-        "tamper evident packaging": "tamper_evident_packaging",
-        "requires physical key": "requires_physical_key",
-        "has hardware root of trust": "has_hardware_root_of_trust",
-        "secure enclave technology": "secure_enclave_technology",
-        "supports sleep mode": "supports_sleep_mode",
-        "sleep power (mw)": "sleep_power_consumption_mw",
-        "supports wake on lan": "supports_wake_on_lan",
-        "form factor": "form_factor",
-        "deployment environment": "deployment_environment",
-        "intended deployment regions": "intended_deployment_regions",
-        "hazardous location rated": "hazardous_location_rated",
-        "hardware certifications": "hardware_certifications",
-        "hazloc classification": "hazloc_classification",
-        "meets cra": "meets_cyber_resilience_act",
-        "has hsm": "has_hsm",
-        "fips 140 level": "fips_140_level",
-        # Physical / Environmental
-        "operating temp min (c)": "operating_temp_min_celsius",
-        "operating temp max (c)": "operating_temp_max_celsius",
-        "humidity min (%)": "operating_humidity_min_percent",
-        "humidity max (%)": "operating_humidity_max_percent",
-        "ip rating": "ip_rating",
-        "shock rating (g)": "shock_rating_g",
-        "vibration rating": "vibration_rating",
-        # Observability
-        "remote logging": "supports_remote_logging",
-        "supports remote logging": "supports_remote_logging",
-        "time sync protocol": "protocol",
-        "time source": "external_time_source",
-        "required for operation": "required_for_operation",
-        "log retention": "log_retention_policy",
-        "log retention policy": "log_retention_policy",
-        "default management disabled": "default_management_disabled",
-        "supports automation": "supports_automation",
-        "read only monitoring mode": "read_only_monitoring_mode",
-        "time zone configurable": "time_zone_configurable",
-        "clock drift tolerance (ppm)": "clock_drift_tolerance_ppm",
-        "health check endpoint": "health_check_endpoint",
-        "metrics export formats": "metrics_export_formats",
-        "supports distributed tracing": "supports_distributed_tracing",
-        "alerting mechanisms": "alerting_mechanisms",
-        # Lifecycle
-        "update mechanism": "update_mechanism",
-        "rollback supported": "rollback_supported",
-        "eol date": "eol_date",
-        "end of life": "eol_date",
-        "update frequency": "update_frequency",
-        "patch frequency": "update_frequency",
-        # Cloud
-        "backup supported": "backup_supported",
-        "backup frequency": "backup_frequency",
-        "backup encrypted": "backup_encrypted",
-        "backup storage": "backup_storage_location",
-        "rto (hours)": "rto_hours",
-        "rpo (hours)": "rpo_hours",
-        "dr plan url": "dr_plan_url",
-        "cloud required": "requires_cloud_connectivity",
-        "requires cloud": "requires_cloud_connectivity",
-        "cloud provider": "cloud_providers",
-        "cloud providers": "cloud_providers",
-        "data residency": "data_residency_regions",
-        "offline operation": "offline_graceful_degradation",
-        # AI Transparency
-        "contains ai/ml": "contains_ai_ml",
-        "model purpose": "model_purpose",
-        "model card": "model_card_ref",
-        "model card url": "model_card_ref",
-        "training data source": "training_data_source",
-        "privacy preserving": "privacy_preserving",
-        "bias testing performed": "bias_testing_performed",
-        "adversarial robustness tested": "adversarial_robustness_tested",
-        "model update mechanism": "model_update_mechanism",
-        # Compliance
-        "security standards": "security_standards_compliance",
-        "assurance level": "assurance_level",
-        "incident notification sla (hours)": "incident_notification_hours",
-        "critical patch sla (hours)": "patch_sla_critical_hours",
-        "high patch sla (hours)": "patch_sla_high_hours",
-        "third party attestations": "third_party_attestations",
-        # Network infrastructure
-        "ip assignment": "ip_assignment_method",
-        "ip protocol": "ip_protocol_support",
-        "mtu": "mtu_requirement",
-        "multicast": "multicast_requirement",
-        "vlan capable": "vlan_capable",
-        "native vlan id": "native_vlan_id",
-        "nat compatibility": "nat_compatibility",
-        "dhcp client identifier": "dhcp_client_identifier",
-        "infrastructure notes": "infrastructure_notes",
-        "option 42 ntp": "option_42_ntp_servers",
-        "option 6 dns": "option_6_dns_servers",
-        "option 66 tftp": "option_66_tftp_server",
-        "option 67 bootfile": "option_67_bootfile_name",
-        "dns servers": "custom_dns_servers",
-        "requires dns": "requires_dns",
-        "requires reverse dns": "requires_reverse_dns",
-        "dnssec required": "dnssec_required",
-        "dns search domains": "dns_search_domains",
-        "dscp marking required": "dscp_marking_required",
-        "latency sensitive": "latency_sensitive",
-        "jitter tolerance (ms)": "jitter_tolerance_ms",
-        # BOM types
-        "802.1x": "supports_802_1x",
-        "supports 802.1x": "supports_802_1x",
-        "macsec": "supports_macsec",
-        "supports macsec": "supports_macsec",
-        "ipsec": "supports_ipsec",
-        "supports ipsec": "supports_ipsec",
-        "sbom": "sbom",
-        "cbom": "cbom",
-        "hbom": "hbom",
-        "mbom": "mbom",
-        "obom": "obom",
-        "saasbom": "saasbom",
-        "vex": "vex",
-    }
-    if clean in key_map:
-        return key_map[clean]
+    if clean in _KEY_MAP:
+        return _KEY_MAP[clean]
     return re.sub(r"[\s-]+", "_", clean)
 
 

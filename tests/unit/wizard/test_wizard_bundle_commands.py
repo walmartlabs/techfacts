@@ -59,11 +59,16 @@ _ANSWERS = {
 # The click commands behind the console scripts that commands.txt names
 _CLI = {"tf-generate": generate, "tf-verify": verify_main}
 
+_VARIABLES = ("_BOM_TYPE_ORDER", "UNFILLED_WORDS")
+
 _FUNCTIONS = (
     "toSlug",
     "fieldDomId",
     "getFieldValue",
     "getFieldValueByIdx",
+    "isUnfilledValue",
+    "isBlankAnswer",
+    "freshExtras",
     "collectDisclosures",
     "generateMarkdown",
     "generateCommandsTxt",
@@ -112,7 +117,7 @@ def _wizard_code() -> str:
         html[
             html.index("// === SECTION_DATA_START ===") : html.index("// === SECTION_DATA_END ===")
         ],
-        re.search(r"^var _BOM_TYPE_ORDER = .*$", html, re.MULTILINE).group(0),
+        *(re.search(rf"^var {name} = .*$", html, re.MULTILINE).group(0) for name in _VARIABLES),
         html[
             html.index("var MiniZip = (function () {") : html.index(
                 "// ==============================\n// Bundle Export"

@@ -170,6 +170,27 @@ format 1.0 and need regenerating.
   "## Cloud (if applicable)". `techfacts-template.md` marks 9 sections that way, among them
   Physical, Cloud, AI Transparency, Wireless Capabilities and Industrial Protocols.
   tf-validate-template already read those headings; tf-generate now reads them the same way.
+- tf-generate read a list item whose value holds a "|", such as `- **Notes:** a | b`, as a
+  table line. In a section with a table it also carried the section's other answers into the
+  next section. A list item is now always an answer, and each section's answers stay in it.
+- The wizard's Markdown import read only labels written as a step names them, and read each
+  `###` subsection into the section above it. It skipped JSON blocks and the Disclosures
+  section, moved a row's cells left past a blank cell, showed a template's "true" as No on a
+  yes/no toggle, and filled questions the template left open with wizard defaults and starter
+  rows. Exporting the import
+  then changed or dropped claims. The import now reads a template with the rules tf-generate
+  uses, and the Markdown export writes back what no step shows: other answers, table columns,
+  JSON blocks, tables, sections and disclosures. A test imports and exports each example
+  template and checks that tf-generate reads the same claims from both. A question the
+  template leaves open stays blank, and its yes/no toggle shows "Not stated". The JSON export
+  names the parts it leaves out.
+- A wizard import kept the answers, BOM files and pre-fills of the session before it. It now
+  starts a new session. The import message counted lines and table cells as "fields loaded";
+  it now counts answers and names what the Markdown export keeps that no step shows.
+- After "Start over", picking a product type stopped the wizard with a TypeError.
+- The wizard's Markdown export wrote an empty "## Review" section and turned a "|" in a
+  disclosure's mitigation into "/". tf-generate splits a disclosure at its first "|", so the
+  mitigation now keeps its own.
 
 ### Security
 

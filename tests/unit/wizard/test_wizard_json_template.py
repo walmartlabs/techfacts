@@ -69,7 +69,7 @@ def _wizard_code() -> tuple[str, list[dict]]:
     sections = json.loads(match.group(1))
     parts = [
         data,
-        html[html.index("var LEGACY_DISCLOSURE_LABELS") : html.index("function applyImportedData")],
+        html[html.index("var LEGACY_DISCLOSURE_KEYS") : html.index("function applyImportedData")],
         re.search(r"^var _BOM_TYPE_ORDER = .*$", html, re.MULTILINE).group(0),
         *(_function(html, name) for name in _FUNCTIONS),
     ]
