@@ -12,7 +12,8 @@ docs/pypi-description.md, the readme pyproject.toml publishes, from README.md:
 - relative links open the file on the default branch on GitHub
 - relative images load from the default branch on GitHub
 - in-page anchors open the README on GitHub
-- the dark-theme banner source goes, since pypi.org has one light theme
+- the dark-theme image sources go, so pypi.org's white page shows the light
+  images
 
 Fenced code blocks pass through unchanged.
 
