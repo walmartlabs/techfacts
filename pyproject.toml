@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "Open standard for technology security attestation and supply chain transparency"
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE.txt", "LICENSE-DOCS"]
+license-files = ["LICENSE.txt", "LICENSE-DOCS", "NOTICE"]
 authors = [
     {name = "Walmart Inc."}
 ]

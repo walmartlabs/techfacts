@@ -130,6 +130,10 @@ format 1.0 and need regenerating.
 - `tf-generate --help` and its no-input message recommend `--input template.md`, as the
   `--input` help does, and the help no longer calls the design "v2.0".
 - The vendored Pyodide runtime's notices no longer say the wizard falls back to a CDN.
+- `LICENSE.txt` held the short Apache notice, so the wheel and sdist shipped without the
+  Apache-2.0 terms and GitHub could not detect the license. It now holds the full Apache-2.0
+  text, `LICENSE-DOCS` the full CC BY 4.0 legal code, and a new `NOTICE` file the copyright
+  line. The wheel and sdist include all three.
 
 ### Security
 

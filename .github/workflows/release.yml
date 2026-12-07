@@ -37,7 +37,7 @@ permissions:
 
 jobs:
   build:
-    name: Build
+    name: Release build
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
