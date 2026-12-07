@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Source for docs/assets/banner-light.png and banner-dark.png. Run render.sh to regenerate. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TechFacts banner</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  html, body { width: 1280px; height: 280px; overflow: hidden; }
+  /* Page colors match GitHub's light and dark themes so the rounded corners blend in. */
+  body { background: #ffffff; }
+  body.dark { background: #0d1117; }
+
+  .banner {
+    position: absolute; inset: 0;
+    border: 1px solid var(--gray-200); border-radius: 16px;
+    background: linear-gradient(160deg, var(--blue-light) 0%, var(--white) 60%);
+    overflow: hidden;
+  }
+  .dark .banner {
+    border-color: #30363d;
+    background: linear-gradient(160deg, #0b2545 0%, var(--black) 62%);
+  }
+
+  .copy { position: absolute; left: 72px; top: 0; bottom: 0; width: 760px;
+          display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .spark {
+    width: 40px; height: 40px; background: var(--blue);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .wordmark { font-size: 34px; font-weight: 700; letter-spacing: -0.6px; color: var(--black); }
+  .wordmark em { font-style: normal; color: var(--blue); }
+  h1 {
+    font-family: var(--serif); font-size: 50px; font-weight: 700;
+    letter-spacing: -1.4px; line-height: 1.08; color: var(--black);
+  }
+  h1 .hl { color: var(--blue); }
+  .dark .wordmark, .dark h1 { color: var(--white); }
+  .dark .wordmark em { color: var(--yellow); }
+  .dark h1 .hl { color: var(--blue-mid); }
+
+  /* The real label from examples/labels, cropped by the banner edge */
+  .label-frame {
+    position: absolute; left: 880px; top: 36px; width: 340px; height: 420px;
+    background: var(--white); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.06), 0 18px 44px rgba(0,0,0,0.16);
+    transform: rotate(-2deg);
+  }
+  /* The label is 804px wide with its border; 340 / 804 fits it to the card. */
+  .label-frame iframe {
+    width: 804px; height: 1100px; border: 0;
+    transform: scale(0.4229); transform-origin: 0 0;
+  }
+</style>
+</head>
+<body>
+<script>
+  if (new URLSearchParams(location.search).get("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+</script>
+<div class="banner">
+  <div class="copy">
+    <div class="brand"><div class="spark"></div><span class="wordmark">Tech<em>Facts</em></span></div>
+    <h1>Security Nutrition Labels<br>for <span class="hl">Connected Devices</span></h1>
+  </div>
+  <div class="label-frame"><iframe src="../../../examples/labels/gold-standard-label.html" scrolling="no" title="Example label"></iframe></div>
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

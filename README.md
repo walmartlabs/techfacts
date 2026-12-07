@@ -1,124 +1,166 @@
-# TechFacts: Device Security Attestation Standard
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+    <img src="docs/assets/banner-light.png" alt="TechFacts: Security nutrition labels for connected devices">
+  </picture>
+</h1>
 
-![Status](https://img.shields.io/badge/Status-1.0.0--rc1-blue)
-![Schema](https://img.shields.io/badge/Schema-v1.0-green)
-![Baselines](https://img.shields.io/badge/Baselines-8_Active-orange)
-![License](https://img.shields.io/badge/License-Apache_2.0-lightgrey)
-[![CI](https://github.com/walmartlabs/techfacts/actions/workflows/ci.yml/badge.svg)](https://github.com/walmartlabs/techfacts/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/walmartlabs/techfacts/actions/workflows/ci.yml"><img src="https://github.com/walmartlabs/techfacts/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/release-1.0.0--rc1-0071dc" alt="Release 1.0.0-rc1">
+  <img src="https://img.shields.io/badge/python-3.11_%7C_3.12_%7C_3.13-0071dc" alt="Python 3.11, 3.12 and 3.13">
+  <img src="https://img.shields.io/badge/artifact_format-1.0-0071dc" alt="Artifact format 1.0">
+  <img src="https://img.shields.io/badge/baselines-8_(50_controls)-0071dc" alt="8 baselines with 50 controls">
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-Apache_2.0-0071dc" alt="License: Apache 2.0"></a>
+</p>
 
-TechFacts replaces manual security questionnaires with a cryptographically signed, machine-readable attestation file for IT, OT, and IoT devices. Vendors run one command against their existing BOM files and produce a signed JSON artifact that procurement teams, network engineers, and security analysts can each consume at their required level of detail.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#what-a-buyer-gets">Example label</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href=".github/CONTRIBUTING.md">Contributing</a>
+</p>
+
+Security questionnaires ask a vendor to describe a device in a spreadsheet, and the answers go stale with the next firmware release. With TechFacts, the vendor fills in a short template that lists the BOM files their build already produces. `tf-generate` checks the template and those files against 50 controls and writes a signed JSON artifact that lists only the controls the device fails. The buyer checks the signature with `tf-verify`, reads a one-page label, and hands the port table to the firewall team.
+
+TechFacts does not connect to the device, and it certifies nothing. The artifact records what the vendor declares and what the BOM files show, under the vendor's signature. `tf-generate` marks every artifact `SELF_ATTESTED` unless the vendor passes `--assurance-level`, so ask for an auditor's co-signature when the vendor's word is not enough.
 
 ---
 
-## The Problem
+## What a buyer gets
 
-Procurement teams buy complex devices based on marketing materials and vendor-completed spreadsheets. Security questionnaires are subjective, manually entered, and stale the moment they're sent. Network engineers get vague answers to basic questions like "what ports does this device need?" and end up opening broad firewall rules as a workaround. There is no standard format, no verification mechanism, and no way to detect when a vendor silently changes their network requirements between firmware releases.
+<p align="center">
+  <img src="docs/assets/label-preview.png" width="720" alt="Top of the HTML label for the Acme EdgeGuard X9 example. It shows the Self-Attested assurance level, 44 of 47 controls passed, 9 inbound ports and 6 outbound endpoints, no default credentials, one critical unpatched CVE and IEC 62443 SL-C level 2.">
+</p>
+<p align="center"><sub>The top of <a href="examples/labels/gold-standard-label.html"><code>examples/labels/gold-standard-label.html</code></a>, built from the Acme EdgeGuard X9 example template and its seven BOM files. Run <code>tf-demo</code> to build a label on your own machine.</sub></p>
 
----
+Each reader takes a different slice of the same signed file:
 
-## Core Concepts
-
-### Silence is Compliance
-
-TechFacts reports deviations, not confirmations. A vendor validates against a baseline and documents only the controls where their product falls short, with justifications and mitigations for each. Security teams see what matters immediately: the gaps, their risk level, and the vendor's response. Passing controls are implied by the baseline ID in the artifact.
-
-### BOM-First Validation
-
-TechFacts does not scan running systems. Vendors generate BOM files with their existing tools (syft, trivy, cdxgen) and pass those files to `tf-generate`. The tool loads them, validates them against the selected baselines, and produces a signed artifact. Seven BOM types are supported: SBOM (CycloneDX/SPDX), CBOM, VEX (CycloneDX/CSAF/OpenVEX), HBOM, MBOM, SaaSBOM, and OBOM.
-
-### Fractal Resolution
-
-The same artifact serves different audiences at different levels of detail:
-
-| Stakeholder | Focus | Example |
+| Reader | Uses | To answer |
 | :--- | :--- | :--- |
-| Executive | Pass/fail summary | Compliance score, deviation count |
-| NetOps | Port and protocol table | Ingress/egress rules for firewall automation |
-| Security | Cryptographic posture, kernel flags | Cipher inventory, secure boot status |
-| Procurement | HTML label | One-page vendor security facts sheet |
+| Procurement | The HTML label | Does this device meet our baselines, and which gaps did the vendor explain? |
+| Network team | `security_profiles.connectivity.network_requirements` | Which ports, protocols and endpoints does the device need? |
+| Security team | Deviations, VEX status, crypto inventory, IEC 62443 SL-C | What fails, how serious is it, and what did the vendor do about it? |
+| Executive | The label summary or a `tf-export` badge | What share of controls pass, and how many deviations stay open? |
 
 ---
 
-## Quick Start
+## How it works
 
-### Installation
+```mermaid
+flowchart LR
+    template["Vendor template<br/>Markdown or JSON"]:::input
+    boms["BOM files<br/>SBOM · CBOM · VEX · HBOM<br/>MBOM · SaaSBOM · OBOM"]:::input
+    generate["tf-generate<br/>8 baselines · 50 controls"]:::tool
+    artifact["Signed JSON artifact<br/>deviations only"]:::signed
+    label["HTML label<br/>procurement"]:::output
+    rules["Network rules JSON<br/>firewall teams"]:::output
+    verify["tf-verify<br/>security teams"]:::output
 
-TechFacts needs Python 3.11.4 or later (3.11, 3.12 and 3.13 are tested).
+    template --> generate
+    boms --> generate
+    generate --> artifact
+    artifact --> label
+    artifact --> rules
+    artifact --> verify
 
-```bash
-pip install techfacts
+    classDef input fill:#e8f1ff,stroke:#0071dc,color:#111827
+    classDef tool fill:#0071dc,stroke:#004f9a,color:#ffffff
+    classDef signed fill:#ffc220,stroke:#111827,color:#111827
+    classDef output fill:#ffffff,stroke:#0071dc,color:#111827
 ```
 
-To work from a clone of the repository instead:
+1. **Declare.** The vendor fills in the template: product identity, network rules, security answers and the paths to their BOM files. `tf-generate` loads every BOM file the template lists, so you pass no BOM flags.
+2. **Check.** `tf-generate` checks the template and the BOM files against the baselines you pick.
+3. **Sign.** `tf-generate` signs the RFC 8785 canonical JSON of the artifact with Ed25519 or RSA-4096, then writes the label and any exports you ask for.
 
-```bash
-git clone https://github.com/walmartlabs/techfacts.git
-cd techfacts
+### Core concepts
 
-python3 -m venv venv-techfacts
-source venv-techfacts/bin/activate
+- **Silence is compliance.** The artifact lists deviations, not passes. A control that passes leaves no entry, because the baseline ID in `meta.baseline_standards` implies it.
+- **BOM-first.** TechFacts reads the BOM files that tools such as syft, trivy, grype and cdxgen already write. It does not scan or log in to a running system.
+- **Fractal resolution.** One file serves each reader at their own level of detail, as the table above shows.
 
-pip install -e .
+A control that fails, needs a manual check or raises an error becomes a deviation. In interactive mode, `tf-generate` asks the vendor for a risk level and a justification, plus a mitigation for `ACCEPTED_MEDIUM` and `CRITICAL` risks:
 
-# Confirm the tools installed
-tf-generate --version
-tf-baselines list
+```json
+{
+  "id": "TF_CORE_V1-TF-CORE-007",
+  "requirement": "The device must support a secure (signed) mechanism for Over-the-Air (OTA) updates. Validated from SBOM metadata (update_mechanism field) and CBOM (signature verification capabilities).",
+  "status": "NON_COMPLIANT",
+  "justification": "Air-gapped deployment prohibits internet access",
+  "mitigation": "Monthly USB update with dual-signature verification",
+  "risk_level": "ACCEPTED_MEDIUM"
+}
 ```
 
-### Option A: Browser Wizard (recommended for first-time setup)
+With `--no-interactive`, each deviation gets the justification `Auto-generated: Review required` and the risk level `UNASSESSED`. A gap the vendor lists under `## Disclosures` in the template becomes a deviation that carries the vendor's reason and mitigation, also with risk level `UNASSESSED`.
 
-`tf-wizard` serves the wizard page that ships in the package, so either install above works from any directory.
+---
 
-The wizard walks through all template fields in a guided browser interface and exports a completed Markdown template you can run directly with `tf-generate`.
+## Quick start
+
+TechFacts needs Python 3.11.4 or later; CI tests 3.11, 3.12 and 3.13. This release, 1.0.0rc1, is a release candidate, so pip needs `--pre`:
 
 ```bash
-tf-wizard              # Serves on http://127.0.0.1:8321 and opens your browser
-tf-wizard --port 9000  # Custom port
-tf-wizard --no-browser # Start the server and print its address, with its token
+pip install --pre techfacts
+tf-demo    # writes a sample artifact and label to ./techfacts-demo
 ```
 
-Alternatively, open `docs/wizard/index.html` from a clone in a browser. The form and the template export work without the server. Generate Label runs Pyodide from `docs/wizard/pyodide/`, which browsers that block `file://` fetches refuse to load; serve `docs/wizard` over HTTP or use `tf-wizard` for labels.
+Open `techfacts-demo/demo-label.html` in a browser. `tf-demo` signs the sample with `~/.techfacts/keys/ed25519-private.pem` and creates that key on first use.
 
-### Option B: Generate from template directly
+### Your first artifact
 
 ```bash
-# Initialize a workspace with keys and a starter template
-tf-init
-
-# Edit the generated template to fill in your product details
-# (or use tf-wizard to create the template interactively)
-
-# Generate the artifact against all baselines
-tf-generate --input techfacts-template.md --all-baselines --no-interactive --no-sign
-
-# Generate with BOM files for deeper validation
-tf-generate \
-  --input techfacts-template.md \
-  --all-baselines \
-  --no-interactive \
-  --no-sign \
-  -B sbom.json \
-  -B vex.json
-
-# Export the HTML label alongside the artifact
-tf-generate \
-  --input techfacts-template.md \
-  --all-baselines \
-  --no-interactive \
-  --export-label artifact.html \
-  --output artifact.json
+tf-init --minimal    # starter template, signing keys and a bom/ folder
 ```
 
-### CI/CD Pipeline
+`tf-init` asks whether to add an RSA-4096 key pair; press Enter to skip it. Replace the `TODO` values in `techfacts-template.md`, then put an SBOM at the path the template's Lifecycle section names:
 
 ```bash
-# Generate SBOM with syft
+syft scan dir:/path/to/your/product -o cyclonedx-json > bom/product-sbom.json
+tf-validate-template techfacts-template.md
+tf-generate --input techfacts-template.md --all-baselines --no-interactive --no-sign \
+  --export-label artifact.html --output artifact.json
+```
+
+`--no-sign` skips the signature while you iterate. `tf-generate` warns about each BOM file it cannot find, and stops when it finds none.
+
+### Sign a release
+
+```bash
+tf-generate --input techfacts-template.md --all-baselines --no-interactive \
+  --key-file .techfacts/keys/ed25519-private.pem \
+  --export-label artifact.html --output artifact.json
+
+tf-verify artifact.json --public-key vendor=.techfacts/keys/ed25519-public.pem
+```
+
+Publish `artifact.json`, the label and `ed25519-public.pem` with the release, for example under `/.well-known/techfacts/` on your website. Buyers run the same `tf-verify` command with your public key. If you pass neither `--key-file` nor `--no-sign`, `tf-generate` signs with the default key in `~/.techfacts/keys/`.
+
+### Other ways to start
+
+- **Browser wizard.** `tf-wizard` serves the wizard page that ships in the package on `http://127.0.0.1:8321` and opens it in your browser with a token for this run (`--port` picks another port, `--no-browser` prints the address instead). The wizard walks through every template section and exports a Markdown template, or a `.zip` bundle of the template and BOM files that `tf-generate --input` reads. In a clone you can also open `docs/wizard/index.html` straight from disk: the form and the template export work, but Generate Label loads the Pyodide runtime from `docs/wizard/pyodide/`, which browsers that block `file://` fetches refuse to load. Use `tf-wizard` for labels.
+- **AI-assisted interview.** [SKILL.md](SKILL.md) is an interview script that an AI assistant can follow to fill in the template with you.
+- **From a clone.**
+
+  ```bash
+  git clone https://github.com/walmartlabs/techfacts.git
+  cd techfacts
+  python3 -m venv venv-techfacts
+  source venv-techfacts/bin/activate
+  pip install -e .
+  tf-generate --version
+  ```
+
+---
+
+## CI/CD
+
+```bash
 syft scan docker:myapp:${VERSION} -o cyclonedx-json > sbom.json
+grype sbom:sbom.json -o cyclonedx-json > vex.json    # CycloneDX with a vulnerabilities list
 
-# Generate VEX with grype (optional)
-grype sbom:sbom.json -o cyclonedx-vex > vex.json
-
-# Generate and sign the TechFacts artifact (private key from your CI secrets)
 tf-generate \
   --input vendor-template.md \
   --all-baselines \
@@ -126,62 +168,77 @@ tf-generate \
   -B sbom.json \
   -B vex.json \
   --key-file "${SIGNING_KEY_PATH}" \
-  --export-label artifact.html \
+  --export-label techfacts-label.html \
   --output techfacts-artifact.json
 
-# Validate, and check the signature against the public key you publish
-tf-validate techfacts-artifact.json --public-key techfacts-public.pem
+tf-verify techfacts-artifact.json --public-key "vendor=${PUBLIC_KEY_PATH}"
 ```
+
+[examples/ci](examples/ci/README.md) has GitHub Actions and GitLab templates that build, sign, check and publish an artifact for every version tag.
 
 ---
 
-## CLI Tools
+## CLI tools
 
-| Command | Purpose |
+| Command | What it does |
 | :--- | :--- |
-| `tf-init` | Initialize a workspace with keys, directory structure, and a starter template |
-| `tf-generate` | Aggregate BOM files and vendor template into a signed artifact |
-| `tf-validate` | Check an artifact against the schema and verify its signatures against trusted public keys (`--public-key`) |
-| `tf-sign` | Add a vendor, auditor, buyer or other party signature to an artifact |
-| `tf-verify` | Check every signature against trusted public keys, with role and age policies |
-| `tf-validate-template` | Validate a vendor template before running `tf-generate` |
-| `tf-wizard` | Start the browser-based template wizard |
-| `tf-export` | Export compliance badges and summary cards from an artifact |
-| `tf-baselines` | Explore baselines: list, show details, compare, and get recommendations |
-| `tf-convert` | Convert a vendor template between Markdown and JSON |
-| `tf-demo` | Generate a sample artifact and HTML label with no input files |
+| `tf-init` | Create a workspace: signing keys, a starter template and a `bom/` folder |
+| `tf-generate` | Check a template and its BOM files against baselines, then write the signed artifact, the label and any exports |
+| `tf-validate` | Check an artifact against the schema and the baseline registry, and its signatures with `--public-key` |
+| `tf-sign` | Add a vendor, auditor, buyer, integrator or third-party signature to an artifact |
+| `tf-verify` | Check every signature against public keys you trust, with role and age rules |
+| `tf-validate-template` | Check a vendor template before you run `tf-generate` |
+| `tf-wizard` | Fill in a template in your browser |
+| `tf-export` | Make a compliance badge (SVG or PNG) or a summary card (HTML or PNG) from an artifact |
+| `tf-baselines` | List, show, compare and recommend baselines |
+| `tf-convert` | Convert a template between Markdown and JSON |
+| `tf-demo` | Build a sample artifact and label with no input files |
 
-### tf-generate flags
+To compare two artifacts, run `python -m techfacts.cli.diff artifacts OLD.json NEW.json`. The [Artifact Diff Guide](docs/guides/sbom-diff-validation.md) covers its options.
+
+### tf-generate options
 
 ```bash
-# Template input (Markdown recommended, JSON supported)
+# Input: a Markdown template (recommended), a JSON template, or a .zip or .tar.gz bundle from tf-wizard
 tf-generate --input template.md
 
-# Bundle input: .zip created by tf-wizard (template + BOMs pre-packaged)
-tf-generate --input bundle.zip --all-baselines --no-interactive --no-sign
+# Baselines
+tf-generate --all-baselines                           # every non-deprecated baseline in the registry
+tf-generate --baseline TF_CORE_V1                     # one baseline
+tf-generate -b TF_CORE_V1 -b TF_CRYPTO_ASSURANCE_V1   # several
 
-# Baseline selection
-tf-generate --all-baselines                          # Load all from registry
-tf-generate --baseline TF_CORE_V1                   # Single baseline
-tf-generate -b TF_CORE_V1 -b TF_CRYPTO_ASSURANCE_V1 # Multiple
-
-# BOM files (type auto-detected)
+# BOM files: the template's bom_references, or these options (tf-generate detects each file's type)
 tf-generate -B sbom.json -B cbom.json -B vex.json
-tf-generate --auto-discover                          # Scan current directory for *.sbom.json, *.vex.json, etc.
+tf-generate --auto-discover                           # *.sbom.json, *.vex.json and similar in the current directory
 
-# Output
-tf-generate --output artifact.json
-tf-generate --export-label artifact.html
+# Outputs
+tf-generate --output artifact.json --export-label artifact.html
 
-# Non-interactive (CI/CD)
+# CI: no prompts, no signature
 tf-generate --no-interactive --no-sign
 ```
 
 ---
 
+## Outputs
+
+| Output | Command | What it holds |
+| :--- | :--- | :--- |
+| Artifact (JSON) | `tf-generate --output FILE` | Product identity, security profiles, deviations, BOM references and signatures, in the format [`docs/schemas/v1.0/artifact.json`](docs/schemas/v1.0/artifact.json) defines |
+| HTML label | `tf-generate --export-label FILE` | The one-page label shown above. Add `--executive-view` to write a one-page executive dashboard instead. |
+| Network rules (JSON) | `tf-generate --export-network-rules FILE` | Ingress and egress rules for firewall tools |
+| Decision gate (JSON) | `tf-generate --export-decision-gate FILE` | Answers to 15 security review questions, taken from the artifact |
+| CycloneDX attestation | `tf-generate --export-cyclonedx FILE` | An in-toto summary: control counts, BOM types, vulnerability and certificate counts, signature metadata. It leaves out the deviations. |
+| Badge | `tf-export badge ARTIFACT` | A compliance, vulnerability or certificate badge |
+| Summary card | `tf-export summary-card ARTIFACT` | A short card built from the artifact alone |
+
+The signatures cover the JSON artifact. The label, badge and card are views of it, so check the JSON with `tf-verify` before you rely on any of them.
+
+---
+
 ## Baselines
 
-Baselines define the controls that `tf-generate` validates against. They live in `src/techfacts/registry/core/` as JSON files and load at runtime. The eight baselines hold 50 controls in total. The `--all-baselines` flag loads every non-deprecated baseline from the registry.
+Baselines define the controls that `tf-generate` validates against. They live in `src/techfacts/registry/core/` as JSON files and load at runtime. The eight baselines hold 50 controls in total, and `tf-baselines show TF_CORE_V1` lists one baseline's controls. The `--all-baselines` flag loads every non-deprecated baseline from the registry.
 
 | Baseline ID | Version | Controls | Focus |
 | :--- | :--- | :--- | :--- |
@@ -194,7 +251,7 @@ Baselines define the controls that `tf-generate` validates against. They live in
 | `TF_IDENTITY_ACCESS_V1` | 1.0.0 | 6 | Identity and access management controls |
 | `TF_LIFECYCLE_V1` | 1.0.0 | 6 | Operational security and update lifecycle controls |
 
-### IEC 62443 Security Level Scoring
+### IEC 62443 Security Level scoring
 
 `TF_IEC62443_SL_V1` maps TechFacts security profile data to IEC 62443-4-2 Component Requirements across FR1 through FR7. It computes an attestation-based SL-C (Security Level Capability) score from SL 0 to SL 4 per Foundational Requirement. The overall SL-C is the minimum across all seven FRs, and the artifact identifies the limiting FR.
 
@@ -202,154 +259,158 @@ Baselines define the controls that `tf-generate` validates against. They live in
 tf-generate --input template.md --baseline TF_IEC62443_SL_V1 --no-sign
 ```
 
-This produces an SL-C breakdown per FR in the artifact and HTML label. The score is attestation-based, not lab-certified.
+This produces an SL-C breakdown per FR in the artifact and HTML label. The score rests on the vendor's attestation, not on lab certification.
 
 ---
 
-## Output Artifacts
+## Security profiles
 
-### JSON artifact
-
-The primary output. Contains the product identity, the baseline IDs in `meta.baseline_standards`, documented deviations under each component (with justification and mitigation for each), BOM references, and the signatures in `meta.signatures`. Use `tf-validate --public-key` or `tf-verify` to check the signatures.
-
-A deviation entry looks like this:
-
-```json
-{
-  "id": "TF_CORE_V1-TF-CORE-007",
-  "requirement": "The device must support a secure (signed) mechanism for Over-the-Air (OTA) updates.",
-  "status": "NON_COMPLIANT",
-  "justification": "Air-gapped deployment prohibits internet access",
-  "mitigation": "Monthly USB update with dual-signature verification",
-  "risk_level": "ACCEPTED_MEDIUM"
-}
-```
-
-### HTML label
-
-A procurement-friendly "Nutrition Facts" page generated with `--export-label`. Renders the same artifact data as an executive summary, security critical items table, vulnerability list, and network exposure table. All eight security profiles are included when populated.
-
----
-
-## Security Profiles
-
-TechFacts captures eight profiles per component:
+Each component in an artifact carries security profiles. The label renders these eight:
 
 | Profile | Contents |
 | :--- | :--- |
-| `ConnectivityProfile` | Ingress/egress rules with port, protocol, purpose, auth method, data classification |
-| `SecurityProfile` | Default password status, root login, storage encryption, secure boot, authentication, TLS, firewall |
-| `PhysicalProfile` | Tamper evidence, console access, physical port exposure |
-| `ObservabilityProfile` | Log formats, syslog destinations, SNMP configuration |
-| `LifecycleProfile` | BOM references, update mechanism, EOL date, rollback support, suppliers |
-| `CloudProfile` | SaaS dependencies, data residency, third-party service inventory |
-| `AITransparencyProfile` | Model provenance, training data lineage, inference endpoint inventory |
-| `ComplianceProfile` | Certifications, regulatory alignment, security contact, vulnerability disclosure policy |
+| `ConnectivityProfile` | Ingress and egress rules (port, protocol, purpose, authentication, data classification), wireless, industrial protocols, remote access |
+| `SecurityProfile` | Authentication and MFA, default credentials, TLS, secure and verified boot, kernel hardening, firewall |
+| `PhysicalProfile` | Tamper detection, hardware root of trust, TPM and HSM, power and environmental specifications, hazardous-location ratings |
+| `ObservabilityProfile` | Log destinations and retention, management interfaces, time sync, health checks, vulnerability summary |
+| `LifecycleProfile` | BOM references, update mechanism and frequency, rollback, EOL date, suppliers |
+| `CloudProfile` | Cloud providers and endpoints, data sent to the cloud, data residency, offline behavior, backup and recovery |
+| `AITransparencyProfile` | Model purpose and model card, training data source, bias and adversarial testing, model updates |
+| `ComplianceProfile` | Certifications and standards, security contact, disclosure policy, incident notification and patch SLAs |
+
+Four more profiles hold detail for specific reviews: `DataClassificationProfile` (data categories, retention, disposal, cross-border transfer), `VulnerabilityAssessment` (scanning, SAST, DAST, SCA, penetration tests, remediation SLA), `ClientServices` (supported client devices, installation, minimum OS) and `NetworkInfrastructure` (IP assignment, DHCP, MTU, multicast, DNS, QoS, VLANs).
 
 ---
 
-## Vendor Workflow
+## Vendor workflow
 
-1. Install TechFacts and run `tf-init` to create a workspace with keys and a starter template.
-2. Use `tf-wizard` or fill in `techfacts-template.md` with your product details, network requirements, and BOM file paths.
-3. Generate BOM files with your tooling of choice (syft, trivy, cdxgen) and place them alongside your template.
-4. Run `tf-generate --input template.md --all-baselines --no-interactive`.
-5. Review the deviations in the console output and artifact. Document justifications for any FAIL results.
-6. Sign the artifact with your private key (`tf-generate --key-file`, or `tf-sign --key` afterward) and publish it with your product release, or host it at `example.com/.well-known/techfacts/product-vX.Y.json`.
-
-See [SKILL.md](./SKILL.md) for the AI-assisted vendor interview workflow. Any major AI assistant (ChatGPT, Copilot, Cursor) can guide a vendor through template completion using that skill.
+1. Run `tf-init` to create signing keys, a starter template and a `bom/` folder.
+2. Fill in the template in `tf-wizard`, in an editor, or in an interview with an AI assistant that follows [SKILL.md](SKILL.md).
+3. Generate BOM files with your own tools (syft, trivy, cdxgen) and list their paths in the template's Lifecycle section.
+4. Run `tf-generate --input techfacts-template.md --all-baselines --no-interactive --no-sign` and read the deviations. Fix the product or the template, or record each remaining gap under `## Disclosures` with a reason and a mitigation.
+5. Sign once: run `tf-generate` with `--key-file`, or run `tf-sign --key` on an artifact built with `--no-sign`. Doing both leaves two vendor signatures.
+6. Publish the artifact, the label and your public key with the release, for example under `/.well-known/techfacts/` on your website.
 
 ---
 
-## Enterprise Workflow
+## Enterprise workflow
 
-1. Add a procurement clause requiring a TechFacts artifact with the product delivery.
-2. Run `tf-verify artifact.json --public-key vendor=vendor-public.pem` to check the vendor signature. To require an audit signature, add the auditor's key as `--public-key auditor=auditor-public.pem`.
-3. Review the HTML label for deviations and risk levels.
-4. Extract `security_profiles.connectivity.network_requirements` from each component to generate draft firewall change requests.
-5. Import the referenced SBOM into Dependency-Track or a similar tool for ongoing vulnerability tracking.
+1. Require a TechFacts artifact for each device in your purchase contract.
+2. Run `tf-verify artifact.json --public-key vendor=vendor-public.pem` to check the vendor signature. To require an auditor's signature as well, add `--public-key auditor=auditor-public.pem`.
+3. Read the vendor's HTML label, or run `tf-export summary-card artifact.json` for a card built from the artifact you verified. Treat each `UNASSESSED` risk level as an open question for the vendor.
+4. Take `security_profiles.connectivity.network_requirements` from each component to draft firewall change requests.
+5. Import the referenced SBOM into Dependency-Track or a similar tool to track new vulnerabilities after purchase.
 
 ---
 
-## Regulatory Alignment
+## Regulatory alignment
 
-| Standard | Coverage |
+Each row shows where TechFacts records evidence that a regulation or standard asks for. TechFacts does not certify compliance with any of them.
+
+| Standard | What TechFacts records |
 | :--- | :--- |
-| NIS2 Article 21 | Supply chain security measures (MBOM support) |
-| Cyber Resilience Act | Security by design, SBOM disclosure, vulnerability handling |
-| EO 14028 | SBOM for software bill of materials |
-| IEC 62443-4-2 | Attestation-based SL-C scoring via `TF_IEC62443_SL_V1` |
-| NIST 800-53 | `TF-IAM-004` cites NIST 800-53 AC-12 in its `refs` |
+| NIS2 Article 21 | Supply chain security measures, with MBOM support |
+| Cyber Resilience Act | SBOM, vulnerability handling and support period (`TF_CORE_V1` and `LifecycleProfile`) |
+| EO 14028 | SBOM publication (`TF-CORE-013`) |
+| IEC 62443-4-2 | Attestation-based SL-C scoring (`TF_IEC62443_SL_V1`) |
+| NIST 800-53 | `TF-IAM-004` cites AC-12 (session termination) in its `refs` |
 | EU AI Act | `AITransparencyProfile` for AI-enabled devices |
-| GDPR | `CloudProfile` for data residency and third-party processor inventory |
+| GDPR | `CloudProfile` data residency and third-party service inventory |
 
 ---
 
 ## Documentation
 
-### Guides
+### Start here
 
-- [QUICKSTART.md](./docs/QUICKSTART.md) — First artifact in under 15 minutes
-- [CLI_GUIDE.md](./docs/CLI_GUIDE.md) — Complete command reference
-- [WORKFLOW.md](./docs/WORKFLOW.md) — Vendor and enterprise integration workflow
-- [VENDOR_TOOLING_GUIDE.md](./docs/VENDOR_TOOLING_GUIDE.md) — BOM generation tool selection and configuration
-- [INTERACTIVE_MODE.md](./docs/INTERACTIVE_MODE.md) — Using tf-generate interactively
+- [Quick Start](docs/QUICKSTART.md): a signed artifact and HTML label in under 15 minutes
+- [Examples](examples/README.md): four example products, each with a template, seven BOM files, an artifact and a label
+- [CLI Guide](docs/CLI_GUIDE.md): every command and option
+- [Interactive Mode](docs/INTERACTIVE_MODE.md): the prompts `tf-generate` shows without `--no-interactive`
+
+### For vendors
+
+- [Vendor Workflow](docs/WORKFLOW.md): from template to published artifact
+- [Template Philosophy](docs/TEMPLATE_PHILOSOPHY.md): what you declare in the template and what the BOM files prove
+- [BOM Quick Start](docs/BOM_QUICKSTART.md): generate each BOM type with common tools
+- [Vendor Tooling Guide](docs/VENDOR_TOOLING_GUIDE.md): choose and configure BOM tools
+- [Certification Mapping](docs/reference/certification-mapping.md): template sections your existing certifications can pre-fill
+- [SKILL.md](SKILL.md): the interview script for AI-assisted template completion
+- [techfacts-template.md](techfacts-template.md) and [techfacts-template.json](techfacts-template.json): the default vendor template
+
+### For buyers and security teams
+
+- [Multi-Signature Workflow](docs/guides/multi-signature-workflow.md): vendor, auditor and buyer signatures on one artifact
+- [Decision Gate](docs/DECISION_GATE.md): 15 review questions answered from an artifact
+- [Artifact Diff Guide](docs/guides/sbom-diff-validation.md): compare artifacts across firmware releases
+- [Visual Artifacts Guide](docs/VISUAL_ARTIFACTS_GUIDE.md): compliance badges and summary cards
+- [Integration Guide](docs/INTEGRATION.md): how TechFacts relates to SBOM, VEX and other standards
+- [SBOM Ecosystem Integration](docs/SBOM_ECOSYSTEM_INTEGRATION.md): Dependency-Track, GUAC and other SBOM tools
+- [CycloneDX Attestation Export](docs/features/cyclonedx-attestation-export.md): export TechFacts results as an in-toto attestation
 
 ### Reference
 
-- [SCHEMA_GUIDE.md](./docs/SCHEMA_GUIDE.md) — Schema contributor guide (adding profiles, fields, checkers)
-- [SCHEMA.md](./docs/SCHEMA.md) — Full schema reference with all field definitions
-- [CUSTOM_BASELINES.md](./docs/CUSTOM_BASELINES.md) — Authoring and registering custom baselines
+- [Schema Reference](docs/SCHEMA.md): every artifact field, generated from the Pydantic models
+- [JSON Schema](docs/schemas/v1.0/artifact.json): artifact format 1.0
+- [Control Audit](docs/CONTROL_AUDIT.md): the 50 controls mapped to security review questions, and the gaps they leave
+- [Custom Baselines](docs/CUSTOM_BASELINES.md): write and register your own baselines
+- [Remote Registry Guide](docs/guides/remote-registry-guide.md): fetch artifacts from a URL for the diff command
+- [Versioning](docs/VERSIONING.md): the package version, the artifact format version and baseline versions
+- [CHANGELOG](CHANGELOG.md)
 
-### Ecosystem
+### For contributors
 
-- [SBOM_ECOSYSTEM_INTEGRATION.md](./docs/SBOM_ECOSYSTEM_INTEGRATION.md) — Integration with Dependency-Track, GUAC, and SBOM tooling
-- [BOM_QUICKSTART.md](./docs/BOM_QUICKSTART.md) — Generating each BOM type with common tooling
-- [SBOM Diff Validation](./docs/guides/sbom-diff-validation.md) — Comparing artifacts across firmware versions
-- [Multi-Signature Workflow](./docs/guides/multi-signature-workflow.md) — Vendor, auditor, and buyer co-attestation
-- [CycloneDX Attestation Export](./docs/features/cyclonedx-attestation-export.md) — Exporting TechFacts results as in-toto attestations
-- [DEVELOPMENT.md](./docs/DEVELOPMENT.md) — Contributor setup, testing, and architecture overview
-
-### Vendor Resources
-
-- [SKILL.md](./SKILL.md) — AI agent interview skill for template creation
-- [techfacts-template.md](./techfacts-template.md) — Default vendor template (Markdown)
-- [techfacts-template.json](./techfacts-template.json) — Default vendor template (JSON, backward compatible)
+- [Contributing](.github/CONTRIBUTING.md), [Code of Conduct](.github/CODE_OF_CONDUCT.md) and [Security Policy](.github/SECURITY.md)
+- [Development Guide](docs/DEVELOPMENT.md): setup, tests and architecture
+- [Schema Contributor Guide](docs/SCHEMA_GUIDE.md): add profiles, fields and checkers
+- [Factory Pattern](docs/FACTORY.md): how the profile factory maps template and BOM data to model fields
+- [Releasing](RELEASING.md): how a pushed tag becomes a release
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
 src/techfacts/
-├── cli/                # CLI entry points and workflows
-│   └── commands/       # tf-generate, tf-wizard
+├── cli/                # tf-* entry points, template parsing, profile factory
+│   ├── commands/       # tf-generate and tf-wizard (with the wizard page)
+│   └── workflows/      # The generate pipeline and artifact assembly
 ├── models/             # Pydantic v2 models (artifact.py is the schema source of truth)
-├── validation/         # Validation engine and per-baseline checker classes
-│   └── checkers/       # One checker class per control
-├── scoring/            # IEC 62443 SL-C scoring algorithm
-├── reporting/          # HTML label renderer (label_generator.py)
-├── bom/                # BOM file loaders (SBOM, CBOM, VEX, HBOM, etc.)
+├── validation/         # Validation engine, BOM file loaders, interactive prompts
+│   └── checkers/       # Checker classes, one per control
+├── baselines/          # Baseline registry and plugin loader
+├── registry/           # Remote artifact client for the diff command
+│   └── core/           # The 8 baseline definitions (JSON, loaded at runtime)
+├── bom/                # BOM type detection and aggregation
+├── parsers/            # Parsers for each BOM type
+├── analysis/           # Artifact diff engine
+├── scoring/            # IEC 62443 SL-C scoring
+├── reporting/          # HTML label, decision gate and network rules export
+├── exporters/          # Badge, summary card and CycloneDX attestation export
 ├── crypto/             # Ed25519 and RSA-4096 signing over RFC 8785 canonical JSON
-└── registry/           # Baseline registry loader
-    └── core/           # Baseline definitions (JSON, loaded at runtime)
+├── schema/             # JSON Schema generation and validation
+├── platform/           # Platform detection and OS-specific checks
+└── tools/              # Generator for docs/SCHEMA.md
 
-docs/wizard/            # Standalone browser wizard (index.html)
-wizard/                 # Build scripts for the wizard
+docs/                   # Guides, the JSON Schema (schemas/v1.0) and README images (assets)
+docs/wizard/            # Browser wizard (index.html) and its Pyodide runtime
+wizard/                 # Build scripts for the browser wizard
 examples/
 ├── templates/          # Vendor templates (gold standard, minimal, Moxa, Rockwell, Siemens)
-├── bom/                # BOM files for four example products (7 BOM types each)
-├── artifacts/          # Generated example artifacts
+├── bom/                # Seven BOM files for each of the four example products
+├── artifacts/          # Signed example artifacts
 ├── labels/             # HTML labels rendered from the example artifacts
-└── ci/                 # GitHub Actions and GitLab pipeline examples
+├── keys/               # Public key that verifies the example artifacts
+└── ci/                 # GitHub Actions and GitLab pipeline templates
+tests/                  # pytest suite: unit and integration tests, fixtures
 ```
 
 ---
 
 ## License
 
-Code: Apache 2.0. See [LICENSE.txt](./LICENSE.txt) and [NOTICE](./NOTICE).
+Code: Apache 2.0. See [LICENSE.txt](LICENSE.txt) and [NOTICE](NOTICE). The browser wizard bundles the Pyodide runtime under its own licenses; see [its third-party notices](docs/wizard/pyodide/THIRD_PARTY_NOTICES.md).
 
-Documentation: Creative Commons Attribution 4.0 International (CC BY 4.0). See [LICENSE-DOCS](./LICENSE-DOCS).
+Documentation: Creative Commons Attribution 4.0 International (CC BY 4.0). See [LICENSE-DOCS](LICENSE-DOCS).
 
-Contributions, schema updates, and baseline definitions are welcome via pull request.
+Contributions, schema updates and baseline definitions are welcome as pull requests; read [Contributing](.github/CONTRIBUTING.md) first. Report security problems through GitHub private vulnerability reporting, as the [Security Policy](.github/SECURITY.md) describes, not in public issues.

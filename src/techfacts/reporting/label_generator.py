@@ -493,7 +493,7 @@ def _generate_html_content(
     <div class="nutrition-label">
         <!-- Header - Like "Nutrition Facts" -->
         <div class="label-header">
-            <h1>Tech Facts</h1>
+            <h1>TechFacts</h1>
             <div class="serving-info">
                 <p class="product-name">{_esc(product_name)}</p>
                 <p class="description">{_esc(component.description) if component.description else f"Security attestation for {_esc(artifact.product_identity.product_name)}"}</p>

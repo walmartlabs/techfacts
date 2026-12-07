@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Source for docs/assets/social-preview.png, the repository's link preview image
+     (GitHub: Settings, General, Social preview). Run render.sh to regenerate. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TechFacts social preview</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body { background: linear-gradient(160deg, var(--blue-light) 0%, var(--white) 58%); }
+
+  .copy { position: absolute; left: 80px; top: 0; bottom: 0; width: 600px;
+          display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+  .spark {
+    width: 44px; height: 44px; background: var(--blue);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .wordmark { font-size: 38px; font-weight: 700; letter-spacing: -0.6px; color: var(--black); }
+  .wordmark em { font-style: normal; color: var(--blue); }
+  h1 {
+    font-family: var(--serif); font-size: 60px; font-weight: 700;
+    letter-spacing: -1.6px; line-height: 1.06; color: var(--black); margin-bottom: 26px;
+  }
+  h1 .hl { color: var(--blue); }
+  .sub { font-size: 22px; line-height: 1.5; color: var(--gray-700); margin-bottom: 34px; }
+  .repo { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--gray-500); }
+
+  .label-frame {
+    position: absolute; left: 748px; top: 64px; width: 452px; height: 640px;
+    background: var(--white); border-radius: 6px; overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 20px 48px rgba(0,0,0,0.14);
+  }
+  .chrome {
+    height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 12px;
+    background: var(--gray-100); border-bottom: 1px solid var(--gray-200);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  /* The label is 804px wide with its border; 452 / 804 fits it to the card. */
+  .label-frame iframe {
+    width: 804px; height: 1200px; border: 0;
+    transform: scale(0.5622); transform-origin: 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="copy">
+  <div class="brand"><div class="spark"></div><span class="wordmark">Tech<em>Facts</em></span></div>
+  <h1>Security Nutrition Labels for <span class="hl">Connected Devices</span></h1>
+  <p class="sub">Signed, machine-verifiable security attestations for IT, OT and IoT devices, built from a vendor template and the device's BOM files.</p>
+  <p class="repo">github.com/walmartlabs/techfacts</p>
+</div>
+<div class="label-frame">
+  <div class="chrome">
+    <span class="dot" style="background:#ff5f57"></span>
+    <span class="dot" style="background:#febc2e"></span>
+    <span class="dot" style="background:#28c840"></span>
+  </div>
+  <iframe src="../../../examples/labels/gold-standard-label.html" scrolling="no" title="Example label"></iframe>
+</div>
+<script src="frame.js"></script>
+</body>
+</html>

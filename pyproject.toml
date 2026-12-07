@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "techfacts"
 dynamic = ["version"]
-description = "Open standard for technology security attestation and supply chain transparency"
+description = "Security nutrition labels for connected devices"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE.txt", "LICENSE-DOCS", "NOTICE"]
