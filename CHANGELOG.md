@@ -155,6 +155,10 @@ format 1.0 and need regenerating.
   `critical_cve_count: 0`, and TF-CORE-014 passed. tf-generate counts CVEs from the VEX only,
   so none of the three knew the count. The label now reads "Not reported (no VEX supplied)",
   `critical_cve_count` is `null`, and TF-CORE-014 needs manual review.
+- In strict mode, `tf-validate` failed an unsigned artifact with a panel that read
+  "Validation Failed" over "Failed: 0" and gave no reason. The panel now lists the checks behind
+  the exit code and, when only warnings block, names `--no-strict`. A `--no-strict` pass with
+  warnings notes that strict mode would fail on them.
 
 ### Security
 

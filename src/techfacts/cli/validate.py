@@ -120,7 +120,7 @@ def main(artifact_file: str, public_keys: tuple[str, ...], strict: bool, json_ou
     if json_output:
         _print_json(checks, strict, exit_code)
     else:
-        _print_table(checks, exit_code, artifact)
+        _print_table(checks, strict, artifact)
     sys.exit(exit_code)
 
 
@@ -157,13 +157,14 @@ def run_checks(
     return checks, artifact
 
 
+def blocking_checks(checks: list[Check], strict: bool) -> list[Check]:
+    """The checks that make tf-validate exit 1: every failure, and every warning in strict mode."""
+    return [c for c in checks if c.status == "fail" or (strict and c.status == "warn")]
+
+
 def exit_code_for(checks: list[Check], strict: bool) -> int:
     """Exit 1 on any failure, and on any warning in strict mode."""
-    if any(c.status == "fail" for c in checks):
-        return 1
-    if strict and any(c.status == "warn" for c in checks):
-        return 1
-    return 0
+    return 1 if blocking_checks(checks, strict) else 0
 
 
 def _summarize_validation_error(error: ValidationError) -> str:
@@ -340,7 +341,7 @@ _STATUS_LABELS: dict[Status, str] = {
 }
 
 
-def _print_table(checks: list[Check], exit_code: int, artifact: TechFactsArtifact | None) -> None:
+def _print_table(checks: list[Check], strict: bool, artifact: TechFactsArtifact | None) -> None:
     table = Table(title="Validation Results", show_header=True)
     table.add_column("Check", style="cyan")
     table.add_column("Status", justify="center")
@@ -356,15 +357,35 @@ def _print_table(checks: list[Check], exit_code: int, artifact: TechFactsArtifac
         f"Passed: {counts['pass']} | Failed: {counts['fail']} | "
         f"Warnings: {counts['warn']} | Info: {counts['info']}"
     )
-    if exit_code == 0:
+    blocking = blocking_checks(checks, strict)
+    if not blocking:
+        note = ""
+        if counts["warn"]:
+            note = "\n[dim]Strict mode (the default) would fail on the warnings.[/dim]"
         console.print(
             Panel.fit(
-                f"[bold green]✓ Validation Passed[/bold green]\n\n{summary}", border_style="green"
+                f"[bold green]✓ Validation Passed[/bold green]\n\n{summary}{note}",
+                border_style="green",
             )
         )
     else:
+        # Name the checks behind the exit code: in strict mode a run with
+        # "Failed: 0" still fails, and the counts alone do not say why
+        reasons = "\n".join(
+            f"  {_STATUS_LABELS[c.status]} {safe_text(c.name)}: {safe_text(c.message)}"
+            for c in blocking
+        )
+        if counts["fail"]:
+            intro = "These checks make tf-validate exit 1:"
+            hint = ""
+        else:
+            intro = "No check failed. Strict mode fails on these warnings:"
+            hint = "\n[dim]Use --no-strict to report warnings and exit 0.[/dim]"
         console.print(
-            Panel.fit(f"[bold red]✗ Validation Failed[/bold red]\n\n{summary}", border_style="red")
+            Panel.fit(
+                f"[bold red]✗ Validation Failed[/bold red]\n\n{intro}\n{reasons}\n\n{summary}{hint}",
+                border_style="red",
+            )
         )
 
     if artifact:
