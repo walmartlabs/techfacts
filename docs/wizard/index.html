@@ -2590,7 +2590,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "Modbus TCP",
                 "defaults": {
-                    "Role": "both",
+                    "Role": "Both",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "Function codes: 1-6,15,16,23"
@@ -2600,7 +2600,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "OPC UA",
                 "defaults": {
-                    "Role": "server",
+                    "Role": "Server",
                     "Security": "Yes",
                     "Auth Required": "Yes",
                     "Notes": "Security policy: Basic256Sha256"
@@ -2610,7 +2610,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "EtherNet/IP",
                 "defaults": {
-                    "Role": "both",
+                    "Role": "Both",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "CIP transport"
@@ -2620,7 +2620,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "PROFINET",
                 "defaults": {
-                    "Role": "device",
+                    "Role": "Server",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "Real-time class 1"
@@ -2630,7 +2630,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "BACnet/IP",
                 "defaults": {
-                    "Role": "server",
+                    "Role": "Server",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "Building automation"
@@ -2640,7 +2640,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "MQTT",
                 "defaults": {
-                    "Role": "client",
+                    "Role": "Client",
                     "Security": "Yes",
                     "Auth Required": "Yes",
                     "Notes": "TLS-secured MQTT v3.1.1/v5"
@@ -3151,18 +3151,14 @@ tr.visible .expand-btn {
         "starter_templates": {
             "iot": [
                 {
-                    "Method": "local_password",
-                    "Protocol": "HTTPS",
+                    "Method": "Local Password",
                     "MFA Compatible": "No",
-                    "Default Enabled": "Yes",
-                    "Notes": "Web management login"
+                    "Default Enabled": "Yes"
                 },
                 {
-                    "Method": "ssh_key",
-                    "Protocol": "SSH",
+                    "Method": "SSH Key",
                     "MFA Compatible": "No",
-                    "Default Enabled": "Yes",
-                    "Notes": "SSH key authentication"
+                    "Default Enabled": "Yes"
                 }
             ]
         }
@@ -3251,42 +3247,29 @@ tr.visible .expand-btn {
         "row_presets": [
             {
                 "key_column": "Use Case",
-                "key_value": "tls_server",
+                "key_value": "TLS Server",
                 "defaults": {
                     "Key Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Rotation Days": "365",
-                    "Provisioning": "Manual"
+                    "Public Key Size": "256",
+                    "Rotation Days": "365"
                 }
             },
             {
                 "key_column": "Use Case",
-                "key_value": "tls_client",
+                "key_value": "TLS Client",
                 "defaults": {
                     "Key Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Rotation Days": "365",
-                    "Provisioning": "Manual"
+                    "Public Key Size": "256",
+                    "Rotation Days": "365"
                 }
             },
             {
                 "key_column": "Use Case",
-                "key_value": "code_signing",
+                "key_value": "Code Signing",
                 "defaults": {
                     "Key Algorithm": "RSA",
-                    "Key Size": "2048",
-                    "Rotation Days": "730",
-                    "Provisioning": "Manual"
-                }
-            },
-            {
-                "key_column": "Use Case",
-                "key_value": "device_identity",
-                "defaults": {
-                    "Key Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Rotation Days": "1825",
-                    "Provisioning": "Factory"
+                    "Public Key Size": "2048",
+                    "Rotation Days": "730"
                 }
             }
         ]
@@ -3365,30 +3348,19 @@ tr.visible .expand-btn {
         "disclosure_triggers": [],
         "row_presets": [
             {
-                "key_column": "Type",
-                "key_value": "in_transit",
+                "key_column": "Encryption Type",
+                "key_value": "In Transit",
                 "defaults": {
                     "Algorithm": "AES-256-GCM",
-                    "Key Size": "256",
                     "Key Storage": "Software Keystore"
                 }
             },
             {
-                "key_column": "Type",
-                "key_value": "at_rest",
+                "key_column": "Encryption Type",
+                "key_value": "At Rest",
                 "defaults": {
                     "Algorithm": "AES-256-GCM",
-                    "Key Size": "256",
                     "Key Storage": "Software Keystore"
-                }
-            },
-            {
-                "key_column": "Type",
-                "key_value": "firmware_signing",
-                "defaults": {
-                    "Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Key Storage": "HSM"
                 }
             }
         ]
@@ -3824,18 +3796,14 @@ tr.visible .expand-btn {
         "starter_templates": {
             "iot": [
                 {
-                    "Destination": "local_file",
-                    "Log Format": "text",
-                    "Transport": "N/A",
-                    "TLS Required": "No",
-                    "Notes": "Local log storage"
+                    "Destination": "Local File",
+                    "Log Format": "Plain Text",
+                    "TLS Required": "No"
                 },
                 {
-                    "Destination": "remote_syslog",
-                    "Log Format": "syslog",
-                    "Transport": "UDP",
-                    "TLS Required": "No",
-                    "Notes": "Centralized logging"
+                    "Destination": "Remote Syslog",
+                    "Log Format": "Syslog",
+                    "TLS Required": "No"
                 }
             ]
         }
@@ -3908,20 +3876,14 @@ tr.visible .expand-btn {
         "starter_templates": {
             "iot": [
                 {
-                    "Interface": "web_ui",
-                    "Protocol": "HTTPS",
-                    "Port": "443",
-                    "Auth Method": "Username/Password",
-                    "Encryption": "TLS 1.2",
-                    "Notes": "Web management"
+                    "Interface": "Web UI",
+                    "Listen Port": "443",
+                    "Requires Auth": "Yes"
                 },
                 {
-                    "Interface": "cli_ssh",
-                    "Protocol": "SSH",
-                    "Port": "22",
-                    "Auth Method": "Username/Password",
-                    "Encryption": "SSH",
-                    "Notes": "CLI access"
+                    "Interface": "CLI (SSH)",
+                    "Listen Port": "22",
+                    "Requires Auth": "Yes"
                 }
             ]
         }
@@ -5011,6 +4973,7 @@ function freshState() {
         bomFiles: {},
         bomReferences: {},  // { sbom: {path, format}, ... } from imported template
         prefillSources: {}, // "sectionPath|fieldLabel" -> { certName, confidence, basis }
+        defaulted: {},      // sectionIdx -> { fieldLabel: value } for toggles that hold the default the wizard gave them
         extras: freshExtras() // parts of an imported template that no step shows
     };
 }
@@ -6184,6 +6147,14 @@ function updateCertPreview() {
     preview.classList.add("visible");
 }
 
+// A question the vendor has not answered: blank, or a toggle that still
+// holds the default the wizard gave it. A certification answers only these.
+function isOpenQuestion(sectionIdx, label) {
+    var value = (state.values[sectionIdx] || {})[label];
+    if (value === undefined || isBlankAnswer(value)) return true;
+    return value === (state.defaulted[sectionIdx] || {})[label];
+}
+
 function applyCertPrefillAndContinue() {
     var selected = getSelectedCerts();
 
@@ -6209,11 +6180,12 @@ function applyCertPrefillAndContinue() {
         if (sectionIdx === -1) return;
 
         if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        // Only set if not already manually entered
-        if (!state.values[sectionIdx][pf.field_label]) {
+        if (isOpenQuestion(sectionIdx, pf.field_label)) {
             state.values[sectionIdx][pf.field_label] = pf.value;
         }
 
+        // The badge marks an answer the certification gave or agrees with
+        if (state.values[sectionIdx][pf.field_label] !== pf.value) return;
         var key = pf.section_path + "|" + pf.field_label;
         state.prefillSources[key] = { certName: pf.source, confidence: pf.confidence, basis: pf.basis };
     });
@@ -6401,6 +6373,9 @@ function buildBoolField(field, section, sectionIdx) {
     if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
     if (state.values[sectionIdx][field.label] === undefined) {
         state.values[sectionIdx][field.label] = field.default === "Yes" ? "Yes" : "No";
+        // A certification may still answer a toggle that holds its default
+        if (!state.defaulted[sectionIdx]) state.defaulted[sectionIdx] = {};
+        state.defaulted[sectionIdx][field.label] = state.values[sectionIdx][field.label];
     }
     var answer = state.values[sectionIdx][field.label];
     var isChecked = answer === "Yes";
@@ -7211,6 +7186,8 @@ function wireInputEvents() {
             if (!state.values[si]) state.values[si] = {};
             var val = this.checked ? "Yes" : "No";
             state.values[si][field] = val;
+            // The vendor's answer, even one that matches the default
+            if (state.defaulted[si]) delete state.defaulted[si][field];
             var valSpan = document.getElementById(this.id + "-val");
             if (valSpan) valSpan.textContent = val;
             updateDisclosureVisibility(si, field, val);
@@ -7920,6 +7897,7 @@ function saveProgress() {
             bomFiles: bomMeta,
             bomReferences: state.bomReferences,
             prefillSources: state.prefillSources,
+            defaulted: state.defaulted,
             extras: state.extras
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -7956,6 +7934,7 @@ function resumeProgress() {
         state.bomFiles = data.bomFiles || {};
         state.bomReferences = data.bomReferences || {};
         state.prefillSources = data.prefillSources || {};
+        state.defaulted = data.defaulted || {};
         state.extras = Object.assign(freshExtras(), data.extras || {});
 
         state.sections = SECTION_DATA.filter(function(s) {

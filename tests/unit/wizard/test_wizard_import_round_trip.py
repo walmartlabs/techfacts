@@ -887,6 +887,100 @@ def test_start_over_leaves_a_session_that_builds(tmp_path):
     assert _run(tmp_path, script) == {"prefill": {}}
 
 
+# Picks the certifications in INPUT.certs on the certification step. A badge
+# names the certification beside an answer.
+_PICK_CERTIFICATIONS = """
+getSelectedCerts = function () { return INPUT.certs; };
+applyCertPrefillAndContinue();
+var RESULT = { values: byHeading(state.values), badges: Object.keys(state.prefillSources).sort() };
+"""
+
+
+def test_a_certification_answers_the_toggles_a_new_session_left_at_their_defaults(tmp_path):
+    script = 'selectProductType("iot");\n' + _PICK_CERTIFICATIONS
+
+    result = _run(tmp_path, script, certs=["SOC 2 Type II", "IEC 62443-4-2 SL3"])
+
+    values = result["values"]
+    assert values["Governance"]["SDLC Attestation"] == "Yes"
+    assert values["Governance"]["Background Checks"] == "Yes"
+    assert values["Compliance"]["ISO 29147 Compliant"] == "Yes"
+    assert values["Security"]["MFA Supported"] == "Yes"
+    assert result["badges"] == [
+        "security_profiles.compliance|ISO 29147 Compliant",
+        "security_profiles.security|Authentication Required",
+        "security_profiles.security|Default Credentials",
+        "security_profiles.security|MFA Supported",
+        "security_profiles.security|TLS Enforced",
+        "vendor_governance|Background Checks",
+        "vendor_governance|SDLC Attestation",
+    ]
+
+
+def test_a_certification_keeps_an_imported_answer(tmp_path):
+    script = "importMarkdown(INPUT.text);\n" + _PICK_CERTIFICATIONS
+    text = "## Governance\n\n- **SDLC Attestation:** No\n"
+
+    result = _run(tmp_path, script, text=text, certs=["SOC 2 Type II"])
+
+    assert result["values"]["Governance"]["SDLC Attestation"] == "No"
+    assert result["values"]["Governance"]["Background Checks"] == "Yes"  # The import left it open
+    assert result["badges"] == [
+        "security_profiles.compliance|ISO 29147 Compliant",
+        "vendor_governance|Background Checks",
+    ]
+
+
+def test_a_certification_keeps_a_toggle_the_vendor_set_to_its_default(tmp_path):
+    script = (
+        """
+    selectProductType("iot");
+    // The Security step's MFA Supported toggle, off by default
+    var security = state.sections.findIndex(function (s) { return s.heading === "Security"; });
+    var toggle = {
+        id: "mfa-supported", checked: false, listeners: {},
+        getAttribute: function (name) {
+            return { "data-section": String(security), "data-field": "MFA Supported" }[name];
+        },
+        addEventListener: function (type, listener) { this.listeners[type] = listener; },
+    };
+    var page = document;
+    document = Object.create(page, { querySelectorAll: { value: function (selector) {
+        return selector === 'input[data-is-bool="true"]' ? [toggle] : [];
+    } } });
+    wireInputEvents();
+    document = page;
+    // The vendor switches it on and off again
+    toggle.checked = true;
+    toggle.listeners.change.call(toggle);
+    toggle.checked = false;
+    toggle.listeners.change.call(toggle);
+    """
+        + _PICK_CERTIFICATIONS
+    )
+
+    result = _run(tmp_path, script, certs=["IEC 62443-4-2 SL3"])
+
+    assert result["values"]["Security"]["MFA Supported"] == "No"
+    assert "security_profiles.security|MFA Supported" not in result["badges"]
+
+
+def test_a_saved_session_lets_a_certification_answer_its_defaults(tmp_path):
+    script = (
+        """
+    selectProductType("iot");
+    saveProgress();
+    state = freshState();
+    resumeProgress();
+    """
+        + _PICK_CERTIFICATIONS
+    )
+
+    result = _run(tmp_path, script, certs=["SOC 2 Type II"])
+
+    assert result["values"]["Governance"]["SDLC Attestation"] == "Yes"
+
+
 @pytest.mark.parametrize(
     ("answers", "notes", "expected"),
     [

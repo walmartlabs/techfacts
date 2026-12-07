@@ -177,13 +177,12 @@ format 1.0 and need regenerating.
   `###` subsection into the section above it. It skipped JSON blocks and the Disclosures
   section, moved a row's cells left past a blank cell, showed a template's "true" as No on a
   yes/no toggle, and filled questions the template left open with wizard defaults and starter
-  rows. Exporting the import
-  then changed or dropped claims. The import now reads a template with the rules tf-generate
-  uses, and the Markdown export writes back what no step shows: other answers, table columns,
-  JSON blocks, tables, sections and disclosures. A test imports and exports each example
-  template and checks that tf-generate reads the same claims from both. A question the
-  template leaves open stays blank, and its yes/no toggle shows "Not stated". The JSON export
-  names the parts it leaves out.
+  rows. Exporting the import then changed or dropped claims. The import now reads a template
+  with the rules tf-generate uses, and the Markdown export writes back what no step shows:
+  other answers, table columns, JSON blocks, tables, sections and disclosures. A test imports
+  and exports each example template and checks that tf-generate reads the same claims from
+  both. A question the template leaves open stays blank, and its yes/no toggle shows "Not
+  stated". The JSON export names the parts it leaves out.
 - A wizard import kept the answers, BOM files and pre-fills of the session before it. It now
   starts a new session. The import message counted lines and table cells as "fields loaded";
   it now counts answers and names what the Markdown export keeps that no step shows.
@@ -191,6 +190,18 @@ format 1.0 and need regenerating.
 - The wizard's Markdown export wrote an empty "## Review" section and turned a "|" in a
   disclosure's mitigation into "/". tf-generate splits a disclosure at its first "|", so the
   mitigation now keeps its own.
+- In a new wizard session, picking SOC 2 Type II showed its badge beside SDLC Attestation and
+  Background Checks but left both at the default "No". A certification now answers each yes/no
+  toggle the vendor has not set, in a new, imported or saved session. The badge appears only
+  beside an answer the certification gave or agrees with, and an answer the vendor set or
+  imported stays.
+- The wizard's IoT starter rows for Authentication Methods, Log Destinations and Management
+  Interfaces, and the preset rows for Industrial Protocols, Certificate Policies and Encryption
+  Capabilities, held values such as `local_password` that their select cells do not offer. The
+  step showed "-" while the export wrote the value. The rows also filled columns the tables no
+  longer have. They now use each table's columns and options, and the PROFINET preset's role
+  "device" reads "Server". The presets for a device identity certificate and for firmware
+  signing are gone, since neither table offers that use.
 
 ### Security
 
