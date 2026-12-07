@@ -1312,6 +1312,34 @@ class TestUpdatedTemplate:
         assert "IoT / OT device" in text
         assert "Software package" in text
 
+    def test_reads_the_sections_marked_optional(self):
+        """tf-generate reads the answers under "## Cloud (if applicable)" and the like."""
+        profiles = parse_markdown_template("techfacts-template.md")["security_profiles"]
+
+        assert profiles["cloud"] == {
+            "requires_cloud_connectivity": False,
+            "offline_graceful_degradation": True,
+        }
+        assert profiles["physical"]["has_tpm"] is False
+        assert profiles["connectivity"]["wireless_capabilities"][0]["technology"] == "wifi_5ghz"
+        assert profiles["security"]["kernel_hardening_flags"]["kernel.dmesg_restrict"] == 1
+
+
+class TestHeadingNotes:
+    """A note after a heading leaves the section's answers in, as tf-validate-template expects."""
+
+    @pytest.mark.parametrize("note", ["(if applicable)", "(hardware only)", " (Linux only) "])
+    def test_note_after_the_heading(self, note):
+        data = parse_markdown_string(f"## Physical {note}\n\n- **Has TPM:** Yes\n")
+
+        assert data["security_profiles"]["physical"] == {"has_tpm": True}
+
+    def test_note_after_a_subsection_heading(self):
+        text = "### Kernel Hardening Flags (Linux only)\n\n- **kernel.dmesg_restrict:** 1\n"
+
+        flags = parse_markdown_string(text)["security_profiles"]["security"]
+        assert flags == {"kernel_hardening_flags": {"kernel.dmesg_restrict": 1}}
+
 
 class TestSectionsMerge:
     """Observability and Lifecycle keep fields written before their list."""

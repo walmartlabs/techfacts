@@ -404,10 +404,7 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
                 _merge_kv_into_result(result, current_json_path, kv_pairs)
                 kv_pairs = {}
 
-            heading = header_match.group(1).strip()
-            # Remove any trailing markup (e.g., emoji, anchors)
-            heading_clean = re.sub(r"\s*[🔌🔒📡🔧☁️🤖📋🏭⚡🔍]*$", "", heading)
-            heading_lower = heading_clean.lower().strip()
+            heading_lower = _section_heading(header_match.group(1)).lower()
             current_section = heading_lower
             current_json_path = _SECTION_MAP.get(heading_lower)
             table_headers = None
@@ -493,6 +490,16 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
+
+def _section_heading(text: str) -> str:
+    """The section name in a heading's text.
+
+    Drops trailing emoji and a trailing note such as "(if applicable)",
+    so "Cloud (if applicable)" names the Cloud section.
+    """
+    heading = re.sub(r"\s*[🔌🔒📡🔧☁️🤖📋🏭⚡🔍]*$", "", text.strip())
+    return re.sub(r"\s*\([^)]*\)\s*$", "", heading)
 
 
 def _parse_table_row(line: str) -> list[str]:
@@ -1014,11 +1021,7 @@ def validate_markdown_template(text: str) -> list[str]:
         if header_match:
             if current_section and not section_has_data:
                 warnings.append(f"Section '{current_section}' has a heading but no data")
-            heading = header_match.group(1).strip()
-            heading_clean = re.sub(r"\s*[🔌🔒📡🔧☁️🤖📋🏭⚡🔍]*$", "", heading)
-            # Strip "(if applicable)" / "(hardware only)" / "(Linux only)"
-            heading_clean = re.sub(r"\s*\([^)]*\)\s*$", "", heading_clean)
-            current_section = heading_clean
+            current_section = _section_heading(header_match.group(1))
             section_has_data = False
             continue
 

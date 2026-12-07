@@ -166,6 +166,10 @@ format 1.0 and need regenerating.
   bundle. The bundle's `template.md` listed each uploaded BOM twice and now lists it once,
   under its `boms/` path. After a page reload the wizard keeps BOM file names but not their
   content; `commands.txt` now names each BOM file the ZIP leaves out.
+- tf-generate ignored every answer under a heading with a note, such as
+  "## Cloud (if applicable)". `techfacts-template.md` marks 9 sections that way, among them
+  Physical, Cloud, AI Transparency, Wireless Capabilities and Industrial Protocols.
+  tf-validate-template already read those headings; tf-generate now reads them the same way.
 
 ### Security
 
