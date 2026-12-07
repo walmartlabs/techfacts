@@ -5,8 +5,11 @@
 
 """Tests for IEC 62443 SL-C rendering in HTML label."""
 
+import re
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
+
+import pytest
 
 from techfacts.models.sl_capability import (
     FRScore,
@@ -231,18 +234,32 @@ class TestExecutiveSummarySLLine:
         html = _build_executive_summary(artifact, component, None, metrics, {})
         assert "#16a34a" in html
 
-    def test_confidence_shown_in_sl_line(self):
-        """Confidence level appears in the SL-C executive summary line."""
+    @pytest.mark.parametrize(
+        ("confidence", "wording"),
+        [
+            (SLConfidence.VERIFIED, "Checked against vendor data"),
+            (SLConfidence.ATTESTED, "Needs manual review"),
+            (SLConfidence.NOT_ASSESSED, "Not assessed"),
+        ],
+    )
+    def test_confidence_shown_in_sl_line(self, confidence, wording):
+        """The SL-C line says what the confidence means instead of printing the enum.
+
+        VERIFIED only means every requirement had an automated check of the
+        vendor's own declarations. Printed as "VERIFIED" next to the score, it
+        contradicted the Self-Attested banner at the top of the label.
+        """
         from techfacts.reporting.label_generator import _build_executive_summary
 
-        sl_score = _make_sl_score(confidence=SLConfidence.NOT_ASSESSED)
+        sl_score = _make_sl_score(confidence=confidence)
         artifact = _make_mock_artifact(sl_score)
         component = MagicMock()
         component.security_profiles = None
         metrics = {"passed": 0, "failed": 0, "manual": 0, "total": 0}
 
         html = _build_executive_summary(artifact, component, None, metrics, {})
-        assert "NOT_ASSESSED" in html
+        assert wording in html
+        assert not re.search(r"VERIFIED|ATTESTED|NOT_ASSESSED", html)
 
 
 class TestSLCapabilityDetailSection:
@@ -305,12 +322,25 @@ class TestSLCapabilityDetailSection:
         assert "CR5.1" in html
 
     def test_confidence_tag_hidden_for_verified(self):
-        """VERIFIED confidence tag is not shown (only non-VERIFIED displayed)."""
+        """Only FRs short of VERIFIED get a tag, and the tag uses words.
+
+        FR2, FR4 and FR5 are ATTESTED in the fixture; the other four are VERIFIED.
+        """
         from techfacts.reporting.label_generator import _build_sl_capability_section
 
         sl_score = _make_sl_score()
         html = _build_sl_capability_section(sl_score)
-        assert "ATTESTED" in html
+        assert html.count("Needs manual review") == 3
+        assert not re.search(r"VERIFIED|ATTESTED|NOT_ASSESSED", html)
+
+    def test_confidence_tag_for_not_assessed_frs(self):
+        """NOT_ASSESSED FRs get a "Not assessed" tag."""
+        from techfacts.reporting.label_generator import _build_sl_capability_section
+
+        sl_score = _make_sl_score(confidence=SLConfidence.NOT_ASSESSED)
+        html = _build_sl_capability_section(sl_score)
+        assert html.count("Not assessed") == 3
+        assert "NOT_ASSESSED" not in html
 
     def test_footer_shows_cr_counts(self):
         """Section footer shows CRs evaluated and passed counts."""

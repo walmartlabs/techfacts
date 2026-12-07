@@ -152,6 +152,18 @@ make schema-markdown   # docs/SCHEMA.md only
 
 ---
 
+## PyPI Description
+
+pypi.org shows `docs/pypi-description.md`, not `README.md`. It is README.md with its relative links and images pointed at the repository on GitHub, because they lead nowhere on pypi.org. Regenerate it after any README change:
+
+```bash
+make pypi-description   # or: python -m techfacts.tools.pypi_readme
+```
+
+`tests/unit/test_pypi_readme.py` fails when the file is stale.
+
+---
+
 ## Licensing Header
 
 Every `.py` file under `src/` and `tests/` requires this header:

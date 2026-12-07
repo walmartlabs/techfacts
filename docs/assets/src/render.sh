@@ -28,4 +28,6 @@ shot() {
 shot banner-light.png 1280 280 2 "banner.html?theme=light"
 shot banner-dark.png 1280 280 2 "banner.html?theme=dark"
 shot label-preview.png 806 740 2 label-preview.html
+shot flow.png 1040 340 2 "flow.html?theme=light"
+shot flow-dark.png 1040 340 2 "flow.html?theme=dark"
 shot social-preview.png 1280 640 1 social-preview.html

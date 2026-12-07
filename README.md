@@ -48,28 +48,12 @@ Each reader takes a different slice of the same signed file:
 
 ## How it works
 
-```mermaid
-flowchart LR
-    template["Vendor template<br/>Markdown or JSON"]:::input
-    boms["BOM files<br/>SBOM · CBOM · VEX · HBOM<br/>MBOM · SaaSBOM · OBOM"]:::input
-    generate["tf-generate<br/>8 baselines · 50 controls"]:::tool
-    artifact["Signed JSON artifact<br/>deviations only"]:::signed
-    label["HTML label<br/>procurement"]:::output
-    rules["Network rules JSON<br/>firewall teams"]:::output
-    verify["tf-verify<br/>security teams"]:::output
-
-    template --> generate
-    boms --> generate
-    generate --> artifact
-    artifact --> label
-    artifact --> rules
-    artifact --> verify
-
-    classDef input fill:#e8f1ff,stroke:#0071dc,color:#111827
-    classDef tool fill:#0071dc,stroke:#004f9a,color:#ffffff
-    classDef signed fill:#ffc220,stroke:#111827,color:#111827
-    classDef output fill:#ffffff,stroke:#0071dc,color:#111827
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.png">
+    <img src="docs/assets/flow.png" width="1040" alt="Diagram: a vendor template and BOM files (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM) feed tf-generate, which checks them against 8 baselines with 50 controls and writes a signed JSON artifact that lists deviations only. Procurement reads the HTML label made from the artifact, firewall teams use its network rules JSON, and security teams check it with tf-verify.">
+  </picture>
+</p>
 
 1. **Declare.** The vendor fills in the template: product identity, network rules, security answers and the paths to their BOM files. `tf-generate` loads every BOM file the template lists, so you pass no BOM flags.
 2. **Check.** `tf-generate` checks the template and the BOM files against the baselines you pick.
@@ -390,7 +374,7 @@ src/techfacts/
 ├── crypto/             # Ed25519 and RSA-4096 signing over RFC 8785 canonical JSON
 ├── schema/             # JSON Schema generation and validation
 ├── platform/           # Platform detection and OS-specific checks
-└── tools/              # Generator for docs/SCHEMA.md
+└── tools/              # Generators for docs/SCHEMA.md and the PyPI description
 
 docs/                   # Guides, the JSON Schema (schemas/v1.0) and README images (assets)
 docs/wizard/            # Browser wizard (index.html) and its Pyodide runtime

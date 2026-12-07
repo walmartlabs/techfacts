@@ -137,6 +137,12 @@ def test_vulnerability_status_critical():
     assert '<span class="value risk-high">3 critical unpatched CVEs</span>' in html
 
 
+def test_vulnerability_status_one_critical_is_singular():
+    """One critical CVE reads "1 critical unpatched CVE", not "CVEs"."""
+    html = _summary({"passed": 20, "failed": 0, "manual": 0, "total": 20}, critical_vulns=1)
+    assert '<span class="value risk-high">1 critical unpatched CVE</span>' in html
+
+
 def test_eol_color_coding_green():
     """EOL >2 years gets green color."""
     html = _summary({"passed": 20, "failed": 0, "manual": 0, "total": 20}, eol_date="2099-12-31")

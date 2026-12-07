@@ -6,7 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "techfacts"
 dynamic = ["version"]
 description = "Security nutrition labels for connected devices"
-readme = "README.md"
+# README.md with links and images that work on pypi.org. Regenerate it with:
+# python -m techfacts.tools.pypi_readme
+readme = {file = "docs/pypi-description.md", content-type = "text/markdown"}
 license = "Apache-2.0"
 license-files = ["LICENSE.txt", "LICENSE-DOCS", "NOTICE"]
 authors = [
