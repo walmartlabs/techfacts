@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Source for docs/assets/flow.png and flow-dark.png, the diagram under
+     "How it works" in the README. Run render.sh to regenerate. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TechFacts flow</title>
+<link rel="stylesheet" href="../../styles.css">
+<style>
+  /* Page colors match GitHub's light and dark themes. */
+  html, body { width: 1040px; height: 340px; overflow: hidden; }
+  body { background: var(--white); --wire: var(--gray-500); }
+  body.dark { background: #0d1117; --wire: #9198a1; }
+  .frame { position: absolute; inset: 0; border: 1px solid var(--gray-300); }
+  .dark .frame { border-color: #3d444d; }
+
+  .flow {
+    position: absolute; inset: 0; padding: 0 36px;
+    display: grid; grid-template-columns: 206px 186px 196px 230px;
+    justify-content: space-between; align-items: center;
+  }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+
+  .node {
+    border: 2px solid var(--blue); border-radius: 10px; padding: 12px 16px;
+    background: var(--white);
+  }
+  .name { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; color: var(--black); }
+  .note { margin-top: 4px; font-size: 15px; line-height: 1.4; color: var(--gray-700); }
+  .cmd { font-family: var(--mono); font-weight: 600; letter-spacing: 0; }
+
+  .input { background: var(--blue-light); }
+  .tool { background: var(--blue); border-color: var(--blue-dark); }
+  .tool .name { color: var(--white); }
+  .tool .note { color: var(--blue-light); }
+  .signed { background: var(--yellow); border-color: var(--black); }
+  .signed .note { color: var(--gray-900); }
+
+  .dark .node { background: #0d1117; }
+  .dark .node .name { color: var(--white); }
+  .dark .node .note { color: var(--gray-300); }
+  .dark .input { background: #0b2545; }
+  .dark .input .note { color: var(--blue-mid); }
+  .dark .tool { background: var(--blue); border-color: var(--blue-mid); }
+  .dark .tool .note { color: var(--blue-light); }
+  .dark .signed { background: var(--yellow); border-color: var(--yellow); }
+  .dark .signed .name { color: var(--black); }
+  .dark .signed .note { color: var(--gray-900); }
+
+  svg { position: absolute; inset: 0; }
+  #head path { fill: var(--wire); }
+  .wire { fill: none; stroke: var(--wire); stroke-width: 2; }
+</style>
+</head>
+<body>
+<div class="frame"></div>
+<svg id="wires" width="1040" height="340" aria-hidden="true">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+            orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z"></path>
+    </marker>
+  </defs>
+</svg>
+<div class="flow">
+  <div class="col">
+    <div class="node input" id="template">
+      <div class="name">Vendor template</div>
+      <div class="note">Markdown or JSON</div>
+    </div>
+    <div class="node input" id="boms">
+      <div class="name">BOM files</div>
+      <div class="note">SBOM · CBOM · VEX<br>HBOM · MBOM<br>OBOM · SaaSBOM</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="node tool" id="generate">
+      <div class="name cmd">tf-generate</div>
+      <div class="note">8 baselines<br>50 controls</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="node signed" id="artifact">
+      <div class="name">Signed JSON artifact</div>
+      <div class="note">deviations only</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="node" id="label">
+      <div class="name">HTML label</div>
+      <div class="note">procurement</div>
+    </div>
+    <div class="node" id="rules">
+      <div class="name">Network rules JSON</div>
+      <div class="note">firewall teams</div>
+    </div>
+    <div class="node" id="verify">
+      <div class="name cmd">tf-verify</div>
+      <div class="note">security teams</div>
+    </div>
+  </div>
+</div>
+<script>
+  // A curved arrow from the right edge of each box to the left edge of the next.
+  const edges = [
+    ["template", "generate"], ["boms", "generate"], ["generate", "artifact"],
+    ["artifact", "label"], ["artifact", "rules"], ["artifact", "verify"],
+  ];
+  function draw() {
+    const svg = document.getElementById("wires");
+    for (const [from, to] of edges) {
+      const a = document.getElementById(from).getBoundingClientRect();
+      const b = document.getElementById(to).getBoundingClientRect();
+      const x1 = a.right, y1 = a.top + a.height / 2;
+      const x2 = b.left - 1, y2 = b.top + b.height / 2;
+      const mid = (x1 + x2) / 2;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`);
+      path.setAttribute("class", "wire");
+      path.setAttribute("marker-end", "url(#head)");
+      svg.appendChild(path);
+    }
+  }
+  if (new URLSearchParams(location.search).get("theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+  document.fonts.ready.then(draw);
+</script>
+</body>
+</html>

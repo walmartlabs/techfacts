@@ -52,6 +52,9 @@ format 1.0 and need regenerating.
 - `docs/wizard/pyodide/THIRD_PARTY_NOTICES.md` with the Pyodide (MPL-2.0) and CPython license
   texts the vendored runtime lacked. `wizard/vendor_pyodide_runtime.py` writes them, and a test
   fails when they go stale.
+- `docs/pypi-description.md`, the project description pypi.org shows: README.md with its
+  relative links and images pointed at the repository on GitHub, where they resolve.
+  `make pypi-description` writes it from README.md, and a test fails when the two differ.
 
 ### Changed
 
@@ -92,6 +95,9 @@ format 1.0 and need regenerating.
 - `tf-generate --sbom`, `--vex` and `--bom-file` accept regular files only, so a FIFO or
   `/dev/stdin` fails. A `bom_references` path whose links cannot be resolved stops the run with
   "Cannot read BOM reference".
+- The label heading reads "TechFacts" instead of "Tech Facts".
+- The label's Secure SDLC row reads "✓ Attested" or "✗ Not attested". It read "✓ Verified",
+  but the value is the vendor's own answer.
 
 ### Removed
 
@@ -134,6 +140,11 @@ format 1.0 and need regenerating.
   Apache-2.0 terms and GitHub could not detect the license. It now holds the full Apache-2.0
   text, `LICENSE-DOCS` the full CC BY 4.0 legal code, and a new `NOTICE` file the copyright
   line. The wheel and sdist include all three.
+- The label printed "VERIFIED" beside the IEC 62443 SL-C score of a self-attested artifact.
+  The SL-C confidence now reads "Checked against vendor data" when an automated check covered
+  every requirement, "Needs manual review" or "Not assessed". The artifact keeps the enum
+  values.
+- The label said "1 critical unpatched CVEs".
 
 ### Security
 

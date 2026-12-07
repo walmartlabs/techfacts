@@ -493,7 +493,7 @@ def _generate_html_content(
     <div class="nutrition-label">
         <!-- Header - Like "Nutrition Facts" -->
         <div class="label-header">
-            <h1>Tech Facts</h1>
+            <h1>TechFacts</h1>
             <div class="serving-info">
                 <p class="product-name">{_esc(product_name)}</p>
                 <p class="description">{_esc(component.description) if component.description else f"Security attestation for {_esc(artifact.product_identity.product_name)}"}</p>
@@ -853,7 +853,8 @@ def _build_executive_summary(
 
     critical_count = getattr(vuln_summary, "critical_count", 0) if vuln_summary else 0
     if critical_count > 0:
-        vuln_text = f"{critical_count} critical unpatched CVEs"
+        cve_noun = "CVE" if critical_count == 1 else "CVEs"
+        vuln_text = f"{critical_count} critical unpatched {cve_noun}"
         vuln_class = "value risk-high"
     else:
         vuln_text = "0 critical CVEs"
@@ -925,11 +926,7 @@ def _build_executive_summary(
     if sl_cap is not None:
         sl_colors = {0: "#6b7280", 1: "#d97706", 2: "#2563eb", 3: "#16a34a", 4: "#065f46"}
         sl_color = sl_colors.get(sl_cap.overall_sl, "#6b7280")
-        sl_conf = (
-            sl_cap.overall_confidence.value
-            if hasattr(sl_cap.overall_confidence, "value")
-            else str(sl_cap.overall_confidence)
-        )
+        sl_conf = _esc(_sl_confidence_text(sl_cap.overall_confidence))
         items.append(
             f'<div class="risk-indicator">'
             f'<span class="label">IEC 62443 SL-C:</span>'
@@ -2604,11 +2601,11 @@ def _build_vendor_governance_section(artifact: TechFactsArtifact) -> str:
             f'<div class="gov-item"><span class="gov-label">🏆 Certifications:</span> {cert_badges}</div>'
         )
 
-    # SDLC attestation
+    # SDLC attestation: the vendor's own answer, so the label says attested, not verified
     sdlc_status = (
-        '<span class="status-pass">✓ Verified</span>'
+        '<span class="status-pass">✓ Attested</span>'
         if vg.sdlc_attestation
-        else '<span class="status-fail">✗ Not Verified</span>'
+        else '<span class="status-fail">✗ Not attested</span>'
     )
     items.append(
         f'<div class="gov-item"><span class="gov-label">🔧 Secure SDLC:</span> {sdlc_status}</div>'
@@ -3307,6 +3304,23 @@ def _build_validation_results_rows(baseline_results: dict) -> str:
     return "".join(rows)
 
 
+# What each SL-C confidence value means, in the label's words. The artifact
+# keeps the enum value. VERIFIED only says that every requirement had an
+# automated check of the vendor's own declarations, so printing "VERIFIED"
+# beside a self-attested score would claim a verification nobody did.
+_SL_CONFIDENCE_TEXT = {
+    "VERIFIED": "Checked against vendor data",
+    "ATTESTED": "Needs manual review",
+    "NOT_ASSESSED": "Not assessed",
+}
+
+
+def _sl_confidence_text(confidence: object) -> str:
+    """Return the label wording for an SL-C confidence value or its enum name."""
+    value = str(getattr(confidence, "value", confidence))
+    return _SL_CONFIDENCE_TEXT.get(value, value)
+
+
 def _build_sl_capability_section(sl_score: IEC62443SLScore | None) -> str:
     """
     Build the collapsible IEC 62443-4-2 SL-C detail section.
@@ -3356,7 +3370,8 @@ def _build_sl_capability_section(sl_score: IEC62443SLScore | None) -> str:
         if conf_val != "VERIFIED":
             conf_tag = (
                 f'<span style="margin-left: 8px; font-size: 0.8em; padding: 1px 6px; '
-                f'background: #fef3c7; color: #92400e; border-radius: 3px;">{conf_val}</span>'
+                f'background: #fef3c7; color: #92400e; border-radius: 3px;">'
+                f"{_esc(_sl_confidence_text(conf_val))}</span>"
             )
 
         # Summary row styling
