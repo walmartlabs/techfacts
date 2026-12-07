@@ -2162,7 +2162,7 @@ tr.visible .expand-btn {
             </div>
             <div class="export-card">
                 <h3>Bundle (.zip)</h3>
-                <p>Template + uploaded BOMs + ready-to-run tf-generate commands in one file</p>
+                <p>Template, uploaded BOMs and a commands.txt with the tf-generate steps, in one ZIP</p>
                 <button class="btn btn-bundle" onclick="downloadBundle()">Download Bundle</button>
             </div>
             <div class="export-card" id="export-card-label" style="display:none">
@@ -7113,53 +7113,64 @@ var MiniZip = (function () {
 // ==============================
 // Bundle Export
 // ==============================
-function generateCommandsTxt() {
-    var vendor = getFieldValue("Product Identity", "Vendor") || "vendor";
-    var product = getFieldValue("Product Identity", "Product Name") || "product";
-    var slug = toSlug(vendor) + "-" + toSlug(product);
-    var hasBoms = Object.keys(state.bomFiles).length > 0;
-    var lines = [
-        "# TechFacts Bundle — commands to generate your artifact",
-        "#",
-        "# 1. Extract this ZIP",
-        "unzip " + slug + "-techfacts.zip -d " + slug + "-techfacts",
-        "cd " + slug + "-techfacts",
-        "",
-        "# 2. Activate your TechFacts environment",
-        "source venv-techfacts/bin/activate",
-        "",
-        "# 3. Generate the artifact"
+// commands.txt for the bundle named bundleName. The commands run as written
+// in the extracted folder; the bundle holds no virtual environment.
+function generateCommandsTxt(bundleName) {
+    var folder = bundleName.replace(/\.zip$/, "");
+    var boms = Object.keys(state.bomFiles).map(function (key) { return state.bomFiles[key]; });
+    // A BOM restored from saved progress keeps its name but not its content
+    var missing = boms.filter(function (bom) { return !bom.content; });
+    var generate = [
+        "tf-generate \\",
+        "  --input template.md \\",
+        "  --all-baselines \\",
+        "  --no-interactive \\",
+        "  --no-sign \\",
+        "  --export-label artifact.html \\",
+        "  --output artifact.json"
     ];
-    if (hasBoms) {
-        lines.push("tf-generate \\");
-        lines.push("  --input template.md \\");
-        lines.push("  --all-baselines \\");
-        lines.push("  --no-interactive \\");
-        lines.push("  --no-sign \\");
-        lines.push("  --export-label artifact.html \\");
-        lines.push("  --output artifact.json");
-    } else {
-        lines.push("# No BOM files were uploaded. Add bom_references paths to template.md,");
-        lines.push("# generate BOMs with syft/trivy/grype, then run:");
-        lines.push("tf-generate \\");
-        lines.push("  --input template.md \\");
-        lines.push("  --all-baselines \\");
-        lines.push("  --no-interactive \\");
-        lines.push("  --no-sign \\");
-        lines.push("  --export-label artifact.html \\");
-        lines.push("  --output artifact.json");
+    var lines = [
+        "# TechFacts bundle: commands to generate your artifact",
+        "# Run them in a macOS or Linux shell, in the folder that holds this ZIP.",
+        "",
+        "# 1. Extract this ZIP",
+        "unzip " + bundleName + " -d " + folder,
+        "cd " + folder,
+        "",
+        "# 2. Check that TechFacts is installed (activate your own virtual environment first, if you use one)",
+        "# Not installed? Run: pip install --pre techfacts",
+        "tf-generate --version",
+        "",
+        "# 3. Generate an unsigned artifact and label"
+    ];
+    if (boms.length === 0) {
+        lines.push("# No BOM files were uploaded. Under ## Lifecycle in template.md, give the path of each BOM");
+        lines.push("# file (SBOM, VEX, CBOM and so on), then run:");
+    } else if (missing.length > 0) {
+        lines.push("# The wizard keeps BOM file contents only until the page reloads, so this ZIP leaves");
+        lines.push("# out the files below. Copy each one to the path shown, then run:");
+        missing.forEach(function (bom) { lines.push("#   boms/" + bom.name); });
     }
+    lines = lines.concat(generate);
     lines.push("");
-    lines.push("# 4. Review the output");
-    lines.push("open artifact.html          # macOS");
-    lines.push("# xdg-open artifact.html   # Linux");
+    lines.push("# 4. Review the label in your browser");
+    lines.push("# macOS:  open artifact.html");
+    lines.push("# Linux:  xdg-open artifact.html");
     lines.push("");
-    lines.push("# 5. Sign the artifact for production");
-    lines.push("# tf-validate artifact.json --public-key keys/ed25519-public.pem");
-    return lines.join("\n");
+    lines.push("# 5. Sign for production: run step 3 again without --no-sign.");
+    lines.push("#    It signs with ~/.techfacts/keys/ed25519-private.pem and creates that key on first use.");
+    lines.push("#    To sign with your own key, add: --key-file PATH_TO_PRIVATE_KEY");
+    generate.forEach(function (line) {
+        if (line.indexOf("--no-sign") === -1) lines.push("# " + line);
+    });
+    lines.push("");
+    lines.push("# 6. Check the signature with the matching public key");
+    lines.push("# tf-verify artifact.json --public-key vendor=\"$HOME/.techfacts/keys/ed25519-public.pem\"");
+    return lines.join("\n") + "\n";
 }
 
-function downloadBundle() {
+// The bundle's file name and files: template.md, commands.txt and the uploaded BOMs
+function buildBundle() {
     var vendor = getFieldValue("Product Identity", "Vendor") || "vendor";
     var product = getFieldValue("Product Identity", "Product Name") || "product";
     var slug = toSlug(vendor) + "-" + toSlug(product);
@@ -7169,7 +7180,7 @@ function downloadBundle() {
     var bomPathPrefix = hasBoms ? "boms/" : "";
 
     var md = generateMarkdown(bomPathPrefix);
-    var commandsTxt = generateCommandsTxt();
+    var commandsTxt = generateCommandsTxt(bundleName);
 
     var files = [
         { name: "template.md", content: md },
@@ -7181,13 +7192,17 @@ function downloadBundle() {
             files.push({ name: "boms/" + bom.name, content: bom.content });
         }
     });
+    return { name: bundleName, files: files };
+}
 
-    var zipBytes = MiniZip.create(files);
+function downloadBundle() {
+    var bundle = buildBundle();
+    var zipBytes = MiniZip.create(bundle.files);
     var blob = new Blob([zipBytes], { type: "application/zip" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = bundleName;
+    a.download = bundle.name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -7235,25 +7250,16 @@ function generateMarkdown(bomPathPrefix) {
             section.fields.forEach(function(field) {
                 // A yes/no toggle the vendor never saw has no value and
                 // stays blank, so it makes no claim
-                const val = getFieldValueByIdx(idx, field.label);
+                var val = getFieldValueByIdx(idx, field.label);
+                // An uploaded BOM file replaces the path typed in its
+                // Lifecycle field, so the template names each BOM once
+                var bf = section.heading === "Lifecycle" &&
+                    _BOM_TYPE_ORDER.indexOf(field.label) !== -1 && state.bomFiles[field.label];
+                if (bf) {
+                    val = bomPathPrefix + (bf.name || (field.label.toLowerCase() + ".json"));
+                }
                 lines.push("- **" + field.label + ":** " + inline(val || ""));
             });
-
-            // After all Lifecycle fields, append bom_references from uploaded files
-            if (section.heading === "Lifecycle") {
-                var hasBomRefs = Object.keys(state.bomFiles).length > 0;
-                if (hasBomRefs) {
-                    lines.push("");
-                    lines.push("<!-- BOM References (auto-generated from uploaded files) -->");
-                    _BOM_TYPE_ORDER.forEach(function(bomType) {
-                        var bf = state.bomFiles[bomType];
-                        if (!bf) return;
-                        var fileName = bf.name || (bomType.toLowerCase() + ".json");
-                        var path = bomPathPrefix ? bomPathPrefix + fileName : fileName;
-                        lines.push("- **" + bomType + ":** " + inline(path));
-                    });
-                }
-            }
         } else if (section.table_columns) {
             var cols = section.table_columns;
             var colLabels = cols.map(function(col) { return col.label; });
@@ -7654,8 +7660,7 @@ function generateJSON() {
                 if (isBlankAnswer(val)) return;
                 setPath(sectionObj, field.key, toJsonValue(field, val));
             });
-            // generateMarkdown() lists the uploaded BOM files after these
-            // fields, so an uploaded file replaces a typed path
+            // As in generateMarkdown(), an uploaded file replaces a typed path
             if (section.heading === "Lifecycle") {
                 _BOM_TYPE_ORDER.forEach(function(bomType) {
                     var bf = state.bomFiles[bomType];

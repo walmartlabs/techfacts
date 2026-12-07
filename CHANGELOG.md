@@ -159,6 +159,13 @@ format 1.0 and need regenerating.
   "Validation Failed" over "Failed: 0" and gave no reason. The panel now lists the checks behind
   the exit code and, when only warnings block, names `--no-strict`. A `--no-strict` pass with
   warnings notes that strict mode would fail on them.
+- The wizard bundle's `commands.txt` activated a `venv-techfacts` that the bundle does not
+  hold, and its signing step ran `tf-validate` with a key the bundle does not hold. Step 2 now
+  checks that TechFacts is installed, step 5 runs tf-generate again without `--no-sign`, and
+  step 6 checks the signature with `tf-verify`. A test runs every command in an extracted
+  bundle. The bundle's `template.md` listed each uploaded BOM twice and now lists it once,
+  under its `boms/` path. After a page reload the wizard keeps BOM file names but not their
+  content; `commands.txt` now names each BOM file the ZIP leaves out.
 
 ### Security
 
