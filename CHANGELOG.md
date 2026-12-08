@@ -4,7 +4,7 @@ All notable changes to the TechFacts project are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0-rc1] - Unreleased
+## [1.0.0-rc1] - 2026-12-08
 
 First public release candidate. Artifact format 1.0 is frozen at the final 1.0.0 release; see
 [docs/VERSIONING.md](docs/VERSIONING.md). Artifacts made with 0.1.0 do not validate against
