@@ -37,7 +37,7 @@ Pull requests to `main`, pushes to `main` and manual runs run the same build, sb
    git push origin v1.0.0-rc1
    ```
 
-The workflow marks a release candidate as a GitHub pre-release. pip installs a release candidate only when asked for it by version (`pip install techfacts==1.0.0rc1`) or with `--pre`.
+The workflow marks a release candidate as a GitHub pre-release. While no final release exists, `pip install techfacts` installs the newest release candidate. After the first final release, pip skips release candidates unless you name the version (`pip install techfacts==1.0.0rc1`) or pass `--pre`.
 
 If the tag and `version.py` disagree, the build job fails before anything is published. PyPI never accepts the same version twice, so a bad release needs a new version number.
 
