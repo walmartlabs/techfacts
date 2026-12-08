@@ -84,10 +84,10 @@ With `--no-interactive`, each deviation gets the justification `Auto-generated: 
 
 ## Quick start
 
-TechFacts needs Python 3.11.4 or later; CI tests 3.11, 3.12 and 3.13. This release, 1.0.0rc1, is a release candidate, so pip needs `--pre`:
+TechFacts needs Python 3.11.4 or later; CI tests 3.11, 3.12 and 3.13. This release, 1.0.0rc1, is a release candidate; pip installs it without `--pre` while no final release exists:
 
 ```bash
-pip install --pre techfacts
+pip install techfacts
 tf-demo    # writes a sample artifact and label to ./techfacts-demo
 ```
 
