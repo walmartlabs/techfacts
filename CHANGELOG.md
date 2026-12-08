@@ -207,6 +207,10 @@ format 1.0 and need regenerating.
   wizard's TechFacts link opens `../index.html`. Opened from a file, the wizard says that
   Chrome and other browsers block the files Generate Label loads, and names `tf-wizard` and a
   local web server. A test checks that each relative link on the site opens a file.
+- The wizard's pre-fill override button escaped only single quotes in a field label, so a
+  label with a backslash or a double quote broke the button. The JSON export's path writer
+  followed a `__proto__` key into `Object.prototype`; it now skips `__proto__`, `constructor`
+  and `prototype`. CodeQL reported both.
 
 ### Security
 
