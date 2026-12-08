@@ -211,6 +211,16 @@ format 1.0 and need regenerating.
   label with a backslash or a double quote broke the button. The JSON export's path writer
   followed a `__proto__` key into `Object.prototype`; it now skips `__proto__`, `constructor`
   and `prototype`. CodeQL reported both.
+- A link to the docs site showed no image or icon in Slack, Teams, LinkedIn or iMessage. The
+  pages had no Open Graph tags, and those apps skip an SVG favicon. Each page now names
+  `assets/social-preview.png` by its address on walmartlabs.github.io, gives a title and a
+  description, and links 32-pixel and 180-pixel PNG icons. `docs/assets/src/render.sh` draws
+  the icons.
+- The BOM aggregator and the VEX parser typed a reference by finding `nvd.nist.gov`, `cisa.gov`
+  or `github.com/advisories` anywhere in its URL. `https://cisa.gov.example.net/` got the
+  `ics_cert` type, and a look-alike NVD address kept the VEX parser from adding the real NVD
+  link. Both now read the host from the URL, and a GitHub advisory also needs an `/advisories`
+  path. CodeQL reported the text searches.
 
 ### Security
 
@@ -229,6 +239,10 @@ format 1.0 and need regenerating.
 - `tf-wizard` serves only the page that ships in the package. Before, a PyPI install served
   `docs/wizard/index.html` from the current directory, so a directory someone else wrote could
   run its own page on the wizard's origin and read the drafts saved there.
+- The tf-wizard server stores each uploaded BOM under a temp name ending in `.json`. Before, the
+  temp name took its extension from the upload's file name, so a NUL byte or a 300-character
+  extension in that name failed the request. CodeQL reported the file name reaching a server
+  path.
 - The wizard's Markdown export writes each value on one line and writes `|` as `/`. Before, a
   line break in an imported JSON template, MUD file or BOM file name could add sections to the
   template and replace the vendor's answers. `/api/ingest-mud` skips MUD entries whose name,

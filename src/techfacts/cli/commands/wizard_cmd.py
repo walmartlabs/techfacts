@@ -558,9 +558,11 @@ class WizardHandler(BaseHTTPRequestHandler):
 
                 for bom_entry in bom_files_payload:
                     content = bom_entry.get("content", "")
-                    suffix = Path(bom_entry.get("filename") or "bom.json").suffix or ".json"
+                    # The temp name takes nothing from the upload's file name: every
+                    # BOM loads as JSON whatever it is called, and the page only
+                    # offers .json files
                     with tempfile.NamedTemporaryFile(
-                        mode="w", suffix=suffix, delete=False, encoding="utf-8"
+                        mode="w", suffix=".json", delete=False, encoding="utf-8"
                     ) as bf:
                         bf.write(content)
                         bom_temp_paths.append(Path(bf.name))

@@ -5,6 +5,8 @@
 
 """Tests for network onboarding cheat sheet on the HTML label."""
 
+import re
+
 from techfacts.models.artifact import NetworkRequirement
 
 
@@ -44,10 +46,8 @@ def test_firewall_rules_rendered():
     ]
 
     html = _build_network_onboarding_section(requirements, None)
-    assert "443" in html
-    assert "TCP" in html
-    assert "inbound" in html.lower() or "INBOUND" in html
-    assert "pool.ntp.org" in html
+    assert re.search(r"ALLOW\s+INBOUND\s+TCP/443\s+\*\s+-> Web management \(TLS 1\.3\)", html)
+    assert re.search(r"ALLOW\s+OUTBOUND\s+UDP/123\s+pool\.ntp\.org\s+-> NTP time sync", html)
 
 
 def test_outbound_allowlist_rendered():
@@ -60,8 +60,7 @@ def test_outbound_allowlist_rendered():
     ]
 
     html = _build_network_onboarding_section(requirements, None)
-    assert "api.example.com" in html
-    assert "pool.ntp.org" in html
+    assert '<pre class="code-block">api.example.com:443/TCP\npool.ntp.org:123/UDP</pre>' in html
 
 
 def test_no_requirements_returns_empty():

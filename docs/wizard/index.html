@@ -6,6 +6,22 @@
 <!-- Pyodide needs wasm-unsafe-eval and loads only from ./pyodide/; the page itself uses inline script and style -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>TechFacts Wizard — Security Nutrition Label Generator</title>
+<meta name="description" content="Fill in a TechFacts vendor template in your browser, check your BOM files and generate a security label.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://walmartlabs.github.io/techfacts/wizard/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TechFacts">
+<meta property="og:title" content="TechFacts Wizard — Security Nutrition Label Generator">
+<meta property="og:description" content="Fill in a TechFacts vendor template in your browser, check your BOM files and generate a security label.">
+<meta property="og:url" content="https://walmartlabs.github.io/techfacts/wizard/">
+<meta property="og:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="TechFacts: a signed security label for a connected device">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
 <style>
 /* ============================================================
    TECHFACTS WIZARD — Aligned to landing-page design system
@@ -8136,7 +8152,7 @@ function generateCommandsTxt(bundleName) {
         "cd " + folder,
         "",
         "# 2. Check that TechFacts is installed (activate your own virtual environment first, if you use one)",
-        "# Not installed? Run: pip install --pre techfacts",
+        "# Not installed? Run: pip install techfacts",
         "tf-generate --version",
         "",
         "# 3. Generate an unsigned artifact and label"

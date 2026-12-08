@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Source for the PNG icons in docs/assets: favicon-32.png on a clear background,
+     apple-touch-icon.png on white. Run render.sh to regenerate.
+     icon.html?size=N draws the icon in the top-left N by N pixels; bg=white adds
+     a white square with a margin, as iOS expects. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TechFacts icon</title>
+<style>
+  html, body { margin: 0; overflow: hidden; background: transparent; }
+  .tile { position: absolute; left: 0; top: 0; box-sizing: border-box; }
+  .tile.white { background: #ffffff; padding: 12%; }
+  svg { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="tile">
+  <!-- The star from favicon.svg -->
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="TechFacts"><polygon fill="#0071dc" points="50,4 61,37 97,37 68,58 79,92 50,71 21,92 32,58 3,37 39,37"/></svg>
+</div>
+<script>
+  var query = new URLSearchParams(location.search);
+  var size = (parseInt(query.get("size"), 10) || 32) + "px";
+  var tile = document.querySelector(".tile");
+  tile.style.width = size;
+  tile.style.height = size;
+  if (query.get("bg") === "white") tile.classList.add("white");
+</script>
+</body>
+</html>

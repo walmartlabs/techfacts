@@ -15,10 +15,11 @@ CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 PROFILE="$(mktemp -d)"
 trap 'rm -r "$PROFILE"' EXIT
 
-# shot OUTPUT WIDTH HEIGHT SCALE PAGE
+# shot OUTPUT WIDTH HEIGHT SCALE PAGE [CHROME_FLAG...]
 shot() {
   "$CHROME" --headless=new --disable-gpu --hide-scrollbars --no-first-run \
     --no-default-browser-check --disable-extensions --allow-file-access-from-files \
+    "${@:6}" \
     --user-data-dir="$PROFILE" --virtual-time-budget=15000 \
     --window-size="$2,$3" --force-device-scale-factor="$4" \
     --screenshot="$PWD/../$1" "file://$PWD/$5" 2>/dev/null
@@ -31,3 +32,6 @@ shot label-preview.png 806 740 2 label-preview.html
 shot flow.png 1040 340 2 "flow.html?theme=light"
 shot flow-dark.png 1040 340 2 "flow.html?theme=dark"
 shot social-preview.png 1280 640 1 social-preview.html
+# Link previews and phones skip the SVG favicon; give them PNG icons
+shot favicon-32.png 32 32 1 "icon.html?size=32" --default-background-color=00000000
+shot apple-touch-icon.png 180 180 1 "icon.html?size=180&bg=white"

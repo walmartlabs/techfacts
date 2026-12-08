@@ -69,7 +69,14 @@ const VENDORED_PYODIDE_DIR = path.join(REPO_ROOT, "docs", "wizard", "pyodide");
 const SBOM_PATH = path.join(REPO_ROOT, "examples", "bom", "moxa-thingspro-gateway-sbom.json");
 
 const html = fs.readFileSync(HTML_PATH, "utf8");
-const scriptSrc = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+// The page's code is its first bare <script> block. This harness reads one
+// known file, so it finds the block by its literal tags.
+const scriptOpen = html.indexOf("<script>");
+const scriptClose = html.indexOf("</script>", scriptOpen);
+if (scriptOpen === -1 || scriptClose === -1) {
+  throw new Error(`No <script> block in ${HTML_PATH}`);
+}
+const scriptSrc = html.slice(scriptOpen + "<script>".length, scriptClose);
 const pyodideIndexURLs = [];
 
 function makeSandbox() {

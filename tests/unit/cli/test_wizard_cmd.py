@@ -393,8 +393,11 @@ class TestWizardServer:
             conn.close()
 
             assert resp.status == 200
-            assert len(result["conflicts"]) == 1
-            assert "telemetry.example.com" in result["conflicts"][0]
+            assert result["conflicts"] == [
+                "MUD declares outbound telemetry.example.com 443/TCP (ACE cloud-telemetry-out), "
+                "but an existing requirement for the same endpoint specifies 9999/TCP. MUD is "
+                "treated as vendor-confirmed; review before removing the existing entry."
+            ]
         finally:
             pass
 
@@ -572,6 +575,50 @@ class TestWizardServer:
             assert body["label_html"] is not None
         finally:
             pass
+
+    @pytest.mark.parametrize(
+        ("port", "filename"),
+        [(18358, "sbom.json\x00"), (18359, "sbom." + "x" * 300)],
+        ids=["nul-byte", "300-character-extension"],
+    )
+    def test_generate_endpoint_temp_names_take_nothing_from_the_upload_name(self, port, filename):
+        """The server stores each BOM upload under a temp name. When the temp
+        name took its extension from the upload's file name, a NUL byte or a
+        300-character extension in that name failed the request with a 500."""
+        token = self._start_server(port)
+
+        template_md = (
+            "## Product Identity\n\n"
+            "- **Vendor:** TestCo\n"
+            "- **Product Name:** Widget\n"
+            "- **Version:** 1.0\n\n"
+            "## Vendor Governance\n\n"
+            "- **Certifications:** \n"
+            "- **SDLC Attestation:** No\n"
+        )
+        sbom_path = _REPO_ROOT / "examples" / "bom" / "moxa-thingspro-gateway-sbom.json"
+        payload = json.dumps(
+            {
+                "template_md": template_md,
+                "bom_files": [
+                    {"filename": filename, "content": sbom_path.read_text(encoding="utf-8")}
+                ],
+            }
+        )
+
+        conn = HTTPConnection("127.0.0.1", port, timeout=15)
+        conn.request(
+            "POST",
+            "/api/generate",
+            body=payload,
+            headers={"Content-Type": "application/json", _TOKEN_HEADER: token},
+        )
+        resp = conn.getresponse()
+        body = json.loads(resp.read().decode("utf-8"))
+        conn.close()
+
+        assert resp.status == 200, body
+        assert body["artifact_json"]["product_identity"]["vendor"] == "TestCo"
 
     def test_generate_endpoint_no_bom_files_returns_400(self):
         """No bom_files is a clean 400 ('upload at least one BOM'), not a
