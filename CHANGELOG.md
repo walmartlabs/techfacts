@@ -202,6 +202,11 @@ format 1.0 and need regenerating.
   longer have. They now use each table's columns and options, and the PROFINET preset's role
   "device" reads "Server". The presets for a device identity certificate and for firmware
   signing are gone, since neither table offers that use.
+- The site's Wizard links pointed at the `wizard/` folder, so a page opened from a file showed
+  the folder listing in place of the wizard. The links now open `wizard/index.html`, and the
+  wizard's TechFacts link opens `../index.html`. Opened from a file, the wizard says that
+  Chrome and other browsers block the files Generate Label loads, and names `tf-wizard` and a
+  local web server. A test checks that each relative link on the site opens a file.
 
 ### Security
 

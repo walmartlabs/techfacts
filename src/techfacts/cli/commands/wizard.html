@@ -2067,7 +2067,7 @@ tr.visible .expand-btn {
 <!-- Header — standalone vendor tool -->
 <header class="header">
     <div class="header-brand">
-        <a href="../" style="display:flex;align-items:center;gap:8px;text-decoration:none;font-size:13px;color:var(--color-text-secondary);margin-right:16px;">&#8592; TechFacts</a>
+        <a href="../index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;font-size:13px;color:var(--color-text-secondary);margin-right:16px;">&#8592; TechFacts</a>
         <div class="header-spark"></div>
         <span class="header-wordmark">Tech<em>Facts</em></span>
         <span class="header-badge">Vendor Wizard</span>
@@ -2093,6 +2093,11 @@ tr.visible .expand-btn {
     <!-- Shown when tf-wizard's API refuses this page for lack of its token -->
     <div class="resume-banner" id="wizard-token-notice" role="alert">
         <p>The wizard needs the address tf-wizard printed in the terminal, the one that ends in #token=. Open that address, or restart tf-wizard and open the address it prints.</p>
+    </div>
+
+    <!-- Shown when the page is opened from a file; showFileNotice() writes the text -->
+    <div class="resume-banner" id="file-notice" role="status">
+        <p></p>
     </div>
 
     <!-- Progress Bar -->
@@ -4989,6 +4994,7 @@ document.addEventListener("DOMContentLoaded", function() {
     buildProductTypeCards();
     checkSavedProgress();
     revealConnectedModeFeatures();
+    showFileNotice();
     if (window.TF_CONNECTED) initWizardToken();
 });
 
@@ -8383,11 +8389,35 @@ function downloadJSON() {
 // code on a CDN, so there is no CDN fallback: when ./pyodide/ fails to load,
 // Generate Label reports the error.
 //
-// Opening this file from a file:// URL has not been tested in every browser.
-// Some browsers block fetch() and relative script loads under file://, and
-// Generate Label then fails. Serve docs/wizard over http instead, or run
-// tf-wizard, which generates labels on the local server.
+// Chrome and other browsers block the files Pyodide loads on a page opened
+// from a file:// URL, and Generate Label fails with "Failed to fetch
+// dynamically imported module". The page then shows #file-notice, which
+// names tf-wizard and a local web server.
 var _pyodideLoadPromise = null;
+
+function fileNoticeText() {
+    return "Opened from a file, the wizard cannot generate a label in Chrome and other " +
+        "browsers that block the files it loads. To generate a label, run tf-wizard, or " +
+        "serve docs/wizard over HTTP: python -m http.server --bind 127.0.0.1 --directory docs/wizard";
+}
+
+function openedFromFile() {
+    return window.location.protocol === "file:";
+}
+
+function showFileNotice() {
+    var notice = document.getElementById("file-notice");
+    if (!notice) return;
+    var fromFile = openedFromFile();
+    if (fromFile) notice.querySelector("p").textContent = fileNoticeText();
+    notice.style.display = fromFile ? "flex" : "none";
+}
+
+// The alert for a label the page could not generate
+function labelErrorText(err) {
+    var text = "Could not generate the label: " + err.message;
+    return openedFromFile() ? text + "\n\n" + fileNoticeText() : text;
+}
 
 function ensurePyodideLoaded() {
     if (_pyodideLoadPromise) return _pyodideLoadPromise;
@@ -8594,7 +8624,7 @@ async function generateArtifactViaPyodideAndShow() {
         var result = await generateArtifactViaPyodide();
         showGeneratedLabel(result.label_html);
     } catch (err) {
-        alert("Could not generate the label: " + err.message);
+        alert(labelErrorText(err));
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = originalText; }
     }
