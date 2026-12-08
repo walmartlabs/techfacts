@@ -211,6 +211,11 @@ format 1.0 and need regenerating.
   label with a backslash or a double quote broke the button. The JSON export's path writer
   followed a `__proto__` key into `Object.prototype`; it now skips `__proto__`, `constructor`
   and `prototype`. CodeQL reported both.
+- A link to the docs site showed no image or icon in Slack, Teams, LinkedIn or iMessage. The
+  pages had no Open Graph tags, and those apps skip an SVG favicon. Each page now names
+  `assets/social-preview.png` by its address on walmartlabs.github.io, gives a title and a
+  description, and links 32-pixel and 180-pixel PNG icons. `docs/assets/src/render.sh` draws
+  the icons.
 
 ### Security
 
