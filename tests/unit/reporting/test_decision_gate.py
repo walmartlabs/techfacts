@@ -34,8 +34,12 @@ from techfacts.reporting.decision_gate import extract_decision_gate
 from techfacts.version import SCHEMA_URL
 
 
-def _make_artifact(deviations=None):
-    """Build an artifact with decision gate fields."""
+def _make_artifact(deviations=None, *, vex=True):
+    """Build an artifact with decision gate fields.
+
+    ``vex=False`` leaves out the vulnerability summary, as tf-generate does
+    when the vendor supplies no VEX.
+    """
     component = Component(
         type=ComponentType.OPERATING_SYSTEM,
         name="Widget",
@@ -62,7 +66,7 @@ def _make_artifact(deviations=None):
             ),
             lifecycle=LifecycleProfile(eol_date="2030-12-31", update_mechanism="automatic_update"),
             observability=ObservabilityProfile(
-                vulnerability_summary=VulnerabilitySummary(critical_count=0)
+                vulnerability_summary=VulnerabilitySummary(critical_count=0) if vex else None
             ),
             cloud=CloudProfile(requires_cloud_connectivity=False),
             compliance=ComplianceProfile(incident_notification_hours=72),
@@ -124,6 +128,13 @@ def test_correct_values():
     assert result["incident_sla_hours"] == 72
     assert result["certifications"] == ["ISO 27001"]
     assert result["deviations"] == []
+
+
+def test_critical_cve_count_is_null_without_a_vex():
+    """A count of 0 would pass a gate that checks for > 0; null makes it fail closed."""
+    artifact, component = _make_artifact(vex=False)
+
+    assert extract_decision_gate(artifact, component)["critical_cve_count"] is None
 
 
 def test_outbound_connections_filtered():

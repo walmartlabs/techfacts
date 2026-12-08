@@ -146,6 +146,24 @@ class TestBreakdownFromDocuments:
 
         assert from_documents == _build_bom_breakdown_section(_BOM_DIR, _PREFIX)
 
+    @pytest.mark.parametrize(
+        "prefix",
+        [
+            "acme-edgeguard-x9",
+            "moxa-thingspro-gateway",
+            "rockwell-factorytalk-view-se",
+            "siemens-s7-1500",
+        ],
+    )
+    def test_every_example_product_gets_a_panel_for_each_bom(self, prefix):
+        paths = sorted(_BOM_DIR.glob(f"{prefix}-*.json"))
+
+        section = build_bom_breakdown_from_documents(load_bom_documents(paths))
+
+        assert len(paths) == len(_PANEL_TITLES)
+        for title in _PANEL_TITLES.values():
+            assert title in section, f"no {title} panel for {prefix}"
+
     @posix_only
     def test_file_names_that_link_out_of_the_directory_are_skipped(self, tmp_path, caplog):
         boms = tmp_path / "boms"

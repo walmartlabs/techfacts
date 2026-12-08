@@ -7,11 +7,12 @@
 
 import copy
 import json
+import re
 
 import pytest
 from click.testing import CliRunner
 
-from techfacts.cli.validate import main
+from techfacts.cli.validate import Check, blocking_checks, exit_code_for, main
 from techfacts.version import SCHEMA_URL
 
 _ARTIFACT = {
@@ -195,3 +196,79 @@ def test_table_output_escapes_rich_markup(tmp_path):
 
     assert result.exit_code == 0
     assert "[bold red]Acme[/bold red]" in result.output
+
+
+def _result_panel(tmp_path, data, *args):
+    """Run tf-validate with table output; return the result and the result panel's text.
+
+    The panel text has the box characters dropped and the wrapping collapsed,
+    so a sentence that Rich wraps reads as one string.
+    """
+    path = tmp_path / "artifact.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = CliRunner().invoke(main, [str(path), *args])
+    text = " ".join(re.sub(r"[│╭╮╰╯─]", " ", result.output).split())
+    start = text.index("Validation Failed" if result.exit_code else "Validation Passed")
+    return result, text[start : text.index("Artifact Summary")]
+
+
+def test_strict_failure_names_the_warnings_that_fail_it(tmp_path):
+    """An unsigned artifact fails in strict mode with no failed check; the panel says why."""
+    result, panel = _result_panel(tmp_path, _ARTIFACT)
+
+    assert result.exit_code == 1
+    assert "Failed: 0" in panel
+    assert "No check failed. Strict mode fails on these warnings:" in panel
+    assert "Signatures: Unsigned artifact" in panel
+    assert "Use --no-strict to report warnings and exit 0." in panel
+
+
+def test_strict_failure_lists_every_warning(tmp_path):
+    data = copy.deepcopy(_ARTIFACT)
+    data["components"][0]["security_profiles"] = {}
+
+    _, panel = _result_panel(tmp_path, data)
+
+    assert "Signatures: Unsigned artifact" in panel
+    assert (
+        "Vulnerability Disclosure: No vulnerability_disclosure_policy_url in any component's"
+        " compliance profile" in panel
+    )
+
+
+def test_failure_lists_the_failed_check_without_the_no_strict_hint(tmp_path):
+    """--no-strict cannot turn a failed check into a pass, so the panel does not offer it."""
+    data = _artifact(meta__baseline_standards=["TF_CORE_V1", "TF_NOT_A_BASELINE"])
+
+    result, panel = _result_panel(tmp_path, data, "--no-strict")
+
+    assert result.exit_code == 1
+    assert "These checks make tf-validate exit 1:" in panel
+    assert "Baseline: TF_NOT_A_BASELINE: Not found in registry" in panel
+    assert "--no-strict" not in panel
+
+
+def test_no_strict_pass_says_strict_mode_would_fail(tmp_path):
+    result, panel = _result_panel(tmp_path, _ARTIFACT, "--no-strict")
+
+    assert result.exit_code == 0
+    assert "Strict mode (the default) would fail on the warnings." in panel
+
+
+def test_failure_panel_prints_check_text_as_typed(tmp_path):
+    data = _artifact(meta__baseline_standards=["TF_CORE_V1", "[bold red]X[/bold red]"])
+
+    _, panel = _result_panel(tmp_path, data, "--no-strict")
+
+    assert "Baseline: [bold red]X[/bold red]: Not found in registry" in panel
+
+
+@pytest.mark.parametrize("strict", [True, False])
+@pytest.mark.parametrize("status", ["pass", "info", "warn", "fail"])
+def test_exit_code_follows_the_blocking_checks(status, strict):
+    checks = [Check("Signatures", status, "message")]
+
+    blocking = blocking_checks(checks, strict)
+
+    assert blocking == (checks if status == "fail" or (strict and status == "warn") else [])
+    assert exit_code_for(checks, strict) == (1 if blocking else 0)

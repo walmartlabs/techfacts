@@ -271,6 +271,54 @@ class TestTableParsing:
         assert wireless[0]["technology"] == "wifi_5ghz"
         assert wireless[0]["enabled"] is True
 
+    def test_key_value_lines_beside_a_table_stay_in_their_section(self):
+        """The table's rows replace the section's key-value lines, which must not reach the next section."""
+        md = """
+## Kernel Hardening
+
+- **kernel.dmesg_restrict:** 1
+
+| Flag | Enabled |
+|---|---|
+| ASLR | Yes |
+
+## Physical
+
+- **Has TPM:** Yes
+"""
+        data = parse_markdown_string(md)
+        assert data["security_profiles"]["physical"] == {"has_tpm": True}
+        assert len(data["security_profiles"]["security"]["kernel_hardening_flags"]) == 1
+
+    def test_a_pipe_in_a_list_item_value_starts_no_table(self):
+        """A list item is a key-value line, even when its value holds a "|"."""
+        md = """
+## Product Identity
+
+- **Vendor:** Acme
+- **Product Name:** Widget | Pro
+- **Version:** 2.1
+"""
+        data = parse_markdown_string(md)
+        assert data["product_identity"] == {
+            "vendor": "Acme",
+            "product_name": "Widget | Pro",
+            "version": "2.1",
+        }
+
+    def test_a_list_item_after_a_table_header_is_no_row(self):
+        md = """
+## Network Rules
+
+| Direction | Port | Protocol |
+|---|---|---|
+- **Note:** inbound | 22 | TCP
+| outbound | 443 | TCP |
+"""
+        data = parse_markdown_string(md)
+        rules = data["security_profiles"]["connectivity"]["network_requirements"]
+        assert rules == [{"direction": "outbound", "port_range": "443", "protocol": "TCP"}]
+
 
 class TestObservabilityParsing:
     """Tests for observability with nested time_sync_config."""
@@ -1311,6 +1359,34 @@ class TestUpdatedTemplate:
         assert "SaaS / Cloud API" in text
         assert "IoT / OT device" in text
         assert "Software package" in text
+
+    def test_reads_the_sections_marked_optional(self):
+        """tf-generate reads the answers under "## Cloud (if applicable)" and the like."""
+        profiles = parse_markdown_template("techfacts-template.md")["security_profiles"]
+
+        assert profiles["cloud"] == {
+            "requires_cloud_connectivity": False,
+            "offline_graceful_degradation": True,
+        }
+        assert profiles["physical"]["has_tpm"] is False
+        assert profiles["connectivity"]["wireless_capabilities"][0]["technology"] == "wifi_5ghz"
+        assert profiles["security"]["kernel_hardening_flags"]["kernel.dmesg_restrict"] == 1
+
+
+class TestHeadingNotes:
+    """A note after a heading leaves the section's answers in, as tf-validate-template expects."""
+
+    @pytest.mark.parametrize("note", ["(if applicable)", "(hardware only)", " (Linux only) "])
+    def test_note_after_the_heading(self, note):
+        data = parse_markdown_string(f"## Physical {note}\n\n- **Has TPM:** Yes\n")
+
+        assert data["security_profiles"]["physical"] == {"has_tpm": True}
+
+    def test_note_after_a_subsection_heading(self):
+        text = "### Kernel Hardening Flags (Linux only)\n\n- **kernel.dmesg_restrict:** 1\n"
+
+        flags = parse_markdown_string(text)["security_profiles"]["security"]
+        assert flags == {"kernel_hardening_flags": {"kernel.dmesg_restrict": 1}}
 
 
 class TestSectionsMerge:

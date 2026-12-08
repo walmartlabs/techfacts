@@ -109,6 +109,8 @@ format 1.0 and need regenerating.
 - Internal CI configuration (`.looper.yml`, `sonar-project.properties`).
 - Invented data: MBOM manufacturing steps, compliance framework mappings, certificate key sizes
   and dates the BOM does not state, supplier locations, package counts and protocol ports.
+- `BOMLoader.classify_bom_type`. No code called it, and it typed BOMs by a different rule than
+  tf-generate uses.
 
 ### Fixed
 
@@ -145,6 +147,70 @@ format 1.0 and need regenerating.
   every requirement, "Needs manual review" or "Not assessed". The artifact keeps the enum
   values.
 - The label said "1 critical unpatched CVEs".
+- tf-generate and the wizard typed the Moxa example OBOM as UNKNOWN, so the label and the
+  wizard left out its OBOM panel. A BOM that holds only data and file components, at least one
+  of them data, now counts as an OBOM. The wizard also counts operational properties per
+  component, as tf-generate does, so both name the same type for every example BOM.
+- Without a VEX, the label showed "0 critical CVEs" in green, the decision gate wrote
+  `critical_cve_count: 0`, and TF-CORE-014 passed. tf-generate counts CVEs from the VEX only,
+  so none of the three knew the count. The label now reads "Not reported (no VEX supplied)",
+  `critical_cve_count` is `null`, and TF-CORE-014 needs manual review.
+- In strict mode, `tf-validate` failed an unsigned artifact with a panel that read
+  "Validation Failed" over "Failed: 0" and gave no reason. The panel now lists the checks behind
+  the exit code and, when only warnings block, names `--no-strict`. A `--no-strict` pass with
+  warnings notes that strict mode would fail on them.
+- The wizard bundle's `commands.txt` activated a `venv-techfacts` that the bundle does not
+  hold, and its signing step ran `tf-validate` with a key the bundle does not hold. Step 2 now
+  checks that TechFacts is installed, step 5 runs tf-generate again without `--no-sign`, and
+  step 6 checks the signature with `tf-verify`. A test runs every command in an extracted
+  bundle. The bundle's `template.md` listed each uploaded BOM twice and now lists it once,
+  under its `boms/` path. After a page reload the wizard keeps BOM file names but not their
+  content; `commands.txt` now names each BOM file the ZIP leaves out.
+- tf-generate ignored every answer under a heading with a note, such as
+  "## Cloud (if applicable)". `techfacts-template.md` marks 9 sections that way, among them
+  Physical, Cloud, AI Transparency, Wireless Capabilities and Industrial Protocols.
+  tf-validate-template already read those headings; tf-generate now reads them the same way.
+- tf-generate read a list item whose value holds a "|", such as `- **Notes:** a | b`, as a
+  table line. In a section with a table it also carried the section's other answers into the
+  next section. A list item is now always an answer, and each section's answers stay in it.
+- The wizard's Markdown import read only labels written as a step names them, and read each
+  `###` subsection into the section above it. It skipped JSON blocks and the Disclosures
+  section, moved a row's cells left past a blank cell, showed a template's "true" as No on a
+  yes/no toggle, and filled questions the template left open with wizard defaults and starter
+  rows. Exporting the import then changed or dropped claims. The import now reads a template
+  with the rules tf-generate uses, and the Markdown export writes back what no step shows:
+  other answers, table columns, JSON blocks, tables, sections and disclosures. A test imports
+  and exports each example template and checks that tf-generate reads the same claims from
+  both. A question the template leaves open stays blank, and its yes/no toggle shows "Not
+  stated". The JSON export names the parts it leaves out.
+- A wizard import kept the answers, BOM files and pre-fills of the session before it. It now
+  starts a new session. The import message counted lines and table cells as "fields loaded";
+  it now counts answers and names what the Markdown export keeps that no step shows.
+- After "Start over", picking a product type stopped the wizard with a TypeError.
+- The wizard's Markdown export wrote an empty "## Review" section and turned a "|" in a
+  disclosure's mitigation into "/". tf-generate splits a disclosure at its first "|", so the
+  mitigation now keeps its own.
+- In a new wizard session, picking SOC 2 Type II showed its badge beside SDLC Attestation and
+  Background Checks but left both at the default "No". A certification now answers each yes/no
+  toggle the vendor has not set, in a new, imported or saved session. The badge appears only
+  beside an answer the certification gave or agrees with, and an answer the vendor set or
+  imported stays.
+- The wizard's IoT starter rows for Authentication Methods, Log Destinations and Management
+  Interfaces, and the preset rows for Industrial Protocols, Certificate Policies and Encryption
+  Capabilities, held values such as `local_password` that their select cells do not offer. The
+  step showed "-" while the export wrote the value. The rows also filled columns the tables no
+  longer have. They now use each table's columns and options, and the PROFINET preset's role
+  "device" reads "Server". The presets for a device identity certificate and for firmware
+  signing are gone, since neither table offers that use.
+- The site's Wizard links pointed at the `wizard/` folder, so a page opened from a file showed
+  the folder listing in place of the wizard. The links now open `wizard/index.html`, and the
+  wizard's TechFacts link opens `../index.html`. Opened from a file, the wizard says that
+  Chrome and other browsers block the files Generate Label loads, and names `tf-wizard` and a
+  local web server. A test checks that each relative link on the site opens a file.
+- The wizard's pre-fill override button escaped only single quotes in a field label, so a
+  label with a backslash or a double quote broke the button. The JSON export's path writer
+  followed a `__proto__` key into `Object.prototype`; it now skips `__proto__`, `constructor`
+  and `prototype`. CodeQL reported both.
 
 ### Security
 

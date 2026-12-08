@@ -6,11 +6,45 @@
 """Tests for wizard_extensions.json structure and data integrity."""
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
 
 _EXTENSIONS_PATH = Path(__file__).resolve().parents[3] / "wizard" / "wizard_extensions.json"
+
+
+def _table_columns() -> dict[str, dict[str, dict]]:
+    """Each table step's columns by label, by section heading."""
+    sys.path.insert(0, str(_EXTENSIONS_PATH.parent))
+    from update_section_data import serialize_all_sections
+
+    return {
+        section["heading"]: {column["label"]: column for column in section["table_columns"]}
+        for section in serialize_all_sections()
+        if section.get("table_columns")
+    }
+
+
+def _starter_rows() -> list:
+    """Each starter row, and the row each preset adds, with the heading of its table."""
+    extensions = json.loads(_EXTENSIONS_PATH.read_text(encoding="utf-8"))
+    rows = [
+        pytest.param(heading, row, id=f"{product_type} {heading} row {number}")
+        for product_type, tables in extensions["starter_templates"].items()
+        for heading, table in tables.items()
+        for number, row in enumerate(table, start=1)
+    ]
+    rows += [
+        pytest.param(
+            heading,
+            {preset["key_column"]: preset["key_value"], **preset["defaults"]},
+            id=f"{heading} preset {preset['key_value']}",
+        )
+        for heading, presets in extensions["row_presets"].items()
+        for preset in presets
+    ]
+    return rows
 
 
 @pytest.fixture()
@@ -107,6 +141,23 @@ def test_row_preset_structure(extensions: dict):
             assert "key_value" in preset, f"{section_name}: preset missing key_value"
             assert "defaults" in preset, f"{section_name}: preset missing defaults"
             assert isinstance(preset["defaults"], dict), f"{section_name}: defaults must be a dict"
+
+
+@pytest.mark.parametrize(("heading", "row"), _starter_rows())
+def test_a_starter_row_holds_only_cells_its_table_shows(heading, row):
+    """A cell for a column the table lacks never shows. A select shows "-" for a
+    value outside its options, and the export still writes the value."""
+    columns = _table_columns()[heading]
+
+    assert sorted(row.keys() - columns.keys()) == []  # Cells for columns the table lacks
+    for label, value in row.items():
+        kind = columns[label]["col_type"]
+        if kind == "select":
+            assert value in columns[label]["options"], label
+        elif kind == "bool":
+            assert value in ("Yes", "No"), label
+        elif kind == "number":
+            assert value.isdigit(), label
 
 
 def test_procurement_context_is_dict_of_strings(extensions: dict):

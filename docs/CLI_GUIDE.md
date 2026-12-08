@@ -318,6 +318,8 @@ Each check reports PASS, FAIL, WARN or INFO.
 
 Exit codes: 1 when any check fails. Strict mode (the default) also exits 1 on a warning, such as an unsigned artifact or signatures checked without `--public-key`. `--no-strict` exits 0 unless a check fails. `tf-validate` checks signatures only; use [`tf-verify`](#command-5-tf-verify) to bind keys to roles or to set a maximum signature age.
 
+When validation fails, the result panel lists the checks behind the exit code. A strict run can fail with `Failed: 0`; the panel then lists the warnings and names `--no-strict`. A `--no-strict` run that passes with warnings notes that strict mode would fail on them.
+
 `--json` prints `{"valid": ..., "strict": ..., "checks": [{"name", "status", "passed", "message"}]}`. `passed` is `true` for PASS, `false` for FAIL and `null` for WARN and INFO.
 
 ### Example Output
@@ -359,6 +361,22 @@ Artifact Summary:
   Baselines: TF_CORE_V1
   Assurance: SELF_ATTESTED
   Components: 1
+```
+
+An unsigned artifact in strict mode, with the table left out:
+
+```text
+$ tf-validate artifact.json
+...
+╭───────────────────────────────────────────────────────╮
+│ ✗ Validation Failed                                   │
+│                                                       │
+│ No check failed. Strict mode fails on these warnings: │
+│   ⚠ WARN Signatures: Unsigned artifact                │
+│                                                       │
+│ Passed: 12 | Failed: 0 | Warnings: 1 | Info: 2        │
+│ Use --no-strict to report warnings and exit 0.        │
+╰───────────────────────────────────────────────────────╯
 ```
 
 ## Command 4: tf-sign

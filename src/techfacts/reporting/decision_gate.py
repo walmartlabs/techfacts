@@ -58,10 +58,10 @@ def extract_decision_gate(artifact: Any, component: Any) -> dict[str, Any]:
     eol_date = getattr(lifecycle, "eol_date", None) if lifecycle else None
     update_mech = getattr(lifecycle, "update_mechanism", None) if lifecycle else None
 
-    # Vulnerability
+    # Vulnerability. tf-generate counts CVEs from the VEX only, so None means no VEX.
     observability = getattr(component.security_profiles, "observability", None)
     vuln_summary = getattr(observability, "vulnerability_summary", None) if observability else None
-    critical_count = getattr(vuln_summary, "critical_count", 0) if vuln_summary else 0
+    critical_count = getattr(vuln_summary, "critical_count", 0) if vuln_summary else None
 
     # Cloud
     cloud = getattr(component.security_profiles, "cloud", None)

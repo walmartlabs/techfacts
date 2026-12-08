@@ -694,6 +694,9 @@ body {
     color: var(--color-text-secondary);
     margin-bottom: var(--space-3);
 }
+.export-card p.export-json-note {
+    color: var(--color-warning);
+}
 
 /* === REVIEW STEP === */
 .review-step-content {
@@ -2064,7 +2067,7 @@ tr.visible .expand-btn {
 <!-- Header — standalone vendor tool -->
 <header class="header">
     <div class="header-brand">
-        <a href="../" style="display:flex;align-items:center;gap:8px;text-decoration:none;font-size:13px;color:var(--color-text-secondary);margin-right:16px;">&#8592; TechFacts</a>
+        <a href="../index.html" style="display:flex;align-items:center;gap:8px;text-decoration:none;font-size:13px;color:var(--color-text-secondary);margin-right:16px;">&#8592; TechFacts</a>
         <div class="header-spark"></div>
         <span class="header-wordmark">Tech<em>Facts</em></span>
         <span class="header-badge">Vendor Wizard</span>
@@ -2090,6 +2093,11 @@ tr.visible .expand-btn {
     <!-- Shown when tf-wizard's API refuses this page for lack of its token -->
     <div class="resume-banner" id="wizard-token-notice" role="alert">
         <p>The wizard needs the address tf-wizard printed in the terminal, the one that ends in #token=. Open that address, or restart tf-wizard and open the address it prints.</p>
+    </div>
+
+    <!-- Shown when the page is opened from a file; showFileNotice() writes the text -->
+    <div class="resume-banner" id="file-notice" role="status">
+        <p></p>
     </div>
 
     <!-- Progress Bar -->
@@ -2158,11 +2166,12 @@ tr.visible .expand-btn {
             <div class="export-card">
                 <h3>JSON Data</h3>
                 <p>Machine-readable format matching the TechFacts JSON schema</p>
+                <p class="export-json-note" id="export-json-note" hidden></p>
                 <button class="btn btn-success" onclick="downloadJSON()">Download .json</button>
             </div>
             <div class="export-card">
                 <h3>Bundle (.zip)</h3>
-                <p>Template + uploaded BOMs + ready-to-run tf-generate commands in one file</p>
+                <p>Template, uploaded BOMs and a commands.txt with the tf-generate steps, in one ZIP</p>
                 <button class="btn btn-bundle" onclick="downloadBundle()">Download Bundle</button>
             </div>
             <div class="export-card" id="export-card-label" style="display:none">
@@ -2209,6 +2218,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "vendor",
                 "json_type": "text",
+                "md_key": "vendor",
                 "required": true,
                 "help_text": "Legal entity name of the product manufacturer."
             },
@@ -2217,6 +2227,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "product_name",
                 "json_type": "text",
+                "md_key": "product_name",
+                "aliases": [
+                    "product"
+                ],
                 "required": true,
                 "help_text": "Commercial product name as it appears on packaging or marketing."
             },
@@ -2225,6 +2239,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "version",
                 "json_type": "text",
+                "md_key": "version",
                 "required": true,
                 "help_text": "Firmware or software version string, e.g., 3.2.1 or 2026.04."
             },
@@ -2233,6 +2248,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "cpe",
                 "json_type": "text",
+                "md_key": "cpe",
                 "placeholder": "cpe:2.3:a:vendor:product:version",
                 "help_text": "Common Platform Enumeration URI. Lookup at nvd.nist.gov/products/cpe.",
                 "validation": "cpe"
@@ -2242,6 +2258,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "swid",
                 "json_type": "text",
+                "md_key": "swid",
                 "help_text": "ISO 19770-2 Software Identification tag ID, if available."
             }
         ],
@@ -2264,6 +2281,7 @@ tr.visible .expand-btn {
                 "field_type": "multi_select",
                 "key": "certifications",
                 "json_type": "list",
+                "md_key": "certifications",
                 "options": [
                     "ISO 27001",
                     "SOC 2 Type I",
@@ -2284,6 +2302,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "privacy_policy",
                 "json_type": "text",
+                "md_key": "privacy_policy",
                 "help_text": "Public URL to the vendor's privacy policy.",
                 "validation": "url"
             },
@@ -2292,6 +2311,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "sdlc_attestation",
                 "json_type": "bool",
+                "md_key": "sdlc_attestation",
                 "help_text": "Does the vendor formally attest to a secure development lifecycle?"
             },
             {
@@ -2299,6 +2319,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "background_checks",
                 "json_type": "bool",
+                "md_key": "background_checks",
                 "help_text": "Does the vendor perform background checks on development staff?"
             },
             {
@@ -2306,6 +2327,7 @@ tr.visible .expand-btn {
                 "field_type": "multi_select",
                 "key": "sdlc_practices",
                 "json_type": "list",
+                "md_key": "sdlc_practices",
                 "options": [
                     "Threat Modeling",
                     "Code Review",
@@ -2320,7 +2342,10 @@ tr.visible .expand-btn {
             }
         ],
         "table_columns": null,
-        "disclosure_triggers": []
+        "disclosure_triggers": [],
+        "aliases": [
+            "vendor governance"
+        ]
     },
     {
         "heading": "Connectivity",
@@ -2337,6 +2362,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "network_required",
                 "json_type": "bool",
+                "md_key": "network_required",
                 "default": "Yes",
                 "help_text": "Does the product require network connectivity to function?"
             },
@@ -2345,6 +2371,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "supports_802_1x",
                 "json_type": "bool",
+                "md_key": "supports_802_1x",
+                "aliases": [
+                    "802.1x"
+                ],
                 "help_text": "Can the device authenticate via IEEE 802.1X port-based NAC?"
             },
             {
@@ -2352,6 +2382,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "supports_macsec",
                 "json_type": "bool",
+                "md_key": "supports_macsec",
+                "aliases": [
+                    "macsec"
+                ],
                 "help_text": "Does the device support IEEE 802.1AE (MACsec) link-layer encryption?"
             },
             {
@@ -2359,6 +2393,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "supports_ipsec",
                 "json_type": "bool",
+                "md_key": "supports_ipsec",
+                "aliases": [
+                    "ipsec"
+                ],
                 "help_text": "Does the device support IPsec for network-layer encryption?"
             },
             {
@@ -2366,6 +2404,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "allows_unrestricted_outbound",
                 "json_type": "bool",
+                "md_key": "allows_unrestricted_outbound",
                 "help_text": "Can the device initiate arbitrary outbound connections? 'Yes' triggers disclosure."
             },
             {
@@ -2373,6 +2412,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "ipv6_supported",
                 "json_type": "bool",
+                "md_key": "ipv6_supported",
                 "help_text": "Does the product support IPv6 addressing and routing?"
             }
         ],
@@ -2399,6 +2439,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "technology",
                 "json_type": "text",
+                "md_key": "technology",
+                "aliases": [
+                    "tech"
+                ],
                 "options": [
                     "Wi-Fi 5 (802.11ac)",
                     "Wi-Fi 6 (802.11ax)",
@@ -2421,6 +2465,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "enabled",
                 "json_type": "bool",
+                "md_key": "enabled",
                 "help_text": "Is this radio active by default?"
             },
             {
@@ -2428,6 +2473,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "frequency_bands",
                 "json_type": "list",
+                "md_key": "frequency_bands",
                 "help_text": "e.g., 2.4 GHz, 5 GHz, Sub-GHz"
             },
             {
@@ -2435,6 +2481,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "security_modes",
                 "json_type": "list",
+                "md_key": "security_modes",
                 "options": [
                     "WPA2-Personal",
                     "WPA2-Enterprise",
@@ -2452,6 +2499,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "notes",
                 "json_type": "text",
+                "md_key": "notes",
                 "help_text": "What the radio is used for, e.g., data backhaul, device pairing."
             }
         ],
@@ -2472,6 +2520,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "protocol",
                 "json_type": "text",
+                "md_key": "protocol",
+                "aliases": [
+                    "proto"
+                ],
                 "options": [
                     "Modbus TCP",
                     "Modbus RTU",
@@ -2495,6 +2547,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "enabled",
                 "json_type": "bool",
+                "md_key": "enabled",
                 "help_text": "Is this protocol active by default?"
             },
             {
@@ -2502,6 +2555,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "role",
                 "json_type": "text",
+                "md_key": "role",
                 "options": [
                     "Client",
                     "Server",
@@ -2515,6 +2569,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "security_enabled",
                 "json_type": "bool",
+                "md_key": "security_enabled",
                 "help_text": "Is the protocol's secure mode (TLS, DTLS, Secure Authentication) on?"
             },
             {
@@ -2522,6 +2577,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "authentication_required",
                 "json_type": "bool",
+                "md_key": "authentication_required",
                 "help_text": "Does the protocol require authentication?"
             },
             {
@@ -2529,6 +2585,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "notes",
                 "json_type": "text",
+                "md_key": "notes",
                 "help_text": "Additional context, e.g., version or config notes."
             }
         ],
@@ -2538,7 +2595,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "Modbus TCP",
                 "defaults": {
-                    "Role": "both",
+                    "Role": "Both",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "Function codes: 1-6,15,16,23"
@@ -2548,7 +2605,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "OPC UA",
                 "defaults": {
-                    "Role": "server",
+                    "Role": "Server",
                     "Security": "Yes",
                     "Auth Required": "Yes",
                     "Notes": "Security policy: Basic256Sha256"
@@ -2558,7 +2615,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "EtherNet/IP",
                 "defaults": {
-                    "Role": "both",
+                    "Role": "Both",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "CIP transport"
@@ -2568,7 +2625,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "PROFINET",
                 "defaults": {
-                    "Role": "device",
+                    "Role": "Server",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "Real-time class 1"
@@ -2578,7 +2635,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "BACnet/IP",
                 "defaults": {
-                    "Role": "server",
+                    "Role": "Server",
                     "Security": "No",
                     "Auth Required": "No",
                     "Notes": "Building automation"
@@ -2588,7 +2645,7 @@ tr.visible .expand-btn {
                 "key_column": "Protocol",
                 "key_value": "MQTT",
                 "defaults": {
-                    "Role": "client",
+                    "Role": "Client",
                     "Security": "Yes",
                     "Auth Required": "Yes",
                     "Notes": "TLS-secured MQTT v3.1.1/v5"
@@ -2612,6 +2669,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "direction",
                 "json_type": "text",
+                "md_key": "direction",
+                "aliases": [
+                    "dir"
+                ],
                 "options": [
                     "inbound",
                     "outbound"
@@ -2623,6 +2684,10 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "port_range",
                 "json_type": "text",
+                "md_key": "port_range",
+                "aliases": [
+                    "port range"
+                ],
                 "help_text": "e.g., 443, 1024-2048, 8883"
             },
             {
@@ -2630,6 +2695,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "protocol",
                 "json_type": "text",
+                "md_key": "protocol",
+                "aliases": [
+                    "proto"
+                ],
                 "options": [
                     "TCP",
                     "UDP",
@@ -2644,6 +2713,12 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "remote_endpoint",
                 "json_type": "text",
+                "md_key": "remote_endpoint",
+                "aliases": [
+                    "from",
+                    "remote endpoint",
+                    "to"
+                ],
                 "help_text": "FQDN or IP, e.g., updates.example.com"
             },
             {
@@ -2651,6 +2726,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "purpose",
                 "json_type": "text",
+                "md_key": "purpose",
                 "help_text": "Brief description of traffic"
             },
             {
@@ -2658,6 +2734,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "business_critical",
                 "json_type": "bool",
+                "md_key": "business_critical",
                 "help_text": "Is this connection required for core device operation?"
             },
             {
@@ -2665,6 +2742,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "frequency",
                 "json_type": "text",
+                "md_key": "frequency",
                 "options": [
                     "Continuous",
                     "Periodic",
@@ -2678,6 +2756,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "behavior_type",
                 "json_type": "text",
+                "md_key": "behavior_type",
                 "options": [
                     "WEB_SERVICE",
                     "INDUSTRIAL_PROTOCOL",
@@ -2696,6 +2775,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "authentication_method",
                 "json_type": "text",
+                "md_key": "authentication_method",
+                "aliases": [
+                    "authentication"
+                ],
                 "options": [
                     "None",
                     "mTLS",
@@ -2712,6 +2795,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "encryption_method",
                 "json_type": "text",
+                "md_key": "encryption_method",
+                "aliases": [
+                    "enc"
+                ],
                 "options": [
                     "TLS 1.2",
                     "TLS 1.3",
@@ -2726,6 +2813,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "data_classification",
                 "json_type": "text",
+                "md_key": "data_classification",
+                "aliases": [
+                    "data class"
+                ],
                 "options": [
                     "Management",
                     "Data",
@@ -2739,6 +2830,10 @@ tr.visible .expand-btn {
                 "col_type": "number",
                 "key": "max_connections",
                 "json_type": "number",
+                "md_key": "max_connections",
+                "aliases": [
+                    "max connections"
+                ],
                 "help_text": "Max concurrent connections"
             },
             {
@@ -2746,6 +2841,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "bandwidth_requirement",
                 "json_type": "text",
+                "md_key": "bandwidth_requirement",
                 "help_text": "e.g., <1 Mbps, 10 Mbps"
             },
             {
@@ -2753,10 +2849,14 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "fallback_behavior",
                 "json_type": "text",
+                "md_key": "fallback_behavior",
                 "help_text": "Behavior if connection fails"
             }
         ],
         "disclosure_triggers": [],
+        "aliases": [
+            "network requirements"
+        ],
         "starter_templates": {
             "iot": [
                 {
@@ -2866,6 +2966,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "authentication_required",
                 "json_type": "bool",
+                "md_key": "authentication_required",
                 "default": "Yes",
                 "help_text": "Does the product require authentication before access? 'No' triggers disclosure."
             },
@@ -2874,6 +2975,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "default_credentials_present",
                 "json_type": "bool",
+                "md_key": "default_credentials_present",
                 "required": true,
                 "help_text": "Does the product ship with default credentials? 'Yes' triggers disclosure.",
                 "procurement_context": "Default credentials are the #1 reason for IoT security incidents. 'Yes' requires disclosure."
@@ -2883,6 +2985,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "mfa_supported",
                 "json_type": "bool",
+                "md_key": "mfa_supported",
                 "required": true,
                 "help_text": "Does the product support multi-factor authentication?"
             },
@@ -2891,6 +2994,10 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "session_timeout_minutes",
                 "json_type": "number",
+                "md_key": "session_timeout_minutes",
+                "aliases": [
+                    "session timeout"
+                ],
                 "required": true,
                 "default": "30",
                 "help_text": "Max idle session duration. NIS2 recommends \u2264 30 min.",
@@ -2902,6 +3009,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "tls_enforced",
                 "json_type": "bool",
+                "md_key": "tls_enforced",
                 "default": "Yes",
                 "help_text": "Is TLS required for all management and data connections? 'No' triggers disclosure.",
                 "procurement_context": "Unencrypted management interfaces are a blocking finding in most security assessments."
@@ -2911,6 +3019,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "firewall_enabled",
                 "json_type": "bool",
+                "md_key": "firewall_enabled",
                 "help_text": "Does the device run a host-based firewall? 'No' triggers disclosure."
             },
             {
@@ -2918,6 +3027,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "secure_boot_enabled",
                 "json_type": "bool",
+                "md_key": "secure_boot_enabled",
                 "help_text": "Does the device verify firmware integrity at boot? 'No' triggers disclosure.",
                 "procurement_context": "Devices without secure boot face additional scrutiny during procurement security review."
             },
@@ -2926,6 +3036,7 @@ tr.visible .expand-btn {
                 "field_type": "multi_select",
                 "key": "tls_versions",
                 "json_type": "list",
+                "md_key": "tls_versions",
                 "options": [
                     "TLS 1.0",
                     "TLS 1.1",
@@ -2940,6 +3051,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "debug_interfaces_disabled",
                 "json_type": "bool",
+                "md_key": "debug_interfaces_disabled",
                 "default": "Yes",
                 "help_text": "Are JTAG, serial console, and debug ports disabled in production? 'No' triggers disclosure."
             },
@@ -2948,6 +3060,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "encrypted_backups",
                 "json_type": "bool",
+                "md_key": "encrypted_backups",
                 "help_text": "Are backups encrypted at rest? Required by TF-LIFE-002."
             }
         ],
@@ -2977,6 +3090,9 @@ tr.visible .expand-btn {
                 "field": "Debug Interfaces Disabled",
                 "non_compliant_value": "No"
             }
+        ],
+        "aliases": [
+            "security settings"
         ]
     },
     {
@@ -2996,6 +3112,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "method",
                 "json_type": "text",
+                "md_key": "method",
                 "options": [
                     "Local Password",
                     "LDAP",
@@ -3015,6 +3132,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "mfa_compatible",
                 "json_type": "bool",
+                "md_key": "mfa_compatible",
                 "help_text": "Does this method support multi-factor authentication?"
             },
             {
@@ -3022,6 +3140,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "default_enabled",
                 "json_type": "bool",
+                "md_key": "default_enabled",
                 "help_text": "Is this method on out of the box?"
             },
             {
@@ -3029,6 +3148,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "configuration_example",
                 "json_type": "text",
+                "md_key": "configuration_example",
                 "help_text": "Configuration details, e.g., minimum password length."
             }
         ],
@@ -3036,18 +3156,14 @@ tr.visible .expand-btn {
         "starter_templates": {
             "iot": [
                 {
-                    "Method": "local_password",
-                    "Protocol": "HTTPS",
+                    "Method": "Local Password",
                     "MFA Compatible": "No",
-                    "Default Enabled": "Yes",
-                    "Notes": "Web management login"
+                    "Default Enabled": "Yes"
                 },
                 {
-                    "Method": "ssh_key",
-                    "Protocol": "SSH",
+                    "Method": "SSH Key",
                     "MFA Compatible": "No",
-                    "Default Enabled": "Yes",
-                    "Notes": "SSH key authentication"
+                    "Default Enabled": "Yes"
                 }
             ]
         }
@@ -3068,6 +3184,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "use_case",
                 "json_type": "text",
+                "md_key": "use_case",
                 "options": [
                     "TLS Server",
                     "TLS Client",
@@ -3087,6 +3204,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "key_algorithm",
                 "json_type": "text",
+                "md_key": "key_algorithm",
+                "aliases": [
+                    "key algo"
+                ],
                 "options": [
                     "RSA",
                     "ECDSA",
@@ -3099,6 +3220,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "public_key_size",
                 "json_type": "number",
+                "md_key": "public_key_size",
                 "options": [
                     "2048",
                     "3072",
@@ -3114,6 +3236,7 @@ tr.visible .expand-btn {
                 "col_type": "number",
                 "key": "rotation_policy_days",
                 "json_type": "number",
+                "md_key": "rotation_policy_days",
                 "help_text": "Days between certificate renewals, e.g., 90."
             },
             {
@@ -3121,6 +3244,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "notes",
                 "json_type": "text",
+                "md_key": "notes",
                 "help_text": "CA name, renewal method (ACME, EST), or chain details."
             }
         ],
@@ -3128,42 +3252,29 @@ tr.visible .expand-btn {
         "row_presets": [
             {
                 "key_column": "Use Case",
-                "key_value": "tls_server",
+                "key_value": "TLS Server",
                 "defaults": {
                     "Key Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Rotation Days": "365",
-                    "Provisioning": "Manual"
+                    "Public Key Size": "256",
+                    "Rotation Days": "365"
                 }
             },
             {
                 "key_column": "Use Case",
-                "key_value": "tls_client",
+                "key_value": "TLS Client",
                 "defaults": {
                     "Key Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Rotation Days": "365",
-                    "Provisioning": "Manual"
+                    "Public Key Size": "256",
+                    "Rotation Days": "365"
                 }
             },
             {
                 "key_column": "Use Case",
-                "key_value": "code_signing",
+                "key_value": "Code Signing",
                 "defaults": {
                     "Key Algorithm": "RSA",
-                    "Key Size": "2048",
-                    "Rotation Days": "730",
-                    "Provisioning": "Manual"
-                }
-            },
-            {
-                "key_column": "Use Case",
-                "key_value": "device_identity",
-                "defaults": {
-                    "Key Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Rotation Days": "1825",
-                    "Provisioning": "Factory"
+                    "Public Key Size": "2048",
+                    "Rotation Days": "730"
                 }
             }
         ]
@@ -3185,6 +3296,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "encryption_type",
                 "json_type": "text",
+                "md_key": "encryption_type",
                 "options": [
                     "At Rest",
                     "In Transit",
@@ -3199,6 +3311,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "algorithm",
                 "json_type": "text",
+                "md_key": "algorithm",
                 "options": [
                     "AES-128-GCM",
                     "AES-256-GCM",
@@ -3216,6 +3329,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "key_storage_method",
                 "json_type": "text",
+                "md_key": "key_storage_method",
                 "options": [
                     "HSM",
                     "TPM",
@@ -3232,36 +3346,26 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "key_rotation_supported",
                 "json_type": "bool",
+                "md_key": "key_rotation_supported",
                 "help_text": "Does the product rotate these keys?"
             }
         ],
         "disclosure_triggers": [],
         "row_presets": [
             {
-                "key_column": "Type",
-                "key_value": "in_transit",
+                "key_column": "Encryption Type",
+                "key_value": "In Transit",
                 "defaults": {
                     "Algorithm": "AES-256-GCM",
-                    "Key Size": "256",
                     "Key Storage": "Software Keystore"
                 }
             },
             {
-                "key_column": "Type",
-                "key_value": "at_rest",
+                "key_column": "Encryption Type",
+                "key_value": "At Rest",
                 "defaults": {
                     "Algorithm": "AES-256-GCM",
-                    "Key Size": "256",
                     "Key Storage": "Software Keystore"
-                }
-            },
-            {
-                "key_column": "Type",
-                "key_value": "firmware_signing",
-                "defaults": {
-                    "Algorithm": "ECDSA",
-                    "Key Size": "P-256",
-                    "Key Storage": "HSM"
                 }
             }
         ]
@@ -3281,6 +3385,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "flag",
                 "json_type": "text",
+                "md_key": "flag",
                 "options": [
                     "ASLR",
                     "Stack Canaries",
@@ -3302,6 +3407,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "enabled",
                 "json_type": "bool",
+                "md_key": "enabled",
                 "help_text": "Is this flag active in the production image?"
             },
             {
@@ -3309,10 +3415,14 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "notes",
                 "json_type": "text",
+                "md_key": "notes",
                 "help_text": "Kernel version, config path, or exceptions."
             }
         ],
-        "disclosure_triggers": []
+        "disclosure_triggers": [],
+        "aliases": [
+            "kernel hardening flags"
+        ]
     },
     {
         "heading": "Physical",
@@ -3328,6 +3438,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "has_tamper_detection",
                 "json_type": "bool",
+                "md_key": "has_tamper_detection",
+                "aliases": [
+                    "tamper detection"
+                ],
                 "help_text": "Does the device detect or resist physical tampering?"
             },
             {
@@ -3335,6 +3449,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "has_tpm",
                 "json_type": "bool",
+                "md_key": "has_tpm",
+                "aliases": [
+                    "tpm"
+                ],
                 "help_text": "Does the device include a Trusted Platform Module for key storage?"
             },
             {
@@ -3342,6 +3460,7 @@ tr.visible .expand-btn {
                 "field_type": "select_or_text",
                 "key": "form_factor",
                 "json_type": "text",
+                "md_key": "form_factor",
                 "options": [
                     "IP67 Sealed",
                     "IP65 Sealed",
@@ -3373,6 +3492,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "input_type",
                 "json_type": "text",
+                "md_key": "input_type",
                 "options": [
                     "DC Supply",
                     "AC Mains",
@@ -3388,6 +3508,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "voltage_range",
                 "json_type": "text",
+                "md_key": "voltage_range",
                 "help_text": "e.g., 12-48V DC, 100-240V AC"
             },
             {
@@ -3395,6 +3516,7 @@ tr.visible .expand-btn {
                 "col_type": "number",
                 "key": "max_power_watts",
                 "json_type": "number",
+                "md_key": "max_power_watts",
                 "help_text": "Maximum power consumption in watts under full load."
             },
             {
@@ -3402,6 +3524,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "poe_standard",
                 "json_type": "text",
+                "md_key": "poe_standard",
                 "help_text": "e.g., 802.3at, if the input is PoE."
             }
         ],
@@ -3421,6 +3544,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "operating_temp_min_celsius",
                 "json_type": "number",
+                "md_key": "operating_temp_min_celsius",
                 "help_text": "Lowest safe operating temperature from the datasheet.",
                 "min_value": -100,
                 "max_value": 200
@@ -3430,6 +3554,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "operating_temp_max_celsius",
                 "json_type": "number",
+                "md_key": "operating_temp_max_celsius",
                 "help_text": "Highest safe operating temperature from the datasheet.",
                 "min_value": -100,
                 "max_value": 200
@@ -3439,6 +3564,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "operating_humidity_min_percent",
                 "json_type": "number",
+                "md_key": "operating_humidity_min_percent",
                 "help_text": "Lowest relative humidity.",
                 "min_value": 0,
                 "max_value": 100
@@ -3448,6 +3574,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "operating_humidity_max_percent",
                 "json_type": "number",
+                "md_key": "operating_humidity_max_percent",
                 "help_text": "Highest relative humidity, non-condensing.",
                 "min_value": 0,
                 "max_value": 100
@@ -3457,12 +3584,16 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "ip_rating",
                 "json_type": "text",
+                "md_key": "ip_rating",
                 "placeholder": "e.g., IP40",
                 "help_text": "Ingress protection."
             }
         ],
         "table_columns": null,
-        "disclosure_triggers": []
+        "disclosure_triggers": [],
+        "aliases": [
+            "environmental specifications"
+        ]
     },
     {
         "heading": "Regulatory Certifications",
@@ -3479,6 +3610,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "certification_type",
                 "json_type": "text",
+                "md_key": "certification_type",
+                "aliases": [
+                    "cert type"
+                ],
                 "options": [
                     "Radio FCC",
                     "Radio CE RED",
@@ -3503,6 +3638,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "compliant",
                 "json_type": "bool",
+                "md_key": "compliant",
                 "help_text": "Does the product hold this certification?"
             },
             {
@@ -3510,6 +3646,10 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "certification_id",
                 "json_type": "text",
+                "md_key": "certification_id",
+                "aliases": [
+                    "cert id"
+                ],
                 "help_text": "Certificate or filing number for verification."
             },
             {
@@ -3517,6 +3657,7 @@ tr.visible .expand-btn {
                 "col_type": "text",
                 "key": "region",
                 "json_type": "text",
+                "md_key": "region",
                 "help_text": "e.g., US, EU, Global"
             }
         ],
@@ -3537,6 +3678,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "supports_remote_logging",
                 "json_type": "bool",
+                "md_key": "supports_remote_logging",
+                "aliases": [
+                    "remote logging"
+                ],
                 "default": "Yes",
                 "help_text": "Can the device send logs to a remote collector (syslog, MQTT, etc.)?"
             },
@@ -3545,6 +3690,7 @@ tr.visible .expand-btn {
                 "field_type": "select_or_text",
                 "key": "time_sync_config.protocol",
                 "json_type": "text",
+                "md_key": "protocol",
                 "options": [
                     "NTP",
                     "NTP Authenticated",
@@ -3561,6 +3707,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "time_sync_config.external_time_source",
                 "json_type": "text",
+                "md_key": "external_time_source",
                 "placeholder": "e.g., pool.ntp.org",
                 "help_text": "FQDN or IP of the time server the device contacts."
             },
@@ -3569,6 +3716,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "time_sync_config.required_for_operation",
                 "json_type": "bool",
+                "md_key": "required_for_operation",
                 "help_text": "Does the device require time sync to function correctly?"
             },
             {
@@ -3576,6 +3724,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "log_retention_policy",
                 "json_type": "text",
+                "md_key": "log_retention_policy",
+                "aliases": [
+                    "log retention"
+                ],
                 "placeholder": "e.g., 90 days, 1 year",
                 "help_text": "How long logs are retained. Minimum 30 days required by TF-LIFE-003."
             }
@@ -3599,6 +3751,10 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "destination_type",
                 "json_type": "text",
+                "md_key": "destination_type",
+                "aliases": [
+                    "destination type"
+                ],
                 "options": [
                     "Remote Syslog",
                     "Remote SIEM",
@@ -3614,6 +3770,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "log_format",
                 "json_type": "text",
+                "md_key": "log_format",
                 "options": [
                     "Syslog",
                     "JSON",
@@ -3628,6 +3785,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "tls_required",
                 "json_type": "bool",
+                "md_key": "tls_required",
                 "help_text": "Is the log transport encrypted with TLS?"
             },
             {
@@ -3635,6 +3793,7 @@ tr.visible .expand-btn {
                 "col_type": "number",
                 "key": "retention_days",
                 "json_type": "number",
+                "md_key": "retention_days",
                 "help_text": "Days the destination keeps logs."
             }
         ],
@@ -3642,18 +3801,14 @@ tr.visible .expand-btn {
         "starter_templates": {
             "iot": [
                 {
-                    "Destination": "local_file",
-                    "Log Format": "text",
-                    "Transport": "N/A",
-                    "TLS Required": "No",
-                    "Notes": "Local log storage"
+                    "Destination": "Local File",
+                    "Log Format": "Plain Text",
+                    "TLS Required": "No"
                 },
                 {
-                    "Destination": "remote_syslog",
-                    "Log Format": "syslog",
-                    "Transport": "UDP",
-                    "TLS Required": "No",
-                    "Notes": "Centralized logging"
+                    "Destination": "Remote Syslog",
+                    "Log Format": "Syslog",
+                    "TLS Required": "No"
                 }
             ]
         }
@@ -3674,6 +3829,7 @@ tr.visible .expand-btn {
                 "col_type": "select",
                 "key": "interface_type",
                 "json_type": "text",
+                "md_key": "interface_type",
                 "options": [
                     "Web UI",
                     "CLI (SSH)",
@@ -3693,6 +3849,7 @@ tr.visible .expand-btn {
                 "col_type": "number",
                 "key": "port",
                 "json_type": "number",
+                "md_key": "port",
                 "help_text": "Listening port, e.g., 443, 22, 161."
             },
             {
@@ -3700,6 +3857,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "enabled_by_default",
                 "json_type": "bool",
+                "md_key": "enabled_by_default",
                 "help_text": "Is the interface on out of the box?"
             },
             {
@@ -3707,6 +3865,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "requires_authentication",
                 "json_type": "bool",
+                "md_key": "requires_authentication",
                 "help_text": "Must users authenticate to this interface?"
             },
             {
@@ -3714,6 +3873,7 @@ tr.visible .expand-btn {
                 "col_type": "bool",
                 "key": "supports_rbac",
                 "json_type": "bool",
+                "md_key": "supports_rbac",
                 "help_text": "Does the interface enforce role-based access?"
             }
         ],
@@ -3721,20 +3881,14 @@ tr.visible .expand-btn {
         "starter_templates": {
             "iot": [
                 {
-                    "Interface": "web_ui",
-                    "Protocol": "HTTPS",
-                    "Port": "443",
-                    "Auth Method": "Username/Password",
-                    "Encryption": "TLS 1.2",
-                    "Notes": "Web management"
+                    "Interface": "Web UI",
+                    "Listen Port": "443",
+                    "Requires Auth": "Yes"
                 },
                 {
-                    "Interface": "cli_ssh",
-                    "Protocol": "SSH",
-                    "Port": "22",
-                    "Auth Method": "Username/Password",
-                    "Encryption": "SSH",
-                    "Notes": "CLI access"
+                    "Interface": "CLI (SSH)",
+                    "Listen Port": "22",
+                    "Requires Auth": "Yes"
                 }
             ]
         }
@@ -3755,6 +3909,7 @@ tr.visible .expand-btn {
                 "field_type": "select_or_text",
                 "key": "update_mechanism",
                 "json_type": "text",
+                "md_key": "update_mechanism",
                 "options": [
                     "Automatic Update",
                     "Automatic Check",
@@ -3774,6 +3929,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "rollback_supported",
                 "json_type": "bool",
+                "md_key": "rollback_supported",
                 "help_text": "Can the product revert to a previous version after a failed update? 'No' triggers disclosure."
             },
             {
@@ -3781,6 +3937,10 @@ tr.visible .expand-btn {
                 "field_type": "date",
                 "key": "eol_date",
                 "json_type": "text",
+                "md_key": "eol_date",
+                "aliases": [
+                    "end of life"
+                ],
                 "required": true,
                 "help_text": "End of support date. Must be \u2265 18 months from now per CRA.",
                 "validation": "date_iso"
@@ -3790,6 +3950,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.sbom",
                 "json_type": "bom_ref",
+                "md_key": "sbom",
                 "default": "./bom/product-sbom.json",
                 "help_text": "Path to the CycloneDX or SPDX software bill of materials."
             },
@@ -3798,6 +3959,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.cbom",
                 "json_type": "bom_ref",
+                "md_key": "cbom",
                 "help_text": "Path to the cryptographic bill of materials (CycloneDX CBOM)."
             },
             {
@@ -3805,6 +3967,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.vex",
                 "json_type": "bom_ref",
+                "md_key": "vex",
                 "help_text": "Path to the Vulnerability Exploitability eXchange document."
             },
             {
@@ -3812,6 +3975,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.hbom",
                 "json_type": "bom_ref",
+                "md_key": "hbom",
                 "help_text": "Path to the hardware bill of materials."
             },
             {
@@ -3819,6 +3983,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.mbom",
                 "json_type": "bom_ref",
+                "md_key": "mbom",
                 "help_text": "Path to the manufacturing bill of materials."
             },
             {
@@ -3826,6 +3991,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.saasbom",
                 "json_type": "bom_ref",
+                "md_key": "saasbom",
                 "help_text": "Path to the SaaS bill of materials (CycloneDX services)."
             },
             {
@@ -3833,6 +3999,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "bom_references.obom",
                 "json_type": "bom_ref",
+                "md_key": "obom",
                 "help_text": "Path to the operations bill of materials."
             }
         ],
@@ -3859,6 +4026,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "requires_cloud_connectivity",
                 "json_type": "bool",
+                "md_key": "requires_cloud_connectivity",
+                "aliases": [
+                    "requires cloud"
+                ],
                 "help_text": "Does the product require cloud connectivity to function?"
             },
             {
@@ -3866,6 +4037,10 @@ tr.visible .expand-btn {
                 "field_type": "multi_select",
                 "key": "cloud_providers",
                 "json_type": "list",
+                "md_key": "cloud_providers",
+                "aliases": [
+                    "cloud provider"
+                ],
                 "options": [
                     "AWS",
                     "Azure",
@@ -3882,6 +4057,7 @@ tr.visible .expand-btn {
                 "field_type": "multi_select",
                 "key": "data_residency_regions",
                 "json_type": "list",
+                "md_key": "data_residency_regions",
                 "options": [
                     "US",
                     "EU",
@@ -3915,6 +4091,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "contains_ai_ml",
                 "json_type": "bool",
+                "md_key": "contains_ai_ml",
                 "help_text": "Does the product include machine learning or AI components?"
             },
             {
@@ -3922,6 +4099,7 @@ tr.visible .expand-btn {
                 "field_type": "select_or_text",
                 "key": "model_purpose",
                 "json_type": "text",
+                "md_key": "model_purpose",
                 "options": [
                     "Anomaly Detection",
                     "Predictive Maintenance",
@@ -3937,6 +4115,7 @@ tr.visible .expand-btn {
                 "field_type": "select",
                 "key": "training_data_source",
                 "json_type": "text",
+                "md_key": "training_data_source",
                 "options": [
                     "Vendor Proprietary",
                     "Public Dataset",
@@ -3948,7 +4127,10 @@ tr.visible .expand-btn {
             }
         ],
         "table_columns": null,
-        "disclosure_triggers": []
+        "disclosure_triggers": [],
+        "aliases": [
+            "ai/ml transparency"
+        ]
     },
     {
         "heading": "Compliance",
@@ -3966,6 +4148,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "security_contact",
                 "json_type": "text",
+                "md_key": "security_contact",
+                "aliases": [
+                    "contact email"
+                ],
                 "help_text": "PSIRT or security team email for vulnerability reports, e.g., security@example.com.",
                 "validation": "email"
             },
@@ -3974,6 +4160,12 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "vulnerability_disclosure_policy_url",
                 "json_type": "text",
+                "md_key": "vulnerability_disclosure_policy_url",
+                "aliases": [
+                    "disclosure policy",
+                    "policy url",
+                    "vdp url"
+                ],
                 "help_text": "Public URL of the coordinated vulnerability disclosure policy or security.txt.",
                 "validation": "url"
             },
@@ -3982,6 +4174,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "pgp_key_id",
                 "json_type": "text",
+                "md_key": "pgp_key_id",
+                "aliases": [
+                    "pgp key"
+                ],
                 "help_text": "PGP/GPG key ID for encrypted vulnerability reports."
             },
             {
@@ -3989,6 +4185,10 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "iso_29147_compliant",
                 "json_type": "bool",
+                "md_key": "iso_29147_compliant",
+                "aliases": [
+                    "iso 29147"
+                ],
                 "help_text": "Does the disclosure process follow ISO/IEC 29147 (vulnerability disclosure)?"
             },
             {
@@ -3996,6 +4196,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "cve_publication_process",
                 "json_type": "text",
+                "md_key": "cve_publication_process",
                 "help_text": "How you publish CVEs and advisories for this product."
             },
             {
@@ -4003,6 +4204,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "coordinated_disclosure_window_days",
                 "json_type": "number",
+                "md_key": "coordinated_disclosure_window_days",
                 "help_text": "Days a reporter waits before public disclosure, e.g., 90.",
                 "min_value": 0,
                 "max_value": 365
@@ -4012,6 +4214,7 @@ tr.visible .expand-btn {
                 "field_type": "multi_select",
                 "key": "security_standards_compliance",
                 "json_type": "list",
+                "md_key": "security_standards_compliance",
                 "options": [
                     "iec_62443",
                     "nist_800_53",
@@ -4037,6 +4240,7 @@ tr.visible .expand-btn {
                 "field_type": "select",
                 "key": "assurance_level",
                 "json_type": "text",
+                "md_key": "assurance_level",
                 "options": [
                     "vendor_self_assessed",
                     "vendor_declared",
@@ -4053,6 +4257,10 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "incident_notification_hours",
                 "json_type": "number",
+                "md_key": "incident_notification_hours",
+                "aliases": [
+                    "incident notification sla (hours)"
+                ],
                 "required": true,
                 "default": "72",
                 "help_text": "Hours to notify authorities. GDPR/NIS2 require \u2264 72h.",
@@ -4064,6 +4272,7 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "incident_response_plan_url",
                 "json_type": "text",
+                "md_key": "incident_response_plan_url",
                 "help_text": "URL of, or reference to, the incident response plan or runbook."
             },
             {
@@ -4071,6 +4280,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "patch_sla_critical_hours",
                 "json_type": "number",
+                "md_key": "patch_sla_critical_hours",
                 "help_text": "Hours from disclosure of a critical vulnerability to a patch.",
                 "min_value": 1,
                 "max_value": 8760
@@ -4080,6 +4290,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "patch_sla_high_hours",
                 "json_type": "number",
+                "md_key": "patch_sla_high_hours",
                 "help_text": "Hours from disclosure of a high-severity vulnerability to a patch.",
                 "min_value": 1,
                 "max_value": 8760
@@ -4089,11 +4300,15 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "third_party_attestations",
                 "json_type": "list",
+                "md_key": "third_party_attestations",
                 "help_text": "Independent audits or attestations, comma-separated, e.g., SOC 2 Type II."
             }
         ],
         "table_columns": null,
-        "disclosure_triggers": []
+        "disclosure_triggers": [],
+        "aliases": [
+            "vulnerability disclosure"
+        ]
     },
     {
         "heading": "Network Infrastructure",
@@ -4109,6 +4324,7 @@ tr.visible .expand-btn {
                 "field_type": "select",
                 "key": "ip_assignment_method",
                 "json_type": "text",
+                "md_key": "ip_assignment_method",
                 "options": [
                     "DHCP",
                     "STATIC_REQUIRED",
@@ -4125,6 +4341,10 @@ tr.visible .expand-btn {
                 "field_type": "select",
                 "key": "ip_protocol_support",
                 "json_type": "text",
+                "md_key": "ip_protocol_support",
+                "aliases": [
+                    "ip protocol"
+                ],
                 "options": [
                     "IPV4_ONLY",
                     "IPV6_ONLY",
@@ -4138,6 +4358,10 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "mtu_requirement",
                 "json_type": "number",
+                "md_key": "mtu_requirement",
+                "aliases": [
+                    "mtu"
+                ],
                 "default": "1500",
                 "help_text": "Maximum transmission unit. Standard Ethernet is 1500.",
                 "min_value": 68,
@@ -4148,6 +4372,10 @@ tr.visible .expand-btn {
                 "field_type": "select",
                 "key": "multicast_requirement",
                 "json_type": "text",
+                "md_key": "multicast_requirement",
+                "aliases": [
+                    "multicast"
+                ],
                 "options": [
                     "NOT_REQUIRED",
                     "MDNS",
@@ -4176,6 +4404,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "option_42_ntp_servers",
                 "json_type": "list",
+                "md_key": "option_42_ntp_servers",
+                "aliases": [
+                    "option 42 ntp"
+                ],
                 "placeholder": "e.g., 10.0.0.1, 10.0.0.2",
                 "help_text": "NTP servers the device expects from DHCP option 42."
             },
@@ -4184,6 +4416,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "option_6_dns_servers",
                 "json_type": "list",
+                "md_key": "option_6_dns_servers",
+                "aliases": [
+                    "option 6 dns"
+                ],
                 "placeholder": "e.g., 10.0.0.53",
                 "help_text": "DNS servers the device expects from DHCP option 6."
             },
@@ -4192,6 +4428,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "option_66_tftp_server",
                 "json_type": "text",
+                "md_key": "option_66_tftp_server",
+                "aliases": [
+                    "option 66 tftp"
+                ],
                 "help_text": "TFTP server for provisioning, from DHCP option 66."
             },
             {
@@ -4199,6 +4439,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "option_67_bootfile_name",
                 "json_type": "text",
+                "md_key": "option_67_bootfile_name",
+                "aliases": [
+                    "option 67 bootfile"
+                ],
                 "help_text": "Boot or configuration file name, from DHCP option 67."
             }
         ],
@@ -4219,6 +4463,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "requires_dns",
                 "json_type": "bool",
+                "md_key": "requires_dns",
                 "default": "Yes",
                 "help_text": "Does the device need DNS resolution to operate?"
             },
@@ -4227,6 +4472,10 @@ tr.visible .expand-btn {
                 "field_type": "text",
                 "key": "custom_dns_servers",
                 "json_type": "list",
+                "md_key": "custom_dns_servers",
+                "aliases": [
+                    "dns servers"
+                ],
                 "placeholder": "e.g., 10.0.0.1, 10.0.0.2",
                 "help_text": "Preferred DNS server IPs. Leave blank if DHCP-assigned."
             },
@@ -4235,6 +4484,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "dnssec_required",
                 "json_type": "bool",
+                "md_key": "dnssec_required",
                 "help_text": "Does the device validate DNS responses using DNSSEC?"
             }
         ],
@@ -4255,6 +4505,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "dscp_marking_required",
                 "json_type": "number",
+                "md_key": "dscp_marking_required",
                 "help_text": "DSCP value the device stamps on its packets: 46 for EF, 26 for AF31, 0 for best effort.",
                 "min_value": 0,
                 "max_value": 63
@@ -4264,6 +4515,7 @@ tr.visible .expand-btn {
                 "field_type": "bool",
                 "key": "latency_sensitive",
                 "json_type": "bool",
+                "md_key": "latency_sensitive",
                 "help_text": "Does the device need low network latency to operate correctly?"
             },
             {
@@ -4271,6 +4523,7 @@ tr.visible .expand-btn {
                 "field_type": "number",
                 "key": "jitter_tolerance_ms",
                 "json_type": "number",
+                "md_key": "jitter_tolerance_ms",
                 "help_text": "Largest jitter the device tolerates, in milliseconds.",
                 "min_value": 0,
                 "max_value": 10000
@@ -4281,6 +4534,263 @@ tr.visible .expand-btn {
     }
 ];
 // === SECTION_DATA_END ===
+
+// md_parser's names for the labels and table headers it reads, generated by
+// wizard/update_section_data.py
+// === MD_PARSER_NAMES_START ===
+    const MD_PARSER_NAMES = {
+    "labels": {
+        "vendor": "vendor",
+        "product name": "product_name",
+        "product": "product_name",
+        "version": "version",
+        "cpe": "cpe",
+        "swid": "swid",
+        "certifications": "certifications",
+        "privacy policy": "privacy_policy",
+        "sdlc attestation": "sdlc_attestation",
+        "background checks": "background_checks",
+        "sdlc practices": "sdlc_practices",
+        "security contact": "security_contact",
+        "contact email": "security_contact",
+        "policy url": "vulnerability_disclosure_policy_url",
+        "disclosure policy": "vulnerability_disclosure_policy_url",
+        "vdp url": "vulnerability_disclosure_policy_url",
+        "pgp key": "pgp_key_id",
+        "pgp key id": "pgp_key_id",
+        "iso 29147": "iso_29147_compliant",
+        "cve publication process": "cve_publication_process",
+        "coordinated disclosure window (days)": "coordinated_disclosure_window_days",
+        "network required": "network_required",
+        "allows unrestricted outbound": "allows_unrestricted_outbound",
+        "ipv6 supported": "ipv6_supported",
+        "vpn required": "vpn_required",
+        "remote access methods": "remote_access_methods",
+        "network segmentation required": "network_segmentation_required",
+        "multicast required": "multicast_required",
+        "multicast purpose": "multicast_purpose",
+        "nat compatible": "nat_compatible",
+        "firewall zone recommendation": "firewall_zone_recommendation",
+        "authentication required": "authentication_required",
+        "default credentials": "default_credentials_present",
+        "default credentials details": "default_credentials_details",
+        "session timeout": "session_timeout_minutes",
+        "session timeout (min)": "session_timeout_minutes",
+        "tls enforced": "tls_enforced",
+        "tls versions": "tls_versions",
+        "firewall enabled": "firewall_enabled",
+        "secure boot": "secure_boot_enabled",
+        "mfa supported": "mfa_supported",
+        "mfa enforced by default": "mfa_enforced_by_default",
+        "sso supported": "sso_supported",
+        "rbac supported": "rbac_supported",
+        "verified boot": "verified_boot_enabled",
+        "debug interfaces disabled": "debug_interfaces_disabled",
+        "security modules": "security_modules",
+        "secure erase supported": "secure_erase_supported",
+        "encrypted backups": "encrypted_backups",
+        "fips 140 compliance": "fips_140_compliance",
+        "identity provisioning": "identity_provisioning_method",
+        "identity deprovisioning": "identity_deprovisioning_supported",
+        "access review frequency": "access_review_frequency",
+        "privileged access management": "privileged_access_management",
+        "service account supported": "service_account_supported",
+        "waf enabled": "waf_enabled",
+        "ddos protection": "ddos_protection",
+        "data masking supported": "data_masking_supported",
+        "third party security tools": "third_party_security_tools",
+        "tpm": "has_tpm",
+        "has tpm": "has_tpm",
+        "tamper detection": "has_tamper_detection",
+        "has tamper detection": "has_tamper_detection",
+        "tamper response actions": "tamper_response_actions",
+        "tamper evident packaging": "tamper_evident_packaging",
+        "requires physical key": "requires_physical_key",
+        "has hardware root of trust": "has_hardware_root_of_trust",
+        "secure enclave technology": "secure_enclave_technology",
+        "supports sleep mode": "supports_sleep_mode",
+        "sleep power (mw)": "sleep_power_consumption_mw",
+        "supports wake on lan": "supports_wake_on_lan",
+        "form factor": "form_factor",
+        "deployment environment": "deployment_environment",
+        "intended deployment regions": "intended_deployment_regions",
+        "hazardous location rated": "hazardous_location_rated",
+        "hardware certifications": "hardware_certifications",
+        "hazloc classification": "hazloc_classification",
+        "meets cra": "meets_cyber_resilience_act",
+        "has hsm": "has_hsm",
+        "fips 140 level": "fips_140_level",
+        "operating temp min (c)": "operating_temp_min_celsius",
+        "operating temp max (c)": "operating_temp_max_celsius",
+        "humidity min (%)": "operating_humidity_min_percent",
+        "humidity max (%)": "operating_humidity_max_percent",
+        "ip rating": "ip_rating",
+        "shock rating (g)": "shock_rating_g",
+        "vibration rating": "vibration_rating",
+        "remote logging": "supports_remote_logging",
+        "supports remote logging": "supports_remote_logging",
+        "time sync protocol": "protocol",
+        "time source": "external_time_source",
+        "required for operation": "required_for_operation",
+        "log retention": "log_retention_policy",
+        "log retention policy": "log_retention_policy",
+        "default management disabled": "default_management_disabled",
+        "supports automation": "supports_automation",
+        "read only monitoring mode": "read_only_monitoring_mode",
+        "time zone configurable": "time_zone_configurable",
+        "clock drift tolerance (ppm)": "clock_drift_tolerance_ppm",
+        "health check endpoint": "health_check_endpoint",
+        "metrics export formats": "metrics_export_formats",
+        "supports distributed tracing": "supports_distributed_tracing",
+        "alerting mechanisms": "alerting_mechanisms",
+        "update mechanism": "update_mechanism",
+        "rollback supported": "rollback_supported",
+        "eol date": "eol_date",
+        "end of life": "eol_date",
+        "update frequency": "update_frequency",
+        "patch frequency": "update_frequency",
+        "backup supported": "backup_supported",
+        "backup frequency": "backup_frequency",
+        "backup encrypted": "backup_encrypted",
+        "backup storage": "backup_storage_location",
+        "rto (hours)": "rto_hours",
+        "rpo (hours)": "rpo_hours",
+        "dr plan url": "dr_plan_url",
+        "cloud required": "requires_cloud_connectivity",
+        "requires cloud": "requires_cloud_connectivity",
+        "cloud provider": "cloud_providers",
+        "cloud providers": "cloud_providers",
+        "data residency": "data_residency_regions",
+        "offline operation": "offline_graceful_degradation",
+        "contains ai/ml": "contains_ai_ml",
+        "model purpose": "model_purpose",
+        "model card": "model_card_ref",
+        "model card url": "model_card_ref",
+        "training data source": "training_data_source",
+        "privacy preserving": "privacy_preserving",
+        "bias testing performed": "bias_testing_performed",
+        "adversarial robustness tested": "adversarial_robustness_tested",
+        "model update mechanism": "model_update_mechanism",
+        "security standards": "security_standards_compliance",
+        "assurance level": "assurance_level",
+        "incident notification sla (hours)": "incident_notification_hours",
+        "critical patch sla (hours)": "patch_sla_critical_hours",
+        "high patch sla (hours)": "patch_sla_high_hours",
+        "third party attestations": "third_party_attestations",
+        "ip assignment": "ip_assignment_method",
+        "ip protocol": "ip_protocol_support",
+        "mtu": "mtu_requirement",
+        "multicast": "multicast_requirement",
+        "vlan capable": "vlan_capable",
+        "native vlan id": "native_vlan_id",
+        "nat compatibility": "nat_compatibility",
+        "dhcp client identifier": "dhcp_client_identifier",
+        "infrastructure notes": "infrastructure_notes",
+        "option 42 ntp": "option_42_ntp_servers",
+        "option 6 dns": "option_6_dns_servers",
+        "option 66 tftp": "option_66_tftp_server",
+        "option 67 bootfile": "option_67_bootfile_name",
+        "dns servers": "custom_dns_servers",
+        "requires dns": "requires_dns",
+        "requires reverse dns": "requires_reverse_dns",
+        "dnssec required": "dnssec_required",
+        "dns search domains": "dns_search_domains",
+        "dscp marking required": "dscp_marking_required",
+        "latency sensitive": "latency_sensitive",
+        "jitter tolerance (ms)": "jitter_tolerance_ms",
+        "802.1x": "supports_802_1x",
+        "supports 802.1x": "supports_802_1x",
+        "macsec": "supports_macsec",
+        "supports macsec": "supports_macsec",
+        "ipsec": "supports_ipsec",
+        "supports ipsec": "supports_ipsec",
+        "sbom": "sbom",
+        "cbom": "cbom",
+        "hbom": "hbom",
+        "mbom": "mbom",
+        "obom": "obom",
+        "saasbom": "saasbom",
+        "vex": "vex"
+    },
+    "headers": {
+        "dir": "direction",
+        "proto": "protocol",
+        "endpoint": "remote_endpoint",
+        "remote endpoint": "remote_endpoint",
+        "to": "remote_endpoint",
+        "from": "remote_endpoint",
+        "port": "port_range",
+        "port range": "port_range",
+        "enc": "encryption_method",
+        "encryption": "encryption_method",
+        "type": "behavior_type",
+        "auth": "authentication_method",
+        "authentication": "authentication_method",
+        "classification": "data_classification",
+        "data class": "data_classification",
+        "critical": "business_critical",
+        "freq": "frequency",
+        "max conn": "max_connections",
+        "max connections": "max_connections",
+        "bandwidth": "bandwidth_requirement",
+        "fallback": "fallback_behavior",
+        "tech": "technology",
+        "security modes": "security_modes",
+        "bands": "frequency_bands",
+        "regulatory domain": "regulatory_domain",
+        "security": "security_enabled",
+        "auth required": "authentication_required",
+        "role": "role",
+        "notes": "notes",
+        "enabled": "enabled",
+        "use case": "use_case",
+        "validation mode": "validation_mode",
+        "rotation days": "rotation_policy_days",
+        "key algorithm": "key_algorithm",
+        "key algo": "key_algorithm",
+        "signature algorithm": "signature_algorithm",
+        "sig algo": "signature_algorithm",
+        "destination": "destination_type",
+        "destination type": "destination_type",
+        "log format": "log_format",
+        "log sources": "log_sources",
+        "tamper proof": "tamper_proof",
+        "retention days": "retention_days",
+        "tls required": "tls_required",
+        "input type": "input_type",
+        "voltage range": "voltage_range",
+        "max power (w)": "max_power_watts",
+        "typical power (w)": "typical_power_watts",
+        "poe standard": "poe_standard",
+        "poe watts": "poe_watts_required",
+        "certification type": "certification_type",
+        "cert type": "certification_type",
+        "certification id": "certification_id",
+        "cert id": "certification_id",
+        "region": "region",
+        "compliant": "compliant",
+        "external service": "requires_external_service",
+        "external ports": "external_service_ports",
+        "mfa compatible": "mfa_compatible",
+        "default enabled": "default_enabled",
+        "config example": "configuration_example",
+        "key storage": "key_storage_method",
+        "key rotation": "key_rotation_supported",
+        "fips 140": "fips_140_validated",
+        "key generation": "key_generation_method",
+        "key destruction": "key_destruction_method",
+        "byok": "byok_supported",
+        "interface": "interface_type",
+        "listen port": "port",
+        "requires auth": "requires_authentication",
+        "rbac": "supports_rbac",
+        "api docs": "api_documentation_url",
+        "data models": "data_models",
+        "required": "required",
+        "version": "version"
+    }
+};
+// === MD_PARSER_NAMES_END ===
 
 // Network Rules two-tier configuration
 var CORE_COLUMNS = ["Direction", "Port", "Protocol", "Endpoint", "Purpose"];
@@ -4456,17 +4966,24 @@ const CERT_PREFILL_MAP = {
     }
 };
 
-let state = {
-    productType: null,
-    currentStep: 0,    // 0 = product type, "certify" = cert prefill, 1+ = sections
-    sections: [],       // filtered SECTION_DATA for chosen type
-    values: {},         // sectionIdx -> { fieldLabel: value }
-    disclosures: {},    // "sectionIdx:fieldLabel" -> { reason: "", mitigation: "" }
-    tableData: {},      // sectionIdx -> [ { col: val, ...}, ... ]
-    bomFiles: {},
-    bomReferences: {},  // { sbom: {path, format}, ... } from imported template
-    prefillSources: {}  // "sectionPath|fieldLabel" -> { certName, confidence, basis }
-};
+// A session with no answers. "Start over" and an import begin from one.
+function freshState() {
+    return {
+        productType: null,
+        currentStep: 0,     // 0 = product type, "certify" = cert prefill, 1+ = sections
+        sections: [],       // filtered SECTION_DATA for chosen type
+        values: {},         // sectionIdx -> { fieldLabel: value }
+        disclosures: {},    // "sectionIdx:fieldLabel" -> { reason: "", mitigation: "" }
+        tableData: {},      // sectionIdx -> [ { col: val, ...}, ... ]
+        bomFiles: {},
+        bomReferences: {},  // { sbom: {path, format}, ... } from imported template
+        prefillSources: {}, // "sectionPath|fieldLabel" -> { certName, confidence, basis }
+        defaulted: {},      // sectionIdx -> { fieldLabel: value } for toggles that hold the default the wizard gave them
+        extras: freshExtras() // parts of an imported template that no step shows
+    };
+}
+
+let state = freshState();
 
 let saveTimeout = null;
 
@@ -4477,6 +4994,7 @@ document.addEventListener("DOMContentLoaded", function() {
     buildProductTypeCards();
     checkSavedProgress();
     revealConnectedModeFeatures();
+    showFileNotice();
     if (window.TF_CONNECTED) initWizardToken();
 });
 
@@ -4570,11 +5088,16 @@ function handleImportFile(file) {
             } else {
                 data = parseMarkdownTemplate(content);
             }
-            applyImportedData(data);
+            var summary = applyImportedData(data);
+            var notes = (data.notes || []).slice();
+            var kept = describeExtras();
+            if (kept.length) {
+                notes.push("The Markdown export keeps " + listText(kept.map(function(part) { return part.text; })) +
+                    ", which no wizard step shows.");
+            }
             if (statusEl) {
                 statusEl.className = "import-status success";
-                statusEl.textContent = "Imported " + file.name + " \u2014 " + data.fieldCount + " fields loaded." +
-                    (data.notes && data.notes.length ? " " + data.notes.join(" ") : "");
+                statusEl.textContent = importStatusText(file.name, summary.answers, notes);
             }
         } catch (err) {
             if (statusEl) {
@@ -4587,17 +5110,11 @@ function handleImportFile(file) {
     reader.readAsText(file);
 }
 
-// The Compliance step holds the disclosure fields. Markdown templates keep
-// them under a Vulnerability Disclosure heading, and templates written before
-// 1.0 used the labels and JSON keys below. tf-generate reads all of these.
-var LEGACY_DISCLOSURE_LABELS = {
-    "contact email": "Security Contact",
-    "policy url": "Vulnerability Disclosure Policy URL",
-    "disclosure policy": "Vulnerability Disclosure Policy URL",
-    "vdp url": "Vulnerability Disclosure Policy URL",
-    "pgp key": "PGP Key ID",
-    "iso 29147": "ISO 29147 Compliant"
-};
+// The Compliance step holds the disclosure fields. JSON templates written
+// before 1.0 kept them in a vulnerability_disclosure section under the keys
+// below, and tf-generate moves them into Compliance. A Markdown template's
+// Vulnerability Disclosure heading and its older labels reach the Compliance
+// step through the aliases in SECTION_DATA.
 var LEGACY_DISCLOSURE_KEYS = {
     policy_url: "vulnerability_disclosure_policy_url",
     disclosure_policy_url: "vulnerability_disclosure_policy_url",
@@ -4665,18 +5182,6 @@ function sameValue(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
 }
 
-function foldDisclosureSection(sections) {
-    var disclosure = sections["Vulnerability Disclosure"];
-    if (!disclosure) return;
-    delete sections["Vulnerability Disclosure"];
-    if (!sections["Compliance"]) sections["Compliance"] = { fields: {}, table: [] };
-    var fields = sections["Compliance"].fields;
-    Object.keys(disclosure.fields).forEach(function(label) {
-        var target = LEGACY_DISCLOSURE_LABELS[label.toLowerCase()] || label;
-        if (isUnfilledValue(fields[target])) fields[target] = disclosure.fields[label];
-    });
-}
-
 // Same rules as disclosure_fields() in src/techfacts/cli/legacy_template.py
 function disclosureFields(section) {
     var fields = {};
@@ -4736,68 +5241,442 @@ function moveLegacyDisclosure(json) {
     return notes;
 }
 
-function parseMarkdownTemplate(content) {
-    // Strip carriage returns so \r\n line endings don't break regex anchors
-    var lines = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
-    var sections = {};
-    var currentSection = null;
-    var tableHeaders = null;
-    var fieldCount = 0;
-
-    lines.forEach(function(line) {
-        var headingMatch = line.match(/^##\s+(.+)$/);
-        if (headingMatch) {
-            currentSection = headingMatch[1].trim();
-            sections[currentSection] = { fields: {}, table: [] };
-            tableHeaders = null;
-            return;
-        }
-
-        if (!currentSection) return;
-
-        // Match both **Label:** value (colon inside bold) and **Label**: value (colon outside)
-        var fieldMatch = line.match(/^-\s+\*\*(.+?):?\*\*:?\s*(.*)$/);
-        if (fieldMatch) {
-            sections[currentSection].fields[fieldMatch[1].trim()] = fieldMatch[2].trim();
-            fieldCount++;
-            return;
-        }
-
-        if (line.match(/^\|.+\|$/) && !tableHeaders) {
-            tableHeaders = line.split("|").filter(function(c) { return c.trim(); }).map(function(c) { return c.trim(); });
-            return;
-        }
-
-        if (line.match(/^\|[\s\-|]+\|$/)) return;
-
-        if (tableHeaders && line.match(/^\|.+\|$/)) {
-            var cells = line.split("|").filter(function(c) { return c.trim() !== ""; }).map(function(c) { return c.trim(); });
-            var row = {};
-            tableHeaders.forEach(function(h, i) {
-                row[h] = cells[i] || "";
-            });
-            sections[currentSection].table.push(row);
-            fieldCount += cells.length;
-        }
-    });
-
-    foldDisclosureSection(sections);
-
-    // Extract bom_references from Lifecycle fields (e.g. "- **SBOM:** ./bom/product-sbom.json")
-    var bomReferences = {};
-    var BOM_LABEL_TO_KEY = {
-        "SBOM": "sbom", "CBOM": "cbom", "VEX": "vex",
-        "HBOM": "hbom", "MBOM": "mbom", "SaaSBOM": "saasbom", "OBOM": "obom"
+// ==============================
+// Markdown template import
+// ==============================
+// The parts of an imported template that no wizard step shows. The Markdown
+// export writes them back, so tf-generate reads what it read before.
+function freshExtras() {
+    return {
+        fields: {},       // section heading -> [ { label, value } ]
+        columns: {},      // section heading -> [ column header ]; each row keeps its cells
+        blocks: {},       // section heading -> [ [ lines of a ```json block ] ]
+        rowBlocks: {},    // section heading -> [ lines of the ```json block that lists its rows ]
+        tables: {},       // section heading -> [ lines of a table in a section of answers ]
+        legacyBlocks: [], // [ lines of a ```json block ] under a Vulnerability Disclosure heading, written before Compliance
+        legacyBlocksAfter: [], // the same, written after Compliance
+        sections: [],     // [ { heading: "## Support", lines: [...] } ] as written
+        disclosures: []   // [ { label, reason, mitigation } ] for no wizard question
     };
-    var lifecycleFields = sections["Lifecycle"] && sections["Lifecycle"].fields || {};
-    Object.keys(BOM_LABEL_TO_KEY).forEach(function(label) {
-        var path = (lifecycleFields[label] || "").trim();
-        if (path) {
-            bomReferences[BOM_LABEL_TO_KEY[label]] = { path: path };
+}
+
+// Same rule as _section_heading() in md_parser.py: the heading without
+// trailing emoji or a trailing note such as "(if applicable)"
+function sectionHeading(text) {
+    var heading = text.trim().replace(
+        /\s*[\u{1F50C}\u{1F512}\u{1F4E1}\u{1F527}\u2601\uFE0F\u{1F916}\u{1F4CB}\u{1F3ED}\u26A1\u{1F50D}]*$/u, "");
+    return heading.replace(/\s*\([^)]*\)\s*$/, "");
+}
+
+// The wizard section for a heading in lower case. SECTION_DATA lists, as
+// aliases, the other headings tf-generate reads into the same section.
+function sectionForHeading(name) {
+    return SECTION_DATA.find(function(section) {
+        return section.heading.toLowerCase() === name || (section.aliases || []).indexOf(name) !== -1;
+    }) || null;
+}
+
+// md_parser's name for a label or table header, as _normalize_key() and
+// _normalize_column() in md_parser.py give it: its entry in names, else the
+// text in snake_case
+function mdName(text, names) {
+    var clean = text.trim().toLowerCase();
+    return hasKey(names, clean) ? names[clean] : clean.replace(/[\s-]+/g, "_");
+}
+
+// The field or column a template label names: the one md_parser gives the
+// same name (md_key), or one that lists the label among its aliases, the
+// other labels tf-generate reads into it. names is MD_PARSER_NAMES.labels
+// for a field and MD_PARSER_NAMES.headers for a column.
+function itemForLabel(items, label, names) {
+    var clean = label.trim().toLowerCase();
+    var key = mdName(label, names);
+    return (items || []).find(function(item) {
+        return item.md_key === key || (item.aliases || []).indexOf(clean) !== -1;
+    }) || null;
+}
+
+// The cells of a table row, split as _parse_table_row() in md_parser.py splits them
+function tableCells(line) {
+    var text = line.trim();
+    if (text.charAt(0) === "|") text = text.slice(1);
+    if (text.charAt(text.length - 1) === "|") text = text.slice(0, -1);
+    return text.split("|").map(function(cell) { return cell.trim(); });
+}
+
+// Same words as _BOOL_TRUE and _BOOL_FALSE in md_parser.py. tf-generate
+// reads each as yes or no for every yes/no question, so the import stores
+// them as Yes and No and the toggle shows the answer.
+var YES_WORDS = ["yes", "true", "enabled", "supported", "required"];
+var NO_WORDS = ["no", "false", "disabled", "not supported", "none"];
+
+// A template's answer to a wizard field or column as the wizard stores it:
+// blank when tf-generate reads no answer, Yes or No for a yes/no question
+function importedAnswer(item, text) {
+    if (text === undefined || text === null || isBlankAnswer(text)) return "";
+    text = String(text).trim();
+    if (item && item.json_type === "bool") {
+        var word = text.toLowerCase();
+        if (YES_WORDS.indexOf(word) !== -1) return "Yes";
+        if (NO_WORDS.indexOf(word) !== -1) return "No";
+    }
+    return text;
+}
+
+// A line that says something: not blank, not a > note, not a --- rule
+function hasContent(lines) {
+    return lines.some(function(line) {
+        var text = line.trim();
+        return text && text.charAt(0) !== ">" && !/^-{3,}$/.test(text);
+    });
+}
+
+// A disclosure from a JSON list of { field, reason, mitigation }, from a JSON
+// template or a ```json block under ## Disclosures. tf-generate matches an
+// entry to a check by its field, so an entry without one is left out.
+function jsonDisclosure(d) {
+    if (!isPlainObject(d) || typeof d.field !== "string" || !d.field.trim()) return null;
+    return {
+        label: d.field.trim(),
+        field: d.field.trim().toLowerCase().replace(/[\s-]+/g, "_"),
+        reason: typeof d.reason === "string" ? d.reason : "",
+        mitigation: typeof d.mitigation === "string" ? d.mitigation : ""
+    };
+}
+
+// Whether md_parser.py stores a ```json block at its section's path: a block
+// that parses, and under Compliance only an object
+function storesBlock(section, lines) {
+    try {
+        var parsed = JSON.parse(lines.join("\n"));
+        return section.json_path !== "security_profiles.compliance" || isPlainObject(parsed);
+    } catch (_) {
+        return false;
+    }
+}
+
+// The rows of a ```json block that holds a list, or null
+function blockRows(lines) {
+    try {
+        var parsed = JSON.parse(lines.join("\n"));
+        return Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+// The object a ```json block holds, or null
+function blockObject(lines) {
+    try {
+        var parsed = JSON.parse(lines.join("\n"));
+        return isPlainObject(parsed) ? parsed : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+// The rows of a table step as JSON objects, under the keys tf-generate gives
+// the columns. A row with no answer is no row.
+function stepRowObjects(section, idx) {
+    var objects = [];
+    (state.tableData[idx] || []).forEach(function(row) {
+        var rowObj = {};
+        section.table_columns.forEach(function(col) {
+            var val = row[col.label];
+            if (isBlankAnswer(val)) return;
+            rowObj[col.key] = toJsonValue(col, val);
+        });
+        if (Object.keys(rowObj).length > 0) objects.push(rowObj);
+    });
+    return objects;
+}
+
+// The lines of a ```json block that holds value. A line separator in a value
+// becomes an escape, so each line of the block stays one line.
+function jsonBlockLines(value) {
+    return JSON.stringify(value, null, 2)
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029")
+        .split("\n");
+}
+
+// Reads a Markdown template line by line with the checks md_parser.py makes,
+// in the same order, so the wizard holds what tf-generate would read. Each
+// step's section gets its answers under the step's labels. What tf-generate
+// reads that no step shows, and each section under a heading that no step
+// has, goes in extras for the Markdown export to write back.
+function parseMarkdownTemplate(content) {
+    var lines = content.replace(/\r\n?/g, "\n").split("\n");
+    var data = { sections: {}, disclosures: [], rawSections: [], bomReferences: {} };
+    // { section, entry, legacy, keys }, { disclosures, plainAnswer } or { raw }.
+    // keys lists the keys md_parser stores the section's answers under.
+    var current = null;
+    var table = null;    // { columns, extraColumns, rows, lines } under the current heading
+    var fence = null;    // { json, lines } while inside a ``` fence
+    // The entries of a JSON list under ## Disclosures, or null when md_parser
+    // holds no list there. Disclosure lines replace it.
+    var listedDisclosures = null;
+
+    function entryFor(section) {
+        if (!data.sections[section.heading]) {
+            data.sections[section.heading] = {
+                fields: {}, table: [], extraFields: [], extraColumns: [], blocks: [], legacyBlocks: [],
+                rawTable: null,  // lines of a table in a section of answers
+                rowBlock: null,  // lines of the ```json block that lists a table section's rows
+                legacyKeys: [],  // the fields each of legacyBlocks sets
+                legacyBefore: 0  // how many of legacyBlocks the export writes before the answers
+            };
+        }
+        return data.sections[section.heading];
+    }
+
+    // A section's answers when it ends, and a block under the Compliance
+    // heading, give fields a later value than the Vulnerability Disclosure
+    // blocks above them. The export writes each block that sets one of those
+    // fields, and the blocks before it, ahead of the Compliance answers, so
+    // the later value still wins. It writes the other blocks after them.
+    function laterValues(entry, keys) {
+        entry.legacyKeys.forEach(function(blockKeys, i) {
+            var replaced = blockKeys.some(function(key) { return keys.indexOf(key) !== -1; });
+            if (replaced) entry.legacyBefore = Math.max(entry.legacyBefore, i + 1);
+        });
+    }
+
+    function endSection() {
+        if (table && table.rows.length && current.section.table_columns) {
+            // As in md_parser.py, rows under a later heading for the same
+            // section replace the earlier table
+            current.entry.table = table.rows;
+            current.entry.extraColumns = table.extraColumns;
+        } else if (table && table.rows.length) {
+            // md_parser stores the rows of a table in a section of answers in
+            // place of the section's answers and JSON blocks
+            current.entry.fields = {};
+            current.entry.extraFields = [];
+            current.entry.blocks = [];
+            current.entry.legacyBlocks = [];
+            current.entry.legacyKeys = [];
+            current.entry.legacyBefore = 0;
+            current.entry.rawTable = table.lines;
+        } else if (current && current.entry && current.keys.length) {
+            // and stores the answers under a later heading in place of the rows
+            current.entry.rawTable = null;
+            laterValues(current.entry, current.keys);
+        }
+        table = null;
+        if (current && current.raw && hasContent(current.raw.lines)) {
+            var kept = current.raw.lines.slice();
+            while (kept.length && !kept[kept.length - 1].trim()) kept.pop();
+            data.rawSections.push({ heading: current.raw.heading, lines: kept });
+        }
+        // md_parser stores the section's plain "- key: value" answers at its
+        // end, as an object that replaces a JSON list of disclosures
+        if (current && current.disclosures && current.plainAnswer) listedDisclosures = null;
+    }
+
+    function startTable(cells) {
+        table = { columns: [], extraColumns: [], rows: [], lines: [] };
+        cells.forEach(function(cell) {
+            var column = itemForLabel(current.section.table_columns, cell, MD_PARSER_NAMES.headers);
+            table.columns.push(column || cell);
+            if (!column && table.extraColumns.indexOf(cell) === -1) table.extraColumns.push(cell);
+        });
+    }
+
+    // Same rule as _build_row() in md_parser.py: a later column for the same
+    // key replaces an earlier answer, and a row with no answer is no row
+    function addRow(cells) {
+        var row = {};
+        var answered = false;
+        table.columns.forEach(function(column, i) {
+            var text = i < cells.length ? cells[i] : "";
+            var label = typeof column === "string" ? column : column.label;
+            var answer = typeof column === "string" ? (isBlankAnswer(text) ? "" : text) : importedAnswer(column, text);
+            if (answer) {
+                row[label] = answer;
+                answered = true;
+            } else if (!hasKey(row, label)) {
+                row[label] = "";
+            }
+        });
+        if (answered) table.rows.push(row);
+    }
+
+    function addAnswer(label, value) {
+        var entry = current.entry;
+        var key = mdName(label, MD_PARSER_NAMES.labels);
+        var field = itemForLabel(current.section.fields, label, MD_PARSER_NAMES.labels);
+        if (field) {
+            // As in md_parser.py, a blank or placeholder keeps an earlier answer
+            var answer = importedAnswer(field, value);
+            if (answer || !hasKey(entry.fields, field.label)) entry.fields[field.label] = answer;
+            if (answer) current.keys.push(key);
+            return;
+        }
+        if (isBlankAnswer(value)) return;
+        current.keys.push(key);
+        // md_parser keeps the last answer for each name, so one line per name
+        // keeps that answer whatever order the export writes the lines in
+        var same = entry.extraFields.find(function(extra) {
+            return mdName(extra.label, MD_PARSER_NAMES.labels) === key;
+        });
+        if (same) {
+            same.label = label;
+            same.value = value;
+        } else {
+            entry.extraFields.push({ label: label, value: value });
+        }
+    }
+
+    lines.forEach(function(rawLine) {
+        var line = rawLine.replace(/\s+$/, "");
+        var text = line.trim();
+
+        if (text.indexOf("```") === 0) {
+            if (current && current.raw) current.raw.lines.push(line);
+            if (!fence) {
+                fence = { json: text.toLowerCase().indexOf("```json") === 0, lines: [] };
+                return;
+            }
+            if (fence.json && current && current.entry) {
+                var stored = storesBlock(current.section, fence.lines);
+                var object = stored ? blockObject(fence.lines) : null;
+                if (current.legacy) {
+                    // md_parser stores the block's values under the Compliance names
+                    current.entry.legacyBlocks.push(fence.lines);
+                    current.entry.legacyKeys.push(object ? Object.keys(disclosureFields(object).fields) : []);
+                } else {
+                    if (object) laterValues(current.entry, Object.keys(object));
+                    current.entry.blocks.push(fence.lines);
+                }
+                // md_parser stores a block in place of the rows of a table
+                // under an earlier heading
+                if (stored) current.entry.rawTable = null;
+            }
+            if (fence.json && current && current.disclosures) {
+                // As in md_parser.py, a block that parses replaces the one
+                // before it, and only a list names disclosures
+                try {
+                    var parsed = JSON.parse(fence.lines.join("\n"));
+                    listedDisclosures = Array.isArray(parsed)
+                        ? parsed.map(jsonDisclosure).filter(Boolean)
+                        : null;
+                } catch (_) {}
+            }
+            fence = null;
+            return;
+        }
+        if (fence) {
+            fence.lines.push(line);
+            if (current && current.raw) current.raw.lines.push(line);
+            return;
+        }
+
+        // The s flag lets "." match U+2028 and U+2029 inside a line, as it
+        // does in md_parser.py, which splits lines at "\n" only
+        var heading = /^#{2,3}\s+(.+)$/s.exec(line);
+        if (heading) {
+            endSection();
+            var name = sectionHeading(heading[1]).toLowerCase();
+            var section = sectionForHeading(name);
+            if (section) {
+                // JSON blocks under this heading may use the removed section's keys
+                current = {
+                    section: section,
+                    entry: entryFor(section),
+                    legacy: name === "vulnerability disclosure",
+                    keys: []
+                };
+            } else if (name === "disclosures") {
+                current = { disclosures: true };
+            } else {
+                current = { raw: { heading: line, lines: [] } };
+            }
+            return;
+        }
+        if (!current) return;  // Before the first section
+        if (current.raw) {
+            current.raw.lines.push(line);
+            return;
+        }
+        if (text.charAt(0) === ">" || /^-{3,}$/.test(text)) return;
+
+        var bold = /^\s*[-*]\s+\*\*(.+?)\*\*:?\s*(.*)$/s.exec(line);
+        if (current.disclosures) {
+            if (!bold) {
+                var plain = /^\s*[-*]\s+([^*:]+):\s*(.+)$/s.exec(line);
+                if (plain && !isBlankAnswer(plain[2].trim())) current.plainAnswer = true;
+                return;
+            }
+            // Same reading as md_parser.py: "reason | mitigation" under the field's label
+            var label = bold[1].trim().replace(/:+$/, "").trim();
+            var said = bold[2].trim();
+            var bar = said.indexOf("|");
+            data.disclosures.push({
+                label: label,
+                field: label.toLowerCase().replace(/[\s-]+/g, "_"),
+                reason: bar === -1 ? said : said.slice(0, bar).trim(),
+                mitigation: bar === -1 ? "" : said.slice(bar + 1).trim()
+            });
+            return;
+        }
+
+        // As in md_parser.py, a line with "|" is a table line in any section,
+        // unless it is a "- " or "* " list item
+        if (line.indexOf("|") !== -1 && !/^\s*[-*]\s/.test(line)) {
+            var cells = tableCells(line);
+            if (!table) {
+                var rule = cells.every(function(cell) { return cell.replace(/^[-: ]+|[-: ]+$/g, "") === ""; });
+                if (!rule) {
+                    startTable(cells);
+                    table.lines.push(line);
+                    return;
+                }
+            } else {
+                table.lines.push(line);
+                if (/^\s*\|[\s\-:|]+\|\s*$/.test(line)) return;
+                if (cells.length >= 2) addRow(cells);
+                return;
+            }
+        }
+
+        var pair = bold || /^\s*[-*]\s+([^*:]+):\s*(.+)$/s.exec(line);
+        if (pair) addAnswer(pair[1].trim().replace(/:+$/, "").trim(), pair[2].trim());
+    });
+    // An unclosed fence runs to the end; close it so the export's next heading stays a heading
+    if (fence && current && current.raw) current.raw.lines.push("```");
+    endSection();
+    // As in md_parser.py, disclosure lines anywhere replace a JSON list
+    if (!data.disclosures.length && listedDisclosures) data.disclosures = listedDisclosures;
+
+    data.notes = [];
+    SECTION_DATA.forEach(function(section) {
+        var entry = data.sections[section.heading];
+        if (!entry) return;
+        entry.legacyBlocksAfter = entry.legacyBlocks.splice(entry.legacyBefore);
+        if (entry.rawTable) {
+            data.notes.push(section.heading + " has a table, so tf-generate reads its rows in place of " +
+                "the section's answers and the step shows no answers. To answer there, remove the " +
+                "table from the template and import it again.");
+        }
+        // Rows in one JSON block, as SKILL.md writes them. tf-generate reads
+        // table rows in place of the block, so rows added in the step join
+        // the block in the export.
+        if (section.table_columns && !entry.table.length && entry.blocks.length === 1 &&
+                !entry.extraFields.length && blockRows(entry.blocks[0])) {
+            entry.rowBlock = entry.blocks.pop();
+            data.notes.push(section.heading + " lists its rows in a JSON block, which the step does " +
+                "not show. Rows you add there join the block.");
         }
     });
 
-    return { sections: sections, fieldCount: fieldCount, bomReferences: bomReferences };
+    // The BOM paths in Lifecycle, for the BOM step's upload list
+    var lifecycle = data.sections["Lifecycle"];
+    ["SBOM", "CBOM", "VEX", "HBOM", "MBOM", "SaaSBOM", "OBOM"].forEach(function(label) {
+        var path = lifecycle ? lifecycle.fields[label] : "";
+        if (path) data.bomReferences[label.toLowerCase()] = { path: path };
+    });
+    return data;
 }
 
 // ==============================
@@ -4820,15 +5699,18 @@ function getPath(obj, dotted) {
 
 function setPath(obj, dotted, value) {
     var parts = dotted.split(".");
-    for (var i = 0; i < parts.length - 1; i++) {
-        if (!isPlainObject(obj[parts[i]])) obj[parts[i]] = {};
-        obj = obj[parts[i]];
-    }
-    var last = parts[parts.length - 1];
-    if (isPlainObject(value) && isPlainObject(obj[last])) {
-        Object.assign(obj[last], value);
-    } else {
-        obj[last] = value;
+    for (var i = 0; i < parts.length; i++) {
+        var key = parts[i];
+        // A key such as __proto__ would write to Object.prototype
+        if (key === "__proto__" || key === "constructor" || key === "prototype") return;
+        if (i < parts.length - 1) {
+            if (!isPlainObject(obj[key])) obj[key] = {};
+            obj = obj[key];
+        } else if (isPlainObject(value) && isPlainObject(obj[key])) {
+            Object.assign(obj[key], value);
+        } else {
+            obj[key] = value;
+        }
     }
 }
 
@@ -4887,7 +5769,6 @@ function parseJsonTemplate(content) {
     var json = JSON.parse(content);
     var notes = isPlainObject(json) ? moveLegacyDisclosure(json) : [];
     var sections = {};
-    var fieldCount = 0;
 
     SECTION_DATA.forEach(function(sectionDef) {
         var pathParts = sectionDef.json_path.split(".");
@@ -4906,10 +5787,7 @@ function parseJsonTemplate(content) {
                 if (sectionDef.table_columns && isPlainObject(item)) {
                     sectionDef.table_columns.forEach(function(col) {
                         var text = answerText(templateValue(item, col));
-                        if (text !== null) {
-                            row[col.label] = text;
-                            fieldCount++;
-                        }
+                        if (text !== null) row[col.label] = text;
                     });
                 }
                 sections[sectionDef.heading].table.push(row);
@@ -4918,10 +5796,7 @@ function parseJsonTemplate(content) {
             if (sectionDef.fields) {
                 sectionDef.fields.forEach(function(fieldDef) {
                     var text = answerText(templateValue(target, fieldDef));
-                    if (text !== null) {
-                        sections[sectionDef.heading].fields[fieldDef.label] = text;
-                        fieldCount++;
-                    }
+                    if (text !== null) sections[sectionDef.heading].fields[fieldDef.label] = text;
                 });
             }
         }
@@ -4936,13 +5811,93 @@ function parseJsonTemplate(content) {
         }
     } catch (_) {}
 
-    return { sections: sections, fieldCount: fieldCount, bomReferences: bomReferences, notes: notes };
+    // generateJSON() writes each disclosure under the field's label in snake_case
+    var disclosures = (Array.isArray(json.disclosures) ? json.disclosures : [])
+        .map(jsonDisclosure).filter(Boolean);
+
+    return { sections: sections, disclosures: disclosures, bomReferences: bomReferences, notes: notes };
 }
 
+// "sectionIdx:fieldLabel" of the question whose label tf-generate writes as
+// this disclosure field, or null
+function disclosureKeyFor(field) {
+    for (var idx = 0; idx < state.sections.length; idx++) {
+        var triggers = state.sections[idx].disclosure_triggers || [];
+        for (var i = 0; i < triggers.length; i++) {
+            var label = triggers[i].field;
+            if (label.trim().toLowerCase().replace(/[\s-]+/g, "_") === field) return idx + ":" + label;
+        }
+    }
+    return null;
+}
+
+// "a", "a and b", "a, b and c"
+function listText(items) {
+    if (items.length < 2) return items.join("");
+    return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+
+// What the session keeps from an imported template that no step shows, as
+// phrases in step order. "one" marks a phrase that names a single thing.
+function describeExtras() {
+    var extras = state.extras || freshExtras();
+    var parts = [];
+    function blocks(count, heading) {
+        parts.push({ text: (count === 1 ? "a JSON block" : count + " JSON blocks") + " in " + heading, one: count === 1 });
+    }
+    state.sections.forEach(function(section) {
+        var heading = section.heading;
+        var legacy = extras.legacyBlocks.length + (extras.legacyBlocksAfter || []).length;
+        if (heading === "Compliance" && legacy) blocks(legacy, "Vulnerability Disclosure");
+        var fields = extras.fields[heading] || [];
+        if (fields.length) {
+            parts.push({
+                text: listText(fields.map(function(extra) { return extra.label; })) + " in " + heading,
+                one: fields.length === 1
+            });
+        }
+        var columns = extras.columns[heading] || [];
+        if (columns.length) {
+            parts.push({
+                text: "the " + listText(columns) + (columns.length === 1 ? " column" : " columns") + " in " + heading,
+                one: columns.length === 1
+            });
+        }
+        // The JSON export holds the rows of a row block, so it is not listed here
+        if ((extras.tables || {})[heading]) parts.push({ text: "the table in " + heading, one: true });
+        if ((extras.blocks[heading] || []).length) blocks(extras.blocks[heading].length, heading);
+    });
+    extras.sections.forEach(function(raw) {
+        parts.push({ text: "the " + raw.heading.replace(/^#+\s*/, "").trim() + " section", one: true });
+    });
+    return parts;
+}
+
+// The JSON export holds the answers the steps show. The Markdown export and
+// the bundle also hold the parts of an imported template that no step shows.
+function jsonExportNote() {
+    var parts = describeExtras();
+    if (!parts.length) return "";
+    var one = parts.length === 1 && parts[0].one;
+    return "The JSON export leaves out " + listText(parts.map(function(part) { return part.text; })) +
+        ", which no wizard step shows. The Markdown template and the bundle keep " + (one ? "it." : "them.");
+}
+
+function importStatusText(fileName, answers, notes) {
+    var text = "Imported " + fileName + ": " + answers + (answers === 1 ? " answer." : " answers.");
+    return notes && notes.length ? text + " " + notes.join(" ") : text;
+}
+
+// Starts a new session from an imported template. Each question gets the
+// template's answer or a blank: no wizard defaults, starter rows or answers
+// from the session before. Returns the number of answers read.
 function applyImportedData(data) {
     var sectionHeadings = Object.keys(data.sections).filter(function(h) {
         var s = data.sections[h];
-        return Object.keys(s.fields).length > 0 || s.table.length > 0;
+        return Object.keys(s.fields).length > 0 || s.table.length > 0 ||
+            (s.extraFields || []).length > 0 || (s.blocks || []).length > 0 ||
+            (s.legacyBlocks || []).length > 0 || (s.legacyBlocksAfter || []).length > 0 ||
+            !!s.rawTable || !!s.rowBlock;
     });
 
     var bestType = "iot";
@@ -4959,27 +5914,55 @@ function applyImportedData(data) {
         }
     });
 
-    selectProductType(bestType);
+    state = freshState();
+    selectProductType(bestType, true);
 
     // Preserve bom_references from the imported template for guided upload UX
-    if (data.bomReferences && Object.keys(data.bomReferences).length > 0) {
-        state.bomReferences = data.bomReferences;
-    }
+    state.bomReferences = data.bomReferences || {};
 
+    var extras = state.extras;
+    extras.sections = (data.rawSections || []).slice();
+    var answers = 0;
     state.sections.forEach(function(section, idx) {
         var imported = data.sections[section.heading];
-        if (!imported) return;
-
-        if (section.fields && Object.keys(imported.fields).length > 0) {
-            if (!state.values[idx]) state.values[idx] = {};
-            Object.keys(imported.fields).forEach(function(label) {
-                state.values[idx][label] = imported.fields[label];
+        if (section.fields) {
+            state.values[idx] = {};
+            section.fields.forEach(function(field) {
+                var answer = importedAnswer(field, imported ? imported.fields[field.label] : undefined);
+                state.values[idx][field.label] = answer;
+                if (answer) answers++;
             });
         }
+        if (!imported) return;
 
         if (section.table_columns && imported.table.length > 0) {
-            state.tableData[idx] = imported.table;
+            var extraColumns = imported.extraColumns || [];
+            // Every column gets an answer, if only a blank, so the step adds no defaults
+            state.tableData[idx] = imported.table.map(function(row) {
+                var copy = {};
+                section.table_columns.forEach(function(col) {
+                    copy[col.label] = importedAnswer(col, row[col.label]);
+                    if (copy[col.label]) answers++;
+                });
+                extraColumns.forEach(function(header) { copy[header] = row[header] || ""; });
+                return copy;
+            });
+            if (extraColumns.length) extras.columns[section.heading] = extraColumns.slice();
         }
+        if ((imported.extraFields || []).length) extras.fields[section.heading] = imported.extraFields;
+        if ((imported.blocks || []).length) extras.blocks[section.heading] = imported.blocks;
+        if (imported.rowBlock) extras.rowBlocks[section.heading] = imported.rowBlock;
+        if (imported.rawTable) extras.tables[section.heading] = imported.rawTable;
+        if ((imported.legacyBlocks || []).length) extras.legacyBlocks = imported.legacyBlocks;
+        if ((imported.legacyBlocksAfter || []).length) extras.legacyBlocksAfter = imported.legacyBlocksAfter;
+    });
+
+    // tf-generate applies a listed disclosure even with no text, so the
+    // export keeps each one until the vendor edits it
+    (data.disclosures || []).forEach(function(d) {
+        var key = disclosureKeyFor(d.field);
+        if (key) state.disclosures[key] = { reason: d.reason, mitigation: d.mitigation, listed: true };
+        else extras.disclosures.push({ label: d.label, reason: d.reason, mitigation: d.mitigation });
     });
 
     buildWizardSteps();
@@ -4987,9 +5970,12 @@ function applyImportedData(data) {
     // and navigate back to any section that needs editing
     showStep(state.sections.length + 1);
     scheduleSave();
+    return { answers: answers };
 }
 
-function selectProductType(type) {
+// fromImport: an imported template brings its own answers and rows, and
+// applyImportedData() builds the steps
+function selectProductType(type, fromImport) {
     state.productType = type;
     state.sections = SECTION_DATA.filter(function(s) {
         return s.applies_to.indexOf(type) !== -1;
@@ -5034,6 +6020,7 @@ function selectProductType(type) {
     document.querySelectorAll(".product-type-card").forEach(function(c) {
         c.classList.toggle("selected", c.getAttribute("data-type") === type);
     });
+    if (fromImport) return;
 
     applyStarterTemplates(type);
     try {
@@ -5169,6 +6156,14 @@ function updateCertPreview() {
     preview.classList.add("visible");
 }
 
+// A question the vendor has not answered: blank, or a toggle that still
+// holds the default the wizard gave it. A certification answers only these.
+function isOpenQuestion(sectionIdx, label) {
+    var value = (state.values[sectionIdx] || {})[label];
+    if (value === undefined || isBlankAnswer(value)) return true;
+    return value === (state.defaulted[sectionIdx] || {})[label];
+}
+
 function applyCertPrefillAndContinue() {
     var selected = getSelectedCerts();
 
@@ -5194,11 +6189,12 @@ function applyCertPrefillAndContinue() {
         if (sectionIdx === -1) return;
 
         if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        // Only set if not already manually entered
-        if (!state.values[sectionIdx][pf.field_label]) {
+        if (isOpenQuestion(sectionIdx, pf.field_label)) {
             state.values[sectionIdx][pf.field_label] = pf.value;
         }
 
+        // The badge marks an answer the certification gave or agrees with
+        if (state.values[sectionIdx][pf.field_label] !== pf.value) return;
         var key = pf.section_path + "|" + pf.field_label;
         state.prefillSources[key] = { certName: pf.source, confidence: pf.confidence, basis: pf.basis };
     });
@@ -5250,7 +6246,8 @@ function buildPrefillBadge(sectionIdx, fieldLabel) {
     return '<span class="prefill-badge" title="' + escapeHtml(pf.basis) + '">' +
         '<span class="prefill-badge-lock">🔒</span> ' + escapeHtml(pf.certName) +
         ' <button type="button" class="prefill-override" ' +
-        'onclick="removePrefill(' + sectionIdx + ',\'' + fieldLabel.replace(/'/g, "\\'") + '\')" ' +
+        // JSON.stringify writes the label as a script string; escapeHtml keeps it in the attribute
+        'onclick="removePrefill(' + sectionIdx + ',' + escapeHtml(JSON.stringify(String(fieldLabel))) + ')" ' +
         'title="Override this pre-fill">override</button></span>';
 }
 
@@ -5371,14 +6368,29 @@ function buildFieldSection(section, sectionIdx) {
     return html;
 }
 
+// The stored answer to a field, after a question new to the session gets
+// its default. A question the session holds keeps its answer, even the
+// blank an imported template leaves.
+function fieldAnswer(sectionIdx, field) {
+    if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
+    var values = state.values[sectionIdx];
+    if (values[field.label] === undefined && field.default) values[field.label] = field.default;
+    return values[field.label] || "";
+}
+
 function buildBoolField(field, section, sectionIdx) {
     var fieldId = fieldDomId(sectionIdx, field.label);
-    var defaultChecked = field.default === "Yes";
-    if (!state.values[sectionIdx] || state.values[sectionIdx][field.label] === undefined) {
-        if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        state.values[sectionIdx][field.label] = defaultChecked ? "Yes" : "No";
+    if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
+    if (state.values[sectionIdx][field.label] === undefined) {
+        state.values[sectionIdx][field.label] = field.default === "Yes" ? "Yes" : "No";
+        // A certification may still answer a toggle that holds its default
+        if (!state.defaulted[sectionIdx]) state.defaulted[sectionIdx] = {};
+        state.defaulted[sectionIdx][field.label] = state.values[sectionIdx][field.label];
     }
-    var isChecked = state.values[sectionIdx][field.label] === "Yes";
+    var answer = state.values[sectionIdx][field.label];
+    var isChecked = answer === "Yes";
+    // An imported template that leaves the question open makes no claim
+    var shown = answer === "Yes" || answer === "No" ? answer : "Not stated";
 
     var hasDisclosure = section.disclosure_triggers.some(function(t) { return t.field === field.label; });
     var prefillBadge = buildPrefillBadge(sectionIdx, field.label);
@@ -5394,7 +6406,7 @@ function buildBoolField(field, section, sectionIdx) {
     html += '<input type="checkbox" id="' + fieldId + '" data-section="' + sectionIdx + '" data-field="' + escapeHtml(field.label) + '" data-is-bool="true" ' + (isChecked ? 'checked' : '') + '>';
     html += '<span class="toggle-slider"></span>';
     html += '</label>';
-    html += '<span class="toggle-value" id="' + fieldId + '-val">' + (isChecked ? "Yes" : "No") + '</span>';
+    html += '<span class="toggle-value" id="' + fieldId + '-val">' + shown + '</span>';
     html += '</div>';
     html += '</div>';
     if (field.help_text) html += '<div class="field-help" style="margin-top:4px;">' + escapeHtml(field.help_text) + '</div>';
@@ -5405,12 +6417,7 @@ function buildBoolField(field, section, sectionIdx) {
 
 function buildTextField(field, section, sectionIdx) {
     var fieldId = fieldDomId(sectionIdx, field.label);
-    var savedVal = (state.values[sectionIdx] && state.values[sectionIdx][field.label]) || "";
-    if (!savedVal && field.default) {
-        savedVal = field.default;
-        if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        state.values[sectionIdx][field.label] = savedVal;
-    }
+    var savedVal = fieldAnswer(sectionIdx, field);
     var placeholder = field.placeholder || "";
     var prefillBadge = buildPrefillBadge(sectionIdx, field.label);
 
@@ -5433,12 +6440,7 @@ function buildTextField(field, section, sectionIdx) {
 
 function buildSelectField(field, section, sectionIdx) {
     var fieldId = fieldDomId(sectionIdx, field.label);
-    var savedVal = (state.values[sectionIdx] && state.values[sectionIdx][field.label]) || "";
-    if (!savedVal && field.default) {
-        savedVal = field.default;
-        if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        state.values[sectionIdx][field.label] = savedVal;
-    }
+    var savedVal = fieldAnswer(sectionIdx, field);
 
     var html = '<div class="field-group">';
     html += '<label class="field-label" for="' + fieldId + '">' + escapeHtml(field.label);
@@ -5461,12 +6463,7 @@ function buildSelectField(field, section, sectionIdx) {
 
 function buildMultiSelectField(field, section, sectionIdx) {
     var fieldId = fieldDomId(sectionIdx, field.label);
-    var savedVal = (state.values[sectionIdx] && state.values[sectionIdx][field.label]) || "";
-    if (!savedVal && field.default) {
-        savedVal = field.default;
-        if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        state.values[sectionIdx][field.label] = savedVal;
-    }
+    var savedVal = fieldAnswer(sectionIdx, field);
     var selectedArr = savedVal ? savedVal.split(", ").filter(Boolean) : [];
 
     var html = '<div class="field-group">';
@@ -5499,12 +6496,7 @@ function buildMultiSelectField(field, section, sectionIdx) {
 
 function buildNumberField(field, section, sectionIdx) {
     var fieldId = fieldDomId(sectionIdx, field.label);
-    var savedVal = (state.values[sectionIdx] && state.values[sectionIdx][field.label]) || "";
-    if (!savedVal && field.default) {
-        savedVal = field.default;
-        if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        state.values[sectionIdx][field.label] = savedVal;
-    }
+    var savedVal = fieldAnswer(sectionIdx, field);
 
     var html = '<div class="field-group">';
     html += '<label class="field-label" for="' + fieldId + '">' + escapeHtml(field.label);
@@ -5539,12 +6531,7 @@ function buildDateField(field, section, sectionIdx) {
 
 function buildSelectOrTextField(field, section, sectionIdx) {
     var fieldId = fieldDomId(sectionIdx, field.label);
-    var savedVal = (state.values[sectionIdx] && state.values[sectionIdx][field.label]) || "";
-    if (!savedVal && field.default) {
-        savedVal = field.default;
-        if (!state.values[sectionIdx]) state.values[sectionIdx] = {};
-        state.values[sectionIdx][field.label] = savedVal;
-    }
+    var savedVal = fieldAnswer(sectionIdx, field);
     var isPreset = (field.options || []).indexOf(savedVal) !== -1;
     var isOther = savedVal && !isPreset;
 
@@ -5773,9 +6760,13 @@ function buildDetailPanel(sectionIdx, detailCols, rowIdx, rowData) {
 
     detailCols.forEach(function(col) {
         var val = rowData[col.label] || "";
-        var defaultVal = DETAIL_DEFAULTS[col.label] || "";
+        // Only a cell the session has never held shows a default or a type
+        // guessed from the port. An imported row holds every cell, if only
+        // as a blank, so it shows what the template says.
+        var unset = rowData[col.label] === undefined;
+        var defaultVal = unset ? DETAIL_DEFAULTS[col.label] || "" : "";
 
-        if (col.label === "Type" && !val && port) {
+        if (col.label === "Type" && unset && port) {
             val = TYPE_HEURISTIC[port] || "";
             if (val) {
                 if (!state.tableData[sectionIdx]) state.tableData[sectionIdx] = [];
@@ -6205,6 +7196,8 @@ function wireInputEvents() {
             if (!state.values[si]) state.values[si] = {};
             var val = this.checked ? "Yes" : "No";
             state.values[si][field] = val;
+            // The vendor's answer, even one that matches the default
+            if (state.defaulted[si]) delete state.defaulted[si][field];
             var valSpan = document.getElementById(this.id + "-val");
             if (valSpan) valSpan.textContent = val;
             updateDisclosureVisibility(si, field, val);
@@ -6212,20 +7205,26 @@ function wireInputEvents() {
         });
         var si = parseInt(inp.getAttribute("data-section"));
         var field = inp.getAttribute("data-field");
-        var val = inp.checked ? "Yes" : "No";
-        updateDisclosureVisibility(si, field, val);
+        // The stored answer: an open question asks for no disclosure
+        updateDisclosureVisibility(si, field, getFieldValueByIdx(si, field));
     });
 
     // Disclosure textareas
     document.querySelectorAll(".disclosure-textarea").forEach(function(ta) {
         ta.addEventListener("input", function() {
-            var key = this.getAttribute("data-disclosure-key");
-            var type = this.getAttribute("data-disclosure-type");
-            if (!state.disclosures[key]) state.disclosures[key] = { reason: "", mitigation: "" };
-            state.disclosures[key][type] = this.value;
+            setDisclosureText(this.getAttribute("data-disclosure-key"),
+                this.getAttribute("data-disclosure-type"), this.value);
             scheduleSave();
         });
     });
+}
+
+// The vendor's reason or mitigation for a disclosure. An edited disclosure
+// stays in the export only while it has text.
+function setDisclosureText(key, type, text) {
+    if (!state.disclosures[key]) state.disclosures[key] = { reason: "", mitigation: "" };
+    state.disclosures[key][type] = text;
+    delete state.disclosures[key].listed;
 }
 
 function updateMultiSelect(container, sectionIdx, field) {
@@ -6285,6 +7284,11 @@ function showStep(stepNum) {
     if (isExport) {
         document.getElementById("export-panel").style.display = "block";
         runExportValidation();
+        var jsonNote = document.getElementById("export-json-note");
+        if (jsonNote) {
+            jsonNote.textContent = jsonExportNote();
+            jsonNote.hidden = !jsonNote.textContent;
+        }
     } else {
         document.getElementById("export-panel").style.display = "none";
         const stepEl = document.getElementById("step-" + stepNum);
@@ -6902,7 +7906,9 @@ function saveProgress() {
             tableData: state.tableData,
             bomFiles: bomMeta,
             bomReferences: state.bomReferences,
-            prefillSources: state.prefillSources
+            prefillSources: state.prefillSources,
+            defaulted: state.defaulted,
+            extras: state.extras
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (e) {
@@ -6938,6 +7944,8 @@ function resumeProgress() {
         state.bomFiles = data.bomFiles || {};
         state.bomReferences = data.bomReferences || {};
         state.prefillSources = data.prefillSources || {};
+        state.defaulted = data.defaulted || {};
+        state.extras = Object.assign(freshExtras(), data.extras || {});
 
         state.sections = SECTION_DATA.filter(function(s) {
             return s.applies_to.indexOf(state.productType) !== -1;
@@ -7005,17 +8013,7 @@ function clearSavedProgress() {
         // ignore
     }
     document.getElementById("resume-banner").style.display = "none";
-    // Reset state
-    state = {
-        productType: null,
-        currentStep: 0,
-        sections: [],
-        values: {},
-        disclosures: {},
-        tableData: {},
-        bomFiles: {},
-        bomReferences: {}
-    };
+    state = freshState();
     document.getElementById("wizard-steps-container").innerHTML = "";
     document.getElementById("export-panel").style.display = "none";
     document.getElementById("progress-container").style.display = "none";
@@ -7113,53 +8111,64 @@ var MiniZip = (function () {
 // ==============================
 // Bundle Export
 // ==============================
-function generateCommandsTxt() {
-    var vendor = getFieldValue("Product Identity", "Vendor") || "vendor";
-    var product = getFieldValue("Product Identity", "Product Name") || "product";
-    var slug = toSlug(vendor) + "-" + toSlug(product);
-    var hasBoms = Object.keys(state.bomFiles).length > 0;
-    var lines = [
-        "# TechFacts Bundle — commands to generate your artifact",
-        "#",
-        "# 1. Extract this ZIP",
-        "unzip " + slug + "-techfacts.zip -d " + slug + "-techfacts",
-        "cd " + slug + "-techfacts",
-        "",
-        "# 2. Activate your TechFacts environment",
-        "source venv-techfacts/bin/activate",
-        "",
-        "# 3. Generate the artifact"
+// commands.txt for the bundle named bundleName. The commands run as written
+// in the extracted folder; the bundle holds no virtual environment.
+function generateCommandsTxt(bundleName) {
+    var folder = bundleName.replace(/\.zip$/, "");
+    var boms = Object.keys(state.bomFiles).map(function (key) { return state.bomFiles[key]; });
+    // A BOM restored from saved progress keeps its name but not its content
+    var missing = boms.filter(function (bom) { return !bom.content; });
+    var generate = [
+        "tf-generate \\",
+        "  --input template.md \\",
+        "  --all-baselines \\",
+        "  --no-interactive \\",
+        "  --no-sign \\",
+        "  --export-label artifact.html \\",
+        "  --output artifact.json"
     ];
-    if (hasBoms) {
-        lines.push("tf-generate \\");
-        lines.push("  --input template.md \\");
-        lines.push("  --all-baselines \\");
-        lines.push("  --no-interactive \\");
-        lines.push("  --no-sign \\");
-        lines.push("  --export-label artifact.html \\");
-        lines.push("  --output artifact.json");
-    } else {
-        lines.push("# No BOM files were uploaded. Add bom_references paths to template.md,");
-        lines.push("# generate BOMs with syft/trivy/grype, then run:");
-        lines.push("tf-generate \\");
-        lines.push("  --input template.md \\");
-        lines.push("  --all-baselines \\");
-        lines.push("  --no-interactive \\");
-        lines.push("  --no-sign \\");
-        lines.push("  --export-label artifact.html \\");
-        lines.push("  --output artifact.json");
+    var lines = [
+        "# TechFacts bundle: commands to generate your artifact",
+        "# Run them in a macOS or Linux shell, in the folder that holds this ZIP.",
+        "",
+        "# 1. Extract this ZIP",
+        "unzip " + bundleName + " -d " + folder,
+        "cd " + folder,
+        "",
+        "# 2. Check that TechFacts is installed (activate your own virtual environment first, if you use one)",
+        "# Not installed? Run: pip install --pre techfacts",
+        "tf-generate --version",
+        "",
+        "# 3. Generate an unsigned artifact and label"
+    ];
+    if (boms.length === 0) {
+        lines.push("# No BOM files were uploaded. Under ## Lifecycle in template.md, give the path of each BOM");
+        lines.push("# file (SBOM, VEX, CBOM and so on), then run:");
+    } else if (missing.length > 0) {
+        lines.push("# The wizard keeps BOM file contents only until the page reloads, so this ZIP leaves");
+        lines.push("# out the files below. Copy each one to the path shown, then run:");
+        missing.forEach(function (bom) { lines.push("#   boms/" + bom.name); });
     }
+    lines = lines.concat(generate);
     lines.push("");
-    lines.push("# 4. Review the output");
-    lines.push("open artifact.html          # macOS");
-    lines.push("# xdg-open artifact.html   # Linux");
+    lines.push("# 4. Review the label in your browser");
+    lines.push("# macOS:  open artifact.html");
+    lines.push("# Linux:  xdg-open artifact.html");
     lines.push("");
-    lines.push("# 5. Sign the artifact for production");
-    lines.push("# tf-validate artifact.json --public-key keys/ed25519-public.pem");
-    return lines.join("\n");
+    lines.push("# 5. Sign for production: run step 3 again without --no-sign.");
+    lines.push("#    It signs with ~/.techfacts/keys/ed25519-private.pem and creates that key on first use.");
+    lines.push("#    To sign with your own key, add: --key-file PATH_TO_PRIVATE_KEY");
+    generate.forEach(function (line) {
+        if (line.indexOf("--no-sign") === -1) lines.push("# " + line);
+    });
+    lines.push("");
+    lines.push("# 6. Check the signature with the matching public key");
+    lines.push("# tf-verify artifact.json --public-key vendor=\"$HOME/.techfacts/keys/ed25519-public.pem\"");
+    return lines.join("\n") + "\n";
 }
 
-function downloadBundle() {
+// The bundle's file name and files: template.md, commands.txt and the uploaded BOMs
+function buildBundle() {
     var vendor = getFieldValue("Product Identity", "Vendor") || "vendor";
     var product = getFieldValue("Product Identity", "Product Name") || "product";
     var slug = toSlug(vendor) + "-" + toSlug(product);
@@ -7169,7 +8178,7 @@ function downloadBundle() {
     var bomPathPrefix = hasBoms ? "boms/" : "";
 
     var md = generateMarkdown(bomPathPrefix);
-    var commandsTxt = generateCommandsTxt();
+    var commandsTxt = generateCommandsTxt(bundleName);
 
     var files = [
         { name: "template.md", content: md },
@@ -7181,13 +8190,17 @@ function downloadBundle() {
             files.push({ name: "boms/" + bom.name, content: bom.content });
         }
     });
+    return { name: bundleName, files: files };
+}
 
-    var zipBytes = MiniZip.create(files);
+function downloadBundle() {
+    var bundle = buildBundle();
+    var zipBytes = MiniZip.create(bundle.files);
     var blob = new Blob([zipBytes], { type: "application/zip" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = bundleName;
+    a.download = bundle.name;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -7215,62 +8228,109 @@ function generateMarkdown(bomPathPrefix) {
     // table rows and disclosures on "|", so each value goes on one line and
     // "|" becomes "/". Otherwise a value could start a section, add a table
     // row or move text into another cell. The JSON export keeps values as given.
+    function oneLine(value) {
+        return String(value).replace(/[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]+/g, " ");
+    }
     function inline(value) {
-        return String(value)
-            .replace(/[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]+/g, " ")
-            .replace(/\|/g, "/");
+        return oneLine(value).replace(/\|/g, "/");
+    }
+    // Parts of an imported template that no step shows, written back so
+    // tf-generate reads what it read from the template
+    var extras = state.extras || freshExtras();
+    // Each block follows a blank line, which ends a list or table above it
+    function pushBlocks(blocks) {
+        blocks.forEach(function(block) {
+            lines.push("");
+            lines.push("```json");
+            block.forEach(function(line) { lines.push(line); });
+            lines.push("```");
+        });
     }
     let lines = [];
     lines.push("# TechFacts Vendor Template");
     lines.push("");
 
+    // tf-generate reads the removed section's JSON keys only under this
+    // heading. It applies each block after the answers above it.
+    function pushLegacyBlocks(section, blocks) {
+        if (section.heading !== "Compliance" || !blocks || !blocks.length) return;
+        lines.push("## Vulnerability Disclosure");
+        pushBlocks(blocks);
+        lines.push("");
+    }
     state.sections.forEach(function(section, idx) {
-        if (section._isBomStep) return;
+        if (section._isBomStep || section._isReviewStep) return;
+        pushLegacyBlocks(section, extras.legacyBlocks);
         lines.push("## " + section.heading);
         lines.push("");
         lines.push("> " + section.helper_text);
         lines.push("");
 
+        // These come first, so an answer given in the step replaces one
+        // that the template gave under another label
+        var extraFields = extras.fields[section.heading] || [];
+        extraFields.forEach(function(extra) {
+            lines.push("- **" + inline(extra.label) + ":** " + inline(extra.value));
+        });
         if (section.fields) {
             section.fields.forEach(function(field) {
                 // A yes/no toggle the vendor never saw has no value and
                 // stays blank, so it makes no claim
-                const val = getFieldValueByIdx(idx, field.label);
+                var val = getFieldValueByIdx(idx, field.label);
+                // An uploaded BOM file replaces the path typed in its
+                // Lifecycle field, so the template names each BOM once
+                var bf = section.heading === "Lifecycle" &&
+                    _BOM_TYPE_ORDER.indexOf(field.label) !== -1 && state.bomFiles[field.label];
+                if (bf) {
+                    val = bomPathPrefix + (bf.name || (field.label.toLowerCase() + ".json"));
+                }
                 lines.push("- **" + field.label + ":** " + inline(val || ""));
             });
-
-            // After all Lifecycle fields, append bom_references from uploaded files
-            if (section.heading === "Lifecycle") {
-                var hasBomRefs = Object.keys(state.bomFiles).length > 0;
-                if (hasBomRefs) {
-                    lines.push("");
-                    lines.push("<!-- BOM References (auto-generated from uploaded files) -->");
-                    _BOM_TYPE_ORDER.forEach(function(bomType) {
-                        var bf = state.bomFiles[bomType];
-                        if (!bf) return;
-                        var fileName = bf.name || (bomType.toLowerCase() + ".json");
-                        var path = bomPathPrefix ? bomPathPrefix + fileName : fileName;
-                        lines.push("- **" + bomType + ":** " + inline(path));
-                    });
-                }
+            // tf-generate reads the imported template's table here in place
+            // of the answers, as it did before. A blank line ends the list.
+            var rawTable = (extras.tables || {})[section.heading];
+            if (rawTable) {
+                lines.push("");
+                rawTable.forEach(function(line) { lines.push(line); });
             }
         } else if (section.table_columns) {
-            var cols = section.table_columns;
-            var colLabels = cols.map(function(col) { return col.label; });
+            // A blank line ends the list above, so the table renders as a table
+            if (extraFields.length) lines.push("");
+            // Columns from the imported template that the step does not
+            // show follow the step's own columns
+            var colLabels = section.table_columns.map(function(col) { return col.label; })
+                .concat(extras.columns[section.heading] || []);
             // Header
             lines.push("| " + colLabels.join(" | ") + " |");
             lines.push("| " + colLabels.map(function() { return "---"; }).join(" | ") + " |");
-            // Rows
-            var rows = state.tableData[idx] || [];
-            rows.forEach(function(row) {
-                // Skip completely empty rows and _starter metadata
-                var hasData = colLabels.some(function(label) { return (row[label] || "").trim(); });
-                if (!hasData) return;
-                var cells = colLabels.map(function(label) { return inline(row[label] || ""); });
-                lines.push("| " + cells.join(" | ") + " |");
-            });
+            var rowBlock = (extras.rowBlocks || {})[section.heading];
+            if (rowBlock) {
+                // tf-generate reads table rows in place of the template's
+                // JSON block, so rows from the step join the block's rows
+                var added = stepRowObjects(section, idx);
+                pushBlocks([added.length ? jsonBlockLines(blockRows(rowBlock).concat(added)) : rowBlock]);
+            } else {
+                // Rows. tf-generate drops a row whose cells are all blank or
+                // placeholders, so the export leaves it out too
+                var rows = state.tableData[idx] || [];
+                rows.forEach(function(row) {
+                    var hasData = colLabels.some(function(label) { return !isBlankAnswer(row[label] || ""); });
+                    if (!hasData) return;
+                    var cells = colLabels.map(function(label) { return inline(row[label] || ""); });
+                    lines.push("| " + cells.join(" | ") + " |");
+                });
+            }
         }
+        pushBlocks(extras.blocks[section.heading] || []);
 
+        lines.push("");
+        pushLegacyBlocks(section, extras.legacyBlocksAfter);
+    });
+
+    // Sections of an imported template that no step covers, as written
+    extras.sections.forEach(function(raw) {
+        lines.push(raw.heading);
+        raw.lines.forEach(function(line) { lines.push(line); });
         lines.push("");
     });
 
@@ -7279,9 +8339,11 @@ function generateMarkdown(bomPathPrefix) {
     if (disclosureEntries.length > 0) {
         lines.push("## Disclosures");
         lines.push("");
+        // md_parser splits the line at its first "|", so the mitigation
+        // after it keeps any "|" of its own
         disclosureEntries.forEach(function(d) {
             lines.push(
-                "- **" + inline(d.field) + ":** " + inline(d.reason) + " | " + inline(d.mitigation)
+                "- **" + inline(d.field) + ":** " + inline(d.reason) + " | " + oneLine(d.mitigation)
             );
         });
         lines.push("");
@@ -7294,7 +8356,8 @@ function collectDisclosures() {
     const entries = [];
     Object.keys(state.disclosures).forEach(function(key) {
         const disc = state.disclosures[key];
-        if (!disc.reason && !disc.mitigation) return;
+        // An imported disclosure stays, as tf-generate applies it, even with no text
+        if (!disc.listed && !disc.reason && !disc.mitigation) return;
         // key is "sectionIdx:fieldLabel"
         const parts = key.split(":");
         const fieldLabel = parts.slice(1).join(":");
@@ -7303,6 +8366,10 @@ function collectDisclosures() {
             reason: disc.reason || "",
             mitigation: disc.mitigation || ""
         });
+    });
+    // Disclosures from an imported template for fields no step asks about
+    ((state.extras && state.extras.disclosures) || []).forEach(function(disc) {
+        entries.push({ field: disc.label, reason: disc.reason || "", mitigation: disc.mitigation || "" });
     });
     return entries;
 }
@@ -7326,11 +8393,35 @@ function downloadJSON() {
 // code on a CDN, so there is no CDN fallback: when ./pyodide/ fails to load,
 // Generate Label reports the error.
 //
-// Opening this file from a file:// URL has not been tested in every browser.
-// Some browsers block fetch() and relative script loads under file://, and
-// Generate Label then fails. Serve docs/wizard over http instead, or run
-// tf-wizard, which generates labels on the local server.
+// Chrome and other browsers block the files Pyodide loads on a page opened
+// from a file:// URL, and Generate Label fails with "Failed to fetch
+// dynamically imported module". The page then shows #file-notice, which
+// names tf-wizard and a local web server.
 var _pyodideLoadPromise = null;
+
+function fileNoticeText() {
+    return "Opened from a file, the wizard cannot generate a label in Chrome and other " +
+        "browsers that block the files it loads. To generate a label, run tf-wizard, or " +
+        "serve docs/wizard over HTTP: python -m http.server --bind 127.0.0.1 --directory docs/wizard";
+}
+
+function openedFromFile() {
+    return window.location.protocol === "file:";
+}
+
+function showFileNotice() {
+    var notice = document.getElementById("file-notice");
+    if (!notice) return;
+    var fromFile = openedFromFile();
+    if (fromFile) notice.querySelector("p").textContent = fileNoticeText();
+    notice.style.display = fromFile ? "flex" : "none";
+}
+
+// The alert for a label the page could not generate
+function labelErrorText(err) {
+    var text = "Could not generate the label: " + err.message;
+    return openedFromFile() ? text + "\n\n" + fileNoticeText() : text;
+}
 
 function ensurePyodideLoaded() {
     if (_pyodideLoadPromise) return _pyodideLoadPromise;
@@ -7537,7 +8628,7 @@ async function generateArtifactViaPyodideAndShow() {
         var result = await generateArtifactViaPyodide();
         showGeneratedLabel(result.label_html);
     } catch (err) {
-        alert("Could not generate the label: " + err.message);
+        alert(labelErrorText(err));
     } finally {
         if (btn) { btn.disabled = false; btn.textContent = originalText; }
     }
@@ -7654,8 +8745,7 @@ function generateJSON() {
                 if (isBlankAnswer(val)) return;
                 setPath(sectionObj, field.key, toJsonValue(field, val));
             });
-            // generateMarkdown() lists the uploaded BOM files after these
-            // fields, so an uploaded file replaces a typed path
+            // As in generateMarkdown(), an uploaded file replaces a typed path
             if (section.heading === "Lifecycle") {
                 _BOM_TYPE_ORDER.forEach(function(bomType) {
                     var bf = state.bomFiles[bomType];
@@ -7667,17 +8757,10 @@ function generateJSON() {
             }
             if (Object.keys(sectionObj).length > 0) setPath(root, section.json_path, sectionObj);
         } else if (section.table_columns) {
-            var rows = state.tableData[idx] || [];
-            var tableArr = [];
-            rows.forEach(function(row) {
-                var rowObj = {};
-                section.table_columns.forEach(function(col) {
-                    var val = row[col.label];
-                    if (isBlankAnswer(val)) return;
-                    rowObj[col.key] = toJsonValue(col, val);
-                });
-                if (Object.keys(rowObj).length > 0) tableArr.push(rowObj);
-            });
+            // The rows of the template's JSON block come first, as in the
+            // block the Markdown export writes
+            var rowBlock = ((state.extras || {}).rowBlocks || {})[section.heading];
+            var tableArr = (rowBlock ? blockRows(rowBlock) || [] : []).concat(stepRowObjects(section, idx));
             if (tableArr.length > 0) setPath(root, section.json_path, tableArr);
         }
     });
@@ -7756,12 +8839,13 @@ function getFieldValueByIdx(idx, fieldLabel) {
  *   0. SPDX → SBOM
  *   1. VEX (CSAF, CycloneDX vulns, Grype native)
  *   2. SaaSBOM (services[])
- *   3. OBOM (operational metadata properties)
+ *   3. OBOM (operational metadata properties, or 2+ components with one)
  *   4. MBOM (formulation[])
  *   5. CBOM (cryptographic-asset components >50%)
  *   6. HBOM (device components >50% with properties)
  *   7. MBOM (supplier + manufacturing keywords)
  *   8. SBOM (library/application default)
+ *   9. OBOM (only data and file components, at least one data)
  */
 function detectBomType(data) {
     // 0. SPDX format (always SBOM)
@@ -7804,16 +8888,13 @@ function detectBomType(data) {
     // Also check component-level properties for operational keywords
     var obomKeywords = ["monitoring", "backup", "logging", "health", "migration", "service_type", "audit_logging", "snmp", "watchdog"];
     if (components.length > 0) {
-        var obomHits = 0;
-        for (var ci = 0; ci < components.length; ci++) {
-            var cProps = components[ci].properties || [];
-            for (var pi = 0; pi < cProps.length; pi++) {
-                var cpName = (cProps[pi].name || "").toLowerCase();
-                for (var ki = 0; ki < obomKeywords.length; ki++) {
-                    if (cpName.indexOf(obomKeywords[ki]) !== -1) { obomHits++; break; }
-                }
-            }
-        }
+        // Count components, not property names, as the Python does
+        var obomHits = components.filter(function(c) {
+            return (c.properties || []).some(function(prop) {
+                var name = (prop.name || "").toLowerCase();
+                return obomKeywords.some(function(kw) { return name.indexOf(kw) !== -1; });
+            });
+        }).length;
         // If multiple components have operational properties, it's an OBOM
         if (obomHits >= 2) return "OBOM";
     }
@@ -7889,6 +8970,12 @@ function detectBomType(data) {
     // 8. Default SBOM for library/application/framework
     if (componentTypes.some(function(t) { return t === "library" || t === "application" || t === "framework"; })) {
         return "SBOM";
+    }
+
+    // 9. OBOM: runtime settings as data components, plus the files that hold them
+    if (componentTypes.indexOf("data") !== -1 &&
+        componentTypes.every(function(t) { return t === "data" || t === "file"; })) {
+        return "OBOM";
     }
 
     return "UNKNOWN";
@@ -8080,7 +9167,7 @@ function extractVexSummary(data) {
             });
             var ps = v.product_status || {};
             Object.keys(ps).forEach(function(status) {
-                var key = status.replace(/_/g, "_");
+                var key = status;
                 byStatus[key] = (byStatus[key] || 0) + (Array.isArray(ps[status]) ? ps[status].length : 0);
             });
         });

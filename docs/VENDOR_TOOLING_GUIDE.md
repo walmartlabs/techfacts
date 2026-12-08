@@ -469,10 +469,7 @@ TechFacts supports both formats.
 
 ### Q: Do I need to generate VEX if I have no known vulnerabilities?
 
-**A:** No. VEX is optional. Only generate VEX if:
-1. You have known CVEs that are not exploitable in your context
-2. Buyers require vulnerability exploitability statements
-3. You use Dependency-Track or similar vulnerability management platforms
+**A:** `tf-generate` runs without one, but TechFacts counts known vulnerabilities from the VEX only. Without a VEX, the label's Vulnerability Status reads "Not reported (no VEX supplied)", the decision gate's `critical_cve_count` is `null`, and TF-CORE-014 needs manual review. A CycloneDX VEX with an empty `vulnerabilities` array tells buyers you know of none.
 
 ### Q: Can TechFacts generate the SBOM for me?
 
