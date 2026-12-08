@@ -5715,6 +5715,9 @@ function getPath(obj, dotted) {
 
 function setPath(obj, dotted, value) {
     var parts = dotted.split(".");
+    // A key such as __proto__ would write to Object.prototype
+    var unsafe = ["__proto__", "constructor", "prototype"];
+    if (parts.some(function(part) { return unsafe.indexOf(part) !== -1; })) return;
     for (var i = 0; i < parts.length - 1; i++) {
         if (!isPlainObject(obj[parts[i]])) obj[parts[i]] = {};
         obj = obj[parts[i]];
@@ -6259,7 +6262,8 @@ function buildPrefillBadge(sectionIdx, fieldLabel) {
     return '<span class="prefill-badge" title="' + escapeHtml(pf.basis) + '">' +
         '<span class="prefill-badge-lock">🔒</span> ' + escapeHtml(pf.certName) +
         ' <button type="button" class="prefill-override" ' +
-        'onclick="removePrefill(' + sectionIdx + ',\'' + fieldLabel.replace(/'/g, "\\'") + '\')" ' +
+        // JSON.stringify writes the label as a script string; escapeHtml keeps it in the attribute
+        'onclick="removePrefill(' + sectionIdx + ',' + escapeHtml(JSON.stringify(String(fieldLabel))) + ')" ' +
         'title="Override this pre-fill">override</button></span>';
 }
 
@@ -9179,7 +9183,7 @@ function extractVexSummary(data) {
             });
             var ps = v.product_status || {};
             Object.keys(ps).forEach(function(status) {
-                var key = status.replace(/_/g, "_");
+                var key = status;
                 byStatus[key] = (byStatus[key] || 0) + (Array.isArray(ps[status]) ? ps[status].length : 0);
             });
         });
