@@ -470,7 +470,10 @@ class TestSLCapabilityDetailSection:
 
         sl_score = _make_sl_score()
         html = _build_sl_capability_section(sl_score)
-        assert "isa.org" in html
+        assert (
+            'href="https://www.isa.org/standards-and-publications/isa-standards/'
+            'isa-iec-62443-series-of-standards"'
+        ) in html
         assert "ISA/IEC 62443 Series" in html
 
     def test_no_cr_results_shows_fallback_message(self):

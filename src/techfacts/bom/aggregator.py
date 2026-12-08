@@ -18,6 +18,7 @@ from typing import Any
 
 from ..parsers.cbom_refs import describe_certificate, index_components
 from ..parsers.claim_text import negates_or_defers
+from ..parsers.urls import url_in_domain
 from .types import BomFile, BomType, load_json_with_encoding
 
 
@@ -956,9 +957,9 @@ class BomAggregator:
                     for ref in vuln.get("references", []):
                         ref_url = ref.get("url", "")
                         ref_type = "other"
-                        if "nvd.nist.gov" in ref_url:
+                        if url_in_domain(ref_url, "nvd.nist.gov"):
                             ref_type = "nvd"
-                        elif "cisa.gov" in ref_url or "ics-cert" in ref_url.lower():
+                        elif url_in_domain(ref_url, "cisa.gov") or "ics-cert" in ref_url.lower():
                             ref_type = "ics_cert"
                         elif "cert-portal" in ref_url or "advisory" in ref_url.lower():
                             ref_type = "vendor_advisory"
@@ -1109,11 +1110,11 @@ class BomAggregator:
                     for advisory in advisories:
                         ref_url = advisory.get("url", "")
                         ref_type = "other"
-                        if "nvd.nist.gov" in ref_url:
+                        if url_in_domain(ref_url, "nvd.nist.gov"):
                             ref_type = "nvd"
-                        elif "github.com/advisories" in ref_url:
+                        elif url_in_domain(ref_url, "github.com", path="/advisories"):
                             ref_type = "github_advisory"
-                        elif "cisa.gov" in ref_url:
+                        elif url_in_domain(ref_url, "cisa.gov"):
                             ref_type = "ics_cert"
                         references.append(
                             {
@@ -1297,9 +1298,9 @@ class BomAggregator:
                         data_source = rel.get("dataSource", "")
                         if data_source:
                             ref_type = "other"
-                            if "nvd.nist.gov" in data_source:
+                            if url_in_domain(data_source, "nvd.nist.gov"):
                                 ref_type = "nvd"
-                            elif "github.com/advisories" in data_source:
+                            elif url_in_domain(data_source, "github.com", path="/advisories"):
                                 ref_type = "github_advisory"
                             references.append(
                                 {"type": ref_type, "summary": rel_id, "url": data_source}

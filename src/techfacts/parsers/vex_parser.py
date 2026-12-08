@@ -34,6 +34,7 @@ from typing import Any
 
 from ..models.artifact import VulnerabilityDetail, VulnerabilityReference
 from .timestamps import parse_timestamp
+from .urls import url_in_domain
 
 
 class VexParser:
@@ -605,9 +606,9 @@ def _parse_csaf_vulnerability(vuln: dict) -> VulnerabilityDetail | None:
         url = ref.get("url", "")
 
         # Classify reference type
-        if "nvd.nist.gov" in url:
+        if url_in_domain(url, "nvd.nist.gov"):
             ref_type = "nvd"
-        elif "cisa.gov" in url or "ics-cert" in url.lower():
+        elif url_in_domain(url, "cisa.gov") or "ics-cert" in url.lower():
             ref_type = "ics_cert"
         elif "cert" in summary.lower() or "advisory" in summary.lower():
             ref_type = "vendor_advisory"
@@ -726,7 +727,7 @@ def _parse_cyclonedx_vulnerability(vuln: dict[str, Any]) -> VulnerabilityDetail 
     source_name = source.get("name", "")
     source_url = source.get("url", "")
     if source_url:
-        ref_type = "nvd" if "nvd.nist.gov" in source_url else "other"
+        ref_type = "nvd" if url_in_domain(source_url, "nvd.nist.gov") else "other"
         references.append(
             VulnerabilityReference(
                 type=ref_type, summary=source_name or "Vulnerability Database", url=source_url
@@ -742,7 +743,7 @@ def _parse_cyclonedx_vulnerability(vuln: dict[str, Any]) -> VulnerabilityDetail 
         if url:
             # Classify reference type
             ref_type = "other"
-            if "cisa.gov" in url or "ics-cert" in url.lower():
+            if url_in_domain(url, "cisa.gov") or "ics-cert" in url.lower():
                 ref_type = "ics_cert"
             elif "cert" in title.lower() or "advisory" in title.lower():
                 ref_type = "vendor_advisory"
