@@ -165,7 +165,7 @@ body {
   font-weight: 500;
 }
 .code-body { padding: 18px 20px; overflow-x: auto; }
-.code-body pre { margin: 0; white-space: pre; }
+.code-body pre { margin: 0; white-space: pre; color: #e6edf3; }
 
 .t-prompt { color: #58a6ff; }
 .t-cmd    { color: #e6edf3; }
