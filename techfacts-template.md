@@ -4,7 +4,7 @@
 > Validate: `tf-validate-template this-file.md` (reports errors until the required fields are filled in)
 > Generate: `tf-generate --input this-file.md --all-baselines --no-sign`
 > Minimal start: `tf-init --minimal` (5 minutes, 15 fields)
-> AI-guided: see SKILL.md
+> AI-guided: see [SKILL.md](https://github.com/walmartlabs/techfacts/blob/main/SKILL.md)
 
 > **Which sections do I need?**
 >

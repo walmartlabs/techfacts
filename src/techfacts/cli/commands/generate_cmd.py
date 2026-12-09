@@ -41,7 +41,7 @@ from techfacts.exceptions import BomError, TechFactsError, TemplateError
 from techfacts.exporters.cyclonedx_exporter import CycloneDXExporter
 from techfacts.models.artifact import SignerRole, TechFactsArtifact, product_display_name
 from techfacts.validation.file_loaders import template_profiles, template_section
-from techfacts.version import __version__
+from techfacts.version import REPO_URL, __version__
 
 # emoji=False: a template value such as ":white_check_mark:" prints as typed
 console = Console(emoji=False)
@@ -791,12 +791,12 @@ def generate(
             console.print(
                 "[dim]Alternatively: --sbom <path> or --bom-file <path> to pass BOM files directly.[/dim]"
             )
-            console.print("[dim]See docs/CLI_GUIDE.md for details.[/dim]")
+            console.print(f"[dim]See {REPO_URL}/blob/main/docs/CLI_GUIDE.md for details.[/dim]")
             sys.exit(1)
 
         console.print(
             Panel.fit(
-                "[bold cyan]TechFacts Generator v2.0[/bold cyan]\n"
+                f"[bold cyan]TechFacts Generator {__version__}[/bold cyan]\n"
                 "[dim]Static Aggregator - No runtime inspection required[/dim]",
                 border_style="cyan",
             )

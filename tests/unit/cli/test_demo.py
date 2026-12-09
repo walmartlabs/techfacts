@@ -6,14 +6,26 @@
 """Unit tests for tf-demo command (zero-config demo mode)."""
 
 import json
+import re
+import shlex
+import tomllib
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 from click.testing import CliRunner
 
-from techfacts.cli.demo import SAMPLE_SBOM, SAMPLE_VENDOR_TEMPLATE, main
+from techfacts.cli.baselines import baselines_group
+from techfacts.cli.commands.generate_cmd import generate
+from techfacts.cli.demo import SAMPLE_SBOM, SAMPLE_VENDOR_TEMPLATE, _summary, main
 from techfacts.cli.validate import main as validate_main
+from techfacts.version import REPO_URL
+
+_REPO = Path(__file__).resolve().parents[3]
+# The click commands behind the console scripts that the closing panel names
+_CLI = {"tf-baselines": baselines_group, "tf-generate": generate, "tf-validate": validate_main}
+# A tf-* command in inline code, or on a line of its own in a code block
+_TF_COMMAND = re.compile(r"`(tf-[^`]+)`|^[ \t]*(tf-\S.*)$", re.MULTILINE)
 
 
 class TestDemoCommand:
@@ -199,3 +211,51 @@ class TestDemoIntegration:
         statuses = {item["name"]: item["status"] for item in report["checks"]}
         assert statuses["Signature 1 (vendor)"] == "pass"
         assert statuses["Vulnerability Disclosure"] == "pass"
+
+
+def _demo_summary(folder: Path) -> str:
+    return _summary(
+        folder,
+        folder / "demo-techfacts-artifact.json",
+        folder / "demo-label.html",
+        folder / "ed25519-public.pem",
+        "TF_CORE_V1",
+    )
+
+
+class TestDemoSummary:
+    """The closing panel works for a PyPI install, which has no clone of the repository."""
+
+    def test_each_command_in_the_summary_runs(self, tmp_path):
+        scripts = tomllib.loads((_REPO / "pyproject.toml").read_text(encoding="utf-8"))
+        found = _TF_COMMAND.finditer(_demo_summary(tmp_path))
+        commands = [match.group(1) or match.group(2) for match in found]
+
+        for command in commands:
+            argv = shlex.split(command, comments=True)
+            assert argv[0] in scripts["project"]["scripts"], command
+            assert argv[0] in _CLI, f"{command}: add the click command behind it to _CLI"
+            result = CliRunner().invoke(_CLI[argv[0]], [*argv[1:], "--help"])
+            assert result.exit_code == 0, f"{command}\n{result.output}"
+        assert [command.split()[0] for command in commands] == [
+            "tf-validate",
+            "tf-generate",
+            "tf-baselines",
+        ]
+
+    def test_the_summary_links_the_examples_on_github(self, tmp_path):
+        """A PyPI install has no examples/ folder to list."""
+        summary = _demo_summary(tmp_path)
+
+        assert f"{REPO_URL}/tree/main/examples" in summary
+        assert "ls examples" not in summary
+
+    def test_each_install_command_in_the_summary_is_one_the_bom_quickstart_gives(self, tmp_path):
+        """PyPI has no cdxgen package, so pip cannot install it."""
+        quickstart = (_REPO / "docs" / "BOM_QUICKSTART.md").read_text(encoding="utf-8")
+        summary = _demo_summary(tmp_path)
+        installs = re.findall(r"`([^`]* install [^`]*)`", summary)
+
+        assert installs
+        assert [command for command in installs if command not in quickstart] == []
+        assert "pip install cdxgen" not in summary

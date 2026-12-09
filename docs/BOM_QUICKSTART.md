@@ -17,7 +17,7 @@ inside your product and whether any known vulnerabilities affect it.
 
 HBOM, MBOM, OBOM, and SaaSBOM cover hardware, manufacturing,
 operations, and SaaS dependencies respectively.
-See `docs/SBOM_ECOSYSTEM_INTEGRATION.md` for full details on all 7 types.
+See [docs/SBOM_ECOSYSTEM_INTEGRATION.md](SBOM_ECOSYSTEM_INTEGRATION.md) for full details on all 7 types.
 
 ---
 
@@ -115,4 +115,4 @@ Update your template:
 
 - Run `tf-generate --input techfacts-template.md --all-baselines --no-sign` to validate
 - Review the HTML label for your compliance score
-- See `docs/SBOM_ECOSYSTEM_INTEGRATION.md` for CI/CD pipeline integration
+- See [docs/SBOM_ECOSYSTEM_INTEGRATION.md](SBOM_ECOSYSTEM_INTEGRATION.md) for CI/CD pipeline integration

@@ -222,6 +222,16 @@ class TestMinimalCLI:
         rewritten = json.dumps(data, indent=2)
         assert json.loads(rewritten) == data
 
+    def test_minimal_points_to_the_command_that_writes_every_section(self, tmp_path):
+        """Plain tf-init writes no vendor template; tf-init --type full writes every section."""
+        output = tmp_path / "template.md"
+
+        result = CliRunner().invoke(main, ["--minimal", "-o", str(output)])
+
+        assert result.exit_code == 0, result.output
+        assert "tf-init --type full" in result.output
+        assert "without --minimal" not in result.output
+
 
 class TestMarkdownMinimalTemplates:
     """Tests for Markdown minimal template builders."""

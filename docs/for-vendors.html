@@ -579,7 +579,7 @@ TechFacts runs on your machine and writes files to your disk. The artifact refer
           <span class="objection-chevron">&#9660;</span>
         </button>
         <div class="objection-body">
-          <p style="margin-top:12px;font-size:14px;color:var(--gray-700);">SOC 2 Type II is valuable. The certification mapping lists the governance and SDLC fields it can pre-fill, so you do not need to re-answer those questions.</p>
+          <p style="margin-top:12px;font-size:14px;color:var(--gray-700);">SOC 2 Type II is valuable. The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a> lists the governance and SDLC fields it can pre-fill, so you do not need to re-answer those questions.</p>
           <div class="objection-quote">SOC 2 audits your company's operational policies. By design, it cannot declare which ports your software opens inside a buyer's network perimeter or which third-party libraries are compiled into your binary. A company can hold a SOC 2 Type II and still ship a product that opens unsecured ports on installation. Those two things operate in different domains. Your SOC 2 reduces your work on the template; it does not replace the product-specific data a buyer needs to configure firewalls.</div>
           <div class="tbl-wrap" style="margin-top:12px;">
             <table>
@@ -616,7 +616,7 @@ TechFacts runs on your machine and writes files to your disk. The artifact refer
         <div class="objection-body">
           <p style="margin-top:12px;">You do not need one. The wizard guides an engineer through each field without a compliance background.</p>
           <div class="objection-quote"><code>tf-init --minimal</code> creates a 15-field starter template, and <code>tf-wizard</code> walks through the sections in a browser. The template asks for product-specific facts your engineering team already knows: the ports your product uses, the libraries it depends on, the encryption it applies. That information lives in your codebase, not in a compliance binder.</div>
-          <p class="objection-tip">If you get stuck on a specific section, open an issue on the TechFacts repository with the section name and the field that needs clarification.</p>
+          <p class="objection-tip">If you get stuck on a specific section, open an issue on the <a href="https://github.com/walmartlabs/techfacts/issues">TechFacts repository</a> with the section name and the field that needs clarification.</p>
         </div>
       </div>
 

@@ -5,7 +5,7 @@
 > **Note:** Markdown (`.md`) is the default vendor template format. The JSON
 > examples in this document illustrate the *internal data structure* for
 > architectural comparison. Vendors create templates using the Markdown format
-> described in `techfacts-template.md`. JSON templates are supported for backward
+> described in [techfacts-template.md](../techfacts-template.md). JSON templates are supported for backward
 > compatibility via `tf-convert`.
 
 ---

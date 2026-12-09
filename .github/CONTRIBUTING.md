@@ -72,8 +72,8 @@ refactor/consolidate-bom-loaders
 
 ### Making Changes
 
-1. Read `AGENTS.md` for architecture context and design principles
-2. Read `SKILL.md` if modifying the vendor template workflow
+1. Read [AGENTS.md](../AGENTS.md) for architecture context and design principles
+2. Read [SKILL.md](../SKILL.md) if modifying the vendor template workflow
 3. Check existing tests and patterns before writing new code
 4. Run the full test suite before committing
 
@@ -282,7 +282,7 @@ pytest --cov=techfacts --cov-report=term-missing -v
 
 ## Documentation Standards
 
-All prose in this project (documentation, commit messages, code comments, user-facing text) must follow the stop-slop writing rules defined in `AGENTS.md` Section 7:
+All prose in this project (documentation, commit messages, code comments, user-facing text) must follow the stop-slop writing rules defined in [AGENTS.md Section 7](../AGENTS.md#7-writing-standards-stop-slop):
 
 1. No filler phrases ("It's important to note", "Keep in mind")
 2. No "Bottom Line:" endings

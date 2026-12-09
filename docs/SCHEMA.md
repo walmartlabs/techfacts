@@ -1224,8 +1224,9 @@ Role of the entity signing the artifact.
 
 ## Example
 
-A short artifact the model accepts. `examples/artifacts/` holds artifacts
-`tf-generate` wrote from the templates in `examples/templates/`.
+A short artifact the model accepts.
+[`examples/artifacts/`](../examples/artifacts) holds artifacts `tf-generate`
+wrote from the templates in [`examples/templates/`](../examples/templates).
 
 ```json
 {
@@ -1305,4 +1306,5 @@ A short artifact the model accepts. `examples/artifacts/` holds artifacts
 5. **Signatures:** each `meta.signatures` entry signs the RFC 8785 canonical JSON of
    `{"artifact": <artifact without meta.signatures>, "context": "techfacts-artifact-signature-v1", "signature": <the entry without value>}`.
    Ed25519 is the default; RSA-4096 (RSASSA-PSS, SHA-256) is the alternative.
-   `tf-verify` checks each entry (see `docs/guides/multi-signature-workflow.md`).
+   `tf-verify` checks each entry (see the
+   [multi-signature workflow guide](guides/multi-signature-workflow.md)).

@@ -6,9 +6,9 @@
 
 ## 0. Quick Reference
 
-- **Before writing any prose/docs/commits:** Apply stop-slop rules (Section 7).
-- **Before helping a vendor build a TechFacts file:** Read `SKILL.md` (authoritative interview flow + schema reference).
-- **Before modifying schema or adding fields:** Read `src/techfacts/models/artifact.py` (Pydantic models are source of truth).
+- **Before writing any prose/docs/commits:** Apply stop-slop rules ([Section 7](#7-writing-standards-stop-slop)).
+- **Before helping a vendor build a TechFacts file:** Read [SKILL.md](SKILL.md) (authoritative interview flow + schema reference).
+- **Before modifying schema or adding fields:** Read [src/techfacts/models/artifact.py](src/techfacts/models/artifact.py) (Pydantic models are source of truth).
 
 ---
 

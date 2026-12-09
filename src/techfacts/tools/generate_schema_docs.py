@@ -157,8 +157,9 @@ class SchemaDocGenerator:
             [
                 "## Example",
                 "",
-                "A short artifact the model accepts. `examples/artifacts/` holds artifacts",
-                "`tf-generate` wrote from the templates in `examples/templates/`.",
+                "A short artifact the model accepts.",
+                "[`examples/artifacts/`](../examples/artifacts) holds artifacts `tf-generate`",
+                "wrote from the templates in [`examples/templates/`](../examples/templates).",
                 "",
                 "```json",
                 json.dumps(example, indent=2, ensure_ascii=False),
@@ -178,7 +179,8 @@ class SchemaDocGenerator:
                 '"context": "techfacts-artifact-signature-v1", '
                 '"signature": <the entry without value>}`.',
                 "   Ed25519 is the default; RSA-4096 (RSASSA-PSS, SHA-256) is the alternative.",
-                "   `tf-verify` checks each entry (see `docs/guides/multi-signature-workflow.md`).",
+                "   `tf-verify` checks each entry (see the",
+                "   [multi-signature workflow guide](guides/multi-signature-workflow.md)).",
                 "",
             ]
         )

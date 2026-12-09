@@ -281,7 +281,7 @@
       <div class="cmd-grid">
         <div class="cmd-card">
           <div class="cmd-name">tf-init</div>
-          <p>Initialize a workspace with signing keys, directory structure, and a starter template.</p>
+          <p>Create signing keys and a <code>bom/</code> folder. With <code>--minimal</code> or <code>--type</code>, write a starter template instead.</p>
         </div>
         <div class="cmd-card">
           <div class="cmd-name">tf-generate</div>
@@ -346,7 +346,7 @@
       </div>
 
       <h3>Format version</h3>
-      <p>Every artifact declares the format in <code>$schema</code>, a URL that names <code>docs/schemas/v1.0/artifact.json</code> on the main branch. Within format 1.x:</p>
+      <p>Every artifact declares the format in <code>$schema</code>, a URL that names <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json"><code>docs/schemas/v1.0/artifact.json</code></a> on the main branch. Within format 1.x:</p>
       <ul>
         <li><strong>Additive changes</strong> keep the major number and raise the minor number (1.0 to 1.1): a new optional field, a new profile, a new enum value that older readers can ignore.</li>
         <li><strong>Breaking changes</strong> raise the major number (1.x to 2.0): removing or renaming a field, changing a field's type, making an optional field required, or changing what a signature covers.</li>
@@ -426,12 +426,15 @@
       <p>For your own product, four steps take you from a template to a signed artifact and an HTML label.</p>
 
       <h3>Step 1: Initialize your workspace</h3>
-      <p>Run <code>tf-init</code> to generate signing keys and a starter template, or use the browser wizard for a guided walkthrough.</p>
+      <p>Run <code>tf-init</code> to generate signing keys and a <code>bom/</code> folder. For the starter template, run <code>tf-init --minimal</code> or use the browser wizard for a guided walkthrough.</p>
 
       <div class="code-block">
         <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
-        <div class="code-body"><pre><span class="t-comment"># Option A: Initialize in current directory</span>
+        <div class="code-body"><pre><span class="t-comment"># Signing keys and a bom/ folder in the current directory</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span>
+
+<span class="t-comment"># Option A: Starter template (techfacts-template.md)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--minimal</span>
 
 <span class="t-comment"># Option B: Browser wizard (recommended for first-time setup)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-wizard</span>
@@ -637,7 +640,7 @@
     <!-- tf-init -->
     <section id="tf-init">
       <h2>tf-init</h2>
-      <p>Initializes a TechFacts workspace with a directory structure, an Ed25519 signing key pair (RSA-4096 optional), and a starter vendor template. Run once per product directory.</p>
+      <p>Initializes a TechFacts workspace with a directory structure, an Ed25519 signing key pair (RSA-4096 optional), and a <code>bom/</code> folder for your BOM files. Run once per product directory. With <code>--minimal</code> or <code>--type</code>, it writes only a starter vendor template.</p>
 
       <h3>Basic usage</h3>
       <div class="code-block">
@@ -654,7 +657,7 @@
 <span class="t-comment"># Skip key generation (use existing keys)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-generate-keys</span>
 
-<span class="t-comment"># Keys only, no template</span>
+<span class="t-comment"># Skip the example artifacts in .techfacts/templates/</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-create-template</span></pre></div>
       </div>
 
@@ -673,7 +676,8 @@
 <span class="t-val">│   └── full-example-artifact.json</span>
 <span class="t-val">├── config.json</span>
 <span class="t-val">└── .gitignore</span>                  <span class="t-comment"># Private keys excluded automatically</span>
-<span class="t-ok">techfacts-template.md</span>           <span class="t-comment"># Starter vendor template</span></pre></div>
+<span class="t-val">bom/</span>
+<span class="t-val">└── README.md</span>                   <span class="t-comment"># Where to put SBOM, VEX and CBOM files</span></pre></div>
       </div>
 
       <div class="callout-warn">
@@ -687,9 +691,9 @@
           <tbody>
             <tr><td><code>--path</code></td><td>Target directory. Defaults to current directory.</td></tr>
             <tr><td><code>--generate-keys / --no-generate-keys</code></td><td>Generate the Ed25519 key pair (default). Use <code>--no-generate-keys</code> when keys already exist.</td></tr>
-            <tr><td><code>--create-template / --no-create-template</code></td><td>Create the starter template (default). Use <code>--no-create-template</code> when you only need keys.</td></tr>
-            <tr><td><code>-o / --output</code></td><td>Template output path. Default: <code>techfacts-template.md</code>.</td></tr>
-            <tr><td><code>--format [md|json]</code></td><td>Template format. Default: <code>md</code>.</td></tr>
+            <tr><td><code>--create-template / --no-create-template</code></td><td>Write the example artifacts in <code>.techfacts/templates/</code> (default). Use <code>--no-create-template</code> to skip them.</td></tr>
+            <tr><td><code>-o / --output</code></td><td>Template output path with <code>--minimal</code> or <code>--type</code>. Default: <code>techfacts-template.md</code>, <code>techfacts-template.json</code> with <code>--format json</code>, or <code>techfacts-template-&lt;type&gt;.md</code> with <code>--type</code>.</td></tr>
+            <tr><td><code>--format [md|json]</code></td><td>Format of the <code>--minimal</code> template. Default: <code>md</code>.</td></tr>
             <tr><td><code>-m / --minimal</code></td><td>Create a 15-field Tier 1 starter template.</td></tr>
             <tr><td><code>-a / --archetype</code></td><td>With <code>--minimal</code>, pre-fill from <code>iot_gateway</code>, <code>plc</code>, <code>hmi</code>, <code>medical_device</code> or <code>cloud_service</code>.</td></tr>
             <tr><td><code>--type</code></td><td>Template with only the sections that apply to <code>saas</code>, <code>iot</code>, <code>software</code>, <code>appliance</code> or <code>full</code> products.</td></tr>
@@ -945,7 +949,7 @@
 
       <div class="code-block">
         <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">key generation and publishing</span></div>
-        <div class="code-body"><pre><span class="t-comment"># Generate keys only (no template)</span>
+        <div class="code-body"><pre><span class="t-comment"># Generate signing keys without the example artifacts</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-create-template</span>
 
 <span class="t-comment"># Sign with Ed25519 (default)</span>
