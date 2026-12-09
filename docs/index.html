@@ -113,7 +113,7 @@
   ═══════════════════════════════════════ */
   .hero {
     display: grid;
-    grid-template-columns: 1fr 480px;
+    grid-template-columns: minmax(0, 1fr) 480px;
     gap: 0;
     min-height: calc(100vh - 64px);
     border-bottom: 1px solid var(--gray-200);
@@ -806,6 +806,76 @@
   .footer-links { display: flex; gap: 24px; }
   .footer-links a { color: var(--gray-500); text-decoration: none; font-size: 13px; }
   .footer-links a:hover { color: white; }
+
+  /* ═══════════════════════════════════════
+     NARROW SCREENS
+  ═══════════════════════════════════════ */
+  /* One nav row needs about 1080px at full padding. */
+  @media (max-width: 1100px) {
+    nav { padding: 0 24px; }
+    .nav-left { gap: 24px; }
+    .nav-item { padding: 0 12px; }
+    .hero-copy { padding: 64px 40px; }
+  }
+
+  /* The Documentation button repeats the Documentation tab. */
+  @media (max-width: 960px) {
+    .nav-right { display: none; }
+  }
+
+  /* Phones and small tablets: one column, tabs on their own scrolling row. */
+  @media (max-width: 900px) {
+    nav { position: static; height: auto; padding: 0; flex-wrap: wrap; }
+    .nav-left { flex-wrap: wrap; gap: 0; width: 100%; }
+    .nav-logo { padding: 14px 20px; }
+    .nav-items { width: 100%; overflow-x: auto; border-top: 1px solid var(--gray-200); }
+    .nav-item { height: 44px; padding: 0 14px; white-space: nowrap; }
+
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .hero-copy {
+      padding: 48px 20px 40px;
+      border-right: none; border-bottom: 1px solid var(--gray-200);
+    }
+    .hero-label-panel { padding: 32px 16px; }
+    .quote-banner { padding: 40px 20px; }
+
+    .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-cell { padding: 28px 20px; border-bottom: 1px solid var(--gray-200); }
+    .stat-cell:nth-child(2n) { border-right: none; }
+    .stat-cell:nth-child(n+3) { border-bottom: none; }
+    .stat-cell::before { left: 20px; right: 20px; }
+    .tier-cue { padding: 14px 20px; }
+
+    .split { grid-template-columns: minmax(0, 1fr); }
+    .split-col { padding: 48px 20px; }
+    .split-col:first-child { border-right: none; border-bottom: 1px solid var(--gray-200); }
+
+    .anatomy-section, .try-section, .how-section,
+    .principles-section, .stakeholders-section, .compliance-section { padding: 48px 20px; }
+    .anatomy-sub { margin-bottom: 32px; }
+    .anatomy-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .anatomy-figure { position: static; }
+    .try-section { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+
+    .steps-grid, .stakeholders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .principles-grid { grid-template-columns: minmax(0, 1fr); }
+    .compliance-wrap { overflow-x: auto; }
+    .compliance-wrap table { min-width: 600px; }
+
+    .cta-section { padding: 56px 20px; }
+    .cta-actions { flex-wrap: wrap; }
+    footer {
+      flex-direction: column; align-items: flex-start;
+      gap: 20px; padding: 32px 20px;
+    }
+    .footer-links { flex-wrap: wrap; gap: 12px 20px; }
+  }
+
+  @media (max-width: 560px) {
+    .steps-grid, .stakeholders-grid, .tl-grid { grid-template-columns: minmax(0, 1fr); }
+    .principle-card { padding: 24px; }
+    .hero-pill { flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
