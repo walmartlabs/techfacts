@@ -28,7 +28,7 @@ from rich.markdown import Markdown
 from rich.panel import Panel
 
 from techfacts.cli.terminal import install_safe_diagnostics
-from techfacts.version import DOCS_URL, __version__
+from techfacts.version import DOCS_URL, REPO_URL, __version__
 
 # Embedded sample SBOM (simplified Siemens S7-1500 PLC)
 SAMPLE_SBOM = {
@@ -242,7 +242,18 @@ def main(output: str, baseline: str, clean: bool) -> None:
     console.print("\n" + "=" * 70)
     console.print(
         Panel(
-            Markdown(f"""
+            Markdown(_summary(output_dir, artifact_output, label_output, public_key, baseline)),
+            title="[bold green]Success![/bold green]",
+            border_style="green",
+        )
+    )
+
+
+def _summary(
+    output_dir: Path, artifact_output: Path, label_output: Path, public_key: Path, baseline: str
+) -> str:
+    """The Markdown text of the closing panel: what the demo wrote and what to run next."""
+    return f"""
 # 🎉 Demo Complete!
 
 Your demo TechFacts workspace is ready at: `{output_dir}`
@@ -274,20 +285,16 @@ Your demo TechFacts workspace is ready at: `{output_dir}`
    ```
 
 4. **Generate your own artifact:**
-   - Install SBOM tool: `brew install syft` or `pip install cdxgen`
+   - Install syft: `brew install syft`
    - Generate SBOM: `syft scan dir:. -o cyclonedx-json > sbom.json`
    - Run: `tf-generate --sbom sbom.json --baseline {baseline}`
 
 ## Learn More:
 
 - Documentation: {DOCS_URL}
-- Examples: `ls examples/`
-- Baselines: `tf-validate --list-baselines`
-        """),
-            title="[bold green]Success![/bold green]",
-            border_style="green",
-        )
-    )
+- Examples: {REPO_URL}/tree/main/examples
+- Baselines: `tf-baselines list`
+        """
 
 
 if __name__ == "__main__":

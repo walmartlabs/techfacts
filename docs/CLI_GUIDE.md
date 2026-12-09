@@ -6,7 +6,7 @@ CLI reference for TechFacts artifact generation and validation.
 
 TechFacts installs 11 CLI commands:
 
-- **`tf-init`**: Initialize a workspace with directory structure, keys, and a starter template
+- **`tf-init`**: Create signing keys and a `bom/` folder; with `--minimal` or `--type`, write a starter template instead
 - **`tf-generate`**: Aggregate pre-generated BOM files into a signed TechFacts artifact
 - **`tf-validate`**: Check schema conformance, baselines and signatures
 - **`tf-sign`**: Add a signature (vendor, auditor, buyer, integrator or third party) to an artifact
@@ -69,7 +69,7 @@ Only `tf-generate` has a `--version` option.
 
 ## Command 1: tf-init
 
-Initialize a TechFacts workspace with directory structure, keys, and templates.
+Initialize a TechFacts workspace: signing keys, a `bom/` folder and the example artifacts in `.techfacts/templates/`. With `--minimal` or `--type`, `tf-init` writes only a starter vendor template.
 
 ### Basic Usage
 
@@ -83,7 +83,7 @@ tf-init --path ./my-project
 # Skip key generation (use existing keys)
 tf-init --no-generate-keys
 
-# Skip template creation
+# Skip the example artifacts in .techfacts/templates/
 tf-init --no-create-template
 
 # Write a minimal starter vendor template (techfacts-template.md) and stop

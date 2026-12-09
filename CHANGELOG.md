@@ -4,6 +4,31 @@ All notable changes to the TechFacts project are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The tf-generate banner shows the package version; it showed `v2.0`.
+- tf-init and tf-generate give the GitHub address of each document they mention: SKILL.md in
+  `tf-init --help`, the BOM quickstart in the `bom/README.md` that tf-init writes, and the CLI
+  guide when tf-generate finds no input. A PyPI install has no `docs/` folder or SKILL.md.
+- The README, the CLI guide and the Documentation page say what tf-init creates: plain `tf-init`
+  writes the signing keys and a `bom/` folder, and `tf-init --minimal` writes the starter
+  template. The README said `--minimal` also wrote the keys and `bom/`, and the command
+  summaries said plain `tf-init` wrote the template. The Documentation page's flag table says
+  which options apply only with `--minimal` or `--type`. After `--minimal`, tf-init suggests
+  `tf-init --type full` for a template with every section; it suggested plain `tf-init`.
+- The tf-demo summary suggests commands that work after a PyPI install: `tf-baselines list` in
+  place of `tf-validate --list-baselines`, an option tf-validate does not have, and the examples
+  on GitHub in place of `ls examples/`. It no longer suggests `pip install cdxgen`: PyPI has no
+  cdxgen package.
+- The Pages site and the Markdown documents link each repository file they name, such as
+  `docs/CONTROL_AUDIT.md` on the landing page. `techfacts-template.md` and
+  `techfacts-template.json` give the GitHub address of SKILL.md, so a copied template still
+  points to it.
+- SKILL.md shows its example template as one code block. GitHub ended the block at the first
+  nested JSON block and rendered the rest of the example as SKILL.md headings.
+
 ## [1.0.0-rc1] - 2026-12-08
 
 First public release candidate. Artifact format 1.0 is frozen at the final 1.0.0 release; see

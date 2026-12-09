@@ -2,7 +2,7 @@
   "_metadata": {
     "template_version": "3.0",
     "template_purpose": "Complete TechFacts vendor template covering all schema fields. Fill in what applies to your product, delete what does not.",
-    "instructions": "Replace TODO values with your product data. Boolean fields accept true/false. Array fields accept multiple entries. Delete entire sections or array entries that do not apply. Pass this file to tf-generate via --input or use the TechFacts AI Skill (see SKILL.md).",
+    "instructions": "Replace TODO values with your product data. Boolean fields accept true/false. Array fields accept multiple entries. Delete entire sections or array entries that do not apply. Pass this file to tf-generate via --input or use the TechFacts AI Skill (see https://github.com/walmartlabs/techfacts/blob/main/SKILL.md).",
     "last_updated": "2026-04-02",
     "tier_guide": "Tier 1 = required (10-15 min), Tier 2 = recommended (adds 15-30 min), Tier 3 = advanced/tool-generated (optional)"
   },

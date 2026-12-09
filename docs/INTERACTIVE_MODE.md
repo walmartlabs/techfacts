@@ -53,7 +53,7 @@ Status mapping in interactive mode: a FAIL control becomes a deviation with stat
 
 ## Example Session
 
-This run uses `examples/templates/gold-standard-full-coverage.md` with all baselines. The values after each prompt are the answers typed. Output varies with your data and the date, because checks such as certificate expiry and VEX age depend on it.
+This run uses [`examples/templates/gold-standard-full-coverage.md`](../examples/templates/gold-standard-full-coverage.md) with all baselines. The values after each prompt are the answers typed. Output varies with your data and the date, because checks such as certificate expiry and VEX age depend on it.
 
 ```bash
 cd examples

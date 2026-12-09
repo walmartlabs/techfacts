@@ -379,7 +379,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
             <tr>
               <td>IEC 62443-4-1/4-2</td>
               <td>Part 4-1 defines secure product development practices, including security update management and security communications. Part 4-2 defines technical security requirements for components.</td>
-              <td>A vendor's 4-1 certification maps to SDLC attestation and disclosure fields (see the certification mapping). It is evidence of readiness, not a substitute for the attestation. <code>TF_IEC62443_SL_V1</code> scores 4-2 capability from declared data and is not a lab-certified evaluation.</td>
+              <td>A vendor's 4-1 certification maps to SDLC attestation and disclosure fields (see the <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a>). It is evidence of readiness, not a substitute for the attestation. <code>TF_IEC62443_SL_V1</code> scores 4-2 capability from declared data and is not a lab-certified evaluation.</td>
             </tr>
             <tr>
               <td>NIST PQC<br><span class="reg-note">FIPS 203/204/205</span></td>
@@ -502,7 +502,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
             <thead><tr><th>Vendor concern</th><th>What you can do</th></tr></thead>
             <tbody>
               <tr><td>"This is too much work"</td><td>Pre-fill the template from their certifications list — send the partial template first so they see the actual remaining work</td></tr>
-              <tr><td>"We don't know how to generate an SBOM"</td><td>Point to the vendor tooling guide (docs/VENDOR_TOOLING_GUIDE.md): Syft and cdxgen produce CycloneDX SBOMs</td></tr>
+              <tr><td>"We don't know how to generate an SBOM"</td><td>Point to the vendor tooling guide (<a href="https://github.com/walmartlabs/techfacts/blob/main/docs/VENDOR_TOOLING_GUIDE.md">docs/VENDOR_TOOLING_GUIDE.md</a>): Syft and cdxgen produce CycloneDX SBOMs</td></tr>
               <tr><td>"We need to involve Legal"</td><td>Offer a technical walkthrough of the template, since legal concerns often narrow once the actual fields are examined</td></tr>
               <tr><td>"Our product has known CVEs we haven't patched"</td><td>Accept VEX statements documenting the status and mitigation — known CVEs with documented mitigations are far better than unknown exposure</td></tr>
               <tr><td>"We need more time"</td><td>Set a firm deadline tied to the contract milestone — attestation is a gate, not a parallel track</td></tr>
@@ -551,7 +551,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
           <div class="step-num">2</div>
           <div class="step-content">
             <h3>Issue the pre-filled template</h3>
-            <p>Use <code>tf-wizard</code> to apply the certification mapping to the vendor's certification list and start a partially completed template. The vendor completes only the remaining product-specific sections: network intent, component inventory, and any product-specific technical fields not covered by their certifications.</p>
+            <p>Use <code>tf-wizard</code> to apply the <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a> to the vendor's certification list and start a partially completed template. The vendor completes only the remaining product-specific sections: network intent, component inventory, and any product-specific technical fields not covered by their certifications.</p>
             <p>Set a firm submission deadline tied to the contract milestone. The attestation is a gate — the evaluation cannot advance to contract execution without it.</p>
           </div>
         </div>

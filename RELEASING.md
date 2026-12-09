@@ -8,7 +8,7 @@ Pull requests to `main`, pushes to `main` and manual runs run the same build, sb
 
 1. On PyPI, add a trusted publisher for the `techfacts` project: owner `walmartlabs`, repository `techfacts`, workflow `release.yml`, environment `pypi`. No API token is stored in GitHub.
 2. In the GitHub repository settings, create an environment named `pypi`. Under Deployment branches and tags, allow only tags that match `v*`, so a job on a pull request or branch cannot use it. Add required reviewers if a person must approve each upload.
-3. Enable private vulnerability reporting (Settings, Security). `.github/SECURITY.md` sends reporters there.
+3. Enable private vulnerability reporting (Settings, Security). [.github/SECURITY.md](.github/SECURITY.md) sends reporters there.
 
 ## Cut a release
 
@@ -19,7 +19,7 @@ Pull requests to `main`, pushes to `main` and manual runs run the same build, sb
    python wizard/build_techfacts_wheel.py
    ```
 
-3. Move the `Unreleased` heading in `CHANGELOG.md` to the version and date.
+3. Move the `Unreleased` heading in [CHANGELOG.md](CHANGELOG.md) to the version and date.
 4. Run the checks CI runs:
 
    ```bash

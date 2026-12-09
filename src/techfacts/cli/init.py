@@ -27,7 +27,7 @@ from rich.prompt import Confirm
 from techfacts.cli.template_sections import ProductType, get_sections_for_type
 from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.crypto.signer import CryptoSigner
-from techfacts.version import SCHEMA_URL
+from techfacts.version import REPO_URL, SCHEMA_URL
 
 if TYPE_CHECKING:
     from techfacts.cli.product_archetypes import ProductArchetype
@@ -115,7 +115,7 @@ def main(
     Use --type for a product-type-specific template with applicable sections.
 
     For interactive template creation, use the HTML wizard: tf-wizard
-    For AI-assisted creation, see SKILL.md
+    For AI-assisted creation, see https://github.com/walmartlabs/techfacts/blob/main/SKILL.md
 
     Examples:
         tf-init --minimal
@@ -193,7 +193,7 @@ def main(
                 "\n"
                 "Place your SBOM, VEX, and CBOM files here.\n"
                 "\n"
-                "See `docs/BOM_QUICKSTART.md` for generation commands.\n"
+                f"See {REPO_URL}/blob/main/docs/BOM_QUICKSTART.md for generation commands.\n"
                 "\n"
                 "Update the Lifecycle section in your template with paths:\n"
                 "\n"
@@ -573,7 +573,7 @@ def _generate_minimal_template(
             f"  1. Open [cyan]{output_path}[/cyan] and replace TODO values\n"
             f"  2. Add/remove network rules for your product's actual ports\n"
             f"  3. Generate artifact: [cyan]tf-generate --input {output_path} --all-baselines --no-sign[/cyan]\n\n"
-            f"[dim]For the full 8-profile template: tf-init (without --minimal)[/dim]\n"
+            "[dim]For every section: tf-init --type full[/dim]\n"
             f"[dim]For interactive creation: tf-wizard (HTML wizard)[/dim]",
             border_style="green",
         )

@@ -20,12 +20,12 @@ examples/
 
 | Product | Vendor | Template | Artifact | Label |
 | :--- | :--- | :--- | :--- | :--- |
-| EdgeGuard X9 Industrial Edge Controller | Acme Industrial Systems | `templates/gold-standard-full-coverage.md` | `artifacts/gold-standard-techfacts.json` | `labels/gold-standard-label.html` |
-| ThingsPro Gateway UC-8112A | Moxa Inc. | `templates/ot-moxa-iot-gateway-intent-only.md` | `artifacts/moxa-gateway-techfacts.json` | `labels/moxa-gateway-label.html` |
-| SIMATIC S7-1500 PLC | Siemens AG | `templates/ot-siemens-s7-1500-plc-intent-only.md` | `artifacts/siemens-plc-techfacts.json` | `labels/siemens-plc-label.html` |
-| FactoryTalk View SE HMI Server | Rockwell Automation | `templates/ot-rockwell-factorytalk-hmi-intent-only.md` | `artifacts/rockwell-hmi-techfacts.json` | `labels/rockwell-hmi-label.html` |
+| EdgeGuard X9 Industrial Edge Controller | Acme Industrial Systems | [`templates/gold-standard-full-coverage.md`](templates/gold-standard-full-coverage.md) | [`artifacts/gold-standard-techfacts.json`](artifacts/gold-standard-techfacts.json) | [`labels/gold-standard-label.html`](labels/gold-standard-label.html) |
+| ThingsPro Gateway UC-8112A | Moxa Inc. | [`templates/ot-moxa-iot-gateway-intent-only.md`](templates/ot-moxa-iot-gateway-intent-only.md) | [`artifacts/moxa-gateway-techfacts.json`](artifacts/moxa-gateway-techfacts.json) | [`labels/moxa-gateway-label.html`](labels/moxa-gateway-label.html) |
+| SIMATIC S7-1500 PLC | Siemens AG | [`templates/ot-siemens-s7-1500-plc-intent-only.md`](templates/ot-siemens-s7-1500-plc-intent-only.md) | [`artifacts/siemens-plc-techfacts.json`](artifacts/siemens-plc-techfacts.json) | [`labels/siemens-plc-label.html`](labels/siemens-plc-label.html) |
+| FactoryTalk View SE HMI Server | Rockwell Automation | [`templates/ot-rockwell-factorytalk-hmi-intent-only.md`](templates/ot-rockwell-factorytalk-hmi-intent-only.md) | [`artifacts/rockwell-hmi-techfacts.json`](artifacts/rockwell-hmi-techfacts.json) | [`labels/rockwell-hmi-label.html`](labels/rockwell-hmi-label.html) |
 
-Each template has a `.json` copy beside it. The Acme template fills in every profile. The Moxa, Siemens and Rockwell templates focus on network intent. `templates/minimal-template.md` is a blank starter with TODO placeholders and no BOM paths.
+Each template has a `.json` copy beside it. The Acme template fills in every profile. The Moxa, Siemens and Rockwell templates focus on network intent. [`templates/minimal-template.md`](templates/minimal-template.md) is a blank starter with TODO placeholders and no BOM paths.
 
 The BOM directory holds a CBOM, HBOM, MBOM, OBOM, SaaSBOM, SBOM and VEX file for each product, named `<product>-<type>.json`.
 
@@ -117,7 +117,7 @@ An artifact lists a deviation for each control that FAILs, needs MANUAL review, 
 
 ## Build your own
 
-1. Copy `templates/minimal-template.md`, or run `tf-init --minimal`.
+1. Copy [`templates/minimal-template.md`](templates/minimal-template.md), or run `tf-init --minimal`.
 2. Fill in the fields. The wizard (`tf-wizard`) and [SKILL.md](../SKILL.md) can walk you through them.
 3. Run `tf-validate-template your-template.md`.
 4. Generate BOM files with syft, trivy or cdxgen and list their paths in the Lifecycle section of the template.

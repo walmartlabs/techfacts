@@ -394,7 +394,7 @@ grype sbom:bom/product-sbom.json -o cyclonedx-vex > bom/product-vex.json
 
 **Do not block on BOM availability.** If the vendor does not have BOM files yet, note the gap and move on. The template is valid without BOMs — they strengthen the artifact but are not required. Say:
 
-> "You can generate these files later and add the paths to the Lifecycle section of your template. See `docs/BOM_QUICKSTART.md` for step-by-step instructions."
+> "You can generate these files later and add the paths to the Lifecycle section of your template. See [docs/BOM_QUICKSTART.md](https://github.com/walmartlabs/techfacts/blob/main/docs/BOM_QUICKSTART.md) for step-by-step instructions."
 
 **Checkpoint:**
 
@@ -471,7 +471,7 @@ After all phases are complete:
 5. **Save the template** as `techfacts-template.md` (or a product-specific name like `techfacts-template-productname.md`).
 
 6. **Explain next steps:**
-   - Generate any pending BOMs (reference `docs/BOM_QUICKSTART.md`)
+   - Generate any pending BOMs (reference [docs/BOM_QUICKSTART.md](https://github.com/walmartlabs/techfacts/blob/main/docs/BOM_QUICKSTART.md))
    - Run: `tf-validate-template techfacts-template.md` to catch missing required fields and values the artifact would drop
    - Run: `tf-generate --input techfacts-template.md --all-baselines --no-sign`
    - Review the HTML label
@@ -599,7 +599,7 @@ Section headings map to schema paths:
 | `## QoS Requirements` | `security_profiles.network_infrastructure.qos_requirements` |
 | `## Disclosures` | `disclosures` |
 
-See `techfacts-template.md` in the repo root for the complete reference template with all fields and TODO placeholders.
+See [techfacts-template.md](https://github.com/walmartlabs/techfacts/blob/main/techfacts-template.md) in the repo root for the complete reference template with all fields and TODO placeholders.
 
 To convert between formats: `tf-convert template.md` (produces JSON) or `tf-convert template.json` (produces Markdown).
 
@@ -656,7 +656,7 @@ The generated artifact (output of `tf-generate`, not the template) follows this 
 
 Here is a minimal valid Markdown template for a containerized web application:
 
-```markdown
+````markdown
 # TechFacts Vendor Template: Acme Corp WidgetAPI
 
 > Run: tf-generate --input this-file.md --all-baselines --no-sign
@@ -782,10 +782,9 @@ Here is a minimal valid Markdown template for a containerized web application:
 > Format: `- **[Field Name]:** [Reason] | [Mitigation]`
 
 (No disclosures for this product.)
-```
+````
 
 To convert this to JSON for tooling that requires it: `tf-convert techfacts-template.md`
-```
 
 ---
 

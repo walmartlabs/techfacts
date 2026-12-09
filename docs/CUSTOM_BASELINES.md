@@ -195,6 +195,6 @@ The vendor edits `justification` and `risk_level` to explain the deviation. See 
 
 ## Resources
 
-- Built-in baseline documentation: `src/techfacts/registry/core/TF-CORE-V1-README.md`, `TF-CRYPTO-ASSURANCE-V1-README.md`, `TF-NETWORK-INTENT-V1-README.md`, `TF-VEX-VALIDATION-V1-README.md`
+- Built-in baseline documentation: [`src/techfacts/registry/core/TF-CORE-V1-README.md`](../src/techfacts/registry/core/TF-CORE-V1-README.md), [`TF-CRYPTO-ASSURANCE-V1-README.md`](../src/techfacts/registry/core/TF-CRYPTO-ASSURANCE-V1-README.md), [`TF-NETWORK-INTENT-V1-README.md`](../src/techfacts/registry/core/TF-NETWORK-INTENT-V1-README.md), [`TF-VEX-VALIDATION-V1-README.md`](../src/techfacts/registry/core/TF-VEX-VALIDATION-V1-README.md)
 - [CLI Guide](CLI_GUIDE.md)
 - [Interactive Mode](INTERACTIVE_MODE.md)

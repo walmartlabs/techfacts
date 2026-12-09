@@ -13,16 +13,16 @@ or update the HTML label generator.
 
 | File | Lines | Purpose |
 |---|---|---|
-| `src/techfacts/models/artifact.py` | ~5,700 | Pydantic v2 models (source of truth) |
-| `src/techfacts/reporting/label_generator.py` | ~8,100 | HTML label renderer (reads models) |
-| `src/techfacts/registry/core/*.json` | 8 files | Baseline control definitions |
-| `src/techfacts/validation/checkers/*.py` | 9 files | Control checker implementations |
-| `src/techfacts/validation/engine.py` | ~350 | Validation engine + CheckResult enum |
-| `src/techfacts/validation/file_loaders.py` | ~550 | BOM file parsing into SystemInventory |
-| `src/techfacts/cli/workflows/validation_runner.py` | | Registers checkers by control ID and injects vendor data into `control.params` |
-| `docs/schemas/v1.0/artifact.json` | ~7,400 | Published JSON Schema, generated from the models (do not edit) |
-| `docs/SCHEMA.md` | | Field reference, generated from the models (do not edit) |
-| `techfacts-template.md` | | Full vendor template (Markdown format); JSON version available via `tf-convert` |
+| [`src/techfacts/models/artifact.py`](../src/techfacts/models/artifact.py) | ~5,700 | Pydantic v2 models (source of truth) |
+| [`src/techfacts/reporting/label_generator.py`](../src/techfacts/reporting/label_generator.py) | ~8,100 | HTML label renderer (reads models) |
+| [`src/techfacts/registry/core/*.json`](../src/techfacts/registry/core) | 8 files | Baseline control definitions |
+| [`src/techfacts/validation/checkers/*.py`](../src/techfacts/validation/checkers) | 9 files | Control checker implementations |
+| [`src/techfacts/validation/engine.py`](../src/techfacts/validation/engine.py) | ~350 | Validation engine + CheckResult enum |
+| [`src/techfacts/validation/file_loaders.py`](../src/techfacts/validation/file_loaders.py) | ~550 | BOM file parsing into SystemInventory |
+| [`src/techfacts/cli/workflows/validation_runner.py`](../src/techfacts/cli/workflows/validation_runner.py) | | Registers checkers by control ID and injects vendor data into `control.params` |
+| [`docs/schemas/v1.0/artifact.json`](schemas/v1.0/artifact.json) | ~7,400 | Published JSON Schema, generated from the models (do not edit) |
+| [`docs/SCHEMA.md`](SCHEMA.md) | | Field reference, generated from the models (do not edit) |
+| [`techfacts-template.md`](../techfacts-template.md) | | Full vendor template (Markdown format); JSON version available via `tf-convert` |
 
 ---
 
@@ -113,7 +113,7 @@ class SecurityProfile(BaseModel):
 
 ### Step 2: Update the vendor template
 
-Open the vendor template (`techfacts-template.md`) and add the field to the corresponding section. (For legacy JSON templates, use `tf-convert` to migrate to Markdown.)
+Open the vendor template ([techfacts-template.md](../techfacts-template.md)) and add the field to the corresponding section. (For legacy JSON templates, use `tf-convert` to migrate to Markdown.)
 
 ```markdown
 ## Security
