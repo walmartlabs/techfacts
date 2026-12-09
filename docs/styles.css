@@ -304,3 +304,44 @@ code {
   border-radius: 3px;
   color: var(--blue-dark);
 }
+
+/* ── Narrow screens ──────────────────────── */
+/* One nav row needs about 1080px at full padding. */
+@media (max-width: 1100px) {
+  .site-nav { padding: 0 24px; }
+  .nav-left { gap: 24px; }
+  .nav-item { padding: 0 12px; }
+}
+
+/* The Documentation button repeats the Documentation tab. */
+@media (max-width: 960px) {
+  .nav-right { display: none; }
+}
+
+/* Phones and small tablets: the tabs move to their own row and scroll sideways. */
+@media (max-width: 900px) {
+  .site-nav {
+    position: static; height: auto; padding: 0;
+    flex-wrap: wrap;
+  }
+  .nav-left { flex-wrap: wrap; gap: 0; width: 100%; }
+  .nav-logo { padding: 14px 20px; }
+  .nav-items {
+    width: 100%; overflow-x: auto;
+    border-top: 1px solid var(--gray-200);
+  }
+  .nav-item { height: 44px; padding: 0 14px; }
+
+  .page-hero { padding: 40px 20px 36px; }
+  .section { padding: 48px 20px; }
+  .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .table-wrap { overflow-x: auto; }
+  /* Tables with three or more columns scroll sideways instead of squeezing each column. */
+  .table-wrap table:has(th:nth-child(3)) { min-width: 720px; }
+
+  .site-footer {
+    flex-direction: column; align-items: flex-start;
+    gap: 20px; padding: 32px 20px;
+  }
+  .footer-links { flex-wrap: wrap; gap: 12px 20px; }
+}

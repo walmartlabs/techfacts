@@ -213,6 +213,25 @@
   [id] { scroll-margin-top: 80px; }
   .footer-meta a { color: inherit; }
   .footer-meta a:hover { color: white; }
+
+  /* ── Narrow screens: the sidebar sits above the content ─── */
+  @media (max-width: 900px) {
+    .schema-layout { grid-template-columns: minmax(0, 1fr); }
+    .schema-sidebar {
+      position: static; height: auto; overflow: visible;
+      border-right: none; border-bottom: 1px solid var(--gray-200);
+      padding: 20px;
+    }
+    .sidebar-section { margin-bottom: 14px; }
+    .sidebar-links { flex-direction: row; flex-wrap: wrap; }
+    .schema-content { padding: 32px 20px 56px; }
+    .schema-content h1 { font-size: 32px; }
+    .schema-content p code, .schema-content li code,
+    .callout-tip code { overflow-wrap: anywhere; }
+    .profile-grid, .assurance-grid { grid-template-columns: minmax(0, 1fr); }
+    .root-diagram { white-space: nowrap; padding: 20px; }
+    [id] { scroll-margin-top: 16px; }
+  }
 </style>
 </head>
 <body>

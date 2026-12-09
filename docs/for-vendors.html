@@ -350,6 +350,27 @@ footer{
 .cmp-icon{width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
 .ci-bad{background:var(--red-light);color:var(--red);}
 .ci-good{background:var(--green-light);color:var(--green);}
+
+/* ── Narrow screens: nav and content column ── */
+@media(max-width:1100px){
+  .site-nav{padding:0 24px;}
+  .nav-left{gap:24px;}
+  .nav-item{padding:0 12px;}
+  .layout{grid-template-columns:240px minmax(0,1fr);}
+}
+@media(max-width:960px){
+  .nav-right{display:none;}
+}
+@media(max-width:900px){
+  .site-nav{position:static;height:auto;padding:0;flex-wrap:wrap;}
+  .nav-left{flex-wrap:wrap;gap:0;width:100%;}
+  .nav-logo{padding:14px 20px;}
+  .nav-items{width:100%;overflow-x:auto;border-top:1px solid var(--gray-200);}
+  .nav-item{height:44px;padding:0 14px;white-space:nowrap;}
+  .layout{grid-template-columns:minmax(0,1fr);}
+  .step-row{grid-template-columns:44px minmax(0,1fr);}
+  .benefit-item{grid-template-columns:32px minmax(0,1fr);}
+}
 </style>
 </head>
 <body>
