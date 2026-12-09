@@ -12,8 +12,10 @@ pipeline never does. See docs/superpowers/specs/2026-09-12-wizard-offline-
 artifact-and-label-export-design.md.
 """
 
+import functools
+from collections.abc import Callable
 from dataclasses import replace as dc_replace
-from typing import Any, TypeVar
+from typing import Any, ParamSpec, TypeVar
 
 import pydantic
 from rich.console import Console
@@ -24,7 +26,7 @@ from techfacts.cli.profile_factory import SecurityProfilesFactory
 from techfacts.cli.terminal import one_line, safe_plain, safe_text
 from techfacts.cli.workflows import ArtifactBuilder, BOMLoader, ValidationRunner
 from techfacts.cli.workflows.artifact_builder import apply_disclosures_to_results
-from techfacts.exceptions import TemplateError
+from techfacts.exceptions import NoAnswerError, TemplateError
 from techfacts.models.artifact import (
     AssuranceLevel,
     Deviation,
@@ -50,6 +52,31 @@ console = Console()
 REQUIRED_SECTIONS = ("product_identity", "vendor_governance")
 
 _Model = TypeVar("_Model", bound=pydantic.BaseModel)
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+_NO_ANSWER = (
+    "tf-generate asked a question but standard input is closed. "
+    "Run it with --no-interactive and --input <vendor template>."
+)
+
+
+def _asks_questions(func: Callable[_P, _R]) -> Callable[_P, _R]:
+    """Raise NoAnswerError where a question in ``func`` meets the end of standard input.
+
+    A Rich prompt raises EOFError when standard input is closed or empty, as
+    in a CI job or a pipe that runs out of answers. The decorated functions
+    read no files, so an EOFError in them comes from a prompt.
+    """
+
+    @functools.wraps(func)
+    def asking(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+        try:
+            return func(*args, **kwargs)
+        except EOFError as e:
+            raise NoAnswerError(_NO_ANSWER) from e
+
+    return asking
 
 
 def _template_section_model(model: type[_Model], template: dict[str, Any], section: str) -> _Model:
@@ -174,6 +201,41 @@ def normalize_compliance(vendor_template: dict[str, Any]) -> dict[str, Any]:
     return template
 
 
+def normalize_network_rules(vendor_template: dict[str, Any]) -> dict[str, Any]:
+    """Return the template with each network rule read as md_parser reads a table row.
+
+    md_parser leaves out a cell that holds no answer, such as "TODO: Source
+    IP, CIDR or hostname", and leaves out a row with no answers. A JSON
+    template reaches the checkers as written, so a TODO source would pass
+    TF-NET-002 as an address and a TODO purpose would pass TF-NET-004 as a
+    purpose. This drops each unanswered value from each rule, and each rule
+    left with no values, so a JSON rule reads as its Markdown row does. The
+    input template is not modified.
+    """
+    profiles = template_profiles(vendor_template)
+    connectivity = profiles.get("connectivity")
+    if not isinstance(connectivity, dict):
+        return vendor_template
+    rules = connectivity.get("network_requirements")
+    if not isinstance(rules, list):
+        return vendor_template
+    filled: list[Any] = []
+    for rule in rules:
+        if isinstance(rule, dict):
+            rule = {key: value for key, value in rule.items() if not is_unfilled(value)}
+            if not rule:
+                continue
+        filled.append(rule)
+    section = {**connectivity, "network_requirements": filled}
+    template = dict(vendor_template)
+    if profiles is vendor_template:
+        template["connectivity"] = section
+    else:
+        template["security_profiles"] = {**profiles, "connectivity": section}
+    return template
+
+
+@_asks_questions
 def collect_product_info(interactive: bool = True) -> ProductIdentity:
     """Collect product identity information."""
     if interactive:
@@ -198,6 +260,7 @@ def collect_product_info(interactive: bool = True) -> ProductIdentity:
         )
 
 
+@_asks_questions
 def collect_vendor_governance(interactive: bool = True) -> VendorGovernance:
     """Collect vendor governance information."""
     if interactive:
@@ -299,6 +362,7 @@ def disclosed_deviation(check_result: ControlCheckResult, requirement: str) -> D
     )
 
 
+@_asks_questions
 def collect_deviations(
     validation_result: ValidationResult, baseline: Baseline, interactive: bool
 ) -> list[Deviation]:
@@ -346,6 +410,7 @@ def collect_deviations(
         return [*deviations, *disclosed]
 
 
+@_asks_questions
 def collect_vendor_context(
     interactive: bool, inventory: SystemInventory, vendor_template: dict[str, Any] | None = None
 ) -> dict[str, str]:
@@ -454,6 +519,8 @@ def generate_artifact(
     if vendor_template:
         # The checkers then credit only the compliance values the artifact stores
         vendor_template = normalize_compliance(vendor_template)
+        # and read a TODO in a JSON network rule as no answer, as in Markdown
+        vendor_template = normalize_network_rules(vendor_template)
 
     # Step 1: Collect product information
     console.print("\n[bold]Step 1: Product Information[/bold]")

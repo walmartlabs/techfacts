@@ -36,6 +36,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.registry import BaselineRegistry
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner
@@ -68,7 +69,7 @@ class Check:
     "-k",
     "public_keys",
     multiple=True,
-    type=click.Path(exists=True, dir_okay=False),
+    type=HomePath(exists=True, dir_okay=False),
     help="PEM public key of a trusted signer (repeat for each signer)",
 )
 @click.option(

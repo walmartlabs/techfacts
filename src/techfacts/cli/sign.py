@@ -24,6 +24,7 @@ from pydantic import ValidationError
 from rich.console import Console
 
 from techfacts.cli.artifact_io import write_artifact_json
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner
@@ -39,7 +40,7 @@ console = Console(emoji=False)
 @click.option(
     "--key",
     "-k",
-    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    type=HomePath(exists=True, dir_okay=False, path_type=Path),
     required=True,
     help="PEM private key (Ed25519 or RSA-4096)",
 )

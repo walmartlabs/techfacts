@@ -20,8 +20,14 @@ from techfacts.cli.init import (
     main,
 )
 from techfacts.cli.md_parser import parse_markdown_string
-from techfacts.cli.product_archetypes import ARCHETYPES
+from techfacts.cli.product_archetypes import ARCHETYPES, ProductArchetype
 from techfacts.validation.file_loaders import template_profiles
+
+_REPO = Path(__file__).resolve().parents[3]
+# An archetype without network rules gets the fallback rows
+_NO_RULES = ProductArchetype(
+    name="No rules", description="", typical_vendors=[], default_template={}
+)
 
 
 class TestBlankMinimalTemplate:
@@ -157,6 +163,11 @@ def test_committed_minimal_template_is_what_tf_init_writes():
 class TestMinimalCLI:
     """Tests for the --minimal CLI flag via Click test runner."""
 
+    @pytest.fixture(autouse=True)
+    def _workspace(self, tmp_path, monkeypatch):
+        """tf-init --minimal sets up a workspace in the current folder: keep it in tmp_path."""
+        monkeypatch.chdir(tmp_path)
+
     def test_minimal_default_creates_markdown(self, tmp_path):
         """tf-init --minimal creates a Markdown file by default."""
         output = tmp_path / "test-template.md"
@@ -233,6 +244,72 @@ class TestMinimalCLI:
         assert "without --minimal" not in result.output
 
 
+_KEYS = Path(".techfacts") / "keys"
+
+
+class TestMinimalWorkspace:
+    """tf-init --minimal sets up the workspace plain tf-init does, then writes the template."""
+
+    @pytest.fixture(autouse=True)
+    def _workspace(self, tmp_path, monkeypatch):
+        """Run in tmp_path, so a tf-init that ignores --path writes nothing into the repository."""
+        monkeypatch.chdir(tmp_path)
+
+    def test_minimal_creates_the_signing_keys_and_the_bom_folder(self, tmp_path):
+        result = CliRunner().invoke(main, ["--minimal"])  # No input: no RSA-4096 key
+
+        assert result.exit_code == 0, result.output
+        expected = [
+            "techfacts-template.md",
+            "bom/README.md",
+            ".techfacts/keys/ed25519-private.pem",
+            ".techfacts/keys/ed25519-public.pem",
+            ".techfacts/.gitignore",
+        ]
+        assert [name for name in expected if not (tmp_path / name).is_file()] == []
+        assert not (tmp_path / _KEYS / "rsa4096-private.pem").exists()
+
+    def test_minimal_writes_the_template_in_place_of_the_example_artifacts(self, tmp_path):
+        result = CliRunner().invoke(main, ["--minimal"])
+
+        assert result.exit_code == 0, result.output
+        assert list((tmp_path / ".techfacts" / "templates").glob("*")) == []
+
+    def test_minimal_sets_up_the_folder_path_names(self, tmp_path, monkeypatch):
+        elsewhere, project = tmp_path / "elsewhere", tmp_path / "project"
+        elsewhere.mkdir()
+        monkeypatch.chdir(elsewhere)
+
+        result = CliRunner().invoke(main, ["--minimal", "--path", str(project)])
+
+        assert result.exit_code == 0, result.output
+        assert (project / "techfacts-template.md").is_file()
+        assert (project / "bom").is_dir()
+        assert (project / _KEYS / "ed25519-private.pem").is_file()
+        assert list(elsewhere.iterdir()) == []
+
+    def test_minimal_without_keys_still_creates_the_bom_folder(self, tmp_path):
+        result = CliRunner().invoke(main, ["--minimal", "--no-generate-keys"])
+
+        assert result.exit_code == 0, result.output
+        assert (tmp_path / "techfacts-template.md").is_file()
+        assert (tmp_path / "bom" / "README.md").is_file()
+        assert list((tmp_path / _KEYS).glob("*.pem")) == []
+
+    def test_minimal_keeps_the_key_tf_init_created(self, tmp_path):
+        """Earlier docs said to run tf-init, then tf-init --minimal: the key must survive."""
+        first = CliRunner().invoke(main, [], input="n\n")
+        assert first.exit_code == 0, first.output
+        key = tmp_path / _KEYS / "ed25519-private.pem"
+        before = key.read_bytes()
+
+        result = CliRunner().invoke(main, ["--minimal"])
+
+        assert result.exit_code == 0, result.output
+        assert key.read_bytes() == before
+        assert (tmp_path / "techfacts-template.md").is_file()
+
+
 class TestMarkdownMinimalTemplates:
     """Tests for Markdown minimal template builders."""
 
@@ -287,3 +364,77 @@ class TestMarkdownMinimalTemplates:
         archetype = ARCHETYPES["cloud_service"]
         md = _build_minimal_markdown_from_archetype(archetype)
         assert "## Industrial Protocols" not in md
+
+
+# The sources TF-NET-002 reads as any address
+_ANY_SOURCE = {"*", "any", "0.0.0.0/0", "::/0"}
+_MARKDOWN_STARTERS = {
+    "blank": _build_blank_minimal_markdown,
+    "examples/templates/minimal-template.md": lambda: (
+        _REPO / "examples" / "templates" / "minimal-template.md"
+    ).read_text(encoding="utf-8"),
+    "archetype without rules": lambda: _build_minimal_markdown_from_archetype(_NO_RULES),
+    **{
+        f"archetype {key}": lambda archetype=archetype: _build_minimal_markdown_from_archetype(
+            archetype
+        )
+        for key, archetype in ARCHETYPES.items()
+    },
+}
+_JSON_STARTERS = {
+    "blank": _build_blank_minimal_template,
+    "archetype without rules": lambda: _build_minimal_from_archetype(_NO_RULES),
+    **{
+        f"archetype {key}": lambda archetype=archetype: _build_minimal_from_archetype(archetype)
+        for key, archetype in ARCHETYPES.items()
+    },
+}
+
+
+def _markdown_inbound_sources(markdown: str) -> list[str]:
+    """The Endpoint cell of each inbound row of the Network Rules table."""
+    rows = [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in markdown.splitlines()
+        if line.lstrip().startswith("|")
+    ]
+    endpoint = next(row for row in rows if row[0] == "Direction").index("Endpoint")
+    return [row[endpoint] for row in rows if row[0] == "inbound"]
+
+
+def _json_inbound_sources(template: dict) -> list:
+    """The remote_endpoint of each inbound rule; a rule without one accepts any address."""
+    rules = template_profiles(template)["connectivity"]["network_requirements"]
+    return [rule.get("remote_endpoint", "*") for rule in rules if rule["direction"] == "inbound"]
+
+
+@pytest.mark.parametrize("name", sorted(_MARKDOWN_STARTERS))
+def test_no_markdown_starter_template_opens_an_inbound_port_to_any_address(name):
+    """TF-NET-002 fails an any-source management port: a starter must not ship one."""
+    sources = _markdown_inbound_sources(_MARKDOWN_STARTERS[name]())
+
+    assert sources
+    assert [s for s in sources if not s or s.casefold() in _ANY_SOURCE] == []
+
+
+@pytest.mark.parametrize("name", sorted(_JSON_STARTERS))
+def test_no_json_starter_template_opens_an_inbound_port_to_any_address(name):
+    sources = _json_inbound_sources(_JSON_STARTERS[name]())
+
+    assert sources
+    assert [
+        s for s in sources if not isinstance(s, str) or not s.strip() or s.casefold() in _ANY_SOURCE
+    ] == []
+
+
+@pytest.mark.parametrize(
+    "sources",
+    [
+        _markdown_inbound_sources(_build_blank_minimal_markdown()),
+        _json_inbound_sources(_build_blank_minimal_template()),
+    ],
+    ids=["markdown", "json"],
+)
+def test_the_blank_template_asks_which_addresses_connect(sources):
+    """The blank template cannot know the vendor's addresses: it holds a TODO hint."""
+    assert sources and all(s.startswith("TODO") for s in sources)

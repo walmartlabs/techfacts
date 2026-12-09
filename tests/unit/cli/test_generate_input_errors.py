@@ -104,6 +104,32 @@ def test_the_input_errors_are_still_value_errors():
     assert issubclass(TemplateError, ValueError)
 
 
+@pytest.mark.parametrize(
+    "template", [None, _IDENTITY], ids=["product-questions", "later-questions"]
+)
+def test_a_question_with_standard_input_closed_is_one_line(tmp_path, template):
+    """tf-generate asks questions unless --no-interactive; a CI job has no one to answer them.
+
+    Without a template it first asks for the product. With one, it asks
+    about deviations and the component.
+    """
+    args = ["--sbom", str(_SBOM), "--baseline", "TF_CORE_V1", "--no-sign"]
+    if template:
+        path = tmp_path / "template.json"
+        path.write_text(json.dumps(template))
+        args += ["--input", str(path)]
+    output = tmp_path / "out.json"
+
+    result = CliRunner().invoke(generate, [*args, "--output", str(output)])
+
+    _assert_one_line_error(
+        result,
+        "Error: tf-generate asked a question but standard input is closed.",
+        "Run it with --no-interactive and --input <vendor template>.",
+    )
+    assert not output.exists()
+
+
 def test_next_steps_after_no_sign_say_to_sign_first(tmp_path):
     result, output = _run(tmp_path, _IDENTITY, "--sbom", str(_SBOM))
 

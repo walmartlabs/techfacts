@@ -29,7 +29,7 @@
           "direction": "inbound",
           "port_range": "443",
           "protocol": "TCP",
-          "remote_endpoint": "*",
+          "remote_endpoint": "TODO: Source IP, CIDR or hostname",
           "purpose": "TODO: What this port does (e.g., HTTPS management UI)",
           "encryption_method": "TLS",
           "behavior_type": "WEB_SERVICE"

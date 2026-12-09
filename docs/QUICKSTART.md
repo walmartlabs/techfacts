@@ -39,13 +39,13 @@ This starts a local server at `http://127.0.0.1:8321` and opens your browser at 
 tf-init --minimal
 ```
 
-This writes a starter template to `techfacts-template.md`. Replace the `TODO` values with your product details, then check it:
+This creates signing keys in `.techfacts/keys/`, a `bom/` folder for your BOM files and a starter template in `techfacts-template.md`. Replace the `TODO` values with your product details, then check it:
 
 ```bash
 tf-validate-template techfacts-template.md
 ```
 
-`tf-init --type iot` writes a template with only the sections that apply to a product type (`saas`, `iot`, `software`, `appliance` or `full`).
+`tf-init --type iot` writes only a template, with the sections that apply to a product type (`saas`, `iot`, `software`, `appliance` or `full`).
 
 ---
 
@@ -95,7 +95,8 @@ Deviations (controls that failed) appear in both files with their justifications
 ## Step 5: Sign and publish (production)
 
 ```bash
-# Generate signing keys (one-time setup). tf-init asks whether to add an RSA-4096 pair.
+# Generate signing keys (one-time setup; tf-init --minimal already did).
+# tf-init asks whether to add an RSA-4096 pair.
 tf-init --no-create-template
 
 # Generate the signed artifact

@@ -122,3 +122,16 @@ class TestBomScaffold:
             )
             assert result.exit_code == 0
             assert not (Path(td) / "bom").exists()
+
+    def test_typed_template_goes_in_the_path_folder(self, tmp_path, monkeypatch):
+        """tf-init --type writes its template in --path, still without workspace scaffolding."""
+        elsewhere, project = tmp_path / "elsewhere", tmp_path / "project"
+        elsewhere.mkdir()
+        monkeypatch.chdir(elsewhere)
+
+        result = CliRunner().invoke(main, ["--type", "saas", "--path", str(project)])
+
+        assert result.exit_code == 0, result.output
+        assert (project / "techfacts-template-saas.md").is_file()
+        assert not (project / "bom").exists()
+        assert list(elsewhere.iterdir()) == []

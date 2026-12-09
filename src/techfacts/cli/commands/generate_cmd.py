@@ -30,6 +30,7 @@ from techfacts.baselines.registry import BaselineRegistry
 from techfacts.cli.artifact_io import write_artifact_json
 from techfacts.cli.bom_copies import BomCopies, UnsafeBomFile
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, safe_lines, safe_text
 from techfacts.cli.workflows.generate import (
     check_required_sections,
@@ -591,7 +592,7 @@ def display_summary(
 )
 @click.option(
     "--key-file",
-    type=click.Path(exists=True, dir_okay=False),
+    type=HomePath(exists=True, dir_okay=False),
     help="PEM private key for --sign (Ed25519 or RSA-4096). "
     "Default: ~/.techfacts/keys/ed25519-private.pem, created on first use.",
 )

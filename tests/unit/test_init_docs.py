@@ -5,14 +5,16 @@
 
 """The README, SKILL.md and the docs say what tf-init creates.
 
-Plain tf-init sets up keys and a bom/ folder, and tf-init --minimal writes only
-the starter template. The README's first artifact needs both: its later
-commands read the template, write into bom/ and sign with the workspace key.
-The Documentation page draws the workspace as a tree; the tree test runs
-tf-init in an empty folder, answers yes to the RSA-4096 prompt so that each
-file in the tree appears, and compares the folder with the tree. A line that
-sums up plain tf-init, such as its row in the README's command table, promises
-a starter template only next to --minimal or --type.
+Plain tf-init sets up keys, a bom/ folder and example artifacts. tf-init
+--minimal sets up the same keys and bom/ folder with a starter template in
+place of the examples, so the README's first artifact needs only that one
+command: its later commands read the template, write into bom/ and sign with
+the workspace key. tf-init --type writes a template and nothing else. The
+Documentation page draws the workspace as a tree; the tree test runs tf-init
+in an empty folder, answers yes to the RSA-4096 prompt so that each file in
+the tree appears, and compares the folder with the tree. A line that sums up
+plain tf-init, such as its row in the README's command table, promises a
+starter template only next to --minimal or --type.
 """
 
 import html
@@ -95,6 +97,10 @@ def test_the_readme_first_artifact_starts_with_the_files_its_later_commands_read
         ".techfacts/keys/ed25519-public.pem",  # Sign a release: tf-verify --public-key
     ]
     assert [path for path in needed if not (tmp_path / path).exists()] == []
+
+
+def test_the_readme_first_artifact_sets_up_the_workspace_with_one_command():
+    assert _first_artifact_init_commands() == [["--minimal"]]
 
 
 def test_no_summary_of_plain_tf_init_promises_a_starter_template():

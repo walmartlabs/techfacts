@@ -29,6 +29,17 @@ def _keys(workspace):
     return workspace / ".techfacts" / "keys"
 
 
+def test_closed_input_declines_the_rsa_key(tmp_path):
+    """A script or CI job gives tf-init no answer: it takes the default, No."""
+    result = CliRunner().invoke(main, ["--path", str(tmp_path), "--no-create-template"])
+
+    assert result.exit_code == 0, result.output
+    assert sorted(p.name for p in _keys(tmp_path).glob("*.pem")) == [
+        "ed25519-private.pem",
+        "ed25519-public.pem",
+    ]
+
+
 @posix_only
 def test_keys_directory_is_private_to_the_owner(tmp_path):
     result, _ = _init(tmp_path)

@@ -12,12 +12,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 - tf-init and tf-generate give the GitHub address of each document they mention: SKILL.md in
   `tf-init --help`, the BOM quickstart in the `bom/README.md` that tf-init writes, and the CLI
   guide when tf-generate finds no input. A PyPI install has no `docs/` folder or SKILL.md.
-- The README, the CLI guide and the Documentation page say what tf-init creates: plain `tf-init`
-  writes the signing keys and a `bom/` folder, and `tf-init --minimal` writes the starter
-  template. The README said `--minimal` also wrote the keys and `bom/`, and the command
-  summaries said plain `tf-init` wrote the template. The Documentation page's flag table says
-  which options apply only with `--minimal` or `--type`. After `--minimal`, tf-init suggests
-  `tf-init --type full` for a template with every section; it suggested plain `tf-init`.
+- `tf-init --minimal` sets up the workspace, as the README said: the signing keys, the `bom/`
+  folder and the starter template, which takes the place of the example artifacts in
+  `.techfacts/templates/`. It wrote only the template. The README's first artifact now starts
+  with this one command. `--minimal` and `--type` write the template in the `--path` folder;
+  they wrote it in the current directory. The command summaries in the README, the CLI guide
+  and the Documentation page no longer say plain `tf-init` writes a starter template, and the
+  Documentation page's flag table says which options apply only with `--minimal` or `--type`.
+  After `--minimal`, tf-init suggests `tf-init --type full` for a template with every section;
+  it suggested plain `tf-init`.
+- tf-init with standard input closed, as in a CI job, answers no to the RSA-4096 question and
+  finishes. It stopped with exit status 1.
+- The starter templates from `tf-init --minimal`, with or without `--archetype`, and
+  `examples/templates/minimal-template.md` ask which addresses may reach each inbound port
+  (`TODO: Source IP, CIDR or hostname`). They named `*`, any address, which fails TF-NET-002 on
+  a management port such as 443. A rule left at TODO still fails TF-NET-002.
+- tf-generate reads a TODO in a JSON template's network rule as no answer, as it reads a TODO
+  cell in a Markdown table. A TODO source passed TF-NET-002 as an address, and a TODO purpose
+  passed TF-NET-004 and reached the artifact.
+- `tf-validate --public-key`, `tf-sign --key` and `tf-generate --key-file` read a leading `~` as
+  the home folder when the shell leaves it in place, as in `"~/keys/vendor-public.pem"` or
+  `--key-file=~/keys/vendor-private.pem`. They reported that the file did not exist.
+  `tf-verify` already expanded `~`.
+- tf-generate with standard input closed stops at its first question with one line that names
+  `--no-interactive` and `--input`. It printed a Python traceback.
 - The tf-demo summary suggests commands that work after a PyPI install: `tf-baselines list` in
   place of `tf-validate --list-baselines`, an option tf-validate does not have, and the examples
   on GitHub in place of `ls examples/`. It no longer suggests `pip install cdxgen`: PyPI has no

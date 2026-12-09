@@ -96,8 +96,7 @@ Open `techfacts-demo/demo-label.html` in a browser. `tf-demo` signs the sample w
 ### Your first artifact
 
 ```bash
-tf-init              # signing keys and a bom/ folder
-tf-init --minimal    # starter template
+tf-init --minimal    # signing keys, a bom/ folder and a starter template
 ```
 
 `tf-init` asks whether to add an RSA-4096 key pair; press Enter to skip it. Replace the `TODO` values in `techfacts-template.md`, then put an SBOM at the path the template's Lifecycle section names:
@@ -167,7 +166,7 @@ tf-verify techfacts-artifact.json --public-key "vendor=${PUBLIC_KEY_PATH}"
 
 | Command | What it does |
 | :--- | :--- |
-| `tf-init` | Create signing keys and a `bom/` folder; with `--minimal` or `--type`, write a starter template instead |
+| `tf-init` | Create signing keys, a `bom/` folder and example artifacts; `--minimal` writes a starter template in place of the examples, and `--type` writes only a template |
 | `tf-generate` | Check a template and its BOM files against baselines, then write the signed artifact, the label and any exports |
 | `tf-validate` | Check an artifact against the schema and the baseline registry, and its signatures with `--public-key` |
 | `tf-sign` | Add a vendor, auditor, buyer, integrator or third-party signature to an artifact |
@@ -269,7 +268,7 @@ Four more profiles hold detail for specific reviews: `DataClassificationProfile`
 
 ## Vendor workflow
 
-1. Run `tf-init` to create signing keys and a `bom/` folder, then `tf-init --minimal` to write a starter template.
+1. Run `tf-init --minimal` to create signing keys, a `bom/` folder and a starter template.
 2. Fill in the template in `tf-wizard`, in an editor, or in an interview with an AI assistant that follows [SKILL.md](https://github.com/walmartlabs/techfacts/blob/main/SKILL.md).
 3. Generate BOM files with your own tools (syft, trivy, cdxgen) and list their paths in the template's Lifecycle section.
 4. Run `tf-generate --input techfacts-template.md --all-baselines --no-interactive --no-sign` and read the deviations. Fix the product or the template, or record each remaining gap under `## Disclosures` with a reason and a mitigation.

@@ -10,20 +10,21 @@ This tool sets up:
 1. Directory structure
 2. Example configuration files
 3. Cryptographic keypairs
-4. Template artifacts
+4. Template artifacts, or with --minimal a starter vendor template
 """
 
 import os
 import stat
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 import click
 from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Confirm
 
+from techfacts.cli.product_archetypes import SOURCE_HINT
 from techfacts.cli.template_sections import ProductType, get_sections_for_type
 from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.crypto.signer import CryptoSigner
@@ -33,6 +34,16 @@ if TYPE_CHECKING:
     from techfacts.cli.product_archetypes import ProductArchetype
 
 console = Console()
+
+
+class _Starter(NamedTuple):
+    """The starter vendor template tf-init --minimal wrote."""
+
+    path: Path
+    format_label: str
+    source_label: str
+    field_count: int
+    archetype: "ProductArchetype | None"
 
 
 @click.command()
@@ -57,7 +68,7 @@ console = Console()
     "--output",
     "-o",
     type=click.Path(),
-    help="Output path for template (default: techfacts-template.md)",
+    help="Output path for template (default: techfacts-template.md in --path)",
 )
 @click.option(
     "--format",
@@ -70,7 +81,8 @@ console = Console()
     "--minimal",
     "-m",
     is_flag=True,
-    help="Generate a minimal 15-field Tier 1 vendor template (5 min to complete)",
+    help="Write a minimal 15-field Tier 1 vendor template (5 min to complete) "
+    "in place of the example artifacts",
 )
 @click.option(
     "--archetype",
@@ -110,9 +122,11 @@ def main(
     works with any AI model, and supports pipe tables for network rules.
     Use --format json for backward compatibility with JSON tooling.
 
-    Use --minimal for a 15-field starter template (5 minutes to complete).
+    Use --minimal for a 15-field starter template (5 minutes to complete)
+    in place of the example artifacts.
     Use --archetype with --minimal to pre-fill from a product type.
-    Use --type for a product-type-specific template with applicable sections.
+    Use --type to write only a product-type-specific template with
+    applicable sections, without setting up the workspace.
 
     For interactive template creation, use the HTML wizard: tf-wizard
     For AI-assisted creation, see https://github.com/walmartlabs/techfacts/blob/main/SKILL.md
@@ -125,12 +139,13 @@ def main(
         tf-init --path ./my-project
     """
     install_safe_diagnostics()
+    folder = Path(path)
 
-    # Product-type template generation (fast path)
+    # Product-type template generation (fast path): the template only
     if product_type:
         pt = ProductType(product_type.lower())
         content = _build_typed_markdown(pt)
-        out_path = Path(output) if output else Path(f"techfacts-template-{product_type}.md")
+        out_path = Path(output) if output else folder / f"techfacts-template-{product_type}.md"
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(content, encoding="utf-8")
         section_count = len(get_sections_for_type(pt))
@@ -138,11 +153,7 @@ def main(
         console.print(f"[dim]{section_count} sections for {product_type} product type[/dim]")
         sys.exit(0)
 
-    # Minimal template generation (fast path)
-    if minimal:
-        _generate_minimal_template(output=output, fmt=fmt, archetype_id=archetype)
-        sys.exit(0)
-
+    starter: _Starter | None = None
     try:
         console.print(
             Panel.fit(
@@ -152,7 +163,7 @@ def main(
             )
         )
 
-        workspace = Path(path).resolve()
+        workspace = folder.resolve()
         techfacts_dir = workspace / ".techfacts"
 
         console.print(f"\n[bold]Workspace:[/bold] {workspace}")
@@ -213,7 +224,16 @@ def main(
             console.print("\n[yellow]Skipping key generation[/yellow]")
 
         # Create template
-        if create_template:
+        if minimal:
+            # The starter vendor template takes the place of the example artifacts
+            console.print("\n[bold]Step 3: Writing the Starter Template[/bold]")
+            default_name = (
+                "techfacts-template.md" if fmt.lower() == "md" else "techfacts-template.json"
+            )
+            starter = _generate_minimal_template(
+                Path(output) if output else folder / default_name, fmt, archetype
+            )
+        elif create_template:
             console.print("\n[bold]Step 3: Creating Template Files[/bold]")
             _create_templates(techfacts_dir / "templates")
         else:
@@ -226,30 +246,44 @@ def main(
         # Create .gitignore
         _create_gitignore(techfacts_dir)
 
-        # Success summary
-        console.print(
-            Panel.fit(
-                "[bold green]✓ Workspace Initialized[/bold green]\n\n"
-                f"[cyan]Location:[/cyan] {techfacts_dir}\n"
-                f"[cyan]Keys:[/cyan] {techfacts_dir / 'keys'}\n"
-                f"[cyan]Templates:[/cyan] {techfacts_dir / 'templates'}\n\n"
-                "[bold]Next Steps:[/bold]\n"
-                "  1. Review configuration in .techfacts/config.json\n"
-                "  2. Customize templates in .techfacts/templates/\n"
-                "  3. Generate artifact: [cyan]tf-generate --help[/cyan]",
-                border_style="green",
-            )
-        )
-
     except Exception as e:
         console.print(f"\n[red]Error: {e}[/red]")
         sys.exit(1)
+
+    # Success summary
+    if starter is not None:
+        _print_starter_summary(starter)
+        return
+    console.print(
+        Panel.fit(
+            "[bold green]✓ Workspace Initialized[/bold green]\n\n"
+            f"[cyan]Location:[/cyan] {techfacts_dir}\n"
+            f"[cyan]Keys:[/cyan] {techfacts_dir / 'keys'}\n"
+            f"[cyan]Templates:[/cyan] {techfacts_dir / 'templates'}\n\n"
+            "[bold]Next Steps:[/bold]\n"
+            "  1. Review configuration in .techfacts/config.json\n"
+            "  2. Customize templates in .techfacts/templates/\n"
+            "  3. Generate artifact: [cyan]tf-generate --help[/cyan]",
+            border_style="green",
+        )
+    )
+
+
+def _ask_for_rsa_key() -> bool:
+    """Whether to add an RSA-4096 pair. With no input, as in a script or CI job: no."""
+    try:
+        return Confirm.ask(
+            "  [cyan]Generate RSA-4096 keypair (slower, larger)?[/cyan]", default=False
+        )
+    except EOFError:
+        console.print()  # End the line the question left open
+        return False
 
 
 def _generate_keys(keys_dir: Path) -> None:
     """Create Ed25519 (and optionally RSA-4096) key pairs; private keys get mode 0600."""
     pairs = [("Ed25519", "ed25519")]
-    if Confirm.ask("  [cyan]Generate RSA-4096 keypair (slower, larger)?[/cyan]", default=False):
+    if _ask_for_rsa_key():
         pairs.append(("RSA-4096", "rsa4096"))
 
     for algorithm, prefix in pairs:
@@ -495,11 +529,11 @@ def _create_gitignore(techfacts_dir: Path) -> None:
 
 
 def _generate_minimal_template(
-    output: str | None = None,
+    output_path: Path,
     fmt: str = "md",
     archetype_id: str | None = None,
-) -> None:
-    """Generate a minimal Tier 1 vendor template.
+) -> _Starter:
+    """Write a minimal Tier 1 vendor template to output_path.
 
     Produces a focused template with ~15 fields that a vendor can complete
     in under 5 minutes. Covers only the essentials: product identity,
@@ -510,15 +544,14 @@ def _generate_minimal_template(
 
     When an archetype is selected, the template inherits sensible defaults
     for network rules, security settings, and industrial protocols from
-    the archetype library. The vendor only needs to fill in identity fields.
+    the archetype library. The vendor fills in identity fields and the
+    address each inbound rule accepts connections from.
     """
     import json
 
     from techfacts.cli.product_archetypes import ARCHETYPES, list_archetypes
 
     use_markdown = fmt.lower() == "md"
-    default_name = "techfacts-template.md" if use_markdown else "techfacts-template.json"
-    output_path = Path(output) if output else Path(default_name)
 
     archetype: ProductArchetype | None = None
     if archetype_id:
@@ -543,8 +576,8 @@ def _generate_minimal_template(
         source_label = "blank Tier 1 template"
 
     # Write the template
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     if use_markdown:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(content, encoding="utf-8")
         # Count lines with actual data (not blank or comment lines)
         field_count = sum(
@@ -554,35 +587,42 @@ def _generate_minimal_template(
             or ("|" in line and "---" not in line and line.strip() != "")
         )
     else:
-        output_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, "w") as f:
             json.dump(template, f, indent=2)
             f.write("\n")
         field_count = _count_fields(template)
+    console.print(f"  [green]✓[/green] Wrote: {output_path}")
 
     format_label = "Markdown" if use_markdown else "JSON"
+    return _Starter(output_path, format_label, source_label, field_count, archetype)
 
+
+def _print_starter_summary(starter: _Starter) -> None:
+    """The closing panel of tf-init --minimal: the template it wrote and what to do next."""
+    # The template's SBOM path, ./bom/product-sbom.json, starts from the template's folder
+    sbom_path = starter.path.parent / "bom" / "product-sbom.json"
     console.print(
         Panel.fit(
             f"[bold green]✓ Minimal template created[/bold green]\n\n"
-            f"[cyan]File:[/cyan] {output_path}\n"
-            f"[cyan]Format:[/cyan] {format_label}\n"
-            f"[cyan]Source:[/cyan] {source_label}\n"
-            f"[cyan]Fields:[/cyan] ~{field_count} (Tier 1 only)\n\n"
+            f"[cyan]File:[/cyan] {starter.path}\n"
+            f"[cyan]Format:[/cyan] {starter.format_label}\n"
+            f"[cyan]Source:[/cyan] {starter.source_label}\n"
+            f"[cyan]Fields:[/cyan] ~{starter.field_count} (Tier 1 only)\n\n"
             f"[bold]Next Steps:[/bold]\n"
-            f"  1. Open [cyan]{output_path}[/cyan] and replace TODO values\n"
+            f"  1. Open [cyan]{starter.path}[/cyan] and replace TODO values\n"
             f"  2. Add/remove network rules for your product's actual ports\n"
-            f"  3. Generate artifact: [cyan]tf-generate --input {output_path} --all-baselines --no-sign[/cyan]\n\n"
+            f"  3. Save your SBOM as [cyan]{sbom_path}[/cyan]\n"
+            f"  4. Generate artifact: [cyan]tf-generate --input {starter.path} --all-baselines --no-sign[/cyan]\n\n"
             "[dim]For every section: tf-init --type full[/dim]\n"
             f"[dim]For interactive creation: tf-wizard (HTML wizard)[/dim]",
             border_style="green",
         )
     )
 
-    if archetype is not None:
+    if starter.archetype is not None:
         console.print(
-            f"\n[dim]Pre-filled from [bold]{archetype.name}[/bold] archetype "
-            f"(typical vendors: {', '.join(archetype.typical_vendors[:3])})[/dim]"
+            f"\n[dim]Pre-filled from [bold]{starter.archetype.name}[/bold] archetype "
+            f"(typical vendors: {', '.join(starter.archetype.typical_vendors[:3])})[/dim]"
         )
 
 
@@ -592,7 +632,7 @@ def _build_blank_minimal_markdown() -> str:
     Same content as the JSON minimal template, expressed as structured
     Markdown with key-value pairs and a pipe table for network rules.
     """
-    return """\
+    return f"""\
 # TechFacts Vendor Template
 
 > Tier 1 Core template: ~5 minutes to complete.
@@ -626,7 +666,7 @@ def _build_blank_minimal_markdown() -> str:
 
 | Direction | Port | Protocol | Endpoint | Purpose | Encryption | Type |
 |---|---|---|---|---|---|---|
-| inbound | 443 | TCP | * | TODO: What this port does (e.g., HTTPS management UI) | TLS | WEB_SERVICE |
+| inbound | 443 | TCP | {SOURCE_HINT} | TODO: What this port does (e.g., HTTPS management UI) | TLS | WEB_SERVICE |
 | outbound | 123 | UDP | pool.ntp.org | NTP time synchronization | none | TIME_SYNC |
 
 ## Lifecycle
@@ -754,7 +794,7 @@ def _build_minimal_markdown_from_archetype(archetype: "ProductArchetype") -> str
 
     if not rule_rows:
         rule_rows = [
-            "| inbound | 443 | TCP | * | TODO: What this port does | TLS | WEB_SERVICE |",
+            f"| inbound | 443 | TCP | {SOURCE_HINT} | TODO: What this port does | TLS | WEB_SERVICE |",
             "| outbound | 123 | UDP | pool.ntp.org | NTP time synchronization | none | TIME_SYNC |",
         ]
 
@@ -887,7 +927,7 @@ def _build_blank_minimal_template() -> dict:
                         "direction": "inbound",
                         "port_range": "443",
                         "protocol": "TCP",
-                        "remote_endpoint": "*",
+                        "remote_endpoint": SOURCE_HINT,
                         "purpose": "TODO: What this port does (e.g., HTTPS management UI)",
                         "encryption_method": "TLS",
                         "behavior_type": "WEB_SERVICE",
@@ -937,7 +977,7 @@ def _build_minimal_from_archetype(archetype: "ProductArchetype") -> dict[str, An
                 "direction": "inbound",
                 "port_range": "443",
                 "protocol": "TCP",
-                "remote_endpoint": "*",
+                "remote_endpoint": SOURCE_HINT,
                 "purpose": "TODO: What this port does",
                 "encryption_method": "TLS",
                 "behavior_type": "WEB_SERVICE",

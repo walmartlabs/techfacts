@@ -60,3 +60,7 @@ class BomError(TechFactsError, ValueError):
 
     Subclasses ValueError, which callers caught before this class existed.
     """
+
+
+class NoAnswerError(TechFactsError):
+    """Raised when a command asks a question and standard input is closed, as in a CI job."""

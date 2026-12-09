@@ -281,7 +281,7 @@
       <div class="cmd-grid">
         <div class="cmd-card">
           <div class="cmd-name">tf-init</div>
-          <p>Create signing keys and a <code>bom/</code> folder. With <code>--minimal</code> or <code>--type</code>, write a starter template instead.</p>
+          <p>Create signing keys, a <code>bom/</code> folder and example artifacts. <code>--minimal</code> writes a starter template in place of the examples, and <code>--type</code> writes only a template.</p>
         </div>
         <div class="cmd-card">
           <div class="cmd-name">tf-generate</div>
@@ -426,17 +426,15 @@
       <p>For your own product, four steps take you from a template to a signed artifact and an HTML label.</p>
 
       <h3>Step 1: Initialize your workspace</h3>
-      <p>Run <code>tf-init</code> to generate signing keys and a <code>bom/</code> folder. For the starter template, run <code>tf-init --minimal</code> or use the browser wizard for a guided walkthrough.</p>
+      <p>Run <code>tf-init --minimal</code> to generate signing keys, a <code>bom/</code> folder and a starter template. For a guided walkthrough, run <code>tf-init</code> for the keys and the folder, then fill in the template in the browser wizard.</p>
 
       <div class="code-block">
         <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
-        <div class="code-body"><pre><span class="t-comment"># Signing keys and a bom/ folder in the current directory</span>
-<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span>
-
-<span class="t-comment"># Option A: Starter template (techfacts-template.md)</span>
+        <div class="code-body"><pre><span class="t-comment"># Option A: Signing keys, a bom/ folder and a starter template (techfacts-template.md)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--minimal</span>
 
-<span class="t-comment"># Option B: Browser wizard (recommended for first-time setup)</span>
+<span class="t-comment"># Option B: Signing keys and a bom/ folder, then the browser wizard (recommended for first-time setup)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-init</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-wizard</span>
 <span class="t-comment"># Opens http://127.0.0.1:8321</span></pre></div>
       </div>
@@ -640,7 +638,7 @@
     <!-- tf-init -->
     <section id="tf-init">
       <h2>tf-init</h2>
-      <p>Initializes a TechFacts workspace with a directory structure, an Ed25519 signing key pair (RSA-4096 optional), and a <code>bom/</code> folder for your BOM files. Run once per product directory. With <code>--minimal</code> or <code>--type</code>, it writes only a starter vendor template.</p>
+      <p>Initializes a TechFacts workspace with a directory structure, an Ed25519 signing key pair (RSA-4096 optional), and a <code>bom/</code> folder for your BOM files. Run once per product directory. With <code>--minimal</code>, it writes a starter vendor template in place of the example artifacts in <code>.techfacts/templates/</code>. With <code>--type</code>, it writes a template and sets up nothing else.</p>
 
       <h3>Basic usage</h3>
       <div class="code-block">
@@ -651,7 +649,7 @@
 <span class="t-comment"># Initialize at a specific path</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--path</span> ./my-project
 
-<span class="t-comment"># 15-field starter template for a PLC</span>
+<span class="t-comment"># Keys, bom/ and a 15-field starter template for a PLC</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--minimal --archetype</span> plc
 
 <span class="t-comment"># Skip key generation (use existing keys)</span>
@@ -692,11 +690,11 @@
             <tr><td><code>--path</code></td><td>Target directory. Defaults to current directory.</td></tr>
             <tr><td><code>--generate-keys / --no-generate-keys</code></td><td>Generate the Ed25519 key pair (default). Use <code>--no-generate-keys</code> when keys already exist.</td></tr>
             <tr><td><code>--create-template / --no-create-template</code></td><td>Write the example artifacts in <code>.techfacts/templates/</code> (default). Use <code>--no-create-template</code> to skip them.</td></tr>
-            <tr><td><code>-o / --output</code></td><td>Template output path with <code>--minimal</code> or <code>--type</code>. Default: <code>techfacts-template.md</code>, <code>techfacts-template.json</code> with <code>--format json</code>, or <code>techfacts-template-&lt;type&gt;.md</code> with <code>--type</code>.</td></tr>
+            <tr><td><code>-o / --output</code></td><td>Template output path with <code>--minimal</code> or <code>--type</code>. Default, in the <code>--path</code> folder: <code>techfacts-template.md</code>, <code>techfacts-template.json</code> with <code>--format json</code>, or <code>techfacts-template-&lt;type&gt;.md</code> with <code>--type</code>.</td></tr>
             <tr><td><code>--format [md|json]</code></td><td>Format of the <code>--minimal</code> template. Default: <code>md</code>.</td></tr>
-            <tr><td><code>-m / --minimal</code></td><td>Create a 15-field Tier 1 starter template.</td></tr>
+            <tr><td><code>-m / --minimal</code></td><td>Write a 15-field Tier 1 starter template in place of the example artifacts, next to the keys and the <code>bom/</code> folder.</td></tr>
             <tr><td><code>-a / --archetype</code></td><td>With <code>--minimal</code>, pre-fill from <code>iot_gateway</code>, <code>plc</code>, <code>hmi</code>, <code>medical_device</code> or <code>cloud_service</code>.</td></tr>
-            <tr><td><code>--type</code></td><td>Template with only the sections that apply to <code>saas</code>, <code>iot</code>, <code>software</code>, <code>appliance</code> or <code>full</code> products.</td></tr>
+            <tr><td><code>--type</code></td><td>Template with only the sections that apply to <code>saas</code>, <code>iot</code>, <code>software</code>, <code>appliance</code> or <code>full</code> products. Writes the template and nothing else: no keys, no <code>bom/</code> folder.</td></tr>
           </tbody>
         </table>
       </div>
