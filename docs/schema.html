@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TechFacts — Schema Reference</title>
+<title>TechFacts: Schema Reference</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Reference for TechFacts artifact format 1.0: the signed JSON document that declares a device's security characteristics, network requirements and compliance posture.">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://walmartlabs.github.io/techfacts/schema.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TechFacts">
-<meta property="og:title" content="TechFacts — Schema Reference">
+<meta property="og:title" content="TechFacts: Schema Reference">
 <meta property="og:description" content="Reference for TechFacts artifact format 1.0: the signed JSON document that declares a device's security characteristics, network requirements and compliance posture.">
 <meta property="og:url" content="https://walmartlabs.github.io/techfacts/schema.html">
 <meta property="og:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
@@ -25,7 +25,7 @@
   /* ── Schema layout ─── */
   .schema-layout {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 240px minmax(0, 1fr);
     min-height: calc(100vh - 64px);
   }
 
@@ -194,6 +194,13 @@
   .al-desc { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
 
   /* ── Example JSON ─── */
+  .json-scroll { max-height: 560px; overflow: auto; }
+  .json-scroll:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .json-scroll pre { color: #e6edf3; }
+  .j-key { color: #79c0ff; }
+  .j-str { color: #a5d6ff; }
+  .j-lit { color: #ffa657; }
+
   .callout-tip {
     background: var(--blue-light); border-left: 4px solid var(--blue);
     border-radius: 0 8px 8px 0; padding: 14px 16px;
@@ -201,6 +208,11 @@
     margin: 16px 0;
   }
   .callout-tip strong { font-weight: 700; }
+
+  /* ── Links into the page and the footer ─── */
+  [id] { scroll-margin-top: 80px; }
+  .footer-meta a { color: inherit; }
+  .footer-meta a:hover { color: white; }
 </style>
 </head>
 <body>
@@ -234,6 +246,7 @@
       <div class="sidebar-links">
         <a href="#overview"    class="sidebar-link active">Introduction</a>
         <a href="#root"        class="sidebar-link">Root Object</a>
+        <a href="#example"     class="sidebar-link">Example Artifact</a>
         <a href="#assurance"   class="sidebar-link">Assurance Levels</a>
       </div>
     </div>
@@ -277,13 +290,17 @@
       <h1>Schema Reference</h1>
       <p class="docs-lead">The TechFacts schema is a machine-readable security attestation format for IT/OT/IoT devices. A TechFacts artifact is a JSON document, signed with Ed25519 or RSA-4096, that declares a device's security characteristics, network requirements, and compliance posture. This page covers artifact format 1.0. The generated field reference is <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/SCHEMA.md">docs/SCHEMA.md</a>, and the JSON Schema is <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json">docs/schemas/v1.0/artifact.json</a>.</p>
 
+      <div class="callout-tip">
+        <strong>Format 1.0 is a release candidate.</strong> It is frozen at the final <code>1.0.0</code> release, and review findings may still change it until then. <a href="documentation.html#release-status">Release status</a> lists what can change within format 1.x, and <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/VERSIONING.md">VERSIONING.md</a> has the full policy.
+      </div>
+
       <h3>Key principles</h3>
       <ul>
-        <li><strong>Exception-based reporting</strong> — only deviations from baselines are listed ("Silence is Compliance")</li>
-        <li><strong>Fractal resolution</strong> — readable at Executive, NetOps, and Security levels from one artifact</li>
-        <li><strong>Multi-baseline validation</strong> — devices inherit multiple compliance frameworks simultaneously</li>
+        <li><strong>Exception-based reporting</strong>: the artifact lists only deviations from baselines ("Silence is Compliance")</li>
+        <li><strong>Fractal resolution</strong>: readable at Executive, NetOps, and Security levels from one artifact</li>
+        <li><strong>Multi-baseline validation</strong>: a device inherits several compliance frameworks at once</li>
         <li><strong>Signed</strong>: one or more Ed25519 or RSA-4096 signatures in <code>meta.signatures</code></li>
-        <li><strong>BOM-first</strong> — aggregates pre-generated BOM files; does not inspect running systems</li>
+        <li><strong>BOM-first</strong>: aggregates pre-generated BOM files and does not inspect running systems</li>
       </ul>
     </section>
 
@@ -295,16 +312,143 @@
       <div class="root-diagram">
         <div><span class="d-brace">{</span></div>
         <div>&nbsp;&nbsp;<span class="d-key">"$schema"</span><span class="d-type">: string,</span>    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: format version reference</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"meta"</span><span class="d-type">: Meta,</span>           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required — signatures, timestamps, assurance level</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"product_identity"</span><span class="d-type">: ProductIdentity,</span>  <span class="d-req">// required — vendor, product, version, CPE</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"vendor_governance"</span><span class="d-type">: VendorGovernance,</span> <span class="d-req">// required — certifications, SDLC attestation</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"components"</span><span class="d-type">: Component[],</span>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required — at least one component</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"meta"</span><span class="d-type">: Meta,</span>           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: signatures, timestamps, assurance level</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"product_identity"</span><span class="d-type">: ProductIdentity,</span>  <span class="d-req">// required: vendor, product, version, CPE</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"vendor_governance"</span><span class="d-type">: VendorGovernance,</span> <span class="d-req">// required: certifications, SDLC attestation</span></div>
+        <div>&nbsp;&nbsp;<span class="d-key">"components"</span><span class="d-type">: Component[],</span>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: at least one component</span></div>
         <div>&nbsp;&nbsp;<span class="d-key">"iec62443_sl_capability"</span><span class="d-type">: IEC62443SLScore,</span> <span class="d-req">// optional: present with TF_IEC62443_SL_V1</span></div>
         <div><span class="d-brace">}</span></div>
       </div>
 
       <div class="callout-tip">
         <strong>Components are flat, not nested.</strong> The <code>Component</code> model represents logical system layers (OS, application, firmware, hardware, AI model) in a single-level list. For deep dependency graphs, reference an external SBOM through <code>security_profiles.lifecycle.bom_references</code>. The vulnerability disclosure data that older drafts kept in a top-level <code>vulnerability_disclosure</code> object now lives in <code>security_profiles.compliance</code>.
+      </div>
+    </section>
+
+    <!-- Example artifact -->
+    <section id="example">
+      <h2>Example Artifact</h2>
+      <p>The repository ships a signed artifact for the EdgeGuard X9, one of its four example products. This excerpt leaves out most of the file but keeps the order and values of what it shows. A value that ends in … is cut short here. The whole file is <a href="https://github.com/walmartlabs/techfacts/blob/main/examples/artifacts/gold-standard-techfacts.json">examples/artifacts/gold-standard-techfacts.json</a>.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">gold-standard-techfacts.json (excerpt)</span></div>
+        <div class="code-body json-scroll" tabindex="0" role="region" aria-label="Excerpt of gold-standard-techfacts.json"><pre data-excerpt-of="examples/artifacts/gold-standard-techfacts.json">{
+  <span class="j-key">"$schema"</span>: <span class="j-str">"https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json"</span>,
+  <span class="j-key">"meta"</span>: {
+    <span class="j-key">"report_uuid"</span>: <span class="j-str">"25d7b0ca-8f39-42b7-85d5-c46e5ee5309f"</span>,
+    <span class="j-key">"generated_at"</span>: <span class="j-str">"2026-12-04T03:08:52.947149Z"</span>,
+    <span class="j-key">"assurance_level"</span>: <span class="j-str">"SELF_ATTESTED"</span>,
+    <span class="j-key">"baseline_standards"</span>: [
+      <span class="j-str">"TF_CORE_V1"</span>,
+      <span class="j-str">"TF_CRYPTO_ASSURANCE_V1"</span>,
+      <span class="j-str">"TF_IDENTITY_ACCESS_V1"</span>,
+      <span class="j-str">"TF_IEC62443_SL_V1"</span>,
+      <span class="j-str">"TF_LIFECYCLE_V1"</span>,
+      <span class="j-str">"TF_NETWORK_INFRASTRUCTURE_V1"</span>,
+      <span class="j-str">"TF_NETWORK_INTENT_V1"</span>,
+      <span class="j-str">"TF_VEX_VALIDATION_V1"</span>
+    ],
+    <span class="j-key">"signatures"</span>: [
+      {
+        <span class="j-key">"algorithm"</span>: <span class="j-str">"Ed25519"</span>,
+        <span class="j-key">"public_key_ref"</span>: <span class="j-str">"sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1"</span>,
+        <span class="j-key">"role"</span>: <span class="j-str">"vendor"</span>,
+        <span class="j-key">"signer_identity"</span>: <span class="j-str">"Acme Industrial Systems"</span>,
+        <span class="j-key">"timestamp"</span>: <span class="j-str">"2026-12-04T03:08:52Z"</span>,
+        <span class="j-key">"value"</span>: <span class="j-str">"VLX+oueDuQYLqBGes3liUUve…"</span>
+      }
+    ]
+  },
+  <span class="j-key">"product_identity"</span>: {
+    <span class="j-key">"vendor"</span>: <span class="j-str">"Acme Industrial Systems"</span>,
+    <span class="j-key">"product_name"</span>: <span class="j-str">"EdgeGuard X9 Industrial Edge Controller"</span>,
+    <span class="j-key">"version"</span>: <span class="j-str">"5.4.2 (Ubuntu 22.04 LTS)"</span>,
+    <span class="j-key">"cpe"</span>: <span class="j-str">"cpe:2.3:o:acme:edgeguard_x9_firmware:5.4.2:*:*:*:*:*:*:*"</span>
+  },
+  <span class="j-key">"vendor_governance"</span>: {
+    <span class="j-key">"certifications"</span>: [
+      <span class="j-str">"IEC 62443-4-1 (Secure Product Development Lifecycle)"</span>,
+      <span class="j-str">"IEC 62443-4-2 SL 3 (Technical Security Requirements)"</span>
+    ],
+    <span class="j-key">"sdlc_attestation"</span>: <span class="j-lit">true</span>
+  },
+  <span class="j-key">"components"</span>: [
+    {
+      <span class="j-key">"name"</span>: <span class="j-str">"EdgeGuard X9 Industrial Edge Controller"</span>,
+      <span class="j-key">"type"</span>: <span class="j-str">"OPERATING_SYSTEM"</span>,
+      <span class="j-key">"baseline_compliance"</span>: {
+        <span class="j-key">"TF_CORE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_CRYPTO_ASSURANCE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_IDENTITY_ACCESS_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_IEC62443_SL_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_LIFECYCLE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_NETWORK_INFRASTRUCTURE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_NETWORK_INTENT_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="j-key">"TF_VEX_VALIDATION_V1"</span>: <span class="j-lit">50.0</span>
+      },
+      <span class="j-key">"security_profiles"</span>: {
+        <span class="j-key">"connectivity"</span>: {
+          <span class="j-key">"network_requirements"</span>: [
+            {
+              <span class="j-key">"direction"</span>: <span class="j-str">"inbound"</span>,
+              <span class="j-key">"port_range"</span>: <span class="j-str">"22"</span>,
+              <span class="j-key">"protocol"</span>: <span class="j-str">"TCP"</span>,
+              <span class="j-key">"remote_endpoint"</span>: <span class="j-str">"10.0.0.0/8"</span>,
+              <span class="j-key">"purpose"</span>: <span class="j-str">"SSH administrative access restricted to…"</span>
+            },
+            {
+              <span class="j-key">"direction"</span>: <span class="j-str">"inbound"</span>,
+              <span class="j-key">"port_range"</span>: <span class="j-str">"443"</span>,
+              <span class="j-key">"protocol"</span>: <span class="j-str">"TCP"</span>,
+              <span class="j-key">"remote_endpoint"</span>: <span class="j-str">"10.0.0.0/8"</span>,
+              <span class="j-key">"purpose"</span>: <span class="j-str">"HTTPS web management UI and REST API (TLS…"</span>
+            }
+          ]
+        }
+      },
+      <span class="j-key">"deviations"</span>: [
+        {
+          <span class="j-key">"id"</span>: <span class="j-str">"TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-003"</span>,
+          <span class="j-key">"requirement"</span>: <span class="j-str">"No certificates may be expired or expiring…"</span>,
+          <span class="j-key">"status"</span>: <span class="j-str">"UNVERIFIED"</span>,
+          <span class="j-key">"justification"</span>: <span class="j-str">"Auto-generated: Review required"</span>,
+          <span class="j-key">"risk_level"</span>: <span class="j-str">"UNASSESSED"</span>
+        },
+        {
+          <span class="j-key">"id"</span>: <span class="j-str">"TF_VEX_VALIDATION_V1-TF-VEX-003"</span>,
+          <span class="j-key">"requirement"</span>: <span class="j-str">"Vulnerabilities must not be stuck 'under…"</span>,
+          <span class="j-key">"status"</span>: <span class="j-str">"NON_COMPLIANT"</span>,
+          <span class="j-key">"justification"</span>: <span class="j-str">"Auto-generated: Review required"</span>,
+          <span class="j-key">"risk_level"</span>: <span class="j-str">"UNASSESSED"</span>
+        },
+        {
+          <span class="j-key">"id"</span>: <span class="j-str">"TF_VEX_VALIDATION_V1-TF-VEX-004"</span>,
+          <span class="j-key">"requirement"</span>: <span class="j-str">"VEX document must be updated within the last…"</span>,
+          <span class="j-key">"status"</span>: <span class="j-str">"NON_COMPLIANT"</span>,
+          <span class="j-key">"justification"</span>: <span class="j-str">"Auto-generated: Review required"</span>,
+          <span class="j-key">"risk_level"</span>: <span class="j-str">"UNASSESSED"</span>
+        }
+      ]
+    }
+  ],
+  <span class="j-key">"iec62443_sl_capability"</span>: {
+    <span class="j-key">"standard"</span>: <span class="j-str">"IEC 62443-4-2:2019"</span>,
+    <span class="j-key">"assessment_type"</span>: <span class="j-str">"MODIFIED_SL_CAPABILITY"</span>,
+    <span class="j-key">"overall_sl"</span>: <span class="j-lit">2</span>
+  }
+}</pre></div>
+      </div>
+
+      <p>From a clone of the repository, the vendor signature verifies against the example public key:</p>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> <span class="t-str">examples/artifacts/gold-standard-techfacts.json</span> \
+    <span class="t-flag">-k</span> <span class="t-str">vendor=examples/keys/demo-vendor-public.pem</span>
+<span class="t-ok">✓ Verified 1 of 1 signature(s)</span></pre></div>
+      </div>
+
+      <div class="callout-tip">
+        <strong>Review the deviations before you publish.</strong> <code>tf-generate --no-interactive</code> gives each deviation the justification <code>Auto-generated: Review required</code> and the risk level <code>UNASSESSED</code>, as in this example. Run <code>tf-generate</code> without <code>--no-interactive</code> to enter the risk level, justification and mitigation for each one.
       </div>
     </section>
 
@@ -359,7 +503,7 @@
           <tbody>
             <tr><td><code>algorithm</code></td><td>SignatureAlgorithm</td><td><span class="badge badge-green">required</span></td><td><code>Ed25519</code> or <code>RSA-4096</code></td></tr>
             <tr><td><code>value</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>The signature</td></tr>
-            <tr><td><code>public_key_ref</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Where verifiers get the public key, such as a <code>.well-known</code> URL or a <code>sha256:</code> fingerprint</td></tr>
+            <tr><td><code>public_key_ref</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>The signer's note on where to get the public key, such as a <code>.well-known</code> URL or a <code>sha256:</code> fingerprint. <code>tf-verify</code> does not fetch it; see <a href="documentation.html#key-trust">Key trust</a></td></tr>
             <tr><td><code>role</code></td><td>SignerRole</td><td><span class="badge badge-green">required</span></td><td><code>vendor</code>, <code>auditor</code>, <code>buyer</code>, <code>integrator</code> or <code>third_party</code></td></tr>
             <tr><td><code>signer_identity</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Name of the signing party</td></tr>
             <tr><td><code>timestamp</code></td><td>datetime</td><td><span class="badge badge-green">required</span></td><td>When the entry was signed</td></tr>
@@ -713,8 +857,8 @@
           <tbody>
             <tr><td><strong>SBOM</strong></td><td>CycloneDX, SPDX</td><td>Software components, packages, versions, licenses, and dependency graph</td></tr>
             <tr><td><strong>CBOM</strong></td><td>CycloneDX</td><td>Cryptographic assets: algorithms, keys, certificates, quantum-safe status</td></tr>
-            <tr><td><strong>VEX</strong></td><td>CycloneDX, CSAF, OpenVEX</td><td>Vulnerability exploitability — which CVEs apply and why, KEV tracking</td></tr>
-            <tr><td><strong>HBOM</strong></td><td>CycloneDX</td><td>Hardware components — processors, chips, sensors, country of origin</td></tr>
+            <tr><td><strong>VEX</strong></td><td>CycloneDX, CSAF, OpenVEX</td><td>Vulnerability exploitability: which CVEs apply and why, KEV tracking</td></tr>
+            <tr><td><strong>HBOM</strong></td><td>CycloneDX</td><td>Hardware components: processors, chips, sensors, country of origin</td></tr>
             <tr><td><strong>MBOM</strong></td><td>CycloneDX</td><td>Manufacturing BOM: suppliers and manufacturing processes</td></tr>
             <tr><td><strong>SaaSBOM</strong></td><td>CycloneDX</td><td>Cloud service dependencies and data residency</td></tr>
             <tr><td><strong>OBOM</strong></td><td>CycloneDX</td><td>Operations BOM: deployed configuration</td></tr>
@@ -744,9 +888,9 @@
         <table>
           <thead><tr><th>Value</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>OPERATING_SYSTEM</code></td><td>OS layer — Linux distro, RTOS, Windows</td></tr>
+            <tr><td><code>OPERATING_SYSTEM</code></td><td>OS layer: Linux distribution, RTOS, Windows</td></tr>
             <tr><td><code>APPLICATION</code></td><td>Application software running on the device</td></tr>
-            <tr><td><code>FIRMWARE</code></td><td>Firmware layer — typically for embedded/IoT devices</td></tr>
+            <tr><td><code>FIRMWARE</code></td><td>Firmware layer of an embedded or IoT device</td></tr>
             <tr><td><code>HARDWARE</code></td><td>Physical hardware component</td></tr>
             <tr><td><code>AI_MODEL</code></td><td>AI or machine-learning model</td></tr>
           </tbody>
@@ -793,7 +937,7 @@
 <footer class="site-footer">
   <div>
     <div class="footer-brand">Tech<em>Facts</em></div>
-    <p class="footer-meta">Apache 2.0 · Format 1.0 · 1.0.0-rc1</p>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · <a href="documentation.html#release-status">1.0.0-rc1</a></p>
   </div>
   <div class="footer-links">
     <a href="index.html">Overview</a>

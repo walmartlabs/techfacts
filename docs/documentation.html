@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TechFacts — Documentation</title>
+<title>TechFacts: Documentation</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="description" content="Install the TechFacts CLI, then generate, validate, sign and verify device security artifacts from a vendor template and BOM files.">
 <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -11,7 +11,7 @@
 <link rel="canonical" href="https://walmartlabs.github.io/techfacts/documentation.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TechFacts">
-<meta property="og:title" content="TechFacts — Documentation">
+<meta property="og:title" content="TechFacts: Documentation">
 <meta property="og:description" content="Install the TechFacts CLI, then generate, validate, sign and verify device security artifacts from a vendor template and BOM files.">
 <meta property="og:url" content="https://walmartlabs.github.io/techfacts/documentation.html">
 <meta property="og:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
@@ -172,6 +172,12 @@
     margin: 16px 0;
   }
   .callout-tip strong, .callout-warn strong { font-weight: 700; }
+
+  /* ── Links into the page and the footer ─── */
+  [id] { scroll-margin-top: 80px; }
+  .table-wrap + p { margin-top: 20px; }
+  .footer-meta a { color: inherit; }
+  .footer-meta a:hover { color: white; }
 </style>
 </head>
 <body>
@@ -203,10 +209,11 @@
     <div class="sidebar-section">
       <p class="sidebar-heading">Getting Started</p>
       <div class="sidebar-links">
-        <a href="#overview"     class="sidebar-link active">Overview</a>
-        <a href="#installation" class="sidebar-link">Installation</a>
-        <a href="#quickstart"   class="sidebar-link">Quickstart</a>
-        <a href="#cicd"         class="sidebar-link">CI/CD Integration</a>
+        <a href="#overview"       class="sidebar-link active">Overview</a>
+        <a href="#release-status" class="sidebar-link">Release Status</a>
+        <a href="#installation"   class="sidebar-link">Installation</a>
+        <a href="#quickstart"     class="sidebar-link">Quickstart</a>
+        <a href="#cicd"           class="sidebar-link">CI/CD Integration</a>
       </div>
     </div>
     <div class="sidebar-section">
@@ -215,6 +222,8 @@
         <a href="#tf-init"              class="sidebar-link-mono">tf-init</a>
         <a href="#tf-generate"          class="sidebar-link-mono">tf-generate</a>
         <a href="#tf-validate"          class="sidebar-link-mono">tf-validate</a>
+        <a href="#tf-sign"              class="sidebar-link-mono">tf-sign</a>
+        <a href="#tf-verify"            class="sidebar-link-mono">tf-verify</a>
         <a href="#tf-validate-template" class="sidebar-link-mono">tf-validate-template</a>
         <a href="#tf-wizard"            class="sidebar-link-mono">tf-wizard</a>
       </div>
@@ -231,6 +240,7 @@
       <div class="sidebar-links">
         <a href="#tiers"       class="sidebar-link">Field Tiers</a>
         <a href="#signing"     class="sidebar-link">Signing & Keys</a>
+        <a href="#key-trust"   class="sidebar-link">Key Trust</a>
         <a href="#bom-input"   class="sidebar-link">BOM Input Methods</a>
       </div>
     </div>
@@ -298,6 +308,46 @@
       </div>
     </section>
 
+    <!-- Release status -->
+    <section id="release-status">
+      <h2>Release Status</h2>
+      <div class="callout-warn">
+        <strong><code>1.0.0rc1</code> is a release candidate.</strong> Format 1.0 is frozen at the final <code>1.0.0</code> release. Until then, review findings may still change the format, and artifacts produced by a release candidate may need regenerating.
+      </div>
+
+      <p>TechFacts has three version numbers. Each one moves for a different reason.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Number</th><th>Where it lives</th><th>Example</th><th>Changes when</th></tr></thead>
+          <tbody>
+            <tr><td>Package version</td><td><code>techfacts.__version__</code>, PyPI</td><td><code>1.0.0rc1</code></td><td>Any release of the Python package</td></tr>
+            <tr><td>Format version</td><td><code>techfacts.version.FORMAT_VERSION</code>, the artifact <code>$schema</code> URL</td><td><code>1.0</code></td><td>The artifact JSON format changes</td></tr>
+            <tr><td>Baseline ID</td><td><code>meta.baseline_standards</code> in each artifact</td><td><code>TF_CORE_V1</code></td><td>A baseline's controls or pass rules change</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Format version</h3>
+      <p>Every artifact declares the format in <code>$schema</code>, a URL that names <code>docs/schemas/v1.0/artifact.json</code> on the main branch. Within format 1.x:</p>
+      <ul>
+        <li><strong>Additive changes</strong> keep the major number and raise the minor number (1.0 to 1.1): a new optional field, a new profile, a new enum value that older readers can ignore.</li>
+        <li><strong>Breaking changes</strong> raise the major number (1.x to 2.0): removing or renaming a field, changing a field's type, making an optional field required, or changing what a signature covers.</li>
+      </ul>
+      <p>A package release can ship without a format change. Format 1.0 artifacts stay readable by every 1.x package.</p>
+
+      <h3>Baselines</h3>
+      <p>A baseline ID such as <code>TF_CORE_V1</code> names a fixed set of controls and pass rules. Artifacts record baseline IDs only, not baseline versions, so a reader trusts that a baseline ID means the same thing in every artifact that cites it.</p>
+      <p>From <code>1.0.0</code> on, the controls and pass rules of a shipped baseline ID do not change. A change to what a control checks, or to the set of controls, ships under a new ID (<code>TF_CORE_V2</code>). The old baseline stays in the registry so that existing artifacts still verify.</p>
+
+      <h3>Experimental areas</h3>
+      <p>These parts ship in 1.0 but can change in a minor release:</p>
+      <ul>
+        <li><strong><code>AITransparencyProfile</code></strong>: the artifact stores it and the label renders it, but no baseline checks it yet.</li>
+        <li><strong>MUD ingestion</strong> (RFC 8520): <code>tf-wizard</code> reads a MUD file into <code>security_profiles.connectivity.network_requirements</code>. The mapping rules may change.</li>
+      </ul>
+      <p><a href="https://github.com/walmartlabs/techfacts/blob/main/docs/VERSIONING.md">VERSIONING.md</a> has the full policy.</p>
+    </section>
+
     <!-- Installation -->
     <section id="installation">
       <h2>Installation</h2>
@@ -334,9 +384,30 @@
     <!-- Quickstart -->
     <section id="quickstart">
       <h2>Quickstart</h2>
-      <p>From a template to a signed artifact and an HTML label.</p>
 
-      <h3>Step 1 — Initialize your workspace</h3>
+      <h3 id="try-it">Try it in 60 seconds</h3>
+      <p><code>tf-demo</code> needs no template or BOM files. It writes a sample SBOM, vendor template, signed artifact and HTML label to <code>techfacts-demo/</code>. Then check the artifact the way a buyer would.</p>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">pip install techfacts</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-demo</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> \
+    <span class="t-str">techfacts-demo/demo-techfacts-artifact.json</span> \
+    <span class="t-flag">--public-key</span> <span class="t-str">~/.techfacts/keys/ed25519-public.pem</span>
+<span class="t-ok">✓ Verified 1 of 1 signature(s)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> \
+    <span class="t-str">techfacts-demo/demo-techfacts-artifact.json</span> \
+    <span class="t-flag">--public-key</span> <span class="t-str">~/.techfacts/keys/ed25519-public.pem</span>
+<span class="t-ok">✓ Validation Passed</span>
+<span class="t-cmd">Passed: 6 | Failed: 0 | Warnings: 0 | Info: 2</span></pre></div>
+      </div>
+
+      <p>On first use, <code>tf-demo</code> creates a key pair in <code>~/.techfacts/keys/</code> and signs with it. <code>tf-generate</code> signs with the same default key. Open <code>techfacts-demo/demo-label.html</code> in a browser to see the label. Change any value in the artifact and run <code>tf-verify</code> again: it reports that the signature does not match and exits 1.</p>
+
+      <p>For your own product, four steps take you from a template to a signed artifact and an HTML label.</p>
+
+      <h3>Step 1: Initialize your workspace</h3>
       <p>Run <code>tf-init</code> to generate signing keys and a starter template, or use the browser wizard for a guided walkthrough.</p>
 
       <div class="code-block">
@@ -349,11 +420,11 @@
 <span class="t-comment"># Opens http://127.0.0.1:8321</span></pre></div>
       </div>
 
-      <h3>Step 2 — Generate BOM files</h3>
+      <h3>Step 2: Generate BOM files</h3>
       <p>TechFacts reads pre-generated BOM files. Add BOM paths to your template's <code>bom_references</code> section and <code>tf-generate</code> loads them automatically.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal — BOM generation</span></div>
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">BOM generation</span></div>
         <div class="code-body"><pre><span class="t-comment"># SBOM with syft</span>
 <span class="t-prompt">$</span> <span class="t-cmd">syft scan docker:myapp:latest</span> <span class="t-flag">-o</span> cyclonedx-json <span class="t-flag">&gt;</span> sbom.json
 
@@ -364,10 +435,10 @@
 <span class="t-prompt">$</span> <span class="t-cmd">cdxgen</span> <span class="t-flag">-o</span> cbom.json <span class="t-flag">-t</span> cryptography /path/to/app</pre></div>
       </div>
 
-      <h3>Step 3 — Generate the artifact</h3>
+      <h3>Step 3: Generate the artifact</h3>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal — recommended command</span></div>
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">recommended command</span></div>
         <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
     <span class="t-flag">--input</span> <span class="t-str">techfacts-template.md</span> \
     <span class="t-flag">--all-baselines</span> \
@@ -381,10 +452,10 @@
         <strong>Development vs. production:</strong> Use <code>--no-sign</code> during development. For production builds, remove it and provide a key with <code>--key-file .techfacts/keys/ed25519-private.pem</code>.
       </div>
 
-      <h3>Step 4 — Sign and validate (production)</h3>
+      <h3>Step 4: Sign and validate (production)</h3>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal — production signing</span></div>
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">production signing</span></div>
         <div class="code-body"><pre><span class="t-comment"># Generate signed artifact</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
     <span class="t-flag">--input</span> <span class="t-str">techfacts-template.md</span> \
@@ -407,7 +478,7 @@
     <!-- CI/CD -->
     <section id="cicd">
       <h2>CI/CD Integration</h2>
-      <p>Add artifact generation to your release pipeline. Inject signing keys from CI secrets — never commit private keys.</p>
+      <p>Add artifact generation to your release pipeline. Inject signing keys from CI secrets, and never commit private keys.</p>
 
       <div class="code-block">
         <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">release.sh</span></div>
@@ -513,7 +584,7 @@
             <tr><td><code>--input</code></td><td>Path to a vendor template (Markdown or JSON) or a <code>tf-wizard</code> bundle archive. Drives BOM auto-scan via <code>bom_references</code>.</td></tr>
             <tr><td><code>--all-baselines</code></td><td>Validate against all active baselines. Recommended for procurement artifacts.</td></tr>
             <tr><td><code>-b &lt;ID&gt;</code></td><td>Select a specific baseline. Can be repeated.</td></tr>
-            <tr><td><code>--no-interactive</code></td><td>Non-interactive mode — skips deviation prompts. Required for CI.</td></tr>
+            <tr><td><code>--no-interactive</code></td><td>Skip the deviation prompts. Each deviation gets the justification <code>Auto-generated: Review required</code> and the risk level <code>UNASSESSED</code>. Required for CI.</td></tr>
             <tr><td><code>--no-sign</code></td><td>Skip signing. Use during development.</td></tr>
             <tr><td><code>--key-file</code></td><td>PEM private key (Ed25519 or RSA-4096) for the vendor signature. Default: <code>~/.techfacts/keys/ed25519-private.pem</code>, created on first use.</td></tr>
             <tr><td><code>--export-label</code></td><td>Output path for the HTML "Nutrition Label".</td></tr>
@@ -574,7 +645,7 @@
         <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">directory structure</span></div>
         <div class="code-body"><pre><span class="t-val">.techfacts/</span>
 <span class="t-val">├── keys/</span>
-<span class="t-key">│   ├── ed25519-private.pem</span>     <span class="t-comment"># Primary signing key — KEEP SECURE</span>
+<span class="t-key">│   ├── ed25519-private.pem</span>     <span class="t-comment"># Primary signing key: KEEP SECURE</span>
 <span class="t-ok">│   ├── ed25519-public.pem</span>      <span class="t-comment"># Publish, for example at .well-known/techfacts/pubkey.pem</span>
 <span class="t-key">│   ├── rsa4096-private.pem</span>     <span class="t-comment"># Only if you answer yes to the RSA-4096 prompt</span>
 <span class="t-ok">│   └── rsa4096-public.pem</span>
@@ -626,7 +697,7 @@
 <span class="t-comment"># JSON output for automation / CI gates</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--public-key</span> pubkey.pem <span class="t-flag">--json</span> <span class="t-flag">&gt;</span> results.json
 
-<span class="t-comment"># Lenient mode — warnings don't fail the check</span>
+<span class="t-comment"># Lenient mode: warnings don't fail the check</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--no-strict</span></pre></div>
       </div>
 
@@ -675,6 +746,88 @@
             <tr><td><code>--public-key</code></td><td>PEM public key (Ed25519 or RSA-4096) of a signer you trust. Repeat for each signer.</td></tr>
             <tr><td><code>--json</code></td><td>Output results as JSON. Useful for CI gates and automation.</td></tr>
             <tr><td><code>--no-strict</code></td><td>Report warnings, such as an unsigned artifact, but exit 0 unless a check fails.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- tf-sign -->
+    <section id="tf-sign">
+      <h2>tf-sign</h2>
+      <p>Adds a signature to an artifact. The vendor signs at release, an auditor after an assessment and a buyer after approval. <code>tf-sign</code> appends the new entry to <code>meta.signatures</code> and leaves the existing entries in place.</p>
+
+      <h3>Basic usage</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Vendor signature (the identity defaults to product_identity.vendor)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-sign</span> artifact.json <span class="t-flag">--key</span> <span class="t-str">vendor-private.pem</span>
+
+<span class="t-comment"># Auditor signature</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-sign</span> artifact.json <span class="t-flag">--key</span> <span class="t-str">auditor-private.pem</span> <span class="t-flag">--role</span> auditor <span class="t-flag">--identity</span> <span class="t-str">audit@example.com</span>
+
+<span class="t-comment"># Write to a new file instead of overwriting the input</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-sign</span> artifact.json <span class="t-flag">--key</span> <span class="t-str">buyer-private.pem</span> <span class="t-flag">--role</span> buyer \
+    <span class="t-flag">--identity</span> <span class="t-str">procurement@example.com</span> <span class="t-flag">-o</span> <span class="t-str">artifact-approved.json</span></pre></div>
+      </div>
+
+      <h3>Key flags</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>-k / --key</code></td><td>Required. PEM private key, Ed25519 or RSA-4096. The key type sets the algorithm. Passphrase-encrypted keys are not supported.</td></tr>
+            <tr><td><code>-r / --role</code></td><td><code>vendor</code> (default), <code>auditor</code>, <code>buyer</code>, <code>integrator</code> or <code>third_party</code>.</td></tr>
+            <tr><td><code>-i / --identity</code></td><td>Signer email, DID or organization. Required for every role except <code>vendor</code>, which defaults to <code>product_identity.vendor</code>.</td></tr>
+            <tr><td><code>-p / --public-key-ref</code></td><td>Where verifiers get your public key, such as a <code>.well-known</code> URL. Default: <code>sha256:&lt;fingerprint&gt;</code>.</td></tr>
+            <tr><td><code>--replace</code></td><td>Remove every existing signature before signing, including auditor and buyer signatures.</td></tr>
+            <tr><td><code>-o / --output</code></td><td>Write the signed artifact here. Default: overwrite the input file.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><code>tf-sign</code> checks the artifact against the TechFacts model before signing and warns when other users can read the private key. It exits 1 when the artifact fails that check, the key does not load or the output cannot be written, and 2 on a usage error such as a missing <code>--identity</code>.</p>
+    </section>
+
+    <!-- tf-verify -->
+    <section id="tf-verify">
+      <h2>tf-verify</h2>
+      <p>Verifies the signatures on an artifact against public keys you trust. Pass one <code>--public-key</code> (<code>-k</code>) per signer. Put a role in front of the path to bind the key to that role: <code>-k auditor=auditor-public.pem</code> requires a valid <code>auditor</code> signature from that key.</p>
+
+      <h3>Basic usage</h3>
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Vendor signature only</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json <span class="t-flag">--public-key</span> <span class="t-str">vendor-public.pem</span>
+
+<span class="t-comment"># A vendor signature from the vendor key and an auditor signature from the auditor key</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json <span class="t-flag">-k</span> <span class="t-str">vendor=vendor-public.pem</span> <span class="t-flag">-k</span> <span class="t-str">auditor=auditor-public.pem</span>
+
+<span class="t-comment"># Reject signatures older than 365 days</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json <span class="t-flag">-k</span> <span class="t-str">vendor-public.pem</span> <span class="t-flag">--max-age</span> 365
+
+<span class="t-comment"># Machine-readable result</span>
+<span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json <span class="t-flag">-k</span> <span class="t-str">vendor-public.pem</span> <span class="t-flag">--json</span></pre></div>
+      </div>
+
+      <h3>When it passes</h3>
+      <p><code>tf-verify</code> exits 0 when all of these hold, and 1 otherwise:</p>
+      <ul>
+        <li>The artifact has at least one signature.</li>
+        <li>No signature fails verification. A failure means someone changed the artifact or the signature entry after signing.</li>
+        <li>Every <code>--public-key</code> verified at least one signature.</li>
+        <li>Every <code>ROLE=PATH</code> key verified a signature with that role.</li>
+        <li>With <code>--max-age DAYS</code>, no verified signature is older than the limit or dated more than 5 minutes in the future.</li>
+      </ul>
+      <p>A signature from a key you did not pass shows as unverified and does not fail the check, so a buyer can verify the vendor signature without the auditor key.</p>
+
+      <h3>Key flags</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>-k / --public-key [ROLE=]PATH</code></td><td>Required. PEM public key of a signer you trust. Repeat for each signer. <code>ROLE</code> is <code>vendor</code>, <code>auditor</code>, <code>buyer</code>, <code>integrator</code> or <code>third_party</code>.</td></tr>
+            <tr><td><code>--max-age DAYS</code></td><td>Fail when a verified signature is older than <code>DAYS</code> days or dated more than 5 minutes in the future.</td></tr>
+            <tr><td><code>--json</code></td><td>Print <code>{"valid", "signatures", "problems"}</code> for automation.</td></tr>
           </tbody>
         </table>
       </div>
@@ -753,6 +906,7 @@
     <section id="tiers">
       <h2>Field Tiers</h2>
       <p>Fields belong to three tiers. <code>tf-generate --tier-level</code> selects how many appear in the artifact.</p>
+      <p>To start small, run <code>tf-init --minimal</code>. It writes a 15-field Tier 1 template: product identity, vendor governance, a security contact and disclosure policy URL, and example network rules. Add <code>--archetype</code> with <code>iot_gateway</code>, <code>plc</code>, <code>hmi</code>, <code>medical_device</code> or <code>cloud_service</code> to pre-fill it for that kind of product, then add profiles as you collect the answers.</p>
 
       <div class="code-block">
         <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">tier selection</span></div>
@@ -796,6 +950,25 @@
       <div class="callout-warn">
         <strong>Never commit private keys.</strong> <code>tf-init</code> creates private keys with mode 600 and writes <code>.techfacts/.gitignore</code>, which ignores <code>*.pem</code> files. In CI, inject signing keys as secrets and delete the key file after signing.
       </div>
+
+      <h3 id="key-trust">Key trust</h3>
+      <p>TechFacts uses no certificates or PKI. You decide which public keys to trust and pass them to <code>tf-verify</code>. It does not fetch the key that a signature's <code>public_key_ref</code> names.</p>
+      <ul>
+        <li><strong>Publishing:</strong> the vendor publishes the public key and sends its fingerprint through a second channel, such as the product security page. Buyers check that the key they downloaded has that fingerprint.</li>
+        <li><strong>Roles:</strong> the role in a signature is the signer's own claim, and anyone with a key can sign as <code>auditor</code>. Bind each key to the role you expect with <code>-k auditor=auditor-public.pem</code>.</li>
+        <li><strong>Rotation:</strong> TechFacts has no revocation list. To rotate a key, generate a new pair, publish the new public key and fingerprint, and re-sign current artifacts. Keep the old public key published while buyers still verify older artifacts. <code>tf-sign --replace</code> removes every existing signature, including auditor and buyer signatures.</li>
+        <li><strong>Leaked keys:</strong> publish a new key and tell buyers to remove the old one from their verification policy. Signatures made with the old key still verify against it, so buyers stop trusting them by no longer passing that key to <code>tf-verify</code>.</li>
+        <li><strong>Timestamps:</strong> the <code>timestamp</code> comes from the signer's own clock. The signature covers it, but no timestamp authority attests to it. <code>tf-verify --max-age</code> limits how old a signature may be.</li>
+        <li><strong>Claims:</strong> a signature shows who signed and that nothing changed since. It does not show that the security claims inside the artifact are true.</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">key fingerprint</span></div>
+        <div class="code-body"><pre><span class="t-comment"># Hex SHA-256 of the DER public key, as in public_key_fingerprint</span>
+<span class="t-prompt">$</span> <span class="t-cmd">openssl pkey</span> <span class="t-flag">-pubin -in</span> <span class="t-str">vendor-public.pem</span> <span class="t-flag">-outform</span> DER | <span class="t-cmd">openssl dgst</span> <span class="t-flag">-sha256</span></pre></div>
+      </div>
+      <p>The command needs OpenSSL 1.1.1 or later. LibreSSL 3.3, which macOS ships as <code>openssl</code>, cannot read Ed25519 keys and prints the hash of empty input instead.</p>
+      <p>The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/guides/multi-signature-workflow.md">multi-signature guide</a> covers the signing workflow and these limits in more detail.</p>
     </section>
 
   </main>
@@ -804,7 +977,7 @@
 <footer class="site-footer">
   <div>
     <div class="footer-brand">Tech<em>Facts</em></div>
-    <p class="footer-meta">Apache 2.0 · Format 1.0 · 1.0.0-rc1</p>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · <a href="#release-status">1.0.0-rc1</a></p>
   </div>
   <div class="footer-links">
     <a href="index.html">Overview</a>
