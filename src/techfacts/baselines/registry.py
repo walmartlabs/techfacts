@@ -94,7 +94,7 @@ class Baseline:
         Get a specific control by ID.
 
         Args:
-            control_id: Control identifier (e.g., TF-CORE-001)
+            control_id: Control identifier (e.g., TF-CORE-013)
 
         Returns:
             BaselineControl if found, None otherwise

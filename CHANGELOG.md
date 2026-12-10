@@ -137,6 +137,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   The Total Components row shows a drop as `-1`; it showed `+-1`.
 - The CLI guide calls `minimal-artifact.json`, which tf-init writes, an example artifact. It
   called the file a template.
+- `examples/OT-SHOWCASE.md` runs tf-generate on the shipped OT templates with
+  `--all-baselines`, and its commands give the same deviations as the shipped artifacts. It
+  passed `--baseline TF_LINUX_HARDENED_V1`, which does not exist, read three templates that
+  `examples/templates/` does not have, and named a `Makefile.examples` that does not exist.
+- Docstrings in the baseline registry and the validation engine give TF-CORE-013 as an
+  example control ID, in place of TF-CORE-001, which does not exist. The feature request
+  form no longer proposes a TF-CORE-006 checker.
 
 ## [1.0.0-rc1] - 2026-12-08
 

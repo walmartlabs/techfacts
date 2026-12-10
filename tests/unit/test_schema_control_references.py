@@ -3,12 +3,18 @@
 # This source code is licensed under the Apache 2.0 license found in the
 # LICENSE file in the root directory of this source tree.
 
-"""The baselines and controls the published schema names exist and check the fields they are on."""
+"""The baselines and controls that the schema and the source code name exist.
+
+A baseline or control that the published schema names on a field checks that
+field. A docstring, comment or message in the source that names a control as
+an example names one that ships.
+"""
 
 import inspect
 import json
 import re
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -132,6 +138,30 @@ def test_every_baseline_and_control_the_schema_names_exists():
     named = set(_REFERENCE.findall(json.dumps(_schema())))
 
     assert sorted(named - known) == []
+
+
+_SOURCE = Path(__file__).resolve().parents[2] / "src" / "techfacts"
+# A plugin baseline takes an ID of its own under these prefixes, and the plugin
+# docstrings and messages give examples of them
+_PLUGIN_PREFIXES = ("TF_CUSTOM_", "TF-CUSTOM-")
+# A note on a baseline that no longer ships
+_RETIRED = {"TF_AI_TRANSPARENCY_V1"}
+
+
+def test_every_baseline_and_control_the_source_names_exists():
+    known = set(_controls_by_baseline())
+    for controls in _controls_by_baseline().values():
+        known |= controls
+
+    unknown = [
+        f"{path.relative_to(_SOURCE)}:{number}: {ref}"
+        for path in sorted(_SOURCE.rglob("*.py"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        for ref in _REFERENCE.findall(line)
+        if ref not in known | _RETIRED and not ref.startswith(_PLUGIN_PREFIXES)
+    ]
+
+    assert unknown == []
 
 
 def test_the_reference_pattern_finds_both_kinds_of_id():

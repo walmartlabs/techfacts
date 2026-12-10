@@ -332,7 +332,6 @@ class SbomParserExtensions:
         Detect insecure protocols and libraries in SBOM.
 
         Returns list of dicts with: {name, version, reason}
-        Used by TF-CORE-001 (No Insecure Protocols) enhancement
 
         Detects:
         - Telnet (telnetd, libtelnet)

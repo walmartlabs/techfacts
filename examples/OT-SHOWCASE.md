@@ -501,13 +501,21 @@ Each TechFacts field maps to specific IEC 62443 Security Levels (SL):
 ```
 examples/
 ├── templates/
-│   ├── ot-siemens-s7-1500-plc-exhaustive.json          (350 lines)
-│   ├── ot-rockwell-factorytalk-hmi-exhaustive.json     (420 lines)
-│   └── ot-moxa-iot-gateway-exhaustive.json             (480 lines)
-└── bom/
-    ├── siemens-s7-1500-sbom.json                        (CycloneDX 1.5)
-    ├── rockwell-factorytalk-view-se-sbom.json           (SPDX 2.3)
-    └── moxa-thingspro-gateway-sbom.json                 (CycloneDX 1.5)
+│   ├── ot-siemens-s7-1500-plc-intent-only.md         (with a .json copy)
+│   ├── ot-rockwell-factorytalk-hmi-intent-only.md    (with a .json copy)
+│   └── ot-moxa-iot-gateway-intent-only.md            (with a .json copy)
+├── bom/
+│   ├── siemens-s7-1500-<type>.json                   (7 BOM files)
+│   ├── rockwell-factorytalk-view-se-<type>.json      (7 BOM files)
+│   └── moxa-thingspro-gateway-<type>.json            (7 BOM files)
+├── artifacts/
+│   ├── siemens-plc-techfacts.json
+│   ├── rockwell-hmi-techfacts.json
+│   └── moxa-gateway-techfacts.json
+└── labels/
+    ├── siemens-plc-label.html
+    ├── rockwell-hmi-label.html
+    └── moxa-gateway-label.html
 ```
 
 ---
@@ -516,48 +524,41 @@ examples/
 
 ### Step 1: Generate TechFacts Artifacts
 
+Run these commands from the repository root. Each template lists its BOM files in its Lifecycle section, so `tf-generate` reads them without a `--bom-file` option. The commands write to `/tmp` and leave the signed artifacts in `examples/artifacts/` as they are.
+
 ```bash
 # Siemens S7-1500 PLC
-python -m techfacts.cli.generate \
-  --input examples/templates/ot-siemens-s7-1500-plc-exhaustive.json \
-  --bom-file examples/bom/siemens-s7-1500-sbom.json \
-  --baseline TF_CORE_V1 \
-  --baseline TF_LINUX_HARDENED_V1 \
-  --baseline TF_NETWORK_INTENT_V1 \
-  --tier-level 3 \
-  --output examples/artifacts/siemens-s7-1500-techfacts.json \
-  --export-label examples/labels/siemens-s7-1500-label.html
+tf-generate \
+  --input examples/templates/ot-siemens-s7-1500-plc-intent-only.md \
+  --all-baselines --no-interactive --no-sign \
+  --output /tmp/siemens-plc-techfacts.json \
+  --export-label /tmp/siemens-plc-label.html
 
 # Rockwell FactoryTalk HMI
-python -m techfacts.cli.generate \
-  --input examples/templates/ot-rockwell-factorytalk-hmi-exhaustive.json \
-  --bom-file examples/bom/rockwell-factorytalk-view-se-sbom.json \
-  --baseline TF_CORE_V1 \
-  --baseline TF_NETWORK_INTENT_V1 \
-  --tier-level 3 \
-  --output examples/artifacts/rockwell-factorytalk-hmi-techfacts.json \
-  --export-label examples/labels/rockwell-factorytalk-hmi-label.html
+tf-generate \
+  --input examples/templates/ot-rockwell-factorytalk-hmi-intent-only.md \
+  --all-baselines --no-interactive --no-sign \
+  --output /tmp/rockwell-hmi-techfacts.json \
+  --export-label /tmp/rockwell-hmi-label.html
 
 # Moxa IoT Gateway
-python -m techfacts.cli.generate \
-  --input examples/templates/ot-moxa-iot-gateway-exhaustive.json \
-  --bom-file examples/bom/moxa-thingspro-gateway-sbom.json \
-  --baseline TF_CORE_V1 \
-  --baseline TF_LINUX_HARDENED_V1 \
-  --baseline TF_NETWORK_INTENT_V1 \
-  --tier-level 3 \
-  --output examples/artifacts/moxa-gateway-techfacts.json \
-  --export-label examples/labels/moxa-gateway-label.html
+tf-generate \
+  --input examples/templates/ot-moxa-iot-gateway-intent-only.md \
+  --all-baselines --no-interactive --no-sign \
+  --output /tmp/moxa-gateway-techfacts.json \
+  --export-label /tmp/moxa-gateway-label.html
 ```
 
 ### Step 2: Open HTML Labels
 
 ```bash
 # Preview in browser
-open examples/labels/siemens-s7-1500-label.html
-open examples/labels/rockwell-factorytalk-hmi-label.html
-open examples/labels/moxa-gateway-label.html
+open /tmp/siemens-plc-label.html
+open /tmp/rockwell-hmi-label.html
+open /tmp/moxa-gateway-label.html
 ```
+
+The labels that ship with the repository are in `examples/labels/`.
 
 ---
 
@@ -601,7 +602,7 @@ These 3 OT product examples demonstrate the **full potential** of TechFacts when
 4. **Risk-Based Decision Making:** Cryptographic transparency, AI explainability, supply chain SBOM
 
 **Next Steps:**
-1. Generate artifacts: `make -f Makefile.examples generate-ot-artifacts`
+1. Regenerate the shipped artifacts and labels: `./examples/regenerate_templates.sh` (see [Regenerate the examples](README.md#regenerate-the-examples))
 2. Review HTML labels in browser
 3. Share with procurement/security teams for feedback
 4. Use as reference templates for real product submissions
