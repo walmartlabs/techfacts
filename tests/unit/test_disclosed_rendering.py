@@ -22,7 +22,7 @@ def _make_validation_result(check_results: list[ControlCheckResult]) -> Validati
     manual = sum(1 for r in check_results if r.status == CheckResult.MANUAL)
     disclosed = sum(1 for r in check_results if r.status == CheckResult.DISCLOSED)
     return ValidationResult(
-        baseline_id="TF_CORE_V1",
+        baseline_id="TF_IDENTITY_ACCESS_V1",
         target_info={},
         total_controls=len(check_results),
         passed=passed,
@@ -42,7 +42,7 @@ class TestDisclosedRendering:
         """DISCLOSED findings use the 'disclosed' CSS class."""
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.DISCLOSED,
                 message="Default credentials present (disclosed by vendor)",
                 details={
@@ -53,7 +53,7 @@ class TestDisclosedRendering:
         ]
         vr = _make_validation_result(results)
         html = _build_detailed_findings(
-            {"TF_CORE_V1": {"result": vr}},
+            {"TF_IDENTITY_ACCESS_V1": {"result": vr}},
             None,
         )
         assert 'class="finding disclosed"' in html
@@ -62,14 +62,14 @@ class TestDisclosedRendering:
         """DISCLOSED findings use the warning triangle icon."""
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.DISCLOSED,
                 message="Disclosed finding",
             ),
         ]
         vr = _make_validation_result(results)
         html = _build_detailed_findings(
-            {"TF_CORE_V1": {"result": vr}},
+            {"TF_IDENTITY_ACCESS_V1": {"result": vr}},
             None,
         )
         assert "\u26a0" in html
@@ -77,13 +77,13 @@ class TestDisclosedRendering:
     def test_disclosed_renders_after_fail_before_manual(self):
         """Rendering order: FAIL first, then DISCLOSED, then MANUAL."""
         results = [
-            ControlCheckResult("TF-CORE-001", CheckResult.MANUAL, "Manual check"),
-            ControlCheckResult("TF-CORE-002", CheckResult.FAIL, "Failed"),
-            ControlCheckResult("TF-CORE-003", CheckResult.DISCLOSED, "Disclosed"),
+            ControlCheckResult("TF-IAM-002", CheckResult.MANUAL, "Manual check"),
+            ControlCheckResult("TF-IAM-003", CheckResult.FAIL, "Failed"),
+            ControlCheckResult("TF-IAM-001", CheckResult.DISCLOSED, "Disclosed"),
         ]
         vr = _make_validation_result(results)
         html = _build_detailed_findings(
-            {"TF_CORE_V1": {"result": vr}},
+            {"TF_IDENTITY_ACCESS_V1": {"result": vr}},
             None,
         )
         fail_pos = html.index("finding fail")
@@ -95,23 +95,23 @@ class TestDisclosedRendering:
         """DISCLOSED findings display the control ID."""
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.DISCLOSED,
                 message="Default creds disclosed",
             ),
         ]
         vr = _make_validation_result(results)
         html = _build_detailed_findings(
-            {"TF_CORE_V1": {"result": vr}},
+            {"TF_IDENTITY_ACCESS_V1": {"result": vr}},
             None,
         )
-        assert "TF-CORE-003" in html
+        assert "TF-IAM-001" in html
 
     def test_disclosed_renders_details(self):
         """DISCLOSED findings render the details dict (reason + mitigation)."""
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.DISCLOSED,
                 message="Default credentials present",
                 details={
@@ -122,7 +122,7 @@ class TestDisclosedRendering:
         ]
         vr = _make_validation_result(results)
         html = _build_detailed_findings(
-            {"TF_CORE_V1": {"result": vr}},
+            {"TF_IDENTITY_ACCESS_V1": {"result": vr}},
             None,
         )
         assert "Factory provisioning" in html
@@ -131,11 +131,11 @@ class TestDisclosedRendering:
     def test_no_disclosed_no_section(self):
         """When no DISCLOSED results exist, no disclosed HTML is rendered."""
         results = [
-            ControlCheckResult("TF-CORE-001", CheckResult.PASS, "OK"),
+            ControlCheckResult("TF-IAM-002", CheckResult.PASS, "OK"),
         ]
         vr = _make_validation_result(results)
         html = _build_detailed_findings(
-            {"TF_CORE_V1": {"result": vr}},
+            {"TF_IDENTITY_ACCESS_V1": {"result": vr}},
             None,
         )
         assert "disclosed" not in html

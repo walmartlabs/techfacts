@@ -19,26 +19,26 @@ def sample_validation_result():
     """Create a sample validation result with deviations."""
     check_results = [
         ControlCheckResult(
-            control_id="TF-CORE-001",
+            control_id="TF-CORE-013",
             status=CheckResult.PASS,
-            message="No default passwords",
+            message="SBOM provided",
         ),
         ControlCheckResult(
-            control_id="TF-CORE-002",
+            control_id="TF-CORE-014",
             status=CheckResult.FAIL,
-            message="Insecure protocols detected: Telnet, FTP",
-            details={"violations": ["Telnet (port 23)", "FTP (port 21)"]},
+            message="Known vulnerabilities have no VEX statement",
+            details={"violations": ["openssl", "busybox"]},
         ),
         ControlCheckResult(
-            control_id="TF-CORE-003",
+            control_id="TF-CORE-009",
             status=CheckResult.MANUAL,
-            message="Manual verification required for listening ports",
-            details={"listening_ports": [22, 80, 443]},
+            message="Manual verification required for the vulnerability disclosure policy",
+            details={"policy_url": "https://example.com/security"},
         ),
     ]
 
     return ValidationResult(
-        baseline_id="TF_IOT_CORE_V1",
+        baseline_id="TF_CORE_V1",
         target_info={"id": "test-container"},
         total_controls=3,
         passed=1,
@@ -62,7 +62,7 @@ def test_create_default_deviation(sample_validation_result):
     collector = InteractiveDeviationCollector(sample_validation_result)
 
     result = ControlCheckResult(
-        control_id="TF-TEST-001",
+        control_id="TF-NET-008",
         status=CheckResult.FAIL,
         message="Test failure",
         details={"test": "data"},
@@ -70,7 +70,7 @@ def test_create_default_deviation(sample_validation_result):
 
     deviation = collector._create_default_deviation(result)
 
-    assert deviation.id == "TF-TEST-001"
+    assert deviation.id == "TF-NET-008"
     assert deviation.status.value == "NON_COMPLIANT"
     # Nobody rated it: neither a low risk nor an acceptance
     assert deviation.risk_level.value == "UNASSESSED"
@@ -82,14 +82,14 @@ def test_create_auto_accepted_deviation(sample_validation_result):
     collector = InteractiveDeviationCollector(sample_validation_result)
 
     result = ControlCheckResult(
-        control_id="TF-MANUAL-001",
+        control_id="TF-CORE-007",
         status=CheckResult.MANUAL,
         message="Manual verification required",
     )
 
     deviation = collector._create_auto_accepted_deviation(result)
 
-    assert deviation.id == "TF-MANUAL-001"
+    assert deviation.id == "TF-CORE-007"
     assert deviation.status.value == "UNVERIFIED"
     assert deviation.risk_level.value == "UNASSESSED"
     assert "Manual verification" in deviation.justification
@@ -217,7 +217,7 @@ def test_collect_deviations_auto_accept_manual(
     assert len(deviations) == 2
 
     # Find the manual deviation
-    manual_dev = next(d for d in deviations if d.id == "TF-CORE-003")
+    manual_dev = next(d for d in deviations if d.id == "TF-CORE-009")
     assert manual_dev.status.value == "UNVERIFIED"
     assert manual_dev.risk_level.value == "UNASSESSED"
 
@@ -240,14 +240,14 @@ def test_prompt_for_deviation_full(mock_confirm, mock_prompt, sample_validation_
     collector = InteractiveDeviationCollector(sample_validation_result)
 
     result = ControlCheckResult(
-        control_id="TF-TEST-001",
+        control_id="TF-NET-008",
         status=CheckResult.FAIL,
         message="Test failure",
     )
 
     deviation = collector._prompt_for_deviation(result)
 
-    assert deviation.id == "TF-TEST-001"
+    assert deviation.id == "TF-NET-008"
     assert deviation.status.value == "NON_COMPLIANT"
     assert deviation.risk_level.value == "ACCEPTED_MEDIUM"
     assert "valid justification" in deviation.justification
@@ -267,7 +267,7 @@ def test_prompt_justification_validation(mock_prompt, sample_validation_result):
     collector = InteractiveDeviationCollector(sample_validation_result)
 
     result = ControlCheckResult(
-        control_id="TF-TEST-001",
+        control_id="TF-NET-008",
         status=CheckResult.FAIL,
         message="Test",
     )
@@ -323,21 +323,21 @@ def test_display_summary_with_deviations(mock_console):
     collector = InteractiveDeviationCollector(result)
     collector.deviations = [
         Deviation(
-            id="TF-TEST-001",
+            id="TF-NET-008",
             requirement="Test requirement 1",
             status=DeviationStatus.NON_COMPLIANT,
             risk_level=RiskLevel.CRITICAL,
             justification="Test critical deviation for compliance",
         ),
         Deviation(
-            id="TF-TEST-002",
+            id="TF-VEX-004",
             requirement="Test requirement 2",
             status=DeviationStatus.NON_COMPLIANT,
             risk_level=RiskLevel.ACCEPTED_MEDIUM,
             justification="Test medium deviation for review",
         ),
         Deviation(
-            id="TF-TEST-003",
+            id="TF-CRYPTO-003",
             requirement="Test requirement 3",
             status=DeviationStatus.PARTIAL,
             risk_level=RiskLevel.INFO,

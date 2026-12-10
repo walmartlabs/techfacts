@@ -3,11 +3,11 @@
 # This source code is licensed under the Apache 2.0 license found in the
 # LICENSE file in the root directory of this source tree.
 
-"""The baselines and controls that the schema and the source code name exist.
+"""The baselines and controls that the schema, the source and the tests name exist.
 
 A baseline or control that the published schema names on a field checks that
 field. A docstring, comment or message in the source that names a control as
-an example names one that ships.
+an example names one that ships, and so does a test fixture.
 """
 
 import inspect
@@ -140,28 +140,55 @@ def test_every_baseline_and_control_the_schema_names_exists():
     assert sorted(named - known) == []
 
 
-_SOURCE = Path(__file__).resolve().parents[2] / "src" / "techfacts"
+_REPO = Path(__file__).resolve().parents[2]
+_SOURCE = _REPO / "src" / "techfacts"
+_TESTS = _REPO / "tests"
 # A plugin baseline takes an ID of its own under these prefixes, and the plugin
 # docstrings and messages give examples of them
 _PLUGIN_PREFIXES = ("TF_CUSTOM_", "TF-CUSTOM-")
 # A note on a baseline that no longer ships
 _RETIRED = {"TF_AI_TRANSPARENCY_V1"}
+# IDs that no baseline has, which tests use to check how the code treats an
+# unknown ID: tf-baselines on an unknown baseline, and the scan below
+_UNKNOWN_ON_PURPOSE = {"TF_NOPE_V9", "TF-NOPE-001"}
+# A character that continues a match into a longer token: TF-SL-FR{fr} in an
+# f-string, TF-SL-FR\d in a pattern, TF-SL-FRn in a docstring
+_CONTINUED = re.compile(r"[\w{\\]")
+
+
+def _unknown_references(root: Path, allowed: set[str]) -> list[str]:
+    """Each ID under root that names no shipped baseline or control."""
+    known = set(_controls_by_baseline()) | allowed
+    for controls in _controls_by_baseline().values():
+        known |= controls
+    return [
+        f"{path.relative_to(root)}:{number}: {match.group()}"
+        for path in sorted(root.rglob("*.py"))
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        for match in _REFERENCE.finditer(line)
+        if match.group() not in known
+        and not match.group().startswith(_PLUGIN_PREFIXES)
+        and not _CONTINUED.match(line, match.end())
+    ]
 
 
 def test_every_baseline_and_control_the_source_names_exists():
-    known = set(_controls_by_baseline())
-    for controls in _controls_by_baseline().values():
-        known |= controls
+    assert _unknown_references(_SOURCE, _RETIRED) == []
 
-    unknown = [
-        f"{path.relative_to(_SOURCE)}:{number}: {ref}"
-        for path in sorted(_SOURCE.rglob("*.py"))
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
-        for ref in _REFERENCE.findall(line)
-        if ref not in known | _RETIRED and not ref.startswith(_PLUGIN_PREFIXES)
-    ]
 
-    assert unknown == []
+def test_every_baseline_and_control_the_tests_name_exists():
+    assert _unknown_references(_TESTS, _RETIRED | _UNKNOWN_ON_PURPOSE) == []
+
+
+def test_the_scan_reports_only_ids_that_do_not_ship(tmp_path):
+    (tmp_path / "fixture.py").write_text(
+        'ids = ["TF-CORE-013", "TF-NOPE-001", "TF_CUSTOM_A_V1", "TF_NOPE_V9"]\n'
+        'name = f"TF-SL-FR{fr}-CR1.1"\n'
+        'pattern = r"TF-SL-FR\\d-CR\\d"  # TF-SL-FRn-CRn\n',
+        encoding="utf-8",
+    )
+
+    assert _unknown_references(tmp_path, {"TF_NOPE_V9"}) == ["fixture.py:1: TF-NOPE-001"]
 
 
 def test_the_reference_pattern_finds_both_kinds_of_id():

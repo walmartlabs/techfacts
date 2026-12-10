@@ -23,7 +23,7 @@ class TestDisclosedCheckResult:
     def test_disclosed_is_not_compliant(self):
         """DISCLOSED results are not compliant (vendor acknowledged the gap)."""
         result = ControlCheckResult(
-            control_id="TF-CORE-003",
+            control_id="TF-IAM-001",
             status=CheckResult.DISCLOSED,
             message="Default credentials present (disclosed)",
         )
@@ -33,7 +33,7 @@ class TestDisclosedCheckResult:
         """A DISCLOSED result needs no prompt: collect_deviations builds its
         deviation from the disclosure (test_disclosed_deviation.py)."""
         result = ControlCheckResult(
-            control_id="TF-CORE-003",
+            control_id="TF-IAM-001",
             status=CheckResult.DISCLOSED,
             message="Default credentials present (disclosed)",
         )
@@ -42,7 +42,7 @@ class TestDisclosedCheckResult:
     def test_disclosed_has_own_property(self):
         """DISCLOSED results are identifiable via is_disclosed property."""
         result = ControlCheckResult(
-            control_id="TF-CORE-003",
+            control_id="TF-IAM-001",
             status=CheckResult.DISCLOSED,
             message="Default credentials present (disclosed)",
         )
@@ -51,7 +51,7 @@ class TestDisclosedCheckResult:
     def test_fail_is_not_disclosed(self):
         """FAIL results are not disclosed."""
         result = ControlCheckResult(
-            control_id="TF-CORE-003",
+            control_id="TF-IAM-001",
             status=CheckResult.FAIL,
             message="Default credentials present",
         )
@@ -126,9 +126,9 @@ class TestValidationResultWithDisclosed:
     def test_get_disclosed(self):
         """get_disclosed() returns only DISCLOSED results."""
         results = [
-            ControlCheckResult("TF-CORE-001", CheckResult.PASS, "OK"),
-            ControlCheckResult("TF-CORE-003", CheckResult.DISCLOSED, "Disclosed"),
-            ControlCheckResult("TF-CORE-004", CheckResult.FAIL, "Failed"),
+            ControlCheckResult("TF-CORE-013", CheckResult.PASS, "OK"),
+            ControlCheckResult("TF-CORE-009", CheckResult.DISCLOSED, "Disclosed"),
+            ControlCheckResult("TF-CORE-007", CheckResult.FAIL, "Failed"),
         ]
         vr = ValidationResult(
             baseline_id="TF_CORE_V1",
@@ -144,4 +144,4 @@ class TestValidationResultWithDisclosed:
         )
         disclosed = vr.get_disclosed()
         assert len(disclosed) == 1
-        assert disclosed[0].control_id == "TF-CORE-003"
+        assert disclosed[0].control_id == "TF-CORE-009"

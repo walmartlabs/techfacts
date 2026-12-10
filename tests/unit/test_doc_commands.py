@@ -9,8 +9,8 @@ A reader copies a command from a document and runs it. tf-generate stops on a
 baseline ID that no baseline has and on an input file that is not there, so
 each --baseline names a shipped baseline or a plugin one, and each path under
 examples/ names a file or folder in the repository. examples/OT-SHOWCASE.md
-once passed TF_LINUX_HARDENED_V1 and read templates that examples/templates/
-did not have.
+once passed a baseline that never shipped and read templates that
+examples/templates/ did not have.
 """
 
 import re
@@ -80,8 +80,8 @@ def test_each_examples_path_a_document_names_is_in_the_repository():
 
 
 def test_the_patterns_find_options_and_paths():
-    line = "tf-generate -b TF_CORE_V1 --baseline=TF_X_V1 --bom-file examples/bom/a-*.json."
+    line = "tf-generate -b TF_CORE_V1 --baseline=TF_LIFECYCLE_V1 --bom-file examples/bom/a-*.json."
 
-    assert _BASELINE_OPTION.findall(line) == ["TF_CORE_V1", "TF_X_V1"]
+    assert _BASELINE_OPTION.findall(line) == ["TF_CORE_V1", "TF_LIFECYCLE_V1"]
     assert _EXAMPLES_PATH.findall(line) == ["examples/bom/a-*.json"]
     assert _EXAMPLES_PATH.findall("see ../examples/x.md and https://x.invalid/examples/y") == []

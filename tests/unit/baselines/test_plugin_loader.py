@@ -120,7 +120,9 @@ class TestPluginLoader:
             "id": "TF_CUSTOM_AUTOMOTIVE_V1",
             "name": "Automotive Security",
             "version": "1.0.0",
-            "controls": [{"id": "TF-AUTO-001", "title": "CAN Bus Security", "description": "Test"}],
+            "controls": [
+                {"id": "TF-CUSTOM-AUTO-001", "title": "CAN Bus Security", "description": "Test"}
+            ],
         }
         with open(temp_plugin_dir / "automotive.json", "w") as f:
             json.dump(plugin1, f)
@@ -130,7 +132,9 @@ class TestPluginLoader:
             "id": "TF_CUSTOM_AVIATION_V1",
             "name": "Aviation Security",
             "version": "2.0.0",
-            "controls": [{"id": "TF-AVIATE-001", "title": "ARINC 653", "description": "Test"}],
+            "controls": [
+                {"id": "TF-CUSTOM-AVIATION-001", "title": "ARINC 653", "description": "Test"}
+            ],
         }
         with open(temp_plugin_dir / "aviation.json", "w") as f:
             json.dump(plugin2, f)
@@ -149,7 +153,7 @@ class TestPluginLoader:
             "id": "TF_CUSTOM_VALID_V1",
             "name": "Valid Plugin",
             "version": "1.0.0",
-            "controls": [{"id": "TF-V-001", "title": "Test", "description": "Test"}],
+            "controls": [{"id": "TF-CUSTOM-001", "title": "Test", "description": "Test"}],
         }
         with open(temp_plugin_dir / "valid.json", "w") as f:
             json.dump(valid_plugin, f)

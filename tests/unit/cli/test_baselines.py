@@ -93,7 +93,7 @@ class TestBaselinesList:
         mock_baseline = MagicMock()
         mock_baseline.name = "Test Baseline"
         mock_baseline.version = "1.0"
-        mock_baseline.controls = {"TF-CORE-001": MagicMock(), "TF-CORE-002": MagicMock()}
+        mock_baseline.controls = {"TF-CORE-013": MagicMock(), "TF-CORE-014": MagicMock()}
 
         mock.get_baseline.return_value = mock_baseline
         return mock
@@ -148,9 +148,9 @@ class TestBaselinesShow:
         mock.version = "1.0"
         mock.description = "Essential security controls"
         mock.controls = {
-            "TF-CORE-001": MagicMock(title="SBOM Generation", tier=1),
-            "TF-CORE-002": MagicMock(title="VEX Publication", tier=1),
-            "TF-CORE-003": MagicMock(title="Vulnerability Disclosure", tier=2),
+            "TF-CORE-013": MagicMock(title="SBOM Generation", tier=1),
+            "TF-CORE-014": MagicMock(title="VEX Publication", tier=1),
+            "TF-CORE-009": MagicMock(title="Vulnerability Disclosure", tier=2),
         }
         return mock
 
@@ -277,16 +277,16 @@ class TestBaselinesDiff:
         """Create mock baseline objects."""
         baseline1 = MagicMock()
         baseline1.controls = {
-            "TF-CORE-001": MagicMock(title="SBOM Generation"),
-            "TF-CORE-002": MagicMock(title="VEX Publication"),
-            "TF-CORE-003": MagicMock(title="Common Control"),
+            "TF-CORE-013": MagicMock(title="SBOM Generation"),
+            "TF-CORE-014": MagicMock(title="VEX Publication"),
+            "TF-CORE-009": MagicMock(title="Common Control"),
         }
 
         baseline2 = MagicMock()
         baseline2.controls = {
             "TF-CRYPTO-001": MagicMock(title="No Weak Ciphers"),
             "TF-CRYPTO-002": MagicMock(title="Key Sizes"),
-            "TF-CORE-003": MagicMock(title="Common Control"),
+            "TF-CORE-009": MagicMock(title="Common Control"),
         }
 
         return baseline1, baseline2

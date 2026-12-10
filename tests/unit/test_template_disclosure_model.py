@@ -78,10 +78,10 @@ class TestTemplateDisclosure:
             section="security",
             reason="Factory provisioning account required",
             mitigation="Forced credential change on first boot",
-            control_id="TF-CORE-003",
+            control_id="TF-IAM-001",
         )
         data = d.model_dump(exclude_none=True)
         assert data["field"] == "default_credentials_present"
         assert data["reason"] == "Factory provisioning account required"
         assert data["mitigation"] == "Forced credential change on first boot"
-        assert data["control_id"] == "TF-CORE-003"
+        assert data["control_id"] == "TF-IAM-001"

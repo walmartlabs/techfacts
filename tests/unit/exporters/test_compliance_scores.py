@@ -18,7 +18,7 @@ _COMPONENT = {
     "inheritance": ["TF_CORE_V1", "TF_CRYPTO_ASSURANCE_V1"],
     "baseline_compliance": {"TF_CORE_V1": 80.0, "TF_CRYPTO_ASSURANCE_V1": 60.0},
     # A deviation against TF-CORE controls; scores must not be re-derived from it
-    "deviations": [{"control_id": "TF-CORE-003"}],
+    "deviations": [{"control_id": "TF-CORE-009"}],
 }
 
 

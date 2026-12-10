@@ -72,7 +72,7 @@ def test_deviation_panel_shows_the_message_and_details_as_text(capsys, monkeypat
 
 def test_non_interactive_run_prints_a_checker_error_as_text(capsys):
     check = ControlCheckResult(
-        control_id="TF-CORE-001",
+        control_id="TF-CORE-013",
         status=CheckResult.ERROR,
         message=_MESSAGE,
         error=ValueError("raised"),

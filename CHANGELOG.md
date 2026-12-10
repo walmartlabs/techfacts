@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### Removed
+
+- `SbomParserExtensions` in `techfacts.parsers.sbom_parser`. No code called its
+  `find_insecure_libraries`, `validate_completeness` or `get_license_issues` methods.
+
 ### Fixed
 
 - The tf-generate banner shows the package version; it showed `v2.0`.
@@ -49,8 +54,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   Moxa, Rockwell and Siemens example templates, and the examples in the published schema. They
   used `*`, or offered it in a hint. `techfacts-template.md` and SKILL.md say what the endpoint
   holds for each direction and which values TF-NET-002 and TF-NET-003 fail. The schema's
-  network fields name the TF_NETWORK_INTENT_V1 baseline; they named TF_NETWORK_V1, which does
-  not exist.
+  network fields name the TF_NETWORK_INTENT_V1 baseline; they named a baseline that does not
+  exist.
 - The wizard's starter rows for an IoT device, a SaaS product and an appliance ask which
   addresses may reach each inbound port (`TODO: Source IP, CIDR or hostname`), as the tf-init
   starter templates do. They named `*`, any address, for HTTPS, SSH and SNMP.
@@ -126,11 +131,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   disclosure covered weak ciphers (TF-CRYPTO-001).
 - The published artifact schema names, in `validation_baseline`, only controls that exist and
   check the field, such as TF-IAM-001 for `default_credentials_exist`. It named controls and
-  baselines that do not exist, such as TF-SEC-001, TF-IOT-CORE-006 and TF_WIRELESS_V1. Fields
-  no control checks no longer name one, and the AI transparency profile says no baseline
-  checks it. Three network fields cite the control that checks them; they cited TF-CORE-008,
-  TF-NET-009 and TF-NET-010. The `Deviation.id` and `Mitigation.control` examples use
-  TF-CORE-013, a TF_CORE_V1 control, in place of TF-CORE-001, which does not exist.
+  baselines that do not exist. Fields no control checks no longer name one, and the AI
+  transparency profile says no baseline checks it. Three network fields cite the control that
+  checks them, TF-NET-008 or TF-NET-009. Two of them cited controls that do not exist, and the
+  third cited TF-NET-009, which checks connection limits. The `Deviation.id` and
+  `Mitigation.control` examples use TF-CORE-013, a TF_CORE_V1 control, in place of a control
+  that does not exist.
 - `python -m techfacts.cli.diff artifacts` gives churn as a share of the components in either
   artifact, so it stays at or below 100%. Two artifacts with one different component each
   reported 200%, and adding three components to ten reported 30%; they report 100% and 23%.
@@ -139,11 +145,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   called the file a template.
 - `examples/OT-SHOWCASE.md` runs tf-generate on the shipped OT templates with
   `--all-baselines`, and its commands give the same deviations as the shipped artifacts. It
-  passed `--baseline TF_LINUX_HARDENED_V1`, which does not exist, read three templates that
-  `examples/templates/` does not have, and named a `Makefile.examples` that does not exist.
+  passed a `--baseline` that does not exist, read three templates that `examples/templates/`
+  does not have, and named a `Makefile.examples` that does not exist.
 - Docstrings in the baseline registry and the validation engine give TF-CORE-013 as an
-  example control ID, in place of TF-CORE-001, which does not exist. The feature request
-  form no longer proposes a TF-CORE-006 checker.
+  example control ID, in place of a control that does not exist. The feature request form no
+  longer proposes a checker for a control that does not exist.
+- `examples/OT-SHOWCASE.md` quotes the Siemens, Rockwell and Moxa example artifacts in artifact
+  format 1.0, and a test checks each quoted JSON block against the artifact it names. It showed
+  pre-1.0 field names and values that the artifacts do not hold, gave time savings with no
+  source, and showed firewall, DHCP and QoS configurations that it said TechFacts generated.
+  TechFacts writes none of them. Its license line said the examples were under CC-BY-4.0; it
+  now gives the licenses as the README does: CC BY 4.0 for documentation, Apache 2.0 for code.
+- Test fixtures name baselines and controls that ship, and a test fails on a baseline or
+  control ID in the source or the tests that does not ship. Plugin IDs and the IDs that test
+  how the code treats an unknown ID stay out of that check.
 
 ## [1.0.0-rc1] - 2026-12-08
 
