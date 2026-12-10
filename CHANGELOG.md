@@ -36,6 +36,13 @@ a template that names two files of one type.
   component. They showed the first component as the whole product. tf-generate writes artifacts
   with one component, so its output does not change.
 
+### Removed
+
+- `scripts/regenerate_labels.py`. It stopped with an AttributeError on the current label
+  generator, named two example artifacts that do not exist, and wrote labels under names the
+  examples do not use. `examples/regenerate_templates.sh` rebuilds the example artifacts and
+  labels.
+
 ### Fixed
 
 - A Markdown template that names BOM files under both a Lifecycle and a BOM References heading
