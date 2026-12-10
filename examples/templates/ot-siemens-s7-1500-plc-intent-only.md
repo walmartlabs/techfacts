@@ -57,12 +57,12 @@ No wireless capabilities — wired-only industrial controller.
 
 | Direction | Port | Protocol | Endpoint | Purpose | Critical | Freq | Type | Auth | Encryption | Classification | Max Conn | Bandwidth | Fallback |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| inbound | 102 | TCP | * | Siemens S7 Communication (proprietary protocol for PLC programming and data exchange) | Yes | CONTINUOUS | INDUSTRIAL_PROTOCOL | proprietary | TLS 1.2 | internal | 32 | low (<1Mbps) | fail-closed |
-| inbound | 161 | UDP | * | SNMP monitoring for device status and diagnostics | No | CONTINUOUS | MONITORING | password | none | public | 10 | low (<1Mbps) | alert-only |
+| inbound | 102 | TCP | 192.168.10.0/24 | Siemens S7 Communication (proprietary protocol for PLC programming and data exchange) | Yes | CONTINUOUS | INDUSTRIAL_PROTOCOL | proprietary | TLS 1.2 | internal | 32 | low (<1Mbps) | fail-closed |
+| inbound | 161 | UDP | 10.0.0.0/8 | SNMP monitoring for device status and diagnostics | No | CONTINUOUS | MONITORING | password | none | public | 10 | low (<1Mbps) | alert-only |
 | inbound | 443 | TCP | 10.0.0.0/8 | HTTPS web server for TIA Portal configuration and HMI access — scoped to management VLAN; required for 24/7 production monitoring and TIA Portal remote diagnostics | Yes | CONTINUOUS | WEB_SERVICE | password | TLS 1.2 | confidential | 10 | low (<1Mbps) | fail-closed |
-| inbound | 502 | TCP | * | Modbus TCP for third-party SCADA integration | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 8 | low (<1Mbps) | degrade |
-| inbound | 4840 | TCP | * | OPC UA Server for industrial IoT data collection | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | certificate | TLS 1.2 | confidential | 20 | medium (1-10Mbps) | degrade |
-| inbound | 20000 | TCP | * | Profinet DCP (Discovery and Configuration Protocol) | Yes | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 128 | medium (1-10Mbps) | fail-closed |
+| inbound | 502 | TCP | 192.168.10.0/24 | Modbus TCP for third-party SCADA integration | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 8 | low (<1Mbps) | degrade |
+| inbound | 4840 | TCP | 192.168.10.0/24 | OPC UA Server for industrial IoT data collection | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | certificate | TLS 1.2 | confidential | 20 | medium (1-10Mbps) | degrade |
+| inbound | 20000 | TCP | 192.168.1.0/24 | Profinet DCP (Discovery and Configuration Protocol) | Yes | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 128 | medium (1-10Mbps) | fail-closed |
 | outbound | 123 | UDP | time.siemens.com | NTP time synchronization for accurate PLC timestamping | Yes | PERIODIC | TIME_SYNC | none | none | public | 1 | low (<1Mbps) | degrade |
 | outbound | 443 | TCP | support.industry.siemens.com | Firmware updates and security patches from Siemens Industry Online Support | Yes | ON_DEMAND | SOFTWARE_UPDATE | certificate | TLS 1.2 | internal | 2 | medium (1-10Mbps) | retry |
 | outbound | 514 | UDP | syslog.customer.local | Syslog forwarding for centralized security event management | No | PERIODIC | LOGGING | none | none | public | 1 | low (<1Mbps) | alert-only |

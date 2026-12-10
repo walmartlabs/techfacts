@@ -6,14 +6,14 @@
                     "Direction": "inbound",
                     "Port": "443",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "HTTPS management interface"
                 },
                 {
                     "Direction": "inbound",
                     "Port": "22",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "SSH administrative access"
                 },
                 {
@@ -81,7 +81,7 @@
                     "Direction": "inbound",
                     "Port": "443",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "HTTPS API endpoint"
                 },
                 {
@@ -106,21 +106,21 @@
                     "Direction": "inbound",
                     "Port": "443",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "HTTPS management interface"
                 },
                 {
                     "Direction": "inbound",
                     "Port": "22",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "SSH administrative access"
                 },
                 {
                     "Direction": "inbound",
                     "Port": "161",
                     "Protocol": "UDP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "SNMP monitoring"
                 },
                 {

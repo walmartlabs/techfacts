@@ -20,7 +20,7 @@
 
 | Direction | Port | Protocol | Endpoint | Purpose | Type |
 |---|---|---|---|---|---|
-| inbound | 443 | TCP | * | TODO: What this port does (e.g., HTTPS management UI) | WEB_SERVICE |
+| inbound | 443 | TCP | TODO: Source IP, CIDR or hostname | TODO: What this port does (e.g., HTTPS management UI) | WEB_SERVICE |
 | outbound | 123 | UDP | pool.ntp.org | NTP time synchronization | TIME_SYNC |
 
 ## Security

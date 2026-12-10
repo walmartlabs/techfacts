@@ -63,10 +63,10 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | inbound | 22 | TCP | 10.0.0.0/8 | SSH administrative access for gateway configuration (key-based authentication) — scoped to management VLAN; required for 24/7 production monitoring, configuration management, and critical gateway diagnostics | Yes | CONTINUOUS | REMOTE_MANAGEMENT | certificate | TLS 1.3 | internal | 10 | low (<1Mbps) | fail-closed |
 | inbound | 443 | TCP | 10.0.0.0/8 | HTTPS web server for ThingsPro GUI and REST API access — scoped to management VLAN; required for 24/7 production monitoring via ThingsPro REST API and web console | Yes | CONTINUOUS | WEB_SERVICE | token | TLS 1.2 | confidential | 100 | medium (1-10Mbps) | degrade |
-| inbound | 502 | TCP | * | Modbus TCP server for SCADA polling (tag read/write) | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 64 | low (<1Mbps) | degrade |
-| inbound | 1883 | TCP | * | MQTT broker for sensor data ingestion (CoAP/MQTT bridge) | Yes | CONTINUOUS | TELEMETRY | password | none | public | 1000 | medium (1-10Mbps) | fail-open |
-| inbound | 4840 | TCP | * | OPC UA server for MES/SCADA integration and data collection | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | certificate | TLS 1.2 | internal | 50 | medium (1-10Mbps) | degrade |
-| inbound | 161 | UDP | * | SNMP agent for network monitoring and device management | No | ON_DEMAND | OTHER | password | none | public | 10 | low (<1Mbps) | alert-only |
+| inbound | 502 | TCP | 192.168.10.0/24 | Modbus TCP server for SCADA polling (tag read/write) | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 64 | low (<1Mbps) | degrade |
+| inbound | 1883 | TCP | 192.168.20.0/24 | MQTT broker for sensor data ingestion (CoAP/MQTT bridge) | Yes | CONTINUOUS | TELEMETRY | password | none | public | 1000 | medium (1-10Mbps) | fail-open |
+| inbound | 4840 | TCP | 192.168.10.0/24 | OPC UA server for MES/SCADA integration and data collection | No | CONTINUOUS | INDUSTRIAL_PROTOCOL | certificate | TLS 1.2 | internal | 50 | medium (1-10Mbps) | degrade |
+| inbound | 161 | UDP | 10.0.0.0/8 | SNMP agent for network monitoring and device management | No | ON_DEMAND | OTHER | password | none | public | 10 | low (<1Mbps) | alert-only |
 | outbound | 123 | UDP | time.moxa.com | NTP time synchronization for accurate industrial timestamping | Yes | PERIODIC | TIME_SYNC | none | none | public | 1 | low (<1Mbps) | degrade |
 | outbound | 8883 | TCP | iot.us-west-2.amazonaws.com | MQTT-TLS telemetry to AWS IoT Core (device status, sensor readings) | Yes | CONTINUOUS | TELEMETRY | certificate | TLS 1.2 | confidential | 5 | medium (1-10Mbps) | retry |
 | outbound | 502 | TCP | 192.168.1.0/24 | Modbus TCP client for polling upstream PLCs (read holding registers, write coils) | Yes | CONTINUOUS | INDUSTRIAL_PROTOCOL | none | none | internal | 10 | low (<1Mbps) | retry |

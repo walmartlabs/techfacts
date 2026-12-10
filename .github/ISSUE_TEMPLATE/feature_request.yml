@@ -49,7 +49,7 @@ body:
         Add `firmware_update_mechanism` field to LifecycleProfile with enum:
         OTA_SIGNED, OTA_UNSIGNED, MANUAL_USB, MANUAL_JTAG, VENDOR_PORTAL, NONE
 
-        Add TF-CORE-006 checker that flags OTA_UNSIGNED and NONE as deviations.
+        Add a control that flags OTA_UNSIGNED and NONE as deviations.
     validations:
       required: true
 

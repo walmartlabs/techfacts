@@ -91,7 +91,7 @@ def validate_product(
     """Validate a single product and return results."""
 
     if baseline_ids is None:
-        baseline_ids = ["TF_IOT_CORE_V1", "TF_NETWORK_INTENT_V1"]
+        baseline_ids = ["TF_CORE_V1", "TF_NETWORK_INTENT_V1"]
 
     print(f"\n{'─' * 80}")
     print(f"Validating: {product_name}")
@@ -374,7 +374,7 @@ def main():
             template_path=template_path,
             sbom_path=sbom_path,
             vex_path=vex_path,
-            baseline_ids=["TF_IOT_CORE_V1", "TF_NETWORK_INTENT_V1"],
+            baseline_ids=["TF_CORE_V1", "TF_NETWORK_INTENT_V1"],
         )
         results.append(result)
 

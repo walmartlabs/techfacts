@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from techfacts.models.artifact import covers_direction
+
 
 def extract_decision_gate(artifact: Any, component: Any) -> dict[str, Any]:
     """Extract the 15 decision gate fields from an artifact and component.
@@ -29,7 +31,9 @@ def extract_decision_gate(artifact: Any, component: Any) -> dict[str, Any]:
     # Network requirements
     connectivity = getattr(component.security_profiles, "connectivity", None)
     requirements = getattr(connectivity, "network_requirements", []) if connectivity else []
-    inbound_count = sum(1 for r in requirements if getattr(r, "direction", "") == "inbound")
+    inbound_count = sum(
+        1 for r in requirements if covers_direction(getattr(r, "direction", None), "inbound")
+    )
     outbound_connections = [
         {
             "endpoint": getattr(r, "remote_endpoint", "*"),
@@ -37,7 +41,7 @@ def extract_decision_gate(artifact: Any, component: Any) -> dict[str, Any]:
             "protocol": getattr(r, "protocol", "TCP"),
         }
         for r in requirements
-        if getattr(r, "direction", "") == "outbound"
+        if covers_direction(getattr(r, "direction", None), "outbound")
     ]
 
     # Security profile. None means the vendor did not declare the answer.

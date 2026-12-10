@@ -10,6 +10,7 @@ Modular implementation of the TechFacts artifact generation workflow.
 This module contains the main generate command and its helper functions.
 """
 
+import gzip
 import json
 import shutil
 import stat
@@ -18,6 +19,7 @@ import tarfile
 import tempfile
 import traceback
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 from typing import Any, TypedDict
 
@@ -30,11 +32,13 @@ from techfacts.baselines.registry import BaselineRegistry
 from techfacts.cli.artifact_io import write_artifact_json
 from techfacts.cli.bom_copies import BomCopies, UnsafeBomFile
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, safe_lines, safe_text
 from techfacts.cli.workflows.generate import (
     check_required_sections,
     generate_artifact,
     missing_required_fields,
+    normalize_unfilled,
 )
 from techfacts.crypto.signer import CryptoSigner
 from techfacts.exceptions import BomError, TechFactsError, TemplateError
@@ -96,7 +100,13 @@ def load_vendor_template(template_path: str) -> dict[str, Any]:
             "  [yellow]⚠ tf-generate ignored the removed vulnerability_disclosure section: "
             "it is not an object of fields.[/yellow]"
         )
-    return move.template
+    # A TODO or TBD in a JSON template is no answer, as md_parser reads Markdown,
+    # so no TODO path reaches the BOM scan and no TODO name reaches the console
+    return normalize_unfilled(move.template)
+
+
+class NoTemplateInBundle(ValueError):
+    """A bundle that extracts cleanly but holds no template.md."""
 
 
 def extract_bundle(bundle_path: str) -> tuple[str, str]:
@@ -113,6 +123,11 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
     holds a backslash or a drive letter, or has a ``..`` part. The tar
     ``data`` filter then applies the same rules a second time.
 
+    A bundle cut short in a download, or changed on disk, is a bundle error.
+    tarfile stops reading at the end-of-archive marker and so never reaches
+    the gzip checksum, so tf-generate reads the whole gzip stream first.
+    zipfile checks each member's checksum as it extracts it.
+
     Args:
         bundle_path: Path to the ``.zip`` or ``.tar.gz`` bundle file.
 
@@ -122,7 +137,8 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
 
     Raises:
         ValueError: If the bundle cannot be read, holds a member of the
-            kinds above, or holds no ``template.md`` file.
+            kinds above, or holds no ``template.md`` file
+            (NoTemplateInBundle, a ValueError).
     """
     inp = Path(bundle_path)
     tempdir = tempfile.mkdtemp(prefix="tf-bundle-")
@@ -138,6 +154,9 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
                         )
                 zf.extractall(tempdir)
         else:
+            with gzip.open(bundle_path) as stream:
+                while stream.read(1 << 20):
+                    pass
             with tarfile.open(bundle_path, "r:gz") as tf:
                 members = tf.getmembers()
                 for member in members:
@@ -152,12 +171,13 @@ def extract_bundle(bundle_path: str) -> tuple[str, str]:
         if not candidates:
             candidates = sorted(Path(tempdir).rglob("*.md"))
         if not candidates:
-            raise ValueError("Bundle contains no template.md file")
+            raise NoTemplateInBundle("Bundle contains no template.md file")
 
         return str(candidates[0]), tempdir
 
-    except (tarfile.TarError, zipfile.BadZipFile) as e:
-        # Includes the data filter's refusals and an unreadable archive
+    except (tarfile.TarError, zipfile.BadZipFile, gzip.BadGzipFile, EOFError, zlib.error) as e:
+        # Includes the data filter's refusals, an unreadable archive, a stream
+        # that ends early and compressed data that fails its checksum
         shutil.rmtree(tempdir, ignore_errors=True)
         raise ValueError(f"Cannot extract {inp.name}: {e}") from e
     except Exception:
@@ -559,7 +579,7 @@ def display_summary(
 @click.option(
     "--sbom",
     "-s",
-    type=click.Path(exists=True),
+    type=HomePath(exists=True),
     required=False,
     help="Path to pre-generated SBOM file (CycloneDX or SPDX format). Optional if --input template contains bom_references.",
 )
@@ -567,20 +587,20 @@ def display_summary(
     "--bom-file",
     "-B",
     "bom_files",
-    type=click.Path(exists=True),
+    type=HomePath(exists=True),
     multiple=True,
     help="Path to BOM file (SBOM, HBOM, CBOM, etc). Can specify multiple times. Optional if --input template contains bom_references.",
 )
 @click.option(
     "--vex",
-    type=click.Path(exists=True),
+    type=HomePath(exists=True),
     required=False,
     help="Path to pre-generated VEX document.",
 )
 @click.option(
     "--output",
     "-o",
-    type=click.Path(),
+    type=HomePath(),
     default="techfacts-artifact.json",
     help="Output path for generated artifact.",
 )
@@ -591,7 +611,7 @@ def display_summary(
 )
 @click.option(
     "--key-file",
-    type=click.Path(exists=True, dir_okay=False),
+    type=HomePath(exists=True, dir_okay=False),
     help="PEM private key for --sign (Ed25519 or RSA-4096). "
     "Default: ~/.techfacts/keys/ed25519-private.pem, created on first use.",
 )
@@ -608,7 +628,7 @@ def display_summary(
 )
 @click.option(
     "--export-label",
-    type=click.Path(),
+    type=HomePath(),
     help="Export HTML TechFacts Label (procurement-friendly report).",
 )
 @click.option(
@@ -619,13 +639,13 @@ def display_summary(
 )
 @click.option(
     "--export-cyclonedx",
-    type=click.Path(),
+    type=HomePath(),
     help="Export CycloneDX attestation bundle (in-toto format).",
 )
 @click.option(
     "--input",
     "-i",
-    type=click.Path(exists=True),
+    type=HomePath(exists=True),
     help="Vendor template file (.md recommended, .json supported) or a bundle archive (.zip, .tar.gz) created by tf-wizard. A bundle holds template.md and the BOM files at the paths the template names, so it needs no --bom-file.",
 )
 @click.option(
@@ -647,13 +667,13 @@ def display_summary(
 )
 @click.option(
     "--export-network-rules",
-    type=click.Path(),
+    type=HomePath(),
     default=None,
     help="Export network rules as JSON for firewall orchestration.",
 )
 @click.option(
     "--export-decision-gate",
-    type=click.Path(),
+    type=HomePath(),
     default=None,
     help="Export decision gate JSON for internal security review automation.",
 )
@@ -816,7 +836,10 @@ def generate(
                     input, _bundle_tempdir = extract_bundle(input)
                 except ValueError as exc:
                     console.print(f"[red]Bundle error: {safe_text(exc)}[/red]")
-                    console.print("[dim]Bundles must contain template.md at the root level.[/dim]")
+                    if isinstance(exc, NoTemplateInBundle):
+                        console.print(
+                            "[dim]Bundles must contain template.md at the root level.[/dim]"
+                        )
                     sys.exit(1)
                 console.print(
                     f"[bold cyan]📦 Bundle extracted → {safe_text(Path(input).name)}[/bold cyan]\n"

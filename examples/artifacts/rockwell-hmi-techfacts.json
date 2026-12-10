@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
   "meta": {
-    "report_uuid": "9464717d-8621-4148-996e-eb3eb6cff849",
-    "generated_at": "2026-12-04T03:08:54.700979Z",
+    "report_uuid": "52adb00a-7f7e-4356-8912-a3c4a2671ff3",
+    "generated_at": "2026-12-10T13:38:48.955156Z",
     "assurance_level": "SELF_ATTESTED",
     "baseline_standards": [
       "TF_CORE_V1",
@@ -17,12 +17,12 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "public_key_ref": "sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
         "role": "vendor",
         "signer_identity": "Rockwell Automation, Inc.",
-        "timestamp": "2026-12-04T03:08:54Z",
-        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
-        "value": "gtXLGFdXoL3GBXs2PjgadBK/+XmP475uSCrvsa95YJ+T54hFVL7nkcpSfVUDPqwdipJHquqST7COJF4dzZoQAw=="
+        "timestamp": "2026-12-10T13:38:48Z",
+        "public_key_fingerprint": "4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
+        "value": "jp1kH4hh3UcjeWFfWrgqPC95WEH+AdLAXZ0ZEzoCcgnJXo+OQHKY+QIr067IuW4uz2Ya7B7PorGYePuPCPrOCg=="
       }
     ],
     "source_image": "Rockwell Automation, Inc./FactoryTalk View SE (Supervisory Edition) HMI Server:13.00.00 (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
@@ -100,7 +100,7 @@
               "direction": "inbound",
               "port_range": "4840",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "OPC UA server for third-party SCADA/MES integration and data collection",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -116,7 +116,7 @@
               "direction": "inbound",
               "port_range": "44818",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.1.0/24",
               "purpose": "EtherNet/IP explicit messaging for PLC communication (ControlLogix/CompactLogix)",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -132,7 +132,7 @@
               "direction": "inbound",
               "port_range": "2222",
               "protocol": "UDP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.1.0/24",
               "purpose": "EtherNet/IP implicit messaging for I/O data (real-time control)",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -148,7 +148,7 @@
               "direction": "inbound",
               "port_range": "135",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "Microsoft RPC Endpoint Mapper (for DCOM communication with FactoryTalk services)",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -180,7 +180,7 @@
               "direction": "inbound",
               "port_range": "1433",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "Microsoft SQL Server for FactoryTalk historian data storage",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -196,7 +196,7 @@
               "direction": "inbound",
               "port_range": "502",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.1.0/24",
               "purpose": "Modbus TCP client for polling third-party devices (flowmeters, energy meters)",
               "business_critical": false,
               "frequency": "PERIODIC",
@@ -309,7 +309,7 @@
             {
               "technology": "wifi_5ghz",
               "enabled": true,
-              "version": "N/A",
+              "version": "",
               "security_modes": [
                 "wpa2_enterprise",
                 "wpa3_enterprise"
@@ -1514,7 +1514,7 @@
     },
     "limiting_factor": "FR2",
     "overall_confidence": "VERIFIED",
-    "assessed_at": "2026-12-04T03:08:54.700958Z",
+    "assessed_at": "2026-12-10T13:38:48.955135Z",
     "total_crs_evaluated": 10,
     "total_crs_passed": 10
   }

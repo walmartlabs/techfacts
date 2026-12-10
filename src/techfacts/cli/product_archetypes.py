@@ -19,6 +19,11 @@ Archetypes:
 from dataclasses import dataclass
 from typing import Any
 
+# The source of an inbound rule in a starter template. Only the vendor knows
+# which addresses reach a port, and "*" (any address) fails TF-NET-002 on a
+# management port, so the template asks instead of answering.
+SOURCE_HINT = "TODO: Source IP, CIDR or hostname"
+
 
 @dataclass
 class ProductArchetype:
@@ -114,7 +119,7 @@ class IoTGatewayArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "22",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "SSH administrative access for gateway configuration",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -124,7 +129,7 @@ class IoTGatewayArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "443",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "HTTPS web server for management GUI and REST API",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -135,7 +140,7 @@ class IoTGatewayArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "1883",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "MQTT broker for sensor data ingestion",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -261,7 +266,7 @@ class PLCArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "102",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "Proprietary PLC programming protocol",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -271,7 +276,7 @@ class PLCArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "443",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "HTTPS web server for HMI and configuration",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -282,7 +287,7 @@ class PLCArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "502",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "Modbus TCP for SCADA integration",
                                 "business_critical": False,
                                 "frequency": "CONTINUOUS",
@@ -402,7 +407,7 @@ class HMIArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "443",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "HTTPS web server for web-based HMI clients",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -413,7 +418,7 @@ class HMIArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "4840",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "OPC UA server for SCADA/MES integration",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -423,7 +428,7 @@ class HMIArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "3389",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "Remote Desktop Protocol for operator sessions",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -433,7 +438,7 @@ class HMIArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "1433",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "SQL Server for historian data storage",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -528,7 +533,7 @@ class MedicalDeviceArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "443",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "HTTPS API for EMR/PACS integration",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -539,7 +544,7 @@ class MedicalDeviceArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "104",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "DICOM protocol for medical imaging",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",
@@ -635,7 +640,7 @@ class CloudServiceArchetype(ProductArchetype):
                                 "direction": "inbound",
                                 "port_range": "443",
                                 "protocol": "TCP",
-                                "remote_endpoint": "*",
+                                "remote_endpoint": SOURCE_HINT,
                                 "purpose": "HTTPS REST API for client requests",
                                 "business_critical": True,
                                 "frequency": "CONTINUOUS",

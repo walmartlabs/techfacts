@@ -171,6 +171,9 @@ def test_role_bound_key_that_signed_as_another_role_fails(artifact_path, keys):
         ("third_party=a=b.pem", ("third_party", Path("a=b.pem"))),
         ("notary=keys/n.pem", (None, Path("notary=keys/n.pem"))),
         ("vendor=~/k.pem", ("vendor", Path.home() / "k.pem")),
+        # A user this system does not have: the path stays as typed, and the
+        # exists check names the missing file
+        ("~no-such-user-tf/k.pem", (None, Path("~no-such-user-tf/k.pem"))),
     ],
 )
 def test_parse_key_spec(spec, expected):
@@ -628,3 +631,52 @@ def test_generate_creates_a_missing_home_for_the_default_key(home, tmp_path):
 
     assert (home / ".techfacts" / "keys" / "ed25519-private.pem").is_file()
     assert len(signed["meta"]["signatures"]) == 1
+
+
+# A key path that starts with ~. A shell leaves the ~ as typed when the path
+# is quoted ("~/keys/a.pem") or follows = (--key=~/keys/a.pem).
+
+
+def _typed_from_home(home, key):
+    """Move ``key`` into the home folder and return its path as typed there: ~/keys/NAME."""
+    keys_dir = home / "keys"
+    keys_dir.mkdir(exist_ok=True)
+    key.rename(keys_dir / key.name)
+    return f"~/keys/{key.name}"
+
+
+def test_sign_reads_a_key_path_in_the_home_folder(home, artifact_path, keys):
+    typed = _typed_from_home(home, keys["vendor"][0])
+
+    _sign(artifact_path, typed)
+
+    result, report = _verify(artifact_path, "--public-key", keys["vendor"][1])
+    assert result.exit_code == 0, report
+
+
+def test_validate_reads_a_public_key_path_in_the_home_folder(home, artifact_path, keys):
+    _sign(artifact_path, keys["vendor"][0])
+    typed = _typed_from_home(home, keys["vendor"][1])
+
+    result = _invoke(validate_main, artifact_path, "--json", "--no-strict", "--public-key", typed)
+
+    assert result.exit_code == 0, result.output
+    assert _check(json.loads(result.output), "Signature 1 (vendor)")["status"] == "pass"
+
+
+def test_generate_reads_a_key_file_path_in_the_home_folder(home, tmp_path, keys):
+    output = tmp_path / "artifact.json"
+    typed = _typed_from_home(home, keys["vendor"][0])
+
+    _generate(output, f"--key-file={typed}")
+
+    result, report = _verify(output, "--public-key", keys["vendor"][1])
+    assert result.exit_code == 0, report
+    assert not (home / ".techfacts" / "keys").exists()
+
+
+def test_a_key_path_in_the_home_folder_of_no_such_user_is_a_missing_file(artifact_path):
+    result = _invoke(sign_main, artifact_path, "--key", "~no-such-techfacts-user/key.pem")
+
+    assert result.exit_code == 2
+    assert "does not exist" in result.output

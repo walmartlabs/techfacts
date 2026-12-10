@@ -32,7 +32,12 @@ from pydantic.fields import FieldInfo
 from pydantic_core import PydanticUndefinedType
 
 from techfacts.parsers.claim_text import negates_or_defers
-from techfacts.validation.file_loaders import is_unfilled, parse_yes_no, template_profiles
+from techfacts.validation.file_loaders import (
+    is_unfilled,
+    parse_yes_no,
+    split_answers,
+    template_profiles,
+)
 
 if TYPE_CHECKING:
     from techfacts.models.artifact import SecurityProfiles, VulnerabilitySummary
@@ -543,7 +548,7 @@ def _sanitize_template_data(
             elif item_type is str:
                 # "TLSv1.2, TLSv1.3", as md_parser reads a list. Text would
                 # fail the list type and drop the whole profile.
-                items = [item.strip() for item in value.split(",") if item.strip()]
+                items = split_answers(value)
                 result[key] = items or (None if _allows_none(field_info) else [])
             else:
                 result[key] = value
@@ -577,8 +582,10 @@ def _sanitize_template_data(
                     # Try to determine the list item's Pydantic model type
                     list_item_model = _get_list_item_model(field_info.annotation)
                     if list_item_model and issubclass(list_item_model, BaseModel):
+                        row = _sanitize_template_data(item, list_item_model.model_fields, strict)
+                        # A claims-only profile drops a rejected row on its own
                         sanitized_list.append(
-                            _sanitize_template_data(item, list_item_model.model_fields, strict)
+                            row if strict else _blank_required_text(row, list_item_model)
                         )
                     else:
                         sanitized_list.append(_strip_comments(item))
@@ -593,6 +600,26 @@ def _sanitize_template_data(
             result[key] = value
 
     return result
+
+
+def _blank_required_text(row: dict[str, Any], model: type[BaseModel]) -> dict[str, Any]:
+    """The row with "" for each required text field it lacks.
+
+    A row the vendor left partly unanswered, such as a network rule whose
+    purpose is still TODO, then stays in its list: the artifact shows the
+    blank, and the checkers report it. Without this the row fails validation
+    and the whole profile goes with it, every other row included.
+    """
+    keys = _field_keys(model.model_fields)
+    present = {keys[key] for key in row if key in keys}
+    blanks = {
+        field.alias or name: ""
+        for name, field in model.model_fields.items()
+        if field.is_required()
+        and name not in present
+        and _resolve_annotation(field.annotation) is str
+    }
+    return {**row, **blanks} if blanks else row
 
 
 def _get_list_item_model(annotation: Any) -> type | None:
@@ -1245,12 +1272,6 @@ class SecurityProfilesFactory:
         # Priority 2: Merge vendor template (overrides BOM if conflicts)
         if template:
             profile_data.update(template)
-
-        # Fix: Add default version to wireless_capabilities if missing (schema requires it)
-        if "wireless_capabilities" in profile_data:
-            for wireless in profile_data["wireless_capabilities"]:
-                if "version" not in wireless:
-                    wireless["version"] = "N/A"
 
         # Add discovered ingress rules from listening ports
         if hasattr(inventory, "listening_ports") and inventory.listening_ports:

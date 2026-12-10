@@ -16,6 +16,7 @@ TechFacts artifacts and BOM data.
 
 from typing import TYPE_CHECKING, Any
 
+from techfacts.models.artifact import covers_direction, is_any_address
 from techfacts.parsers.cbom_parser import CbomParser
 from techfacts.validation.checkers.iot_core import is_http_url
 from techfacts.validation.engine import CheckResult, ControlChecker, ControlCheckResult
@@ -596,16 +597,14 @@ class FR5_CR5_1_NetworkSegmentationChecker(ControlChecker):
             missing.append("Document network requirements (ports, protocols, endpoints) (SL 1)")
 
         # SL 2: No wildcard egress + no any-source management
-        egress = [r for r in net_reqs if r.get("direction") == "outbound"]
-        wildcard_egress = [
-            r for r in egress if r.get("remote_endpoint") in ("*", "0.0.0.0/0", "any")
-        ]
+        egress = [r for r in net_reqs if covers_direction(r.get("direction"), "outbound")]
+        wildcard_egress = [r for r in egress if is_any_address(r.get("remote_endpoint"))]
         mgmt_ports = [
             r
             for r in net_reqs
-            if r.get("direction") == "inbound"
+            if covers_direction(r.get("direction"), "inbound")
             and str(r.get("port_range", "")) in ("22", "443", "80", "3389")
-            and r.get("remote_endpoint") in ("0.0.0.0/0", "*", "any")
+            and is_any_address(r.get("remote_endpoint"))
         ]
         if sl_achieved >= 1 and not wildcard_egress and not mgmt_ports:
             sl_achieved = 2

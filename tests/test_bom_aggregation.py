@@ -115,17 +115,17 @@ def test_sbom_aggregation():
 
         print(f"\n🔍 BOM Types Detected: {', '.join(profile_data['bom_types'])}")
 
-        # Validate insecure protocol detection (TF-CORE-002)
+        # Validate insecure protocol detection
         insecure_libs = ["vsftpd", "telnetd", "rsh-server", "tftpd"]
         has_insecure = any(
             any(pattern in pkg["name"].lower() for pattern in insecure_libs)
             for pkg in lifecycle["installed_packages"]
         )
-        print(f"\n🔒 TF-CORE-002: Insecure protocol libraries detected: {has_insecure}")
+        print(f"\n🔒 Insecure protocol libraries detected: {has_insecure}")
 
-        # Validate crypto library detection (TF-CORE-010)
+        # Validate crypto library detection
         security = profile_data["security"]
-        print(f"\n🔐 TF-CORE-010: Crypto libraries found: {len(security['crypto_libraries'])}")
+        print(f"\n🔐 Crypto libraries found: {len(security['crypto_libraries'])}")
         for lib in security["crypto_libraries"]:
             print(f"   - {lib['name']} {lib['version']}")
 
@@ -214,9 +214,9 @@ def test_cbom_aggregation():
         for proto in security["protocols"]:
             print(f"   - {proto['name']} {proto.get('version', 'N/A')}")
 
-        # Validate TF-CORE-012: Certificate validation
+        # Validate the certificates that TF-CRYPTO-003 reads
         has_certs = len(security["certificates"]) > 0
-        print(f"\n🔒 TF-CORE-012: Certificates present: {has_certs}")
+        print(f"\n🔒 Certificates present: {has_certs}")
 
         print("\n✅ PASS: CBOM aggregation successful")
 
@@ -278,9 +278,9 @@ def test_saasbom_aggregation():
 
         print(f"\n🔒 Data Classifications: {cloud.get('data_classifications', [])}")
 
-        # Validate TF-IOT-NETWORK-001: Network segmentation
+        # Validate network segmentation
         has_trust_boundaries = any(svc.get("trust_boundary") for svc in services)
-        print(f"\n🔐 TF-IOT-NETWORK-001: Trust boundaries defined: {has_trust_boundaries}")
+        print(f"\n🔐 Trust boundaries defined: {has_trust_boundaries}")
 
         print("\n✅ PASS: SaaSBOM aggregation successful")
 
@@ -392,9 +392,9 @@ def test_multi_bom_aggregation():
         print(f"   Profiles with data: {', '.join(profiles_with_data)}")
 
         # This demonstrates the power of multi-BOM aggregation:
-        # - SBOM provides software inventory for TF-CORE-002, TF-CORE-006 validation
-        # - CBOM provides crypto details for TF-CORE-004, TF-CORE-010, TF-CORE-012
-        # - SaaSBOM provides network architecture for TF-IOT-NETWORK-001, TF-IOT-NETWORK-003
+        # - SBOM provides the software inventory that TF-CORE-013 checks
+        # - CBOM provides the crypto details that TF-CORE-015 and TF_CRYPTO_ASSURANCE_V1 check
+        # - SaaSBOM provides the cloud services for the cloud profile
 
         print("\n✅ PASS: Multi-BOM aggregation creates unified security artifact")
 

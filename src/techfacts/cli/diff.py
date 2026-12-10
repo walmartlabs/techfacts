@@ -34,6 +34,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.analysis.sbom_diff import SBOMDiff, load_artifact_from_file
+from techfacts.cli.options import HomePath, expand_home
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.exceptions import TechFactsError
 from techfacts.models.diff_report import DiffReport, DiffType, RiskLevel
@@ -62,7 +63,7 @@ def diff_cli() -> None:
 @diff_cli.command(name="artifacts")
 @click.argument("baseline_file")
 @click.argument("updated_file")
-@click.option("--output", "-o", type=click.Path(), help="Output file path (JSON or HTML)")
+@click.option("--output", "-o", type=HomePath(), help="Output file path (JSON or HTML)")
 @click.option(
     "--format",
     "-f",
@@ -149,7 +150,7 @@ def compare_artifacts(
             )
             baseline_name = url_display_name(baseline_file)
         else:
-            baseline_path = Path(baseline_file)
+            baseline_path = Path(expand_home(baseline_file))
             if not baseline_path.exists():
                 console.print(
                     f"[red]Error: Baseline file not found: {safe_text(baseline_file)}[/red]"
@@ -172,7 +173,7 @@ def compare_artifacts(
             )
             updated_name = url_display_name(updated_file)
         else:
-            updated_path = Path(updated_file)
+            updated_path = Path(expand_home(updated_file))
             if not updated_path.exists():
                 console.print(
                     f"[red]Error: Updated file not found: {safe_text(updated_file)}[/red]"
@@ -268,11 +269,12 @@ def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> N
     table.add_column("Updated", justify="right", style="green")
     table.add_column("Change", justify="right", style="white")
 
+    total_change = summary.total_components_updated - summary.total_components_baseline
     table.add_row(
         "Total Components",
         str(summary.total_components_baseline),
         str(summary.total_components_updated),
-        f"+{summary.total_components_updated - summary.total_components_baseline}",
+        f"{total_change:+d}" if total_change else "0",
     )
     table.add_row(
         "Added Components",

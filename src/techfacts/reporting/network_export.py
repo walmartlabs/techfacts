@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from techfacts.models.artifact import covers_direction, is_any_address
+
 
 def extract_network_rules(
     requirements: list[Any],
@@ -59,8 +61,8 @@ def extract_network_rules(
 
         firewall_rules.append(rule)
 
-        # Add to outbound allowlist (skip wildcard endpoints)
-        if direction == "outbound" and endpoint not in ("*", "0.0.0.0/0", ""):
+        # Add to outbound allowlist (skip endpoints open to every address)
+        if covers_direction(direction, "outbound") and not is_any_address(endpoint):
             outbound_allowlist.append(f"{endpoint}:{port}/{protocol}")
 
     result: dict[str, Any] = {

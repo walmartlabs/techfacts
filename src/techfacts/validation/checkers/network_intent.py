@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from techfacts.models.artifact import is_any_address
 from techfacts.validation.engine import CheckResult, ControlChecker
 
 if TYPE_CHECKING:
@@ -247,8 +248,9 @@ class NoAnySourceManagementChecker(ControlChecker):
             if port in self.MANAGEMENT_PORTS:
                 mgmt_ports_found.append(port)
 
-                # Check for unrestricted source
-                if remote_endpoint in ["0.0.0.0/0", "::/0", "*", "any"]:
+                # Check for unrestricted source, in any letter case
+                open_to_any = is_any_address(remote_endpoint)
+                if open_to_any:
                     violations.append(f"Port {port} allows remote_endpoint '{remote_endpoint}'")
 
                 # Phase 3: Check authentication method
@@ -256,12 +258,7 @@ class NoAnySourceManagementChecker(ControlChecker):
                     auth_warnings.append(
                         f"Port {port} has authentication_method='none' (no authentication)"
                     )
-                elif not authentication_method and remote_endpoint in [
-                    "0.0.0.0/0",
-                    "::/0",
-                    "*",
-                    "any",
-                ]:
+                elif not authentication_method and open_to_any:
                     auth_warnings.append(
                         f"Port {port} exposed to Any without declared authentication_method"
                     )
@@ -338,11 +335,12 @@ class NoWildcardEgressChecker(ControlChecker):
         # Check for wildcard destinations
         violations = []
         for rule in declared_egress:
-            remote_endpoint = rule.get("remote_endpoint", "")
+            # The artifact records "*" for a rule without a destination
+            remote_endpoint = rule.get("remote_endpoint") or "*"
             port_range = rule.get("port_range")
 
-            # Check for wildcards
-            if remote_endpoint in ["*", "0.0.0.0/0", "::/0", "any", "internet"]:
+            # Check for wildcards, in any letter case
+            if is_any_address(remote_endpoint):
                 violations.append(f"Port {port_range} → {remote_endpoint} (wildcard not allowed)")
 
         if violations:

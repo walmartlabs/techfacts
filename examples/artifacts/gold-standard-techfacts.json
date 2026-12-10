@@ -17,12 +17,12 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "public_key_ref": "sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
         "role": "vendor",
         "signer_identity": "Acme Industrial Systems",
-        "timestamp": "2026-12-04T03:08:52Z",
-        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
-        "value": "VLX+oueDuQYLqBGes3liUUve9EjE/Lqnku73skUF/uvyNa0Hd87ZSKqccgTmzFBrnTeKO49013cFNHz6gVNaCw=="
+        "timestamp": "2026-12-10T13:39:16Z",
+        "public_key_fingerprint": "4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
+        "value": "OlKzjBhzzLc/HTP78+23euqaUAs9VLedB6RP4CtolA3kvUivK8lNvEbG5UxOlsZwYhDABmmvnDFbtmF0ESMFBQ=="
       }
     ],
     "source_image": "Acme Industrial Systems/EdgeGuard X9 Industrial Edge Controller:5.4.2 (Ubuntu 22.04 LTS) (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"

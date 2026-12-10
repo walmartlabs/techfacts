@@ -250,7 +250,7 @@ def main():
         print("\n🎉 All tests passed! Multi-BOM integration is working correctly.")
         print("\n📊 Next Steps:")
         print("   1. Update test_batch_validation.py to use build_inventory_from_multiple_boms()")
-        print("   2. Update remaining checkers (TF-CORE-007, TF-CORE-008) to use profile_data")
+        print("   2. Update the remaining checkers to use profile_data")
         print("   3. Test full validation pipeline with multi-BOM products")
         return 0
     else:

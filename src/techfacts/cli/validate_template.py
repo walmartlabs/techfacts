@@ -25,6 +25,7 @@ import click
 from rich.console import Console
 
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, one_line, safe_text
 from techfacts.exceptions import TemplateError
 from techfacts.validation.file_loaders import template_profiles
@@ -111,7 +112,7 @@ def check_template(template: Any) -> TemplateReport:
 
 
 @click.command()
-@click.argument("template_file", type=click.Path(exists=True, dir_okay=False))
+@click.argument("template_file", type=HomePath(exists=True, dir_okay=False))
 @click.option("--json", "json_output", is_flag=True, help="Print the results as JSON")
 @click.option(
     "--strict/--no-strict",

@@ -69,7 +69,7 @@ class TestLabelGeneratorImports:
         """Test _format_finding_details with sample data."""
         from techfacts.reporting.label_generator import _format_finding_details
 
-        details = {"control_id": "TF-CORE-001", "message": "Test message", "severity": "HIGH"}
+        details = {"control_id": "TF-CORE-013", "message": "Test message", "severity": "HIGH"}
 
         result = _format_finding_details(details)
         assert isinstance(result, str)

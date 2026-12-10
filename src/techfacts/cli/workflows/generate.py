@@ -12,8 +12,10 @@ pipeline never does. See docs/superpowers/specs/2026-09-12-wizard-offline-
 artifact-and-label-export-design.md.
 """
 
+import functools
+from collections.abc import Callable
 from dataclasses import replace as dc_replace
-from typing import Any, TypeVar
+from typing import Any, ParamSpec, TypeVar
 
 import pydantic
 from rich.console import Console
@@ -24,7 +26,7 @@ from techfacts.cli.profile_factory import SecurityProfilesFactory
 from techfacts.cli.terminal import one_line, safe_plain, safe_text
 from techfacts.cli.workflows import ArtifactBuilder, BOMLoader, ValidationRunner
 from techfacts.cli.workflows.artifact_builder import apply_disclosures_to_results
-from techfacts.exceptions import TemplateError
+from techfacts.exceptions import NoAnswerError, TemplateError
 from techfacts.models.artifact import (
     AssuranceLevel,
     Deviation,
@@ -50,6 +52,31 @@ console = Console()
 REQUIRED_SECTIONS = ("product_identity", "vendor_governance")
 
 _Model = TypeVar("_Model", bound=pydantic.BaseModel)
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+_NO_ANSWER = (
+    "tf-generate asked a question but standard input is closed. "
+    "Run it with --no-interactive and --input <vendor template>."
+)
+
+
+def _asks_questions(func: Callable[_P, _R]) -> Callable[_P, _R]:
+    """Raise NoAnswerError where a question in ``func`` meets the end of standard input.
+
+    A Rich prompt raises EOFError when standard input is closed or empty, as
+    in a CI job or a pipe that runs out of answers. The decorated functions
+    read no files, so an EOFError in them comes from a prompt.
+    """
+
+    @functools.wraps(func)
+    def asking(*args: _P.args, **kwargs: _P.kwargs) -> _R:
+        try:
+            return func(*args, **kwargs)
+        except EOFError as e:
+            raise NoAnswerError(_NO_ANSWER) from e
+
+    return asking
 
 
 def _template_section_model(model: type[_Model], template: dict[str, Any], section: str) -> _Model:
@@ -174,6 +201,56 @@ def normalize_compliance(vendor_template: dict[str, Any]) -> dict[str, Any]:
     return template
 
 
+_NOTHING = object()  # What is left of a value that holds no answer
+
+
+def _answers_in(value: Any) -> Any:
+    """``value`` without its unanswered parts, or _NOTHING when none are left.
+
+    An object or list that held values and loses them all holds no answer.
+    One that was empty as written stays. Keys that start with "_", such as
+    _metadata, are notes and stay as written.
+    """
+    if is_unfilled(value):
+        return _NOTHING
+    if isinstance(value, dict):
+        kept: dict[Any, Any] = {}
+        for key, item in value.items():
+            if isinstance(key, str) and key.startswith("_"):
+                kept[key] = item
+                continue
+            answer = _answers_in(item)
+            if answer is not _NOTHING:
+                kept[key] = answer
+        return kept if kept or not value else _NOTHING
+    if isinstance(value, list):
+        items = [answer for answer in map(_answers_in, value) if answer is not _NOTHING]
+        return items if items or not value else _NOTHING
+    return value
+
+
+def normalize_unfilled(vendor_template: dict[str, Any]) -> dict[str, Any]:
+    """Return the template without its unanswered values, as md_parser reads Markdown.
+
+    md_parser leaves out a field, table cell or list item that holds no
+    answer, such as "TODO: Source IP, CIDR or hostname" or "TBD", and a row
+    left with no answers. A JSON template reaches tf-generate as written, so
+    a TODO certification would reach the artifact as a certification and a
+    TODO source would pass TF-NET-002 as an address. This drops each
+    unanswered value at any depth, and each object or list it leaves empty,
+    so a JSON template reads as its Markdown twin does. product_identity
+    and vendor_governance stay as objects, so the error for a missing
+    answer names its field. The input template is not modified.
+    """
+    answers = _answers_in(vendor_template)
+    template: dict[str, Any] = answers if isinstance(answers, dict) else {}
+    for name in REQUIRED_SECTIONS:
+        if isinstance(vendor_template.get(name), dict):
+            template.setdefault(name, {})
+    return template
+
+
+@_asks_questions
 def collect_product_info(interactive: bool = True) -> ProductIdentity:
     """Collect product identity information."""
     if interactive:
@@ -198,6 +275,7 @@ def collect_product_info(interactive: bool = True) -> ProductIdentity:
         )
 
 
+@_asks_questions
 def collect_vendor_governance(interactive: bool = True) -> VendorGovernance:
     """Collect vendor governance information."""
     if interactive:
@@ -299,6 +377,7 @@ def disclosed_deviation(check_result: ControlCheckResult, requirement: str) -> D
     )
 
 
+@_asks_questions
 def collect_deviations(
     validation_result: ValidationResult, baseline: Baseline, interactive: bool
 ) -> list[Deviation]:
@@ -346,6 +425,7 @@ def collect_deviations(
         return [*deviations, *disclosed]
 
 
+@_asks_questions
 def collect_vendor_context(
     interactive: bool, inventory: SystemInventory, vendor_template: dict[str, Any] | None = None
 ) -> dict[str, str]:
@@ -452,7 +532,9 @@ def generate_artifact(
     reaches the artifact through the template's compliance profile.
     """
     if vendor_template:
-        # The checkers then credit only the compliance values the artifact stores
+        # A TODO or TBD anywhere in a JSON template reads as no answer, as in Markdown
+        vendor_template = normalize_unfilled(vendor_template)
+        # and the checkers credit only the compliance values the artifact stores
         vendor_template = normalize_compliance(vendor_template)
 
     # Step 1: Collect product information

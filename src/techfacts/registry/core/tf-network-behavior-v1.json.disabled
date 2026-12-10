@@ -124,7 +124,7 @@
     "author": "TechFacts Standards Committee",
     "publication_date": "2026-01-05",
     "review_cycle": "Annual",
-    "related_baselines": ["TF_IOT_CORE_V1", "TF_NETWORK_INTENT_V1"],
+    "related_baselines": ["TF_CORE_V1", "TF_NETWORK_INTENT_V1"],
     "status": "DRAFT"
   }
 }

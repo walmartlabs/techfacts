@@ -64,8 +64,8 @@ Critical for EU AI Act, algorithmic accountability, and responsible AI procureme
 - Tier 2 (Extended): 3 fields, 5 minutes - "Training data? Bias testing? Privacy?"
 - Tier 3 (Advanced): 2 fields, 5 minutes - "Performance metrics, update cadence"
 
-Data capture profile only (no active baseline — TF_AI_TRANSPARENCY_V1 was removed
-because it has zero automated checkers). Vendors can still populate these fields.
+Data capture profile only: no baseline checks these fields. Vendors can still
+populate them.
 
 | Field | Type | Required | Description |
 |:--|:--|:--|:--|
@@ -417,7 +417,7 @@ manual verification are documented as deviations. Silence implies compliance.
 
 | Field | Type | Required | Description |
 |:--|:--|:--|:--|
-| `id` | `str` | yes | Control ID (e.g., TF-CORE-001, TF_CORE_V1-TF-CORE-001, or TF-SL-FR1-CR1.1) |
+| `id` | `str` | yes | Control ID (e.g., TF-CORE-013, TF_CORE_V1-TF-CORE-013, or TF-SL-FR1-CR1.1) |
 | `requirement` | `str` | yes | The baseline requirement text that was not met |
 | `status` | `DeviationStatus` | yes |  |
 | `justification` | `str` | yes | Why this deviation exists (technical or business constraint) |
@@ -621,7 +621,7 @@ Compensating control for a deviation.
 
 | Field | Type | Required | Description |
 |:--|:--|:--|:--|
-| `control` | `str` | yes | Baseline control ID that failed (e.g., 'TF-CORE-001') |
+| `control` | `str` | yes | Baseline control ID that failed (e.g., 'TF-CORE-013') |
 | `description` | `str` | yes |  |
 
 ### NetworkInfrastructure
@@ -676,7 +676,7 @@ Vendors describe "what the device needs to talk to" not firewall ACLs.
 | `direction` | `str` | yes | Traffic direction from device perspective |
 | `port_range` | `str` | yes | Port or port range. Use 'any' for variable ports. |
 | `protocol` | `str` | no | Network protocol |
-| `remote_endpoint` | `str` | no | Remote IP/CIDR/hostname or '*' for any |
+| `remote_endpoint` | `str` | no | Source of an inbound rule, destination of an outbound rule: an IP, CIDR or hostname. '*' (the def... |
 | `purpose` | `str` | yes | Business purpose of this network requirement |
 | `business_critical` | `bool` | no | If false, degraded operation acceptable if blocked |
 | `frequency` | `str \| None` | no | How often this connection is used |
@@ -1258,33 +1258,26 @@ wrote from the templates in [`examples/templates/`](../examples/templates).
         "TF_CORE_V1"
       ],
       "security_profiles": {
-        "network": {
-          "compliance": "COMPLIANT",
-          "ingress_rules": [],
-          "egress_rules": [],
-          "network_behaviors": [
+        "connectivity": {
+          "network_requirements": [
             {
-              "behavior_type": "TELEMETRY",
-              "dest": "metrics.example.com",
-              "port": 443,
-              "proto": "TCP",
-              "frequency": "PERIODIC",
-              "interval_seconds": 300,
-              "data_volume_per_event": "50KB",
+              "direction": "outbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "metrics.example.com",
               "purpose": "Send device metrics and health telemetry to cloud monitoring",
-              "can_be_disabled": true,
-              "required_for_operation": false
+              "business_critical": false,
+              "frequency": "periodic (every 5 min)",
+              "behavior_type": "TELEMETRY"
             },
             {
-              "behavior_type": "HEALTH_CHECK",
-              "dest": "redis.internal",
-              "port": 6379,
-              "proto": "TCP",
-              "frequency": "PERIODIC",
-              "interval_seconds": 30,
+              "direction": "outbound",
+              "port_range": "6379",
+              "protocol": "TCP",
+              "remote_endpoint": "redis.internal",
               "purpose": "Check Redis cache availability via PING",
-              "can_be_disabled": false,
-              "required_for_operation": true
+              "frequency": "periodic (every 30 s)",
+              "behavior_type": "DATABASE"
             }
           ]
         }

@@ -6,18 +6,110 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 
 ## [Unreleased]
 
+### Removed
+
+- `SbomParserExtensions` in `techfacts.parsers.sbom_parser`. No code called its
+  `find_insecure_libraries`, `validate_completeness` or `get_license_issues` methods.
+
 ### Fixed
 
 - The tf-generate banner shows the package version; it showed `v2.0`.
 - tf-init and tf-generate give the GitHub address of each document they mention: SKILL.md in
   `tf-init --help`, the BOM quickstart in the `bom/README.md` that tf-init writes, and the CLI
   guide when tf-generate finds no input. A PyPI install has no `docs/` folder or SKILL.md.
-- The README, the CLI guide and the Documentation page say what tf-init creates: plain `tf-init`
-  writes the signing keys and a `bom/` folder, and `tf-init --minimal` writes the starter
-  template. The README said `--minimal` also wrote the keys and `bom/`, and the command
-  summaries said plain `tf-init` wrote the template. The Documentation page's flag table says
-  which options apply only with `--minimal` or `--type`. After `--minimal`, tf-init suggests
+- `tf-init --minimal` sets up the workspace, as the README said: the signing keys, the `bom/`
+  folder and the starter template, in place of the example artifacts. It wrote only the
+  template. The README's first artifact now starts with this one command. `--minimal` and
+  `--type` write the template in the `--path` folder; they wrote it in the current directory.
+  The command summaries in the README, the CLI guide and the Documentation page no longer say
+  plain `tf-init` writes a starter template, and the Documentation page's flag table says which
+  options apply only with `--minimal` or `--type`. After `--minimal`, tf-init suggests
   `tf-init --type full` for a template with every section; it suggested plain `tf-init`.
+- `tf-init --minimal` and `tf-init --type` keep a template already at the output path and say
+  so. Run a second time, they wrote a blank template over the vendor's answers. To write a new
+  template, name another file with `--output`. `--minimal` still creates the keys and the `bom/`
+  folder when it keeps the template. A folder at the output path stops tf-init with one line.
+- The summary of `tf-init --minimal` gives the number of fields the template asks for, with each
+  table column counted once: 15 for the blank template in Markdown or JSON. It gave about 11 for
+  Markdown and about 23 for JSON, against the 15 that the help and the docs state. The JSON
+  template no longer holds `network_required`, a field the Markdown template does not ask for;
+  tf-generate reads a template without it as a networked product. The Documentation page no
+  longer says the PLC starter template has 15 fields. It has 21.
+- Plain `tf-init` writes its example artifacts in the 1.0 artifact layout: network rules in
+  `connectivity.network_requirements`, the security and lifecycle profiles, and a deviation that
+  quotes its TF_CORE_V1 control. They used the pre-1.0 `network`, `iam` and `data` sections,
+  which the artifact model does not have. The closing panel calls them example artifacts and
+  suggests `tf-init --minimal` or `tf-wizard` for a vendor template; it said to customize the
+  templates in `.techfacts/templates/`. tf-init makes that folder only to write the examples, so
+  `--minimal` and `--no-create-template` leave it out. The example in the published artifact
+  schema uses the 1.0 layout too.
+- tf-init with standard input closed, as in a CI job, answers no to the RSA-4096 question and
+  finishes. It stopped with exit status 1.
+- The starter templates from `tf-init --minimal`, with or without `--archetype`, and
+  `examples/templates/minimal-template.md` ask which addresses may reach each inbound port
+  (`TODO: Source IP, CIDR or hostname`). They named `*`, any address, which fails TF-NET-002 on
+  a management port such as 443. A rule left at TODO still fails TF-NET-002.
+- The other templates and guides in the repository name the addresses that reach each inbound
+  port: `techfacts-template.md`, `techfacts-template.json`, SKILL.md, `docs/WORKFLOW.md`, the
+  Moxa, Rockwell and Siemens example templates, and the examples in the published schema. They
+  used `*`, or offered it in a hint. `techfacts-template.md` and SKILL.md say what the endpoint
+  holds for each direction and which values TF-NET-002 and TF-NET-003 fail. The schema's
+  network fields name the TF_NETWORK_INTENT_V1 baseline; they named a baseline that does not
+  exist.
+- The wizard's starter rows for an IoT device, a SaaS product and an appliance ask which
+  addresses may reach each inbound port (`TODO: Source IP, CIDR or hostname`), as the tf-init
+  starter templates do. They named `*`, any address, for HTTPS, SSH and SNMP.
+- The Moxa, Rockwell and Siemens example artifacts and labels follow their updated templates,
+  with the same deviations as before. The Moxa artifact's `meta.source_image` lists its OBOM,
+  where it said UNKNOWN. A new demo key signs all four example artifacts, so verify them with
+  the new `examples/keys/demo-vendor-public.pem`: the old public key no longer verifies them.
+  The content of the gold-standard artifact does not change.
+- tf-generate reads a TODO or TBD anywhere in a JSON template as no answer, as it reads a
+  Markdown template. A TODO certification reached the artifact as a certification, a TODO
+  source passed TF-NET-002 as an address, a TODO purpose passed TF-NET-004, and a wireless or
+  industrial protocol row kept its TODO text. In a comma-separated Markdown list, a TODO item
+  ends the list: from `ISO 27001, TODO: e.g., SOC 2`, tf-generate reads ISO 27001 alone. It
+  read `TODO: e.g.` and `SOC 2` as two more certifications.
+- The wizard's JSON export reads a comma-separated answer as tf-generate reads the same answer
+  in the Markdown export: a TODO item ends the list, a TBD item holds no answer, and a list
+  without answers leaves its key out. From `TLSv1.3, TODO: e.g., TLSv1.2`, the JSON export
+  listed `TODO: e.g.` and `TLSv1.2` as two more TLS versions.
+- A network rule without a purpose, or an industrial protocol row without a role, stays in the
+  artifact with the value blank, and TF-NET-004 reports the missing purpose. When a Markdown
+  row left the purpose or the role blank or at TODO, tf-generate dropped the whole connectivity
+  profile, every other rule with it.
+- A wireless capability without a version keeps a blank version in the artifact, and the label
+  leaves the version out. tf-generate wrote `N/A`, which reads as the vendor's answer that no
+  version applies. The Moxa and Rockwell example artifacts and labels no longer show `N/A` for
+  their radios.
+- TF-NET-002 fails a management port open to any address however the template writes it:
+  `Any` and `ANY` fail as `any` did, spaces around the value do not matter, and `internet`
+  counts as any address, as it did for TF-NET-003. tf-generate reads a rule's direction in any
+  letter case and counts a `both` rule as inbound and outbound, and the artifact records the
+  direction in lower case. TF-NET-002 skipped an `Inbound` or `both` rule, TF-NET-003 skipped a
+  `both` rule, and the label, the decision gate and the network export treated them as neither
+  inbound nor outbound. TF-NET-003 fails an outbound rule without a destination, which the
+  artifact records as `*`; it passed. The IEC 62443 CR 5.1 check reads the rules the same way.
+  The outbound allowlists in the label and the network export leave out each destination open
+  to any address: the label listed `0.0.0.0/0`, and both listed `Any` and `::/0`.
+- Every file and folder path that a TechFacts command takes reads a leading `~` as the home
+  folder when the shell leaves it in place, as in `"~/keys/vendor-public.pem"` or
+  `--key-file=~/keys/vendor-private.pem`: the paths of tf-generate, tf-init, tf-sign, tf-verify,
+  tf-validate, tf-validate-template, tf-convert, tf-export and tf-demo, and of
+  `python -m techfacts.cli.diff` and `python -m techfacts.cli.plugin`. They read the `~` as a
+  folder name: `tf-init --path "~/product"` made a folder named `~` in the current directory,
+  and `tf-validate --public-key "~/keys/vendor-public.pem"` reported that the file did not
+  exist. A `~name` path for a user the system does not have stays as typed, and the command
+  reports the missing file; tf-verify printed a traceback for one.
+- tf-generate with standard input closed stops at its first question with one line that names
+  `--no-interactive` and `--input`. It printed a Python traceback.
+- tf-generate reads the whole gzip stream of a `.tar.gz` bundle before it extracts it, so a
+  bundle cut short in a download or damaged on disk stops it with one line, such as
+  `Bundle error: Cannot extract product.tar.gz: CRC check failed`. A cut-short bundle printed a
+  traceback, and a damaged one could extract: tf-generate then read the damaged template. A
+  damaged bundle no longer gets the hint that a bundle needs `template.md`.
+- tf-generate stops with one line that names a BOM file it cannot read as a JSON object: a file
+  cut short, a file that is not text, or a JSON array. It printed a traceback.
 - The tf-demo summary suggests commands that work after a PyPI install: `tf-baselines list` in
   place of `tf-validate --list-baselines`, an option tf-validate does not have, and the examples
   on GitHub in place of `ls examples/`. It no longer suggests `pip install cdxgen`: PyPI has no
@@ -28,6 +120,45 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   points to it.
 - SKILL.md shows its example template as one code block. GitHub ended the block at the first
   nested JSON block and rendered the rest of the example as SKILL.md headings.
+- A vendor disclosure marks a failed control as disclosed only when that control checks the
+  disclosed field: Default Credentials (TF-IAM-001), Secure Boot (TF-IAM-006), unrestricted
+  outbound access (TF-NET-003), TLS Enforced (TF-SL-FR3-CR3.1 and TF-SL-FR4-CR4.1) and
+  Authentication Required (TF-SL-FR1-CR1.1 and TF-SL-FR2-CR2.1). tf-generate matched these
+  fields to controls that do not exist, or to the wrong control: the wizard's Default
+  Credentials and Secure Boot disclosures left TF-IAM-001 and TF-IAM-006 failed, TLS Enforced
+  and Authentication Required disclosures left those IEC 62443 checks failed, an unrestricted
+  outbound disclosure covered a rule without a purpose (TF-NET-004), and a TLS Enforced
+  disclosure covered weak ciphers (TF-CRYPTO-001).
+- The published artifact schema names, in `validation_baseline`, only controls that exist and
+  check the field, such as TF-IAM-001 for `default_credentials_exist`. It named controls and
+  baselines that do not exist. Fields no control checks no longer name one, and the AI
+  transparency profile says no baseline checks it. Three network fields cite the control that
+  checks them, TF-NET-008 or TF-NET-009. Two of them cited controls that do not exist, and the
+  third cited TF-NET-009, which checks connection limits. The `Deviation.id` and
+  `Mitigation.control` examples use TF-CORE-013, a TF_CORE_V1 control, in place of a control
+  that does not exist.
+- `python -m techfacts.cli.diff artifacts` gives churn as a share of the components in either
+  artifact, so it stays at or below 100%. Two artifacts with one different component each
+  reported 200%, and adding three components to ten reported 30%; they report 100% and 23%.
+  The Total Components row shows a drop as `-1`; it showed `+-1`.
+- The CLI guide calls `minimal-artifact.json`, which tf-init writes, an example artifact. It
+  called the file a template.
+- `examples/OT-SHOWCASE.md` runs tf-generate on the shipped OT templates with
+  `--all-baselines`, and its commands give the same deviations as the shipped artifacts. It
+  passed a `--baseline` that does not exist, read three templates that `examples/templates/`
+  does not have, and named a `Makefile.examples` that does not exist.
+- Docstrings in the baseline registry and the validation engine give TF-CORE-013 as an
+  example control ID, in place of a control that does not exist. The feature request form no
+  longer proposes a checker for a control that does not exist.
+- `examples/OT-SHOWCASE.md` quotes the Siemens, Rockwell and Moxa example artifacts in artifact
+  format 1.0, and a test checks each quoted JSON block against the artifact it names. It showed
+  pre-1.0 field names and values that the artifacts do not hold, gave time savings with no
+  source, and showed firewall, DHCP and QoS configurations that it said TechFacts generated.
+  TechFacts writes none of them. Its license line said the examples were under CC-BY-4.0; it
+  now gives the licenses as the README does: CC BY 4.0 for documentation, Apache 2.0 for code.
+- Test fixtures name baselines and controls that ship, and a test fails on a baseline or
+  control ID in the source or the tests that does not ship. Plugin IDs and the IDs that test
+  how the code treats an unknown ID stay out of that check.
 
 ## [1.0.0-rc1] - 2026-12-08
 

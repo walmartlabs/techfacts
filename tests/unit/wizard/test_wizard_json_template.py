@@ -207,6 +207,30 @@ def test_json_export_leaves_out_unanswered_fields(tmp_path, sections, unanswered
         assert key not in exported
 
 
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [
+        # The hint after a TODO lists examples, not the vendor's answers
+        ("TLSv1.3, TODO: e.g., TLSv1.2, DTLS", ["TLSv1.3"]),
+        ("TLSv1.2, TBD, TLSv1.3", ["TLSv1.2", "TLSv1.3"]),
+        # No answer in the list: no key
+        ("TBD, TODO: e.g., TLSv1.3", None),
+    ],
+)
+def test_json_export_splits_a_list_as_tf_generate_does(tmp_path, sections, written, expected):
+    given = _answers(sections)
+    given["values"][_index(sections, "Security")]["TLS Versions"] = written
+    given["tableData"][_index(sections, "Wireless Capabilities")][0]["Security Modes"] = written
+    given.update(disclosures={}, bomFiles={})
+
+    result = _run(tmp_path, given)
+
+    _same_as_markdown(result)
+    profiles = result["json"]["security_profiles"]
+    assert profiles["security"].get("tls_versions") == expected
+    assert profiles["connectivity"]["wireless_capabilities"][0].get("security_modes") == expected
+
+
 def test_unseen_yes_no_toggle_makes_no_claim(tmp_path, sections):
     given = _answers(sections)
     del given["values"][_index(sections, "Security")]["Default Credentials"]

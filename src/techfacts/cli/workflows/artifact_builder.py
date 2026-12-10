@@ -47,17 +47,22 @@ from techfacts.scoring.sl_capability import compute_sl_capability
 from techfacts.validation import SystemInventory, ValidationResult
 from techfacts.validation.file_loaders import template_profiles
 
-# Field-to-control mapping: which template fields map to which control checks.
-_FIELD_TO_CONTROL: dict[str, str] = {
-    "default_credentials_present": "TF-CORE-003",
-    "default_credentials": "TF-CORE-003",
-    "debug_interfaces_disabled": "TF-CORE-004",
-    "tls_enforced": "TF-CRYPTO-001",
-    "secure_boot_enabled": "TF-CORE-005",
-    "secure_boot": "TF-CORE-005",
-    "allows_unrestricted_outbound": "TF-NET-004",
-    "authentication_required": "TF-CORE-002",
-    "firewall_enabled": "TF-CORE-002",
+# The controls a disclosure covers when the failing result names no field, or a
+# different spelling of it. The keys are the fields md_parser reads from the
+# disclosure lines, such as the wizard's "Default Credentials" question. A field
+# that no control checks (Firewall Enabled, Debug Interfaces Disabled) has no
+# entry: its disclosure must not mark an unrelated failure as disclosed.
+_FIELD_TO_CONTROL: dict[str, tuple[str, ...]] = {
+    "default_credentials_present": ("TF-IAM-001",),
+    "default_credentials": ("TF-IAM-001",),
+    "secure_boot_enabled": ("TF-IAM-006",),
+    "secure_boot": ("TF-IAM-006",),
+    # An outbound rule to any address fails TF-NET-003
+    "allows_unrestricted_outbound": ("TF-NET-003",),
+    # IEC 62443 CR 3.1 and CR 4.1 reach SL 1 only with TLS enforced
+    "tls_enforced": ("TF-SL-FR3-CR3.1", "TF-SL-FR4-CR4.1"),
+    # CR 1.1 and CR 2.1 fail only when the template gives no authentication
+    "authentication_required": ("TF-SL-FR1-CR1.1", "TF-SL-FR2-CR2.1"),
 }
 
 
@@ -93,8 +98,7 @@ def apply_disclosures_to_results(
     # Build lookup: control_id -> disclosure dict (via _FIELD_TO_CONTROL)
     disclosure_by_control: dict[str, dict] = {}
     for field_name, field_disclosure in disclosure_by_field.items():
-        control_id = _FIELD_TO_CONTROL.get(field_name)
-        if control_id:
+        for control_id in _FIELD_TO_CONTROL.get(field_name, ()):
             disclosure_by_control[control_id] = field_disclosure
 
     updated: list = []

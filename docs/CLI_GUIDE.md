@@ -6,7 +6,7 @@ CLI reference for TechFacts artifact generation and validation.
 
 TechFacts installs 11 CLI commands:
 
-- **`tf-init`**: Create signing keys and a `bom/` folder; with `--minimal` or `--type`, write a starter template instead
+- **`tf-init`**: Create signing keys, a `bom/` folder and example artifacts; `--minimal` writes a starter template in place of the examples, and `--type` writes only a template
 - **`tf-generate`**: Aggregate pre-generated BOM files into a signed TechFacts artifact
 - **`tf-validate`**: Check schema conformance, baselines and signatures
 - **`tf-sign`**: Add a signature (vendor, auditor, buyer, integrator or third party) to an artifact
@@ -69,7 +69,7 @@ Only `tf-generate` has a `--version` option.
 
 ## Command 1: tf-init
 
-Initialize a TechFacts workspace: signing keys, a `bom/` folder and the example artifacts in `.techfacts/templates/`. With `--minimal` or `--type`, `tf-init` writes only a starter vendor template.
+Initialize a TechFacts workspace: signing keys, a `bom/` folder and the example artifacts in `.techfacts/templates/`. With `--minimal`, `tf-init` writes a starter vendor template in place of the example artifacts. With `--type`, it writes a template and sets up nothing else.
 
 ### Basic Usage
 
@@ -86,17 +86,18 @@ tf-init --no-generate-keys
 # Skip the example artifacts in .techfacts/templates/
 tf-init --no-create-template
 
-# Write a minimal starter vendor template (techfacts-template.md) and stop
+# Keys and bom/ as above, with a starter vendor template (techfacts-template.md)
+# in place of the example artifacts
 tf-init --minimal
 
 # Pre-fill the starter template from a product archetype
 tf-init --minimal --archetype iot_gateway
 
-# Write a template with only the sections that apply to a product type
+# Write only a template, with the sections that apply to a product type
 tf-init --type iot
 ```
 
-`--archetype` takes `iot_gateway`, `plc`, `hmi`, `medical_device` or `cloud_service`. `--type` takes `saas`, `iot`, `software`, `appliance` or `full`. `--format json` writes JSON instead of Markdown, and `-o` sets the output path.
+`--archetype` takes `iot_gateway`, `plc`, `hmi`, `medical_device` or `cloud_service`. `--type` takes `saas`, `iot`, `software`, `appliance` or `full`. `--format json` writes JSON instead of Markdown. The template goes in the `--path` folder, and `-o` sets another output path.
 
 ### What It Creates
 
@@ -109,13 +110,15 @@ tf-init --type iot
 │   └── rsa4096-public.pem
 ├── artifacts/                   # Generated artifacts go here
 ├── templates/
-│   ├── minimal-artifact.json    # Minimal template
-│   └── full-example-artifact.json  # Complete example
+│   ├── minimal-artifact.json    # Minimal example artifact
+│   └── full-example-artifact.json  # Complete example artifact
 ├── config.json                  # Configuration settings
 └── .gitignore                   # Protects private keys
 bom/
 └── README.md                    # Where to put SBOM, VEX and CBOM files
 ```
+
+With `--minimal`, `tf-init` makes no `templates/` folder and writes `techfacts-template.md` next to `bom/`. When that file exists, `--minimal` and `--type` keep it and say so: name another file with `-o` to write a new template.
 
 `tf-init` creates `.techfacts/keys` with mode 700 and warns when other users can write to an existing one. Run again, it reuses the keys it finds and prints each key's SHA-256 fingerprint: sign with a reused key only if you created it. It refuses a private key that is a symbolic link or that another user owns.
 
@@ -639,9 +642,8 @@ tf-generate --input vendor-template.json --all-baselines --no-interactive
 ### Workflow 1: Quick Start (5 minutes)
 
 ```bash
-# Step 1: Initialize workspace and write a starter template
+# Step 1: Initialize the workspace with a starter template
 mkdir my-product && cd my-product
-tf-init
 tf-init --minimal
 
 # Step 2: Edit techfacts-template.md: replace the TODO values and point
@@ -884,7 +886,7 @@ https://example.com/.well-known/techfacts/
 
 1. Generate an artifact: run `tf-init --minimal`, replace the TODO values in `techfacts-template.md`, then run `tf-generate --input techfacts-template.md --all-baselines --no-sign`. `tf-generate` exits 1 without `--input`, and it rejects the template while required fields still hold TODO values.
 2. Review the JSON output and understand the structure
-3. Customize templates in `.techfacts/templates/` for your product
+3. Add sections as you collect the answers: `tf-init --type full` writes a template with every section
 4. Automate artifact generation in CI/CD on release
 5. Publish artifacts at `.well-known/techfacts/`
 

@@ -394,7 +394,7 @@ class Mitigation(BaseModel):
     """Compensating control for a deviation."""
 
     control: str = Field(
-        ..., min_length=1, description="Baseline control ID that failed (e.g., 'TF-CORE-001')"
+        ..., min_length=1, description="Baseline control ID that failed (e.g., 'TF-CORE-013')"
     )
     description: str = Field(..., min_length=1)
 
@@ -409,7 +409,7 @@ class Deviation(BaseModel):
     id: str = Field(
         ...,
         pattern=r"^([A-Z_0-9]+-)*[A-Z]+-[A-Z0-9]+-[A-Z0-9.]+$",
-        description="Control ID (e.g., TF-CORE-001, TF_CORE_V1-TF-CORE-001, or TF-SL-FR1-CR1.1)",
+        description="Control ID (e.g., TF-CORE-013, TF_CORE_V1-TF-CORE-013, or TF-SL-FR1-CR1.1)",
     )
     requirement: str = Field(
         ..., min_length=1, description="The baseline requirement text that was not met"
@@ -529,7 +529,6 @@ class WirelessCapability(BaseModel):
                 "LoRaWAN 1.0.4",
             ],
             "why_we_need_this": "Procurement teams need to match vendor specs to requirements",
-            "validation_baseline": "TF_WIRELESS_V1",
         },
     )
 
@@ -544,7 +543,6 @@ class WirelessCapability(BaseModel):
                 ["AES-128-GCM", "ChaCha20-Poly1305"],  # General
             ],
             "why_we_need_this": "Security teams validate minimum encryption standards (WPA3, not WPA2-PSK)",
-            "validation_baseline": "TF_WIRELESS_V1",
             "common_mistakes": "Don't list weak modes like WEP or WPA-PSK unless required for legacy compatibility",
         },
     )
@@ -586,6 +584,32 @@ class WirelessCapability(BaseModel):
             ],
         },
     )
+
+
+#: Remote endpoint values that name every address
+ANY_ADDRESS = frozenset({"*", "any", "0.0.0.0/0", "::/0", "internet"})
+
+
+def is_any_address(endpoint: object) -> bool:
+    """True when a network rule's remote endpoint allows every address.
+
+    Letter case and surrounding spaces do not matter, so "Any" and " * "
+    count. A rule without an endpoint counts too: NetworkRequirement records
+    "*" for it.
+    """
+    if endpoint is None:
+        return True
+    text = str(endpoint).strip().lower()
+    return not text or text in ANY_ADDRESS
+
+
+def covers_direction(direction: object, wanted: str) -> bool:
+    """True when a network rule with this direction carries ``wanted`` traffic.
+
+    ``wanted`` is "inbound" or "outbound". A "both" rule carries each. Letter
+    case and surrounding spaces do not matter.
+    """
+    return str(direction or "").strip().lower() in (wanted, "both")
 
 
 class NetworkRequirement(BaseModel):
@@ -631,20 +655,25 @@ class NetworkRequirement(BaseModel):
 
     remote_endpoint: str = Field(
         default="*",
-        description="Remote IP/CIDR/hostname or '*' for any",
+        description=(
+            "Source of an inbound rule, destination of an outbound rule: an IP, CIDR "
+            "or hostname. '*' (the default) means any address"
+        ),
         json_schema_extra={
             "tier": "extended",
             "examples": [
-                "*",  # Any source/destination
                 "10.0.0.0/8",  # Private network only
                 "192.168.1.10",  # Specific device
                 "api.example.com",  # Cloud endpoint
                 "pool.ntp.org",  # Public service
             ],
             "why_we_need_this": "Determines if device needs internet access or stays on local network",
-            "validation_baseline": "TF_NETWORK_V1",
+            "validation_baseline": "TF_NETWORK_INTENT_V1",
             "if_value_is": {
-                "0.0.0.0/0 or *": "Triggers TF-NET-002 validation (no unrestricted ingress)"
+                "*, any, 0.0.0.0/0, ::/0 or internet": (
+                    "Any address: TF-NET-002 fails an inbound management port open to it, "
+                    "and TF-NET-003 fails an outbound rule to it"
+                )
             },
         },
     )
@@ -725,7 +754,7 @@ class NetworkRequirement(BaseModel):
         json_schema_extra={
             "tier": "advanced",
             "examples": ["TLS 1.3", "TLS 1.2", "IPsec", "none", "proprietary"],
-            "why_we_need_this": "Identifies unencrypted connections that need protection (TF-CORE-008)",
+            "why_we_need_this": "Identifies unencrypted connections that need protection (TF-NET-008)",
         },
     )
 
@@ -736,7 +765,7 @@ class NetworkRequirement(BaseModel):
         json_schema_extra={
             "tier": "advanced",
             "examples": ["public", "internal", "confidential", "restricted"],
-            "why_we_need_this": "Ensures encryption strength matches data sensitivity (TF-NET-009)",
+            "why_we_need_this": "Ensures encryption strength matches data sensitivity (TF-NET-008)",
             "validation_baseline": "TF_NETWORK_INTENT_V1",
         },
     )
@@ -747,7 +776,7 @@ class NetworkRequirement(BaseModel):
         json_schema_extra={
             "tier": "advanced",
             "examples": [1, 10, 100, 1000],
-            "why_we_need_this": "Resource planning, DDoS risk assessment, and capacity validation (TF-NET-010)",
+            "why_we_need_this": "Resource planning, DDoS risk assessment, and capacity validation (TF-NET-009)",
         },
     )
 
@@ -775,6 +804,12 @@ class NetworkRequirement(BaseModel):
             "why_we_need_this": "Understanding resilience and graceful degradation capabilities",
         },
     )
+
+    @field_validator("direction", mode="before")
+    @classmethod
+    def _lower_case_direction(cls, value: Any) -> Any:
+        """Record "Inbound" as "inbound", so every reader of the artifact matches it."""
+        return value.strip().lower() if isinstance(value, str) else value
 
 
 class IndustrialProtocol(BaseModel):
@@ -804,7 +839,6 @@ class IndustrialProtocol(BaseModel):
                 "CoAP",
             ],
             "why_we_need_this": "ICS security teams need to know what OT protocols are exposed",
-            "validation_baseline": "TF_INDUSTRIAL_V1",
         },
     )
 
@@ -836,7 +870,6 @@ class IndustrialProtocol(BaseModel):
         json_schema_extra={
             "tier": "extended",
             "if_false_expect": "High risk - anonymous industrial protocol access",
-            "validation_baseline": "TF_INDUSTRIAL_V1",
         },
     )
 
@@ -1379,14 +1412,14 @@ class ConnectivityProfile(BaseModel):
         json_schema_extra={
             "tier": "core",
             "why_we_need_this": "Firewall teams use this to generate ACLs",
-            "validation_baseline": "TF_NETWORK_V1",
+            "validation_baseline": "TF_NETWORK_INTENT_V1",
             "common_mistakes": "Don't list discovered ports - list INTENDED connectivity",
             "examples": [
                 {
                     "direction": "inbound",
                     "port_range": "443",
                     "protocol": "TCP",
-                    "remote_endpoint": "*",
+                    "remote_endpoint": "10.20.0.0/24",
                     "purpose": "HTTPS management interface",
                     "business_critical": True,
                 },
@@ -1410,7 +1443,6 @@ class ConnectivityProfile(BaseModel):
         json_schema_extra={
             "tier": "extended",
             "why_we_need_this": "NetOps needs to provision spectrum, Security validates encryption modes",
-            "validation_baseline": "TF_WIRELESS_V1",
             "replaces": "30+ wifi_*/bluetooth_*/cellular_* fields from v4.4",
             "examples": [
                 {
@@ -1437,9 +1469,8 @@ class ConnectivityProfile(BaseModel):
         description="Does device need 0.0.0.0/0 egress (any outbound destination)?",
         json_schema_extra={
             "tier": "extended",
-            "why_we_need_this": "Triggers TF-NET-003 validation - requires business justification",
+            "why_we_need_this": "Firewall teams need to know whether the device must reach any outbound destination",
             "if_true_expect": "Deviation required explaining why device can't use specific destinations",
-            "validation_baseline": "TF_NETWORK_V1",
         },
     )
 
@@ -1471,7 +1502,6 @@ class ConnectivityProfile(BaseModel):
         json_schema_extra={
             "tier": "advanced",
             "why_we_need_this": "ICS security teams validate OT protocol security",
-            "validation_baseline": "TF_INDUSTRIAL_V1",
             "examples": [
                 {
                     "protocol": "Modbus TCP",
@@ -1823,7 +1853,7 @@ class CertificatePolicy(BaseModel):
         json_schema_extra={
             "tier": "extended",
             "why_we_need_this": "Different certificate types have different validation rules, rotation requirements, and trust chains",
-            "validation_baseline": "TF-SEC-002",
+            "validation_baseline": "TF-SL-FR3-CR3.1",
         },
     )
 
@@ -2171,7 +2201,7 @@ class SecurityProfile(BaseModel):
                 },
             ],
             "why_we_need_this": "Security teams need complete inventory of auth methods to disable insecure ones",
-            "validation_baseline": "TF-SEC-001",
+            "validation_baseline": "TF-IAM-003",
         },
     )
 
@@ -2194,7 +2224,7 @@ class SecurityProfile(BaseModel):
             "tier": "core",
             "example": False,
             "why_we_need_this": "Default credentials are #1 IoT attack vector (Mirai botnet). NIS2/CRA compliance requires disclosure.",
-            "validation_baseline": "TF-IOT-CORE-001",
+            "validation_baseline": "TF-IAM-001",
         },
     )
 
@@ -2215,7 +2245,7 @@ class SecurityProfile(BaseModel):
             "tier": "core",
             "example": True,
             "why_we_need_this": "Compliance (NIS2, PCI-DSS, NIST 800-53) mandates MFA for privileged access",
-            "validation_baseline": "TF-SEC-003",
+            "validation_baseline": "TF-IAM-002",
         },
     )
 
@@ -2244,7 +2274,7 @@ class SecurityProfile(BaseModel):
                 {"use_case": "802.1x_auth", "required": False, "validation_mode": "pinned_ca"},
             ],
             "why_we_need_this": "Unified view of certificate policies (was scattered across 4 profiles). Actual certificates in CBOM.",
-            "validation_baseline": "TF-SEC-002",
+            "validation_baseline": "TF-SL-FR3-CR3.1",
         },
     )
 
@@ -2302,7 +2332,7 @@ class SecurityProfile(BaseModel):
                 },
             ],
             "why_we_need_this": "Data breach regulations (GDPR, CCPA, NIS2) require encryption transparency",
-            "validation_baseline": "TF-SEC-005",
+            "validation_baseline": "TF-LIFE-006",
         },
     )
 
@@ -2436,7 +2466,7 @@ class SecurityProfile(BaseModel):
             "tier": "extended",
             "example": True,
             "why_we_need_this": "Prevents bootkit/rootkit malware; required by Cyber Resilience Act (CRA)",
-            "validation_baseline": "TF-SEC-007",
+            "validation_baseline": "TF-IAM-006",
         },
     )
 
@@ -2457,7 +2487,6 @@ class SecurityProfile(BaseModel):
             "tier": "extended",
             "example": True,
             "why_we_need_this": "Open debug ports allow physical attacks (firmware extraction, privilege escalation)",
-            "validation_baseline": "TF-IOT-CORE-006",
         },
     )
 
@@ -2470,7 +2499,6 @@ class SecurityProfile(BaseModel):
             "tier": "extended",
             "example": ["selinux", "seccomp"],
             "why_we_need_this": "LSMs provide defense-in-depth (limit exploit impact even if vulnerability exists)",
-            "validation_baseline": "TF-LINUX-004",
         },
     )
 
@@ -2481,7 +2509,6 @@ class SecurityProfile(BaseModel):
             "tier": "advanced",
             "example": {"kernel.dmesg_restrict": 1, "net.ipv4.conf.all.send_redirects": 0},
             "why_we_need_this": "Kernel hardening reduces attack surface (CIS benchmarks require specific settings)",
-            "validation_baseline": "TF-LINUX-005",
         },
     )
 
@@ -2897,7 +2924,7 @@ class PhysicalProfile(BaseModel):
             "tier": "extended",
             "example": True,
             "why_we_need_this": "High-security deployments (payment, medical, gov) require tamper protection",
-            "validation_baseline": "TF-PHYSICAL-001",
+            "validation_baseline": "TF-SL-FR7-CR7.1",
         },
     )
 
@@ -2992,7 +3019,6 @@ class PhysicalProfile(BaseModel):
                 },
             ],
             "why_we_need_this": "Infrastructure planning - do we need PoE switches or AC outlets?",
-            "validation_baseline": "TF-PHYSICAL-003",
         },
     )
 
@@ -3007,7 +3033,6 @@ class PhysicalProfile(BaseModel):
                 "ip_rating": "IP67",
             },
             "why_we_need_this": "Site surveys need to know if device works in location (outdoor vs data center)",
-            "validation_baseline": "TF-PHYSICAL-004",
         },
     )
 
@@ -3092,7 +3117,6 @@ class PhysicalProfile(BaseModel):
                 },
             ],
             "why_we_need_this": "Legal requirement - cannot deploy without required certifications for region",
-            "validation_baseline": "TF-PHYSICAL-005",
         },
     )
 
@@ -3124,7 +3148,6 @@ class PhysicalProfile(BaseModel):
             "tier": "extended",
             "example": ["FCC", "CE", "UL", "RoHS"],
             "why_we_need_this": "Customs clearance and compliance badges in HTML label",
-            "baseline": "TF-HBOM-001",
         },
     )
 
@@ -3811,7 +3834,7 @@ class ObservabilityProfile(BaseModel):
                 },
             ],
             "why_we_need_this": "SIEM integration requires knowing where/how to collect logs",
-            "validation_baseline": "TF-OBS-001",
+            "validation_baseline": "TF-SL-FR6-CR6.1",
         },
     )
 
@@ -3850,7 +3873,6 @@ class ObservabilityProfile(BaseModel):
                 {"interface_type": "snmp", "enabled_by_default": False, "port": 161},
             ],
             "why_we_need_this": "NetOps needs to know how to configure/monitor the device",
-            "validation_baseline": "TF-OBS-003",
         },
     )
 
@@ -3899,7 +3921,6 @@ class ObservabilityProfile(BaseModel):
                 "external_time_source": "pool.ntp.org",
             },
             "why_we_need_this": "Accurate time is critical for log correlation, certificate validation, OTA updates",
-            "validation_baseline": "TF-OBS-005",
         },
     )
 
@@ -3994,7 +4015,6 @@ class ObservabilityProfile(BaseModel):
             "tier": "advanced",
             "why_we_need_this": "Incident response, cost allocation, and operational planning",
             "data_source": "Extracted from OBOM internal.deployment.*, internal.owners.*, internal.backup.* properties",
-            "baseline": "TF-OBOM-001",
         },
     )
 
@@ -4249,7 +4269,7 @@ class LifecycleProfile(BaseModel):
             "tier": "core",
             "example": "2028-12-31",
             "why_we_need_this": "Security teams need to plan migrations before support ends",
-            "validation_baseline": "TF-LIFECYCLE-001",
+            "validation_baseline": "TF-LIFE-001",
         },
     )
 
@@ -4286,7 +4306,7 @@ class LifecycleProfile(BaseModel):
                 "ota_encrypted",
             ],
             "why_we_need_this": "Security teams need to know if device can be patched remotely or requires physical access",
-            "validation_baseline": "TF-IOT-CORE-007",
+            "validation_baseline": "TF-CORE-007",
         },
     )
 
@@ -4331,9 +4351,8 @@ class LifecycleProfile(BaseModel):
                 "vex": {"path": "./bom/product-vex.json", "format": "openvex"},
             },
             "why_we_need_this": "Single location for all BOM file paths. tf-generate reads these paths "
-            "and auto-scans the referenced files — no --sbom/--hbom/--cbom CLI args needed.",
+            "and auto-scans the referenced files, so it needs no --sbom/--hbom/--cbom CLI args.",
             "supported_keys": ["sbom", "cbom", "hbom", "mbom", "obom", "saasbom", "vex"],
-            "validation_baseline": "TF-LIFECYCLE-002",
         },
     )
 
@@ -4422,7 +4441,6 @@ class LifecycleProfile(BaseModel):
                 }
             ],
             "why_we_need_this": "Supply chain transparency for security audits and compliance (VCS verification, vulnerability tracking, license review)",
-            "baseline": "TF-SBOM-001",
         },
     )
 
@@ -4513,7 +4531,7 @@ class CloudProfile(BaseModel):
             "tier": "core",
             "example": False,
             "why_we_need_this": "Air-gapped environments cannot use cloud-dependent devices",
-            "validation_baseline": "TF-CLOUD-001",
+            "validation_baseline": "TF-LIFE-004",
         },
     )
 
@@ -4606,7 +4624,6 @@ class CloudProfile(BaseModel):
             "tier": "advanced",
             "example": ["user-api", "admin-dashboard"],
             "why_we_need_this": "Integration planning - know which services need OAuth/API keys",
-            "baseline": "TF-SAASBOM-001",
         },
     )
 
@@ -4617,7 +4634,6 @@ class CloudProfile(BaseModel):
             "tier": "advanced",
             "example": ["public-api", "payment-gateway"],
             "why_we_need_this": "Security review - understand external exposure and data flow",
-            "baseline": "TF-SAASBOM-002",
         },
     )
 
@@ -4745,8 +4761,8 @@ class AITransparencyProfile(BaseModel):
     - Tier 2 (Extended): 3 fields, 5 minutes - "Training data? Bias testing? Privacy?"
     - Tier 3 (Advanced): 2 fields, 5 minutes - "Performance metrics, update cadence"
 
-    Data capture profile only (no active baseline — TF_AI_TRANSPARENCY_V1 was removed
-    because it has zero automated checkers). Vendors can still populate these fields.
+    Data capture profile only: no baseline checks these fields. Vendors can still
+    populate them.
     """
 
     model_config = ConfigDict(populate_by_name=True, extra="ignore")
@@ -4758,7 +4774,6 @@ class AITransparencyProfile(BaseModel):
             "tier": "core",
             "example": "Anomaly detection for predictive maintenance",
             "why_we_need_this": "EU AI Act requires clear purpose statement for high-risk AI systems",
-            "validation_baseline": "TF-AI-001",
         },
     )
 
@@ -4769,7 +4784,6 @@ class AITransparencyProfile(BaseModel):
             "tier": "core",
             "example": "https://example.com/models/anomaly-detector-v2/card.html",
             "why_we_need_this": "Model cards are emerging standard for AI transparency (Google, Hugging Face)",
-            "validation_baseline": "TF-AI-002",
         },
     )
 
@@ -4813,7 +4827,6 @@ class AITransparencyProfile(BaseModel):
             "tier": "extended",
             "example": True,
             "why_we_need_this": "EU AI Act and US NIST AI RMF require bias assessment for high-risk systems",
-            "validation_baseline": "TF-AI-003",
         },
     )
 
@@ -5223,7 +5236,6 @@ class ComplianceProfile(BaseModel):
             "tier": "core",
             "example": ["FCC Part 15 Class B", "CE Mark", "RCM"],
             "why_we_need_this": "Import/export compliance; many countries require local certifications",
-            "validation_baseline": "TF-COMPLIANCE-001",
         },
     )
 
@@ -5257,7 +5269,6 @@ class ComplianceProfile(BaseModel):
             "tier": "core",
             "example": ["iec_62443", "nist_800_53", "etsi_303_645"],
             "why_we_need_this": "Buyers filter vendors by compliance with industry-specific standards",
-            "validation_baseline": "TF-COMPLIANCE-002",
         },
     )
 
@@ -5283,7 +5294,6 @@ class ComplianceProfile(BaseModel):
                 "none",
             ],
             "why_we_need_this": "Self-assessed claims are less trustworthy than third-party audits/certifications",
-            "validation_baseline": "TF-COMPLIANCE-003",
         },
     )
 
@@ -5298,7 +5308,7 @@ class ComplianceProfile(BaseModel):
             "tier": "extended",
             "example": "security@example.com",
             "why_we_need_this": "Researchers need contact point to report vulnerabilities (NIS2 Article 21 requirement)",
-            "validation_baseline": "TF-COMPLIANCE-004",
+            "validation_baseline": "TF-CORE-009",
         },
     )
 
@@ -5640,33 +5650,26 @@ class TechFactsArtifact(BaseModel):
                         "type": "OPERATING_SYSTEM",
                         "inheritance": ["TF_CORE_V1"],
                         "security_profiles": {
-                            "network": {
-                                "compliance": "COMPLIANT",
-                                "ingress_rules": [],
-                                "egress_rules": [],
-                                "network_behaviors": [
+                            "connectivity": {
+                                "network_requirements": [
                                     {
-                                        "behavior_type": "TELEMETRY",
-                                        "dest": "metrics.example.com",
-                                        "port": 443,
-                                        "proto": "TCP",
-                                        "frequency": "PERIODIC",
-                                        "interval_seconds": 300,
-                                        "data_volume_per_event": "50KB",
+                                        "direction": "outbound",
+                                        "port_range": "443",
+                                        "protocol": "TCP",
+                                        "remote_endpoint": "metrics.example.com",
                                         "purpose": "Send device metrics and health telemetry to cloud monitoring",
-                                        "can_be_disabled": True,
-                                        "required_for_operation": False,
+                                        "business_critical": False,
+                                        "frequency": "periodic (every 5 min)",
+                                        "behavior_type": "TELEMETRY",
                                     },
                                     {
-                                        "behavior_type": "HEALTH_CHECK",
-                                        "dest": "redis.internal",
-                                        "port": 6379,
-                                        "proto": "TCP",
-                                        "frequency": "PERIODIC",
-                                        "interval_seconds": 30,
+                                        "direction": "outbound",
+                                        "port_range": "6379",
+                                        "protocol": "TCP",
+                                        "remote_endpoint": "redis.internal",
                                         "purpose": "Check Redis cache availability via PING",
-                                        "can_be_disabled": False,
-                                        "required_for_operation": True,
+                                        "frequency": "periodic (every 30 s)",
+                                        "behavior_type": "DATABASE",
                                     },
                                 ],
                             }

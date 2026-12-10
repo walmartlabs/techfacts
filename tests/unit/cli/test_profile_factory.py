@@ -476,10 +476,32 @@ def test_exposure_profile_with_a_bad_rule_is_not_built():
         "protocol": "TCP",
         "purpose": "HTTPS management",
     }
-    telnet = {"direction": "inbound", "port_range": "23", "protocol": "TCP"}  # No purpose
+    telnet = {
+        "direction": "inbound",
+        "port_range": "23",
+        "protocol": "TCP",
+        "purpose": "Telnet console",
+        "max_connections": "unlimited",  # Not a number
+    }
     profile, messages = _build_profile("connectivity", {"network_requirements": [https, telnet]})
     assert profile is None
     assert any("Could not build ConnectivityProfile" in m for m in messages)
+
+
+def test_exposure_profile_keeps_a_rule_with_no_purpose():
+    """The port 23 rule stays with its purpose blank: the artifact shows all the exposure."""
+    https = {
+        "direction": "inbound",
+        "port_range": "443",
+        "protocol": "TCP",
+        "purpose": "HTTPS management",
+    }
+    telnet = {"direction": "inbound", "port_range": "23", "protocol": "TCP"}  # No purpose
+    profile, _ = _build_profile("connectivity", {"network_requirements": [https, telnet]})
+    assert [(r.port_range, r.purpose) for r in profile.network_requirements] == [
+        ("443", "HTTPS management"),
+        ("23", ""),
+    ]
 
 
 class _RequiredCount(BaseModel):
@@ -822,3 +844,42 @@ def test_kernel_hardening_table_keeps_the_security_profile():
         "ASLR": {"enabled": True, "notes": "full randomization"},
         "PIE": {"enabled": False},
     }
+
+
+# --------------------------------------------------------------------------
+# _sanitize_template_data: unanswered list items and rows
+# --------------------------------------------------------------------------
+
+
+def test_sanitize_list_text_keeps_only_the_answers():
+    """ "SSH, TBD, TODO: e.g., VPN, RDP" names one method: the hint lists examples."""
+    from techfacts.models.artifact import ConnectivityProfile
+
+    data = {"remote_access_methods": "SSH, TBD, TODO: e.g., VPN, RDP"}
+
+    result = _sanitize_template_data(data, ConnectivityProfile.model_fields)
+
+    assert result["remote_access_methods"] == ["SSH"]
+
+
+def test_sanitize_gives_a_row_a_blank_for_required_text_it_lacks():
+    """A row left partly unanswered stays in its list, so the profile keeps its other rows."""
+    from techfacts.models.artifact import ConnectivityProfile
+
+    data = {"network_requirements": [{"direction": "inbound", "port_range": "443"}]}
+
+    result = _sanitize_template_data(data, ConnectivityProfile.model_fields)
+
+    assert result["network_requirements"] == [
+        {"direction": "inbound", "port_range": "443", "purpose": ""}
+    ]
+
+
+def test_sanitize_claims_only_gives_a_row_no_blank():
+    from techfacts.models.artifact import ConnectivityProfile
+
+    data = {"network_requirements": [{"direction": "inbound", "port_range": "443"}]}
+
+    result = _sanitize_template_data(data, ConnectivityProfile.model_fields, strict=True)
+
+    assert result["network_requirements"] == [{"direction": "inbound", "port_range": "443"}]

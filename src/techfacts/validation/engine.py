@@ -197,7 +197,7 @@ class ValidationEngine:
         Register a control checker for a specific control.
 
         Args:
-            control_id: Control identifier (e.g., TF-CORE-001)
+            control_id: Control identifier (e.g., TF-CORE-013)
             checker: Control checker instance
         """
         self.checkers[control_id] = checker

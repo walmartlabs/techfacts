@@ -3,7 +3,7 @@
 # This source code is licensed under the Apache 2.0 license found in the
 # LICENSE file in the root directory of this source tree.
 
-"""Control checkers for TF-CORE-V1 baseline.
+"""Control checkers for the TF_CORE_V1 baseline.
 
 Static file-based validation using SystemInventory.
 Validates from pre-generated SBOM/VEX files without requiring Docker/root access.

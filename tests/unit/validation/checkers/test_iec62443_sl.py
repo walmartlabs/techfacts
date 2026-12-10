@@ -633,6 +633,20 @@ class TestFR5_CR5_1_NetworkSegmentationChecker:
         )
         assert result.details["sl_achieved"] == 1
 
+    @pytest.mark.parametrize("endpoint", ["Any", " * ", "::/0"])
+    def test_sl2_blocked_by_wildcard_egress_in_any_case(self, checker, endpoint):
+        result = checker.check(
+            self._rules(_rule(), _rule(direction="outbound", remote_endpoint=endpoint))
+        )
+        assert result.details["sl_achieved"] == 1
+
+    @pytest.mark.parametrize("direction", ["Inbound", "both"])
+    def test_sl2_blocked_by_ssh_open_to_any_address(self, checker, direction):
+        """A management port open to every address, in a rule that is inbound in any case."""
+        rule = _rule(direction=direction, port_range="22", remote_endpoint="Any")
+        result = checker.check(self._rules(rule))
+        assert result.details["sl_achieved"] == 1
+
     def test_sl3_data_classification(self, checker):
         """SL 3 with data classification on rules."""
         result = checker.check(self._rules(_rule(data_classification="internal")))
@@ -645,12 +659,15 @@ class TestFR5_CR5_1_NetworkSegmentationChecker:
         )
         assert result.details["sl_achieved"] == 4
 
-    def test_rule_without_a_purpose_drops_the_profile(self, checker):
-        """The schema requires a purpose; the artifact stores no connectivity profile."""
-        rule = _rule()
+    def test_rule_without_a_purpose_stays_and_blocks_sl4(self, checker):
+        """The artifact keeps a rule with no purpose, with the purpose blank.
+
+        SL 4 needs a purpose on every rule, so the rule stops at SL 3.
+        """
+        rule = _rule(data_classification="internal", fallback_behavior="fail-closed")
         del rule["purpose"]
         result = checker.check(self._rules(rule))
-        assert result.details["sl_achieved"] == 0
+        assert result.details["sl_achieved"] == 3
 
 
 # ---------------------------------------------------------------------------

@@ -129,7 +129,7 @@ For each connection, collect:
 - Direction: inbound or outbound
 - Port: specific number or range (e.g., 443, 8000-8100)
 - Protocol: TCP, UDP, or ICMP
-- Endpoint: hostname, IP, CIDR, or * for any
+- Endpoint: for inbound, the addresses that connect; for outbound, the destination. A hostname, IP or CIDR. Ask for the real range: TF-NET-002 fails an inbound management port open to any address (`*`, `any`, `0.0.0.0/0`), and TF-NET-003 fails an outbound connection to any address. If the vendor doesn't know, write a TODO.
 - Purpose: what this connection does (plain language)
 - Is this connection business-critical? (product fails without it)
 - Frequency: CONTINUOUS, ON_DEMAND, PERIODIC, or STARTUP_ONLY
@@ -189,8 +189,8 @@ Summarize the network posture:
 
 > "Network summary:
 > - **Connectivity:** Required, IPv4, no 802.1x
-> - **Inbound:** TCP/443 (HTTPS API), TCP/22 (SSH management)
-> - **Outbound:** TCP/443 to updates.example.com (updates), UDP/123 to pool.ntp.org (NTP), UDP/53 to * (DNS)
+> - **Inbound:** TCP/443 from 10.20.0.0/24 (HTTPS API), TCP/22 from 10.20.0.0/24 (SSH management)
+> - **Outbound:** TCP/443 to updates.example.com (updates), UDP/123 to pool.ntp.org (NTP), UDP/53 to 10.0.0.53 (DNS)
 > - **Wireless:** WiFi 802.11ac (WPA2-Enterprise)
 > - **Industrial:** OPC UA server (TLS enabled, cert auth)
 >
@@ -690,7 +690,7 @@ Here is a minimal valid Markdown template for a containerized web application:
 
 | Direction | Port | Protocol | Endpoint | Purpose | Critical | Freq | Type | Auth | Encryption | Classification | Max Conn | Bandwidth | Fallback |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| inbound | 443 | TCP | * | HTTPS API endpoint | Yes | CONTINUOUS | API | certificate | TLS | public | 1000 | medium | fail-closed |
+| inbound | 443 | TCP | 10.0.1.0/24 | HTTPS API endpoint behind the load balancer | Yes | CONTINUOUS | API | certificate | TLS | public | 1000 | medium | fail-closed |
 | outbound | 5432 | TCP | db.internal.example.com | PostgreSQL database connection | Yes | CONTINUOUS | DATABASE | certificate | TLS | confidential | 50 | medium | fail-closed |
 | outbound | 443 | TCP | auth.example.com | OAuth2 token validation | Yes | ON_DEMAND | AUTHENTICATION | certificate | TLS | internal | 100 | low | retry |
 
@@ -944,6 +944,8 @@ Have these ready:
 **Listing only inbound ports.** Products almost always have outbound connections too: DNS (53/UDP), NTP (123/UDP), update servers, cloud APIs, license servers. Document all of them.
 
 **Setting `allows_unrestricted_outbound: true` as a shortcut.** This tells the buyer your product needs to reach any IP on the internet, which triggers security review. Instead, list specific outbound endpoints.
+
+**Opening an inbound port to any address.** An inbound source of `*`, `any` or `0.0.0.0/0` tells the buyer that every host can reach the port, and TF-NET-002 fails it on a management port (22, 80, 443, 3389, 5900). Name the subnet, VPN range or host that connects.
 
 **Omitting management interfaces.** If your product has a web UI, SSH access, SNMP agent, or REST API, list each one in the observability profile's `management_interfaces`.
 

@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from techfacts.cli.legacy_template import disclosure_fields
-from techfacts.validation.file_loaders import is_unfilled
+from techfacts.validation.file_loaders import is_unfilled, split_answers
 
 logger = logging.getLogger(__name__)
 
@@ -796,8 +796,10 @@ def _coerce_value(key: str, raw: str) -> Any:
     # Fields whose list items should be coerced to int
     _INT_LIST_FIELDS = {"external_service_ports"}
     if key in _LIST_FIELDS:
-        items = [item.strip() for item in raw.split(",")]
-        clean = [i for i in items if i]
+        # Items such as "TBD" hold no answer; a list of them is no answer
+        clean = split_answers(raw)
+        if not clean:
+            return None
         if key in _INT_LIST_FIELDS:
             result_list: list[Any] = []
             for item in clean:

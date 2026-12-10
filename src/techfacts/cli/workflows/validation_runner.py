@@ -33,6 +33,7 @@ from typing import Any
 
 from techfacts.baselines.registry import Baseline, BaselineRegistry
 from techfacts.cli.profile_factory import stored_profiles
+from techfacts.models.artifact import covers_direction
 from techfacts.validation import SystemInventory, ValidationEngine, ValidationResult
 from techfacts.validation.checkers.core_bom_validators import (
     CBOMTransparencyChecker,
@@ -295,9 +296,9 @@ class ValidationRunner:
         # so the template does not repeat it in a separate network_intent field
         rules = template_items(_profile(vendor_template, "connectivity"), "network_requirements")
 
-        # Transform array structure to ingress/egress based on direction field
-        declared_ingress = [r for r in rules if r.get("direction") == "inbound"]
-        declared_egress = [r for r in rules if r.get("direction") == "outbound"]
+        # Split the rules by direction, in any letter case; a "both" rule is in each list
+        declared_ingress = [r for r in rules if covers_direction(r.get("direction"), "inbound")]
+        declared_egress = [r for r in rules if covers_direction(r.get("direction"), "outbound")]
 
         registered = 0
 
