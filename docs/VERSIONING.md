@@ -4,7 +4,7 @@ TechFacts has three version numbers. Each one moves for a different reason.
 
 | Number | Where it lives | Example | Changes when |
 |:--|:--|:--|:--|
-| Package version | `techfacts.__version__`, PyPI | `1.0.0rc1` | Any release of the Python package |
+| Package version | `techfacts.__version__`, PyPI | `1.0.0rc2` | Any release of the Python package |
 | Format version | `techfacts.version.FORMAT_VERSION`, the artifact `$schema` URL | `1.0` | The artifact JSON format changes |
 | Baseline ID | `meta.baseline_standards` in each artifact | `TF_CORE_V1` | A baseline's controls or pass rules change |
 
@@ -38,7 +38,7 @@ every 1.x package.
 
 ### Release candidate caveat
 
-`1.0.0rc1` is a release candidate. Format 1.0 is frozen at the final `1.0.0` release. Until
+`1.0.0rc2` is a release candidate. Format 1.0 is frozen at the final `1.0.0` release. Until
 then, review findings may still change the format, and artifacts produced by a release
 candidate may need regenerating.
 

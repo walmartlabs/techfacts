@@ -16,7 +16,7 @@ TechFacts carries two version numbers:
 docs/VERSIONING.md describes how the two move.
 """
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0rc2"
 
 FORMAT_VERSION = "1.0"
 

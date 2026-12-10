@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/walmartlabs/techfacts/actions/workflows/ci.yml"><img src="https://github.com/walmartlabs/techfacts/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <img src="https://img.shields.io/badge/release-1.0.0--rc1-0071dc" alt="Release 1.0.0-rc1">
+  <img src="https://img.shields.io/badge/release-1.0.0--rc2-0071dc" alt="Release 1.0.0-rc2">
   <img src="https://img.shields.io/badge/python-3.11_%7C_3.12_%7C_3.13-0071dc" alt="Python 3.11, 3.12 and 3.13">
   <img src="https://img.shields.io/badge/artifact_format-1.0-0071dc" alt="Artifact format 1.0">
   <img src="https://img.shields.io/badge/baselines-8_(50_controls)-0071dc" alt="8 baselines with 50 controls">
@@ -84,7 +84,7 @@ With `--no-interactive`, each deviation gets the justification `Auto-generated: 
 
 ## Quick start
 
-TechFacts needs Python 3.11.4 or later; CI tests 3.11, 3.12 and 3.13. This release, 1.0.0rc1, is a release candidate; pip installs it without `--pre` while no final release exists:
+TechFacts needs Python 3.11.4 or later; CI tests 3.11, 3.12 and 3.13. This release, 1.0.0rc2, is a release candidate; pip installs it without `--pre` while no final release exists:
 
 ```bash
 pip install techfacts

@@ -35,7 +35,7 @@ to `.github/workflows/techfacts-publish.yml` in your repository.
 | `VERSION` | workflow `env` | No | Defaults to the pushed tag (`github.ref_name`). |
 | `VENDOR_TEMPLATE` | workflow `env` | Yes | Path to your filled-in TechFacts vendor template, committed to this repository. Defaults to `techfacts-template.md`. |
 | `PUBLIC_KEY` | workflow `env` | Yes | Path to the public key you publish for buyers, committed to this repository. Defaults to `techfacts-public.pem`. |
-| `TECHFACTS_VERSION` | workflow `env` | Yes | TechFacts release installed from PyPI. Defaults to `1.0.0rc1`. |
+| `TECHFACTS_VERSION` | workflow `env` | Yes | TechFacts release installed from PyPI. Defaults to `1.0.0rc2`. |
 | `SYFT_VERSION` | workflow `env` | No | syft release tag; the installer script comes from the same tag. Defaults to `v1.52.0`. |
 | `TRIVY_VERSION` | workflow `env` | No | trivy release tag; the installer script comes from the same tag. Defaults to `v0.74.0`. |
 | `SIGNING_KEY_SECRET` | repo secret | Yes | Your TechFacts private key (PEM contents). |
@@ -62,7 +62,7 @@ include:
 | `VERSION` | pipeline `variables` | No | Defaults to `$CI_COMMIT_TAG`. |
 | `VENDOR_TEMPLATE` | pipeline `variables` | Yes | Path to your filled-in TechFacts vendor template, committed to this repository. Defaults to `techfacts-template.md`. |
 | `PUBLIC_KEY` | pipeline `variables` | Yes | Path to the public key you publish for buyers, committed to this repository. Defaults to `techfacts-public.pem`. |
-| `TECHFACTS_VERSION` | pipeline `variables` | Yes | TechFacts release installed from PyPI. Defaults to `1.0.0rc1`. |
+| `TECHFACTS_VERSION` | pipeline `variables` | Yes | TechFacts release installed from PyPI. Defaults to `1.0.0rc2`. |
 | `SYFT_VERSION` | pipeline `variables` | No | syft release tag; the installer script comes from the same tag. Defaults to `v1.52.0`. |
 | `TRIVY_VERSION` | pipeline `variables` | No | trivy release tag; the installer script comes from the same tag. Defaults to `v0.74.0`. |
 | `COSIGN_VERSION` | pipeline `variables` | Only if using cosign | Pins the cosign download to a specific tagged release instead of `releases/latest`. Defaults to `v3.1.3`. |

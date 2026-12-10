@@ -4,7 +4,11 @@ All notable changes to the TechFacts project are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0-rc2] - 2026-12-10
+
+Second release candidate. Some controls fail templates that 1.0.0rc1 passed: TF-NET-002 and
+TF-NET-003 fail network rules that they skipped or passed, and a TODO in a JSON template no
+longer passes TF-NET-002 or TF-NET-004.
 
 ### Removed
 

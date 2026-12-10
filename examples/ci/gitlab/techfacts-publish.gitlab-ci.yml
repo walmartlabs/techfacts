@@ -48,7 +48,7 @@ variables:
   PUBLIC_KEY: "techfacts-public.pem"
   SIGNING_KEY_PATH: "/tmp/signing-key.pem"
   COSIGN_KEY_PATH: "/tmp/cosign.key"
-  TECHFACTS_VERSION: "1.0.0rc1"
+  TECHFACTS_VERSION: "1.0.0rc2"
   SYFT_VERSION: "v1.52.0"
   TRIVY_VERSION: "v0.74.0"
   COSIGN_VERSION: "v3.1.3"
