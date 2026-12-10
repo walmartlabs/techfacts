@@ -1,211 +1,80 @@
-# TechFacts Multi-BOM Suite
+# Example BOM Files
 
-This directory contains comprehensive Bill of Materials (BOM) files for three representative OT/IIoT products, demonstrating TechFacts' ability to aggregate security insights from multiple BOM types.
+This directory holds the Bill of Materials (BOM) files for the four example products. Each product has seven files, one of each BOM type, named `<product>-<type>.json`. The product's template in `examples/templates/` names the files in its `bom_references`, and `tf-generate` loads them from there. [`../README.md`](../README.md#products) lists the template, artifact and label for each product.
 
-## BOM Types (CycloneDX 1.6 + CSAF VEX)
-
-### SBOM (Software Bill of Materials)
-- **Format:** CycloneDX 1.6
-- **Content:** Software components, libraries, firmware, OS packages
-- **Purpose:** Track software dependencies and license compliance
-- **Regulatory:** Required by EO 14028, NIS2, Cyber Resilience Act
-
-### CBOM (Cryptography Bill of Materials)
-- **Format:** CycloneDX 1.6
-- **Content:** Certificates, keys, algorithms, crypto protocols
-- **Purpose:** Assess cryptographic agility and post-quantum readiness
-- **Example Components:**
-  - TLS certificates (RSA, ECDSA)
-  - Encryption algorithms (AES-256-GCM, ChaCha20-Poly1305)
-  - Key storage (TPM, HSM, secure elements)
-  - Certificate chains (CA hierarchy)
-
-### HBOM (Hardware Bill of Materials)
-- **Format:** CycloneDX 1.6
-- **Content:** Physical components (CPUs, memory, sensors, network controllers)
-- **Purpose:** Supply chain provenance, hardware security validation
-- **Example Components:**
-  - CPUs (ARM Cortex-A9, Intel Atom)
-  - Network controllers (PROFINET ASIC, Intel i210)
-  - Security modules (TPM 2.0, secure elements)
-  - Sensors (temperature, voltage, tamper detection)
-
-### MBOM (Manufacturing Bill of Materials)
-- **Format:** CycloneDX 1.6
-- **Content:** PCB assemblies, component sourcing, manufacturing processes
-- **Purpose:** Supply chain transparency, counterfeit detection
-- **Example Components:**
-  - PCB assemblies (6-layer main board, I/O boards)
-  - Component suppliers (Wurth Elektronik, Infineon, STMicroelectronics)
-  - Manufacturing processes (SMT assembly, conformal coating, environmental qualification)
-
-### OBOM (Operations Bill of Materials)
-- **Format:** CycloneDX 1.6
-- **Content:** Operational configuration, IP addresses, firewall rules, service configs
-- **Purpose:** Network transparency, compliance verification
-- **Example Components:**
-  - Network configuration (IP addresses, VLANs, gateway)
-  - Service configurations (scan cycles, watchdog timers, protocols)
-  - Security settings (firewall rules, TLS certificates, user accounts)
-  - PLC logic references (ladder logic programs, data blocks)
-
-### SaaSBOM (Software-as-a-Service Bill of Materials)
-- **Format:** CycloneDX 1.6
-- **Content:** Cloud services, APIs, external dependencies
-- **Purpose:** Cloud dependency transparency, data residency tracking
-- **Example Components:**
-  - Industrial IoT platforms (MindSphere, FactoryTalk Hub, ThingsPro Cloud)
-  - Cloud platforms (AWS IoT Core, Azure IoT Hub)
-  - External services (NTP, firmware update servers, license servers)
-
-### VEX (Vulnerability Exploitability eXchange)
-- **Format:** CSAF 2.0
-- **Content:** CVE vulnerabilities, CVSS scores, remediation status
-- **Purpose:** Vulnerability management, risk assessment
-- **Example Data:**
-  - CVE IDs (CVE-2023-46284, CVE-2023-2071)
-  - CVSS scores (Base, temporal, environmental)
-  - Vendor advisories (Siemens ProductCERT, Rockwell PSIRT, Moxa PSIRT)
-  - Remediation status (Fixed, workaround available, under investigation)
+The example products and their data are illustrative. They are not security statements by the named vendors. Some CVE IDs in the VEX files, such as CVE-2024-12345, are placeholders.
 
 ## Products
 
-### Siemens S7-1500 PLC (7 BOMs, ~51KB)
-- **Technology:** ARM Cortex-A9, VxWorks RTOS, PROFINET, IEC 62443
-- **Crypto:** IEC 62443-3-3 certificates, AES-256-GCM, RSA-4096, TPM 2.0
-- **Hardware:** PROFINET ASIC, secure element, industrial sensors (-40°C to 70°C)
-- **Manufacturing:** Conformal coating, wide-temp components, NIST-traceable calibration
-- **Operations:** 1ms scan cycle, PROFINET device name, ladder logic references
-- **Cloud:** Siemens MindSphere, AWS IoT Core, Industrial Edge
-- **Vulnerabilities:** CVE-2023-46284 (PROFINET DoS), CVE-2023-46679 (XSS)
+| Product | Vendor | File prefix | Platform, from the SBOM and HBOM |
+| :--- | :--- | :--- | :--- |
+| EdgeGuard X9 Industrial Edge Controller | Acme Industrial Systems | `acme-edgeguard-x9` | Ubuntu 22.04 LTS, K3s and Docker on an ARM Cortex-A72 (Broadcom BCM2711), with a TPM 2.0 and a 5G modem |
+| ThingsPro Gateway UC-8112A | Moxa Inc. | `moxa-thingspro-gateway` | Debian 11 on an ARM Cortex-A7 (NXP i.MX6 UltraLite), with an LTE modem, Modbus, MQTT and OpenVPN |
+| SIMATIC S7-1500 PLC | Siemens AG | `siemens-s7-1500` | VxWorks 7.0 on a CPU 1515-2 PN, with a PROFINET ASIC and a TPM 2.0 |
+| FactoryTalk View SE HMI Server | Rockwell Automation | `rockwell-factorytalk-view-se` | FactoryTalk View SE 13.00 and SQL Server 2019 on Windows Server 2022, on an Intel Xeon E-2278GE industrial PC |
 
-### Rockwell FactoryTalk View SE HMI (7 BOMs, ~52KB)
-- **Technology:** Intel Atom, Windows 10 IoT, FactoryTalk, Allen-Bradley PLCs
-- **Crypto:** Windows CNG, RSA-2048, AES-256-CBC, ActiveX code signing
-- **Hardware:** Intel Atom E3845, 15" industrial touchscreen, Allen-Bradley connectors
-- **Manufacturing:** Industrial motherboard (Advantech), display integration, Windows install
-- **Operations:** Tag database (1000 tags), alarm config, RSLogix runtime, 3 PLC connections
-- **Cloud:** FactoryTalk Hub, Azure IoT Hub, PTC ThingWorx, Remote Access VPN
-- **Vulnerabilities:** CVE-2023-2071 (auth bypass), CVE-2023-29464 (RSLinx RCE)
+## BOM types
 
-### Moxa ThingsPro Gateway (7 BOMs, ~49KB)
-- **Technology:** ARM Cortex-A7, Embedded Linux, LTE modem, Modbus gateway
-- **Crypto:** OpenSSL 1.1.1, ECDSA P-256, AES-256-GCM, cellular authentication
-- **Hardware:** Quectel EC25 LTE modem, WiFi/Bluetooth, RS-232/RS-485, isolated I/O
-- **Manufacturing:** Cellular module integration, RF testing (LTE/WiFi/BT), environmental qual
-- **Operations:** Modbus TCP gateway, MQTT broker, OpenVPN tunnels, iptables rules
-- **Cloud:** ThingsPro Cloud, AWS IoT Core, Azure IoT Hub, S3 firmware updates
-- **Vulnerabilities:** CVE-2023-5137 (command injection), CVE-2023-33228 (firmware vuln)
+| Type | What the example files list | Format |
+| :--- | :--- | :--- |
+| SBOM | Software: operating system, libraries and firmware | CycloneDX 1.5; SPDX 2.3 for Rockwell |
+| CBOM | Certificates, keys, algorithms and protocols, such as TLS 1.3 and AES-256-GCM | CycloneDX 1.6 |
+| HBOM | Processors, memory, radios, TPMs and other parts | CycloneDX 1.6; 1.5 for Acme |
+| MBOM | PCB assemblies, coating, tests and certifications | CycloneDX 1.6; 1.5 for Acme |
+| OBOM | Network, protocol, security and logging settings, and the services the device runs | CycloneDX 1.6; 1.5 for Acme |
+| SaaSBOM | Cloud and network services with their endpoints, such as Siemens MindSphere and AWS IoT Core | CycloneDX 1.6; 1.5 for Acme |
+| VEX | Vulnerabilities, each with a status for the product: `fixed`, `known_not_affected`, `known_affected` or `under_investigation` | CSAF 2.0 |
 
-## File Naming Convention
+## Name the files in a template
 
+A template names one file of each BOM type. In a Markdown template, each file gets a line in the Lifecycle section:
+
+```markdown
+## Lifecycle
+
+- **SBOM:** ../bom/siemens-s7-1500-sbom.json
+- **CBOM:** ../bom/siemens-s7-1500-cbom.json
+- **HBOM:** ../bom/siemens-s7-1500-hbom.json
+- **MBOM:** ../bom/siemens-s7-1500-mbom.json
+- **OBOM:** ../bom/siemens-s7-1500-obom.json
+- **SaaSBOM:** ../bom/siemens-s7-1500-saasbom.json
+- **VEX:** ../bom/siemens-s7-1500-vex.json
 ```
-{vendor}-{product}-{bom-type}.json
-```
 
-Examples:
-- `siemens-s7-1500-sbom.json` - Software BOM
-- `siemens-s7-1500-cbom.json` - Cryptography BOM
-- `rockwell-factorytalk-view-se-hbom.json` - Hardware BOM
-- `moxa-thingspro-gateway-vex.json` - Vulnerability data
-
-## Usage in TechFacts Templates
-
-Templates reference multiple BOM files in the `lifecycle` section:
+A JSON template holds the same paths in `security_profiles.lifecycle.bom_references`:
 
 ```json
 {
-  "lifecycle": {
-    "sbom_ref": "./bom/siemens-s7-1500-sbom.json",
-    "sbom_format": "cyclonedx",
-    "cbom_ref": "./bom/siemens-s7-1500-cbom.json",
-    "hbom_ref": "./bom/siemens-s7-1500-hbom.json",
-    "mbom_ref": "./bom/siemens-s7-1500-mbom.json",
-    "obom_ref": "./bom/siemens-s7-1500-obom.json",
-    "saasbom_ref": "./bom/siemens-s7-1500-saasbom.json",
-    "vex_ref": "./bom/siemens-s7-1500-vex.json"
+  "security_profiles": {
+    "lifecycle": {
+      "bom_references": {
+        "sbom": {"path": "../bom/siemens-s7-1500-sbom.json"},
+        "cbom": {"path": "../bom/siemens-s7-1500-cbom.json"},
+        "hbom": {"path": "../bom/siemens-s7-1500-hbom.json"},
+        "mbom": {"path": "../bom/siemens-s7-1500-mbom.json"},
+        "obom": {"path": "../bom/siemens-s7-1500-obom.json"},
+        "saasbom": {"path": "../bom/siemens-s7-1500-saasbom.json"},
+        "vex": {"path": "../bom/siemens-s7-1500-vex.json"}
+      }
+    }
   }
 }
 ```
 
-## Generating TechFacts Artifacts with Multi-BOM Input
+A path is relative to the template, or absolute. tf-generate reads one file of each type, and stops with an error when the template or the command line names two files of one type. For a product built from parts that each have their own BOM files, generate a separate artifact for each part.
+
+## Generate an artifact
+
+Run this from the repository root. `tf-generate` reads BOM paths from the template and accepts them only under the current directory or the template's directory.
 
 ```bash
-# Generate artifact with all BOM types
-cd examples
 tf-generate \
-  --template templates/ot-siemens-s7-1500-plc-exhaustive.json \
-  --output artifacts/siemens-s7-1500-techfacts.json \
-  --export-label labels/siemens-s7-1500-label.html
-
-# The CLI automatically resolves BOM references and aggregates data:
-# - Hardware components from HBOM
-# - Cryptographic algorithms from CBOM
-# - Operational configs from OBOM
-# - Vulnerabilities from VEX
-# - Cloud dependencies from SaaSBOM
-# - Manufacturing provenance from MBOM
+  --input examples/templates/ot-siemens-s7-1500-plc-intent-only.md \
+  --all-baselines \
+  --no-interactive \
+  --no-sign \
+  --output /tmp/siemens-artifact.json \
+  --export-label /tmp/siemens-label.html
 ```
 
-## Validation
-
-All BOM files are validated against:
-- **CycloneDX 1.6 JSON Schema** (for SBOM, CBOM, HBOM, MBOM, OBOM, SaaSBOM)
-- **CSAF 2.0 JSON Schema** (for VEX)
-- **Product-specific accuracy** (components match real hardware/software)
-- **Realistic vulnerability data** (actual CVEs with vendor advisories)
-
-## Benefits of Multi-BOM Approach
-
-### For Vendors
-- **Single artifact generation:** One `tf-generate` command aggregates all BOMs
-- **Comprehensive security story:** Hardware + software + crypto + operations transparency
-- **Supply chain provenance:** Manufacturing details satisfy NIS2 Article 21
-
-### For Buyers
-- **Holistic risk assessment:** Evaluate hardware security, crypto agility, operational posture
-- **Automated validation:** Scripts can parse CycloneDX/CSAF without custom parsers
-- **Vulnerability correlation:** Match CVEs to specific hardware/software components
-
-### For Regulators
-- **Standards compliance:** CycloneDX 1.6 (NTIA minimum elements), CSAF 2.0 (CISA VEX)
-- **Audit trail:** Manufacturing BOM shows component sourcing and assembly process
-- **Transparency:** Operations BOM reveals actual network behavior vs marketing claims
-
-## Related Standards
-
-- **NTIA SBOM Minimum Elements:** Name, version, supplier, dependencies, timestamps
-- **CycloneDX 1.6:** Component metadata, external references, evidence, crypto assets
-- **CSAF 2.0:** Vulnerability data exchange with product tree and remediation
-- **IEC 62443-4-2:** Industrial security requirements (referenced in Siemens crypto)
-- **EO 14028:** US federal SBOM requirement
-- **NIS2 Article 21:** EU supply chain security measures
-
-## File Sizes
-
-```
-Total BOM suite per product: ~50KB (7 files)
-Individual BOM sizes:
-- SBOM: 4-7KB (software components)
-- CBOM: 3-4KB (crypto assets)
-- HBOM: 5-6KB (hardware components)
-- MBOM: 5-7KB (manufacturing data)
-- OBOM: 5-10KB (operational configs - largest due to detailed settings)
-- SaaSBOM: 3-4KB (cloud services)
-- VEX: 9-12KB (vulnerability data - largest due to CSAF structure)
-```
-
-## Future Enhancements
-
-- **TBOM (Test BOM):** Test results, compliance certifications, penetration test reports
-- **EBOM (Energy BOM):** Power consumption, energy efficiency, carbon footprint
-- **AIBOM (AI BOM):** ML models, training data provenance, bias testing
-- **SBOM Delta:** Differential updates between firmware versions
-- **BOM Aggregation API:** REST endpoint for real-time BOM queries
-
----
-
-**Generated:** 2025-01-XX  
-**TechFacts Version:** 1.1.0  
-**CycloneDX Spec:** 1.6  
-**CSAF Spec:** 2.0
+tf-generate loads the seven files the template names, and the artifact keeps their paths in `lifecycle.bom_references`. To rebuild the shipped artifacts and labels, run `./examples/regenerate_templates.sh`, which [`../README.md`](../README.md#regenerate-the-examples) describes.

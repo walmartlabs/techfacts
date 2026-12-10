@@ -49,7 +49,7 @@ attestation for a hardware or software product.
 | `meta` | `Meta` | yes |  |
 | `product_identity` | `ProductIdentity` | yes |  |
 | `vendor_governance` | `VendorGovernance` | yes |  |
-| `components` | `list[Component]` | yes | System components (OS, applications, services) - at least one required |
+| `components` | `list[Component]` | yes | System components (OS, applications, services); at least one. Each component holds its own securi... |
 | `iec62443_sl_capability` | `IEC62443SLScore \| None` | no | IEC 62443-4-2 Security Level Capability assessment. Present when TF_IEC62443_SL_V1 baseline is va... |
 
 ### AITransparencyProfile
@@ -556,7 +556,7 @@ Maps to baselines: TF_LIFECYCLE_V1
 | `update_mechanism` | `Literal['manual_download', 'manual_update', 'automatic_check', 'automatic_install', 'automatic_up...` | no | How software updates are delivered and installed |
 | `update_frequency` | `str \| None` | no | Expected update release cadence. Preferred: on_demand, monthly, quarterly, annually, continuous. ... |
 | `rollback_supported` | `bool \| None` | no | A failed or faulty update can be rolled back to the previous version |
-| `bom_references` | `dict[str, Any] \| None` | no | Bill of Materials file references by type. Paths are relative to vendor template or absolute. tf-... |
+| `bom_references` | `dict[str, Any] \| None` | no | Bill of Materials file references by type. Each entry names one file, and the entries describe th... |
 | `suppliers` | `list[Supplier] \| None` | no | Component suppliers from MBOM (NIS2 Article 21 compliance) |
 | `manufacturingProcesses` (manufacturing_processes) | `list[ManufacturingProcess] \| None` | no | Manufacturing process steps from MBOM |
 | `sbom_data` | `dict[str, Any] \| None` | no | Lightweight SBOM summary metadata (package count, license breakdown, top dependencies). NOT full ... |
@@ -1301,3 +1301,7 @@ wrote from the templates in [`examples/templates/`](../examples/templates).
    Ed25519 is the default; RSA-4096 (RSASSA-PSS, SHA-256) is the alternative.
    `tf-verify` checks each entry (see the
    [multi-signature workflow guide](guides/multi-signature-workflow.md)).
+6. **Several components:** a consumer reads every entry of `components`. Each
+   entry's `security_profiles.lifecycle.bom_references` names that component's BOM
+   files only, and `iec62443_sl_capability` gives the lowest level any component
+   reaches (see the [schema contributor guide](SCHEMA_GUIDE.md#artifacts-with-several-components)).

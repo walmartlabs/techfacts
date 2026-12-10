@@ -3321,7 +3321,7 @@
             }
           ],
           "default": null,
-          "description": "Bill of Materials file references by type. Paths are relative to vendor template or absolute. tf-generate auto-scans these files — no CLI args needed. Supported keys: sbom, cbom, hbom, mbom, obom, saasbom, vex. Each entry can be a string path or an object with 'path' and optional 'format'.",
+          "description": "Bill of Materials file references by type. Each entry names one file, and the entries describe this component only. Paths are relative to vendor template or absolute. tf-generate auto-scans these files, so it needs no CLI args. Supported keys: sbom, cbom, hbom, mbom, obom, saasbom, vex. Each entry can be a string path or an object with 'path' and optional 'format'.",
           "example": {
             "cbom": {
               "format": "cyclonedx",
@@ -3351,7 +3351,7 @@
           ],
           "tier": "extended",
           "title": "Bom References",
-          "why_we_need_this": "Single location for all BOM file paths. tf-generate reads these paths and auto-scans the referenced files, so it needs no --sbom/--hbom/--cbom CLI args."
+          "why_we_need_this": "Single location for all BOM file paths. tf-generate reads these paths and auto-scans the referenced files, so it needs no --sbom, --vex or --bom-file options."
         },
         "suppliers": {
           "anyOf": [
@@ -7361,7 +7361,7 @@
       "$ref": "#/$defs/VendorGovernance"
     },
     "components": {
-      "description": "System components (OS, applications, services) - at least one required",
+      "description": "System components (OS, applications, services); at least one. Each component holds its own security profiles, BOM references and deviations. A consumer must read every component: a finding in any one is a finding for the product.",
       "items": {
         "$ref": "#/$defs/Component"
       },
@@ -7379,7 +7379,7 @@
         }
       ],
       "default": null,
-      "description": "IEC 62443-4-2 Security Level Capability assessment. Present when TF_IEC62443_SL_V1 baseline is validated."
+      "description": "IEC 62443-4-2 Security Level Capability assessment. Present when TF_IEC62443_SL_V1 baseline is validated. It rates the whole product: when the artifact has several components, overall_sl and each per-FR sl_achieved give the lowest level any component reaches."
     }
   },
   "required": [

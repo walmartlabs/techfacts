@@ -282,7 +282,7 @@ The gateway has a TPM, runs from 12 to 48 VDC, and takes its address from DHCP w
 
 ## Network rules export
 
-`tf-generate --export-network-rules rules.json` writes the network rules of the first component to a separate JSON file: one firewall rule per network requirement, with direction, port, protocol, endpoint and purpose, and an outbound allowlist of `endpoint:port/protocol` entries. A network automation tool can read that file without the rest of the artifact. TechFacts does not write vendor firewall, DHCP or QoS configuration.
+`tf-generate --export-network-rules rules.json` writes the network rules of the artifact's component to a separate JSON file: one firewall rule per network requirement, with direction, port, protocol, endpoint and purpose, and an outbound allowlist of `endpoint:port/protocol` entries. A network automation tool can read that file without the rest of the artifact. TechFacts does not write vendor firewall, DHCP or QoS configuration.
 
 ## Deviations
 

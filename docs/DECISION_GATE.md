@@ -9,7 +9,7 @@ into a compact JSON file for internal security review automation.
 tf-generate --input template.md --all-baselines --export-decision-gate decision-gate.json
 ```
 
-`--export-decision-gate PATH` writes the JSON to `PATH` in the same run that writes the artifact. `tf-generate` reads the first entry of `components[]`. The file has 16 keys: `product` and one key for each question.
+`--export-decision-gate PATH` writes the JSON to `PATH` in the same run that writes the artifact. The gate covers one component: `tf-generate` stops with an error for an artifact with more than one. The file has 16 keys: `product` and one key for each question.
 
 ## The 15 Questions
 

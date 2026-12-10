@@ -289,8 +289,12 @@ def extract_bom_paths_from_template(
         except ValueError:
             return False
 
-    def resolve_path(ref_entry: Any) -> str | None:
-        """Extract and resolve a path from a string or dict entry.
+    def resolve_path(ref_entry: Any, key: str) -> str | None:
+        """Extract and resolve a path from a string, dict or list entry.
+
+        A list gives alternative paths for one file, and the one that exists
+        wins. When two exist, the list names two files of one BOM type, and
+        resolve_path raises BomError: an artifact reads one file of each type.
 
         Security: all resolved paths are validated to remain within the
         union of {cwd, template.parent}. This prevents path traversal
@@ -304,12 +308,14 @@ def extract_bom_paths_from_template(
         elif isinstance(ref_entry, dict):
             raw_path = ref_entry.get("path") or ref_entry.get("ref")
         elif isinstance(ref_entry, list):
-            # Multiple files for the same type: return the first that resolves
-            for item in ref_entry:
-                resolved = resolve_path(item)
-                if resolved:
-                    return resolved
-            return None
+            found = [resolved for item in ref_entry if (resolved := resolve_path(item, key))]
+            if len(found) > 1:
+                raise BomError(
+                    f"The template's bom_references.{key} names {len(found)} files that exist "
+                    f"({', '.join(Path(p).name for p in found)}). An artifact reads one file "
+                    "of each BOM type: name one, or generate a separate artifact for each file."
+                )
+            return found[0] if found else None
         else:
             return None
 
@@ -349,7 +355,7 @@ def extract_bom_paths_from_template(
     # Map BOM reference keys to their roles
     for key, entry in bom_refs.items():
         key_lower = key.lower()
-        resolved = resolve_path(entry)
+        resolved = resolve_path(entry, key)
         if not resolved:
             continue
 
@@ -428,6 +434,16 @@ def export_artifact(document: dict[str, Any], output_path: str) -> None:
 BOM_DISCOVERY_PATTERNS: dict[str, tuple[str, ...]] = {
     bom_type: (f"*.{bom_type}.json", f"*-{bom_type}.json", f"{bom_type}.json")
     for bom_type in ("sbom", "vex", "cbom", "hbom", "mbom", "saasbom", "obom")
+}
+
+# Discovered types that reach the run through bom_files, with the names
+# tf-generate prints for them
+_DISCOVERED_BOM_FILE_TYPES = {
+    "cbom": "CBOM",
+    "hbom": "HBOM",
+    "mbom": "MBOM",
+    "saasbom": "SaaSBOM",
+    "obom": "OBOM",
 }
 
 
@@ -756,11 +772,6 @@ def generate(
             )
             discovered_files = discover_bom_files(Path("."))
             discovery_roots = [Path(".").resolve(strict=True)]
-            discovered_bom_files = [
-                path
-                for bom_type in ("cbom", "hbom", "mbom", "saasbom", "obom")
-                for path in discovered_files[bom_type]
-            ]
 
             # Explicit --sbom, --vex and --bom-file arguments win over discovery
             if discovered_files["sbom"] and not sbom:
@@ -777,13 +788,20 @@ def generate(
                     console.print(f"  [green]✓[/green] Found VEX: {safe_text(found)}")
                     _note_ignored("VEX", discovered_files["vex"][1:])
 
-            if discovered_bom_files and not bom_files:
+            # One file of each type per run, as for the SBOM and VEX above: a
+            # second file of a type would merge into the artifact under a
+            # reference that names only one of them
+            if not bom_files and any(discovered_files[t] for t in _DISCOVERED_BOM_FILE_TYPES):
                 copies = []
-                for found in discovered_bom_files:
+                for bom_type, label in _DISCOVERED_BOM_FILE_TYPES.items():
+                    if not discovered_files[bom_type]:
+                        continue
+                    found, *others = discovered_files[bom_type]
                     copy = _copy_discovered(bom_copies, found, discovery_roots)
                     if copy:
                         copies.append(copy)
                         console.print(f"  [green]✓[/green] Found BOM: {safe_text(found)}")
+                        _note_ignored(label, others)
                 bom_files = tuple(copies)
 
             if not sbom and not bom_files and not vex:
@@ -990,13 +1008,9 @@ def generate(
             console.print("\n[bold]Step 12: Exporting Network Rules[/bold]")
             from techfacts.reporting.network_export import extract_network_rules
 
-            # Get network requirements from first component
-            nr_component = artifact.components[0] if artifact.components else None
-            nr_connectivity = (
-                getattr(nr_component.security_profiles, "connectivity", None)
-                if nr_component and nr_component.security_profiles
-                else None
-            )
+            # Get network requirements from the artifact's one component
+            nr_component = artifact.single_component("the network rules export")
+            nr_connectivity = getattr(nr_component.security_profiles, "connectivity", None)
             nr_requirements = (
                 getattr(nr_connectivity, "network_requirements", []) if nr_connectivity else []
             )
@@ -1013,18 +1027,11 @@ def generate(
             console.print("\n[bold]Step 13: Exporting Decision Gate[/bold]")
             from techfacts.reporting.decision_gate import extract_decision_gate
 
-            dg_component = artifact.components[0] if artifact.components else None
-            if dg_component:
-                gate_data = extract_decision_gate(artifact, dg_component)
-                with open(export_decision_gate, "w") as f:
-                    json.dump(gate_data, f, indent=2)
-                console.print(
-                    f"  [green]\u2713[/green] Decision gate exported: {export_decision_gate}"
-                )
-            else:
-                console.print(
-                    "  [yellow]\u26a0[/yellow] No components found \u2014 cannot extract decision gate"
-                )
+            dg_component = artifact.single_component("the decision gate export")
+            gate_data = extract_decision_gate(artifact, dg_component)
+            with open(export_decision_gate, "w") as f:
+                json.dump(gate_data, f, indent=2)
+            console.print(f"  [green]\u2713[/green] Decision gate exported: {export_decision_gate}")
 
         # Success summary
         display_summary(artifact, baseline_results, output, signed=sign)

@@ -660,6 +660,8 @@ Don't rely on a single tool - use multiple SBOM generators:
 - **cdxgen:** Source code and dependency analysis
 - **ORT:** License compliance and multi-repo projects
 
+`tf-generate` reads one SBOM for each artifact and stops when it gets two. Combine the tools' results for one build into one SBOM before you pass it to `tf-generate`. For parts of a product that you build and ship separately, generate a separate artifact for each part.
+
 ### 2. Continuous Validation
 
 Run TechFacts validation on every build:

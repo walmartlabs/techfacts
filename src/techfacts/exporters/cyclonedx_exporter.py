@@ -280,16 +280,19 @@ class CycloneDXExporter:
         """
         BOM types, SBOM component count and vulnerability counts of the product.
 
-        Reads the profiles of the first component. Leaves out BOM paths: they
-        point to files on the vendor's machine.
+        Reads the profiles of the artifact's one component. Leaves out BOM
+        paths: they point to files on the vendor's machine.
 
         Args:
             artifact: TechFacts artifact
 
         Returns:
             BOM metadata summary
+
+        Raises:
+            ComponentCountError: The artifact has more than one component.
         """
-        profiles = artifact.components[0].security_profiles
+        profiles = artifact.single_component("the CycloneDX attestation").security_profiles
         metadata: dict[str, Any] = {"total_boms": 0, "bom_types": []}
 
         lifecycle = profiles.lifecycle
@@ -320,16 +323,19 @@ class CycloneDXExporter:
         """
         Count the product's certificates and the certificates already expired.
 
-        Reads the security profile of the first component. A certificate time
-        without a UTC offset reads as UTC.
+        Reads the security profile of the artifact's one component. A
+        certificate time without a UTC offset reads as UTC.
 
         Args:
             artifact: TechFacts artifact
 
         Returns:
             Crypto asset summary
+
+        Raises:
+            ComponentCountError: The artifact has more than one component.
         """
-        security = artifact.components[0].security_profiles.security
+        security = artifact.single_component("the CycloneDX attestation").security_profiles.security
         certificates = (security.certificates if security else None) or []
         now = datetime.now(UTC)
         return {

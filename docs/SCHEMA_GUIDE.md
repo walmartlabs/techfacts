@@ -67,6 +67,21 @@ TechFactsArtifact (root)
 **Key rule:** `SecurityProfiles` is a flat container. All profiles are optional (`| None`).
 `Component` is a flat list (no recursive nesting). Use SBOM references for dependency graphs.
 
+### Artifacts with several components
+
+`components` can hold more than one entry. These rules hold for every artifact in format 1.0:
+
+1. A consumer reads every component. Each component holds its own security profiles and deviations, and a finding in any component is a finding for the product.
+2. A component's `security_profiles.lifecycle.bom_references` names that component's BOM files only, one file of each type.
+3. `iec62443_sl_capability` rates the whole product. With several components, `overall_sl` and each `per_fr` entry's `sl_achieved` give the lowest level any component reaches.
+
+TechFacts 1.0 builds and renders artifacts with one component:
+
+- `tf-generate` reads one BOM file of each type in a run. It stops with an error when `--sbom`, `--vex`, `--bom-file` or the template name two files of one type. `--auto-discover` loads the first file of each type by name and lists the others.
+- The HTML label, the executive dashboard, the CycloneDX attestation and the network rules and decision gate exports read one component. `TechFactsArtifact.single_component()` raises `ComponentCountError` when an artifact has more than one, so these outputs never show the first component as the whole product.
+
+To describe a product built from parts with their own BOMs, generate a separate artifact for each part.
+
 ---
 
 ## Enum and Model Counts

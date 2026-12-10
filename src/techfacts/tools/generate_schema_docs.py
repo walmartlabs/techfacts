@@ -181,6 +181,11 @@ class SchemaDocGenerator:
                 "   Ed25519 is the default; RSA-4096 (RSASSA-PSS, SHA-256) is the alternative.",
                 "   `tf-verify` checks each entry (see the",
                 "   [multi-signature workflow guide](guides/multi-signature-workflow.md)).",
+                "6. **Several components:** a consumer reads every entry of `components`. Each",
+                "   entry's `security_profiles.lifecycle.bom_references` names that component's BOM",
+                "   files only, and `iec62443_sl_capability` gives the lowest level any component",
+                "   reaches (see the [schema contributor guide]"
+                "(SCHEMA_GUIDE.md#artifacts-with-several-components)).",
                 "",
             ]
         )

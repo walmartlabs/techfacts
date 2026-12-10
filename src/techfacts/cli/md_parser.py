@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from techfacts.cli.legacy_template import disclosure_fields
+from techfacts.exceptions import TemplateError
 from techfacts.validation.file_loaders import is_unfilled, split_answers
 
 logger = logging.getLogger(__name__)
@@ -371,6 +372,22 @@ _KEY_MAP: dict[str, str] = {
 # A "- " or "* " list item: a key-value line
 _LIST_ITEM = re.compile(r"^\s*[-*]\s")
 
+# The BOM types a bom_references entry can name, with the names messages use
+_BOM_LABELS = {
+    "sbom": "SBOM",
+    "cbom": "CBOM",
+    "hbom": "HBOM",
+    "mbom": "MBOM",
+    "obom": "OBOM",
+    "saasbom": "SaaSBOM",
+    "vex": "VEX",
+}
+
+# The sections whose key-value lines name BOM files
+_BOM_REFERENCE_PATHS = frozenset(
+    {"security_profiles.lifecycle", "security_profiles.lifecycle.bom_references"}
+)
+
 # Values that should be parsed as booleans
 _BOOL_TRUE = {"yes", "true", "enabled", "supported", "required"}
 _BOOL_FALSE = {"no", "false", "disabled", "not supported", "none"}
@@ -509,6 +526,7 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
     """
     result: dict[str, Any] = {}
     current_section: str | None = None
+    current_heading = ""
     current_json_path: str | None = None
     table_headers: list[str] | None = None
     table_rows: list[dict[str, Any]] = []
@@ -518,6 +536,8 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
     code_block_start_line: int = 0
     kv_pairs: dict[str, Any] = {}
     disclosures: list[dict[str, str | None]] = []
+    # Each BOM file a key-value line names, by type, with its section heading
+    bom_lines: dict[str, tuple[str, str]] = {}
 
     lines = text.split("\n")
 
@@ -599,7 +619,8 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
             table_rows = []
             kv_pairs = {}
 
-            heading_lower = _section_heading(header_match.group(1)).lower()
+            current_heading = _section_heading(header_match.group(1))
+            heading_lower = current_heading.lower()
             current_section = heading_lower
             current_json_path = _SECTION_MAP.get(heading_lower)
             table_headers = None
@@ -658,6 +679,9 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
             if value:
                 coerced = _coerce_value(key, value)
                 if coerced is not None:
+                    _refuse_second_bom_file(
+                        bom_lines, current_json_path, current_heading, key, coerced
+                    )
                     kv_pairs[key] = coerced
             continue
 
@@ -669,6 +693,9 @@ def parse_markdown_string(text: str) -> dict[str, Any]:
             if value:
                 coerced = _coerce_value(key, value)
                 if coerced is not None:
+                    _refuse_second_bom_file(
+                        bom_lines, current_json_path, current_heading, key, coerced
+                    )
                     kv_pairs[key] = coerced
             continue
 
@@ -700,6 +727,37 @@ def _section_heading(text: str) -> str:
     """
     heading = re.sub(r"\s*[🔌🔒📡🔧☁️🤖📋🏭⚡🔍]*$", "", text.strip())
     return re.sub(r"\s*\([^)]*\)\s*$", "", heading)
+
+
+def _refuse_second_bom_file(
+    bom_lines: dict[str, tuple[str, str]],
+    json_path: str | None,
+    heading: str,
+    key: str,
+    value: Any,
+) -> None:
+    """Raise TemplateError when a line names a second file of one BOM type.
+
+    An artifact's bom_references names one file of each BOM type, and the
+    Lifecycle and BOM References sections both fill it. The parser used to
+    keep the last line, so the artifact named one file and the run never
+    read the other. bom_lines holds the file each earlier line named, by
+    type, with its heading. A line that repeats a path is no conflict.
+    """
+    label = _BOM_LABELS.get(key)
+    if json_path not in _BOM_REFERENCE_PATHS or label is None or not isinstance(value, str):
+        return
+    first, first_heading = bom_lines.setdefault(key, (value, heading))
+    if first == value:
+        return
+    if first_heading.lower() == heading.lower():
+        where = f"The {heading} section names"
+    else:
+        where = f"The {first_heading} and {heading} sections name"
+    raise TemplateError(
+        f"{where} two {label} files ({first}, {value}). An artifact reads one file of "
+        "each BOM type: keep one line, or generate a separate artifact for each file."
+    )
 
 
 def _parse_table_row(line: str) -> list[str]:
@@ -923,32 +981,33 @@ def _merge_kv_into_result(result: dict, json_path: str, kv_pairs: dict[str, Any]
         _merge_at(result, json_path, obs)
         return
 
-    # Special handling for BOM references
+    # Special handling for BOM references. The entries join those the
+    # Lifecycle section names, whichever section comes first.
     if json_path == "security_profiles.lifecycle.bom_references":
         bom_refs: dict[str, Any] = {}
         for k, v in kv_pairs.items():
             if isinstance(v, str) and ("/" in v or "." in v):
                 # Looks like a path
                 bom_refs[k] = {"path": v}
-        if bom_refs:
-            _set_nested(result, json_path, bom_refs)
-        else:
-            _set_nested(result, json_path, kv_pairs)
+        _merge_at(result, json_path, bom_refs or kv_pairs)
         return
 
     # Special handling for lifecycle (may contain bom_references)
     if json_path == "security_profiles.lifecycle":
         lifecycle: dict[str, Any] = {}
         bom_refs_kv: dict[str, str] = {}
-        bom_types = {"sbom", "cbom", "hbom", "mbom", "obom", "saasbom", "vex"}
         for k, v in kv_pairs.items():
-            if k in bom_types and isinstance(v, str):
+            if k in _BOM_LABELS and isinstance(v, str):
                 bom_refs_kv[k] = v
             else:
                 lifecycle[k] = v
-        if bom_refs_kv:
-            lifecycle["bom_references"] = {bt: {"path": p} for bt, p in bom_refs_kv.items()}
         _merge_at(result, json_path, lifecycle)
+        if bom_refs_kv:
+            _merge_at(
+                result,
+                f"{json_path}.bom_references",
+                {bt: {"path": p} for bt, p in bom_refs_kv.items()},
+            )
         return
 
     _merge_at(result, json_path, kv_pairs)
