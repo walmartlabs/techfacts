@@ -17,12 +17,12 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
+        "public_key_ref": "sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
         "role": "vendor",
         "signer_identity": "Siemens AG",
-        "timestamp": "2026-12-09T22:58:49Z",
-        "public_key_fingerprint": "84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
-        "value": "l2GGicvraCLMU8uTjex168rRU+0FaHaga/V5h4Do4S7YSiPhiVUrGTvmZhNJNESa4t0xgra/uJWI1dkumNVNCw=="
+        "timestamp": "2026-12-10T13:39:16Z",
+        "public_key_fingerprint": "4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
+        "value": "LbrfpodzcXVs3JgBID5sy8HlENFGyI8rwcMZvrDlZgOcaI1VHwKNRWq29QCwmWjwZHz0PfTCf1fZDSZ4WhGXCw=="
       }
     ],
     "source_image": "Siemens AG/SIMATIC S7-1500 Programmable Logic Controller:V2.9.4 (Firmware) (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"

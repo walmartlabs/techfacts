@@ -1273,12 +1273,6 @@ class SecurityProfilesFactory:
         if template:
             profile_data.update(template)
 
-        # Fix: Add default version to wireless_capabilities if missing (schema requires it)
-        if "wireless_capabilities" in profile_data:
-            for wireless in profile_data["wireless_capabilities"]:
-                if "version" not in wireless:
-                    wireless["version"] = "N/A"
-
         # Add discovered ingress rules from listening ports
         if hasattr(inventory, "listening_ports") and inventory.listening_ports:
             if "ingress_rules" not in profile_data:

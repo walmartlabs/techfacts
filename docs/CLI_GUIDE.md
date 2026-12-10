@@ -110,8 +110,8 @@ tf-init --type iot
 │   └── rsa4096-public.pem
 ├── artifacts/                   # Generated artifacts go here
 ├── templates/
-│   ├── minimal-artifact.json    # Minimal template
-│   └── full-example-artifact.json  # Complete example
+│   ├── minimal-artifact.json    # Minimal example artifact
+│   └── full-example-artifact.json  # Complete example artifact
 ├── config.json                  # Configuration settings
 └── .gitignore                   # Protects private keys
 bom/

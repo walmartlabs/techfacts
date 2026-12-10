@@ -131,10 +131,10 @@ Loading baseline: art.json
 Loading updated: art-v2.json
 Analyzing differences...
 
-╭─────────────── Risk Assessment ────────────────╮
-│ HIGH RISK                                      │
-│ ⚠️ 100% of components changed (high churn risk) │
-╰────────────────────────────────────────────────╯
+╭─────────────── Risk Assessment ───────────────╮
+│ HIGH RISK                                     │
+│ ⚠️ 50% of components changed (high churn risk) │
+╰───────────────────────────────────────────────╯
                       Diff Summary
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━┓
 ┃ Metric                  ┃ Baseline ┃ Updated ┃ Change ┃
@@ -165,7 +165,7 @@ The engine checks these rules in order and returns the first match (`SBOMDiff._a
 | 6 | Any CVE fixed | LOW |
 | 7 | Anything else | LOW |
 
-Churn is `(added + removed + updated) / baseline component count`. The baseline count is the number of entries in `components[]`, so an artifact with one component reaches 100% churn when you add one.
+Churn is `(added + removed + updated) / components in either artifact`. A component in both artifacts counts once, so the count is the updated artifact's `components[]` entries plus the removed ones. Adding a component to an artifact with one component gives 50% churn, and replacing the only component gives 100%.
 
 Two behaviors to know:
 
@@ -233,7 +233,7 @@ Rich-formatted tables in the terminal. Use `--verbose` to list component changes
   "updated_components": [],
   "vulnerability_changes": [],
   "risk_level": "HIGH",
-  "risk_rationale": "⚠️ 100% of components changed (high churn risk)",
+  "risk_rationale": "⚠️ 50% of components changed (high churn risk)",
   "recommendations": []
 }
 ```

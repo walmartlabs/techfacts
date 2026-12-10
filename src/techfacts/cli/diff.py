@@ -269,11 +269,12 @@ def _display_console_report(diff_report: DiffReport, verbose: bool = False) -> N
     table.add_column("Updated", justify="right", style="green")
     table.add_column("Change", justify="right", style="white")
 
+    total_change = summary.total_components_updated - summary.total_components_baseline
     table.add_row(
         "Total Components",
         str(summary.total_components_baseline),
         str(summary.total_components_updated),
-        f"+{summary.total_components_updated - summary.total_components_baseline}",
+        f"{total_change:+d}" if total_change else "0",
     )
     table.add_row(
         "Added Components",

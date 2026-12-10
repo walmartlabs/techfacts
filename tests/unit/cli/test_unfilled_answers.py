@@ -313,6 +313,31 @@ def test_a_protocol_row_without_a_role_keeps_the_profile():
     assert protocol["role"] == ""
 
 
+def test_a_radio_without_a_version_keeps_a_blank_version():
+    """tf-generate writes no version the vendor did not give, such as "N/A".
+
+    "N/A" reads as the vendor saying no version applies. The schema requires
+    a version, so a row without one keeps a blank, as a rule without a purpose
+    does, and the label leaves the version out.
+    """
+    template = {
+        "product_identity": {"vendor": "Acme", "product_name": "Gateway", "version": "1.0"},
+        "vendor_governance": {"sdlc_attestation": True},
+        "security_profiles": {
+            "connectivity": {
+                "wireless_capabilities": [
+                    {"technology": "cellular_4g_lte", "enabled": True},
+                    {"technology": "wifi", "enabled": True, "version": "WiFi 6 (802.11ax)"},
+                ]
+            }
+        },
+    }
+
+    radios = _connectivity(template)["wireless_capabilities"]
+
+    assert [radio["version"] for radio in radios] == ["", "WiFi 6 (802.11ax)"]
+
+
 def test_the_json_starter_keeps_its_rules_when_only_the_product_is_filled_in():
     from techfacts.cli.init import _build_blank_minimal_template
 

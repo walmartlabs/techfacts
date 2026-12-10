@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
   "meta": {
-    "report_uuid": "e32c2c52-c0da-41e3-8dc6-21334901f6bd",
-    "generated_at": "2026-12-09T22:58:48.924765Z",
+    "report_uuid": "a203b8c8-3f36-49df-8a49-ffd86909a841",
+    "generated_at": "2026-12-10T13:38:47.968917Z",
     "assurance_level": "SELF_ATTESTED",
     "baseline_standards": [
       "TF_CORE_V1",
@@ -17,12 +17,12 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
+        "public_key_ref": "sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
         "role": "vendor",
         "signer_identity": "Moxa Inc.",
-        "timestamp": "2026-12-09T22:58:48Z",
-        "public_key_fingerprint": "84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
-        "value": "2YRFA2s4KKyd5993WEsXQOO9GQw5dQk0oKKwBkLhUrh0SMPd8kmPJd6dbMGu5vFJyZEvB+WH+cK2AqMV+z9gDw=="
+        "timestamp": "2026-12-10T13:38:47Z",
+        "public_key_fingerprint": "4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
+        "value": "GWQhHrS1P+p6yf9VAywYNMEDrPmovsrrmDkQcO1VLGZmhDRh346XnIPqjwtMHfx97K0RK46xPP2p71f0T/5fAw=="
       }
     ],
     "source_image": "Moxa Inc./ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway:3.2.1 (Debian Linux 11) (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
@@ -244,7 +244,7 @@
             {
               "technology": "cellular_4g_lte",
               "enabled": true,
-              "version": "N/A",
+              "version": "",
               "security_modes": [
                 "lte_encryption"
               ],
@@ -256,7 +256,7 @@
             {
               "technology": "wifi_2.4ghz",
               "enabled": true,
-              "version": "N/A",
+              "version": "",
               "security_modes": [
                 "wpa2_enterprise",
                 "wpa3_personal"
@@ -1730,7 +1730,7 @@
     },
     "limiting_factor": "FR2",
     "overall_confidence": "VERIFIED",
-    "assessed_at": "2026-12-09T22:58:48.924741Z",
+    "assessed_at": "2026-12-10T13:38:47.968896Z",
     "total_crs_evaluated": 10,
     "total_crs_passed": 10
   }

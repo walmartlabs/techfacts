@@ -47,17 +47,18 @@ from techfacts.scoring.sl_capability import compute_sl_capability
 from techfacts.validation import SystemInventory, ValidationResult
 from techfacts.validation.file_loaders import template_profiles
 
-# Field-to-control mapping: which template fields map to which control checks.
+# The control a disclosure covers when the failing result names no field, or a
+# different spelling of it. The keys are the fields md_parser reads from the
+# disclosure lines, such as the wizard's "Default Credentials" question. A field
+# that no control checks (TLS Enforced, Firewall Enabled) has no entry: its
+# disclosure must not mark an unrelated failure as disclosed.
 _FIELD_TO_CONTROL: dict[str, str] = {
-    "default_credentials_present": "TF-CORE-003",
-    "default_credentials": "TF-CORE-003",
-    "debug_interfaces_disabled": "TF-CORE-004",
-    "tls_enforced": "TF-CRYPTO-001",
-    "secure_boot_enabled": "TF-CORE-005",
-    "secure_boot": "TF-CORE-005",
-    "allows_unrestricted_outbound": "TF-NET-004",
-    "authentication_required": "TF-CORE-002",
-    "firewall_enabled": "TF-CORE-002",
+    "default_credentials_present": "TF-IAM-001",
+    "default_credentials": "TF-IAM-001",
+    "secure_boot_enabled": "TF-IAM-006",
+    "secure_boot": "TF-IAM-006",
+    # An outbound rule to any address fails TF-NET-003
+    "allows_unrestricted_outbound": "TF-NET-003",
 }
 
 

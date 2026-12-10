@@ -3,7 +3,7 @@
   "$id": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
   "$defs": {
     "AITransparencyProfile": {
-      "description": "**AI/ML TRANSPARENCY PROFILE (v1.0)**\n\nDocuments AI/ML models for transparency, bias assessment, and regulatory compliance.\nCritical for EU AI Act, algorithmic accountability, and responsible AI procurement.\n\n**Tier Breakdown:**\n- Tier 1 (Core): 2 fields, 2 minutes - \"What does the AI do? Where's the model card?\"\n- Tier 2 (Extended): 3 fields, 5 minutes - \"Training data? Bias testing? Privacy?\"\n- Tier 3 (Advanced): 2 fields, 5 minutes - \"Performance metrics, update cadence\"\n\nData capture profile only (no active baseline — TF_AI_TRANSPARENCY_V1 was removed\nbecause it has zero automated checkers). Vendors can still populate these fields.",
+      "description": "**AI/ML TRANSPARENCY PROFILE (v1.0)**\n\nDocuments AI/ML models for transparency, bias assessment, and regulatory compliance.\nCritical for EU AI Act, algorithmic accountability, and responsible AI procurement.\n\n**Tier Breakdown:**\n- Tier 1 (Core): 2 fields, 2 minutes - \"What does the AI do? Where's the model card?\"\n- Tier 2 (Extended): 3 fields, 5 minutes - \"Training data? Bias testing? Privacy?\"\n- Tier 3 (Advanced): 2 fields, 5 minutes - \"Performance metrics, update cadence\"\n\nData capture profile only: no baseline checks these fields. Vendors can still\npopulate them.",
       "properties": {
         "model_purpose": {
           "description": "What does the AI model do? Example: 'Facial recognition for access control'",
@@ -11,7 +11,6 @@
           "tier": "core",
           "title": "Model Purpose",
           "type": "string",
-          "validation_baseline": "TF-AI-001",
           "why_we_need_this": "EU AI Act requires clear purpose statement for high-risk AI systems"
         },
         "model_card_ref": {
@@ -31,7 +30,6 @@
           "example": "https://example.com/models/anomaly-detector-v2/card.html",
           "tier": "core",
           "title": "Model Card Ref",
-          "validation_baseline": "TF-AI-002",
           "why_we_need_this": "Model cards are emerging standard for AI transparency (Google, Hugging Face)"
         },
         "training_data_source": {
@@ -72,7 +70,6 @@
           "tier": "extended",
           "title": "Bias Testing Performed",
           "type": "boolean",
-          "validation_baseline": "TF-AI-003",
           "why_we_need_this": "EU AI Act and US NIST AI RMF require bias assessment for high-risk systems"
         },
         "adversarial_robustness_tested": {
@@ -374,7 +371,7 @@
           "tier": "extended",
           "title": "Use Case",
           "type": "string",
-          "validation_baseline": "TF-SEC-002",
+          "validation_baseline": "TF-SL-FR3-CR3.1",
           "why_we_need_this": "Different certificate types have different validation rules, rotation requirements, and trust chains"
         },
         "required": {
@@ -622,7 +619,7 @@
           "tier": "core",
           "title": "Requires Cloud Connectivity",
           "type": "boolean",
-          "validation_baseline": "TF-CLOUD-001",
+          "validation_baseline": "TF-LIFE-004",
           "why_we_need_this": "Air-gapped environments cannot use cloud-dependent devices"
         },
         "offline_graceful_degradation": {
@@ -791,7 +788,6 @@
               "type": "null"
             }
           ],
-          "baseline": "TF-SAASBOM-001",
           "default": null,
           "description": "List of services requiring authentication (from SaaSBOM authenticated flag)",
           "example": [
@@ -814,7 +810,6 @@
               "type": "null"
             }
           ],
-          "baseline": "TF-SAASBOM-002",
           "default": null,
           "description": "Services that cross trust boundaries (from SaaSBOM x-trust-boundary property)",
           "example": [
@@ -1077,7 +1072,6 @@
           "tier": "core",
           "title": "Regulatory Certifications",
           "type": "array",
-          "validation_baseline": "TF-COMPLIANCE-001",
           "why_we_need_this": "Import/export compliance; many countries require local certifications"
         },
         "security_standards_compliance": {
@@ -1115,7 +1109,6 @@
           "tier": "core",
           "title": "Security Standards Compliance",
           "type": "array",
-          "validation_baseline": "TF-COMPLIANCE-002",
           "why_we_need_this": "Buyers filter vendors by compliance with industry-specific standards"
         },
         "assurance_level": {
@@ -1141,7 +1134,6 @@
             "certified",
             "none"
           ],
-          "validation_baseline": "TF-COMPLIANCE-003",
           "why_we_need_this": "Self-assessed claims are less trustworthy than third-party audits/certifications"
         },
         "security_contact": {
@@ -1158,7 +1150,7 @@
           "example": "security@example.com",
           "tier": "extended",
           "title": "Security Contact",
-          "validation_baseline": "TF-COMPLIANCE-004",
+          "validation_baseline": "TF-CORE-009",
           "why_we_need_this": "Researchers need contact point to report vulnerabilities (NIS2 Article 21 requirement)"
         },
         "pgp_key_id": {
@@ -1811,7 +1803,6 @@
           "tier": "extended",
           "title": "Wireless Capabilities",
           "type": "array",
-          "validation_baseline": "TF_WIRELESS_V1",
           "why_we_need_this": "NetOps needs to provision spectrum, Security validates encryption modes"
         },
         "allows_unrestricted_outbound": {
@@ -1821,8 +1812,7 @@
           "tier": "extended",
           "title": "Allows Unrestricted Outbound",
           "type": "boolean",
-          "validation_baseline": "TF_NETWORK_INTENT_V1",
-          "why_we_need_this": "Triggers TF-NET-003 validation - requires business justification"
+          "why_we_need_this": "Firewall teams need to know whether the device must reach any outbound destination"
         },
         "ip_assignment_method": {
           "anyOf": [
@@ -1880,7 +1870,6 @@
           "tier": "advanced",
           "title": "Industrial Protocols",
           "type": "array",
-          "validation_baseline": "TF_INDUSTRIAL_V1",
           "why_we_need_this": "ICS security teams validate OT protocol security"
         },
         "multicast_required": {
@@ -2467,7 +2456,7 @@
       "description": "Represents a deviation from baseline requirements.\n\nException-based reporting: only controls that are non-compliant or require\nmanual verification are documented as deviations. Silence implies compliance.",
       "properties": {
         "id": {
-          "description": "Control ID (e.g., TF-CORE-001, TF_CORE_V1-TF-CORE-001, or TF-SL-FR1-CR1.1)",
+          "description": "Control ID (e.g., TF-CORE-013, TF_CORE_V1-TF-CORE-013, or TF-SL-FR1-CR1.1)",
           "pattern": "^([A-Z_0-9]+-)*[A-Z]+-[A-Z0-9]+-[A-Z0-9.]+$",
           "title": "Id",
           "type": "string"
@@ -3159,7 +3148,6 @@
           "tier": "extended",
           "title": "Protocol",
           "type": "string",
-          "validation_baseline": "TF_INDUSTRIAL_V1",
           "why_we_need_this": "ICS security teams need to know what OT protocols are exposed"
         },
         "enabled": {
@@ -3198,8 +3186,7 @@
           "if_false_expect": "High risk - anonymous industrial protocol access",
           "tier": "extended",
           "title": "Authentication Required",
-          "type": "boolean",
-          "validation_baseline": "TF_INDUSTRIAL_V1"
+          "type": "boolean"
         },
         "notes": {
           "anyOf": [
@@ -3240,7 +3227,7 @@
           "example": "2028-12-31",
           "tier": "core",
           "title": "Eol Date",
-          "validation_baseline": "TF-LIFECYCLE-001",
+          "validation_baseline": "TF-LIFE-001",
           "why_we_need_this": "Security teams need to plan migrations before support ends"
         },
         "update_mechanism": {
@@ -3281,7 +3268,7 @@
             "container_registry",
             "ota_encrypted"
           ],
-          "validation_baseline": "TF-IOT-CORE-007",
+          "validation_baseline": "TF-CORE-007",
           "why_we_need_this": "Security teams need to know if device can be patched remotely or requires physical access"
         },
         "update_frequency": {
@@ -3364,8 +3351,7 @@
           ],
           "tier": "extended",
           "title": "Bom References",
-          "validation_baseline": "TF-LIFECYCLE-002",
-          "why_we_need_this": "Single location for all BOM file paths. tf-generate reads these paths and auto-scans the referenced files — no --sbom/--hbom/--cbom CLI args needed."
+          "why_we_need_this": "Single location for all BOM file paths. tf-generate reads these paths and auto-scans the referenced files, so it needs no --sbom/--hbom/--cbom CLI args."
         },
         "suppliers": {
           "anyOf": [
@@ -3470,7 +3456,6 @@
               "type": "null"
             }
           ],
-          "baseline": "TF-SBOM-001",
           "default": null,
           "description": "Top 10-20 most critical software components with supply chain metadata (external refs, hashes, evidence)",
           "example": [
@@ -3808,7 +3793,7 @@
       "description": "Compensating control for a deviation.",
       "properties": {
         "control": {
-          "description": "Baseline control ID that failed (e.g., 'TF-CORE-001')",
+          "description": "Baseline control ID that failed (e.g., 'TF-CORE-013')",
           "minLength": 1,
           "title": "Control",
           "type": "string"
@@ -4226,7 +4211,7 @@
           ],
           "tier": "advanced",
           "title": "Encryption Method",
-          "why_we_need_this": "Identifies unencrypted connections that need protection (TF-CORE-008)"
+          "why_we_need_this": "Identifies unencrypted connections that need protection (TF-NET-008)"
         },
         "data_classification": {
           "anyOf": [
@@ -4248,7 +4233,7 @@
           "tier": "advanced",
           "title": "Data Classification",
           "validation_baseline": "TF_NETWORK_INTENT_V1",
-          "why_we_need_this": "Ensures encryption strength matches data sensitivity (TF-NET-009)"
+          "why_we_need_this": "Ensures encryption strength matches data sensitivity (TF-NET-008)"
         },
         "max_connections": {
           "anyOf": [
@@ -4269,7 +4254,7 @@
           ],
           "tier": "advanced",
           "title": "Max Connections",
-          "why_we_need_this": "Resource planning, DDoS risk assessment, and capacity validation (TF-NET-010)"
+          "why_we_need_this": "Resource planning, DDoS risk assessment, and capacity validation (TF-NET-009)"
         },
         "bandwidth_requirement": {
           "anyOf": [
@@ -4353,7 +4338,7 @@
           "tier": "core",
           "title": "Log Destinations",
           "type": "array",
-          "validation_baseline": "TF-OBS-001",
+          "validation_baseline": "TF-SL-FR6-CR6.1",
           "why_we_need_this": "SIEM integration requires knowing where/how to collect logs"
         },
         "supports_remote_logging": {
@@ -4406,7 +4391,6 @@
           "tier": "core",
           "title": "Management Interfaces",
           "type": "array",
-          "validation_baseline": "TF-OBS-003",
           "why_we_need_this": "NetOps needs to know how to configure/monitor the device"
         },
         "default_management_disabled": {
@@ -4453,7 +4437,6 @@
             "required_for_operation": true
           },
           "tier": "extended",
-          "validation_baseline": "TF-OBS-005",
           "why_we_need_this": "Accurate time is critical for log correlation, certificate validation, OTA updates"
         },
         "time_zone_configurable": {
@@ -4595,7 +4578,6 @@
               "type": "null"
             }
           ],
-          "baseline": "TF-OBOM-001",
           "data_source": "Extracted from OBOM internal.deployment.*, internal.owners.*, internal.backup.* properties",
           "default": null,
           "description": "Operational deployment metadata from OBOM (internal.* properties)",
@@ -4758,7 +4740,7 @@
           "tier": "extended",
           "title": "Has Tamper Detection",
           "type": "boolean",
-          "validation_baseline": "TF-PHYSICAL-001",
+          "validation_baseline": "TF-SL-FR7-CR7.1",
           "why_we_need_this": "High-security deployments (payment, medical, gov) require tamper protection"
         },
         "tamper_response_actions": {
@@ -4884,7 +4866,6 @@
           "tier": "core",
           "title": "Power Requirements",
           "type": "array",
-          "validation_baseline": "TF-PHYSICAL-003",
           "why_we_need_this": "Infrastructure planning - do we need PoE switches or AC outlets?"
         },
         "environmental_specs": {
@@ -4904,7 +4885,6 @@
             "operating_temp_min_celsius": -40.0
           },
           "tier": "extended",
-          "validation_baseline": "TF-PHYSICAL-004",
           "why_we_need_this": "Site surveys need to know if device works in location (outdoor vs data center)"
         },
         "supports_sleep_mode": {
@@ -5028,7 +5008,6 @@
           "tier": "extended",
           "title": "Regulatory Certifications",
           "type": "array",
-          "validation_baseline": "TF-PHYSICAL-005",
           "why_we_need_this": "Legal requirement - cannot deploy without required certifications for region"
         },
         "intended_deployment_regions": {
@@ -5067,7 +5046,6 @@
               "type": "null"
             }
           ],
-          "baseline": "TF-HBOM-001",
           "default": null,
           "description": "Quick certification summary for badge display. Example: ['FCC', 'CE', 'UL', 'RoHS']",
           "example": [
@@ -5545,7 +5523,7 @@
           "tier": "core",
           "title": "Authentication Methods",
           "type": "array",
-          "validation_baseline": "TF-SEC-001",
+          "validation_baseline": "TF-IAM-003",
           "why_we_need_this": "Security teams need complete inventory of auth methods to disable insecure ones"
         },
         "authentication_required": {
@@ -5578,7 +5556,7 @@
           "example": false,
           "tier": "core",
           "title": "Default Credentials Exist",
-          "validation_baseline": "TF-IOT-CORE-001",
+          "validation_baseline": "TF-IAM-001",
           "why_we_need_this": "Default credentials are #1 IoT attack vector (Mirai botnet). NIS2/CRA compliance requires disclosure."
         },
         "default_credentials_details": {
@@ -5604,7 +5582,7 @@
           "tier": "core",
           "title": "Mfa Supported",
           "type": "boolean",
-          "validation_baseline": "TF-SEC-003",
+          "validation_baseline": "TF-IAM-002",
           "why_we_need_this": "Compliance (NIS2, PCI-DSS, NIST 800-53) mandates MFA for privileged access"
         },
         "mfa_enforced_by_default": {
@@ -5637,7 +5615,7 @@
           "tier": "extended",
           "title": "Certificate Policies",
           "type": "array",
-          "validation_baseline": "TF-SEC-002",
+          "validation_baseline": "TF-SL-FR3-CR3.1",
           "why_we_need_this": "Unified view of certificate policies (was scattered across 4 profiles). Actual certificates in CBOM."
         },
         "sso_supported": {
@@ -5696,7 +5674,7 @@
           "tier": "core",
           "title": "Encryption Capabilities",
           "type": "array",
-          "validation_baseline": "TF-SEC-005",
+          "validation_baseline": "TF-LIFE-006",
           "why_we_need_this": "Data breach regulations (GDPR, CCPA, NIS2) require encryption transparency"
         },
         "tls_enforced": {
@@ -5876,7 +5854,7 @@
           "tier": "extended",
           "title": "Secure Boot Enabled",
           "type": "boolean",
-          "validation_baseline": "TF-SEC-007",
+          "validation_baseline": "TF-IAM-006",
           "why_we_need_this": "Prevents bootkit/rootkit malware; required by Cyber Resilience Act (CRA)"
         },
         "verified_boot_enabled": {
@@ -5895,7 +5873,6 @@
           "tier": "extended",
           "title": "Debug Interfaces Disabled",
           "type": "boolean",
-          "validation_baseline": "TF-IOT-CORE-006",
           "why_we_need_this": "Open debug ports allow physical attacks (firmware extraction, privilege escalation)"
         },
         "security_modules": {
@@ -5918,7 +5895,6 @@
           "tier": "extended",
           "title": "Security Modules",
           "type": "array",
-          "validation_baseline": "TF-LINUX-004",
           "why_we_need_this": "LSMs provide defense-in-depth (limit exploit impact even if vulnerability exists)"
         },
         "kernel_hardening_flags": {
@@ -5939,7 +5915,6 @@
           },
           "tier": "advanced",
           "title": "Kernel Hardening Flags",
-          "validation_baseline": "TF-LINUX-005",
           "why_we_need_this": "Kernel hardening reduces attack surface (CIS benchmarks require specific settings)"
         },
         "third_party_security_tools": {
@@ -7209,7 +7184,6 @@
           "tier": "core",
           "title": "Version",
           "type": "string",
-          "validation_baseline": "TF_WIRELESS_V1",
           "why_we_need_this": "Procurement teams need to match vendor specs to requirements"
         },
         "security_modes": {
@@ -7235,7 +7209,6 @@
           "tier": "extended",
           "title": "Security Modes",
           "type": "array",
-          "validation_baseline": "TF_WIRELESS_V1",
           "why_we_need_this": "Security teams validate minimum encryption standards (WPA3, not WPA2-PSK)"
         },
         "frequency_bands": {

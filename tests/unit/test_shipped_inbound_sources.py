@@ -37,6 +37,14 @@ _JSON = sorted(
         *(_ROOT / "docs" / "schemas").rglob("*.json"),
     }
 )
+# The rows the wizard puts in a table when the vendor picks a product type:
+# its source file, the site page and the page tf-wizard serves
+_WIZARD = [
+    "wizard/wizard_extensions.json",
+    "docs/wizard/index.html",
+    "src/techfacts/cli/commands/wizard.html",
+]
+_SECTION_DATA = "const SECTION_DATA = "
 
 
 def _name(path: Path) -> str:
@@ -71,6 +79,26 @@ def _markdown_rows(text: str) -> Iterator[tuple[int, dict[str, str]]]:
             yield number, dict(zip(header, cells, strict=False))
 
 
+def _wizard_starter_rows(path: Path) -> list[tuple[str, dict[str, str]]]:
+    """(product type, row) for each starter row in the wizard's tables."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".json":
+        return [
+            (kind, row)
+            for kind, tables in json.loads(text)["starter_templates"].items()
+            for rows in tables.values()
+            for row in rows
+        ]
+    start = text.index(_SECTION_DATA) + len(_SECTION_DATA)
+    data = text[start : text.index("// === SECTION_DATA_END ===", start)]
+    return [
+        (kind, row)
+        for section in json.loads(data.strip().removesuffix(";"))
+        for kind, rows in (section.get("starter_templates") or {}).items()
+        for row in rows
+    ]
+
+
 def _json_rules(value: Any) -> Iterator[dict[str, Any]]:
     if isinstance(value, dict):
         if isinstance(value.get("direction"), str) and "port_range" in value:
@@ -103,6 +131,19 @@ def test_json_inbound_rules_name_their_sources(path):
         if _open_to_any(rule["direction"], rule.get("remote_endpoint"))
     ]
     assert open_rules == []
+
+
+@pytest.mark.parametrize("name", _WIZARD)
+def test_wizard_starter_rows_name_their_sources(name):
+    rows = _wizard_starter_rows(_ROOT / name)
+    open_rows = [
+        f"{kind}: port {row.get('Port')} from {row.get('Endpoint')!r}"
+        for kind, row in rows
+        if "Direction" in row and _open_to_any(row["Direction"], row.get("Endpoint"))
+    ]
+
+    assert [kind for kind, row in rows if row.get("Direction") == "inbound"]
+    assert open_rows == []
 
 
 def test_the_scan_covers_the_shipped_templates_and_guides():

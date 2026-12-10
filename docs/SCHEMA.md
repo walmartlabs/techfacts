@@ -64,8 +64,8 @@ Critical for EU AI Act, algorithmic accountability, and responsible AI procureme
 - Tier 2 (Extended): 3 fields, 5 minutes - "Training data? Bias testing? Privacy?"
 - Tier 3 (Advanced): 2 fields, 5 minutes - "Performance metrics, update cadence"
 
-Data capture profile only (no active baseline — TF_AI_TRANSPARENCY_V1 was removed
-because it has zero automated checkers). Vendors can still populate these fields.
+Data capture profile only: no baseline checks these fields. Vendors can still
+populate them.
 
 | Field | Type | Required | Description |
 |:--|:--|:--|:--|
@@ -417,7 +417,7 @@ manual verification are documented as deviations. Silence implies compliance.
 
 | Field | Type | Required | Description |
 |:--|:--|:--|:--|
-| `id` | `str` | yes | Control ID (e.g., TF-CORE-001, TF_CORE_V1-TF-CORE-001, or TF-SL-FR1-CR1.1) |
+| `id` | `str` | yes | Control ID (e.g., TF-CORE-013, TF_CORE_V1-TF-CORE-013, or TF-SL-FR1-CR1.1) |
 | `requirement` | `str` | yes | The baseline requirement text that was not met |
 | `status` | `DeviationStatus` | yes |  |
 | `justification` | `str` | yes | Why this deviation exists (technical or business constraint) |
@@ -621,7 +621,7 @@ Compensating control for a deviation.
 
 | Field | Type | Required | Description |
 |:--|:--|:--|:--|
-| `control` | `str` | yes | Baseline control ID that failed (e.g., 'TF-CORE-001') |
+| `control` | `str` | yes | Baseline control ID that failed (e.g., 'TF-CORE-013') |
 | `description` | `str` | yes |  |
 
 ### NetworkInfrastructure

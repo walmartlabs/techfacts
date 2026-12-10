@@ -332,7 +332,7 @@ class SBOMDiff:
         """
         Assess overall risk level for OTA update.
 
-        Risk logic:
+        Risk logic, with the share of components counted by _churn:
         - CRITICAL: New KEV vulnerabilities introduced
         - HIGH: New CRITICAL/HIGH CVEs introduced, or >20% components changed
         - MEDIUM: Minor CVE increases, or 10-20% components changed
@@ -367,15 +367,12 @@ class SBOMDiff:
             )
 
         # HIGH: Major component churn (>20%)
-        if summary.total_components_baseline > 0:
-            churn_pct = (
-                summary.added_count + summary.removed_count + summary.updated_count
-            ) / summary.total_components_baseline
-            if churn_pct > 0.20:
-                return (
-                    RiskLevel.HIGH,
-                    f"⚠️ {int(churn_pct * 100)}% of components changed (high churn risk)",
-                )
+        churn = self._churn(summary)
+        if churn is not None and churn > 0.20:
+            return (
+                RiskLevel.HIGH,
+                f"⚠️ {int(churn * 100)}% of components changed (high churn risk)",
+            )
 
         # MEDIUM: Moderate changes
         if summary.new_vulnerabilities > summary.fixed_vulnerabilities:
@@ -384,15 +381,11 @@ class SBOMDiff:
                 f"⚠️ {summary.new_vulnerabilities} new CVEs, {summary.fixed_vulnerabilities} fixed (net increase)",
             )
 
-        if summary.total_components_baseline > 0:
-            churn_pct = (
-                summary.added_count + summary.removed_count + summary.updated_count
-            ) / summary.total_components_baseline
-            if churn_pct > 0.10:
-                return (
-                    RiskLevel.MEDIUM,
-                    f"Moderate changes: {int(churn_pct * 100)}% of components affected",
-                )
+        if churn is not None and churn > 0.10:
+            return (
+                RiskLevel.MEDIUM,
+                f"Moderate changes: {int(churn * 100)}% of components affected",
+            )
 
         # LOW: Security improved or minimal changes
         if summary.fixed_vulnerabilities > 0:
@@ -402,6 +395,20 @@ class SBOMDiff:
             )
 
         return (RiskLevel.LOW, f"✓ Minimal changes: {summary.updated_count} components updated")
+
+    @staticmethod
+    def _churn(summary: DiffSummary) -> float | None:
+        """The share of components that changed, of the components in either artifact.
+
+        A component in both artifacts is unchanged or updated. One in a single
+        artifact was added or removed, and counts once: replacing the only
+        component is 100%, not 200%. None when the baseline has no components.
+        """
+        if summary.total_components_baseline <= 0:
+            return None
+        changed = summary.added_count + summary.removed_count + summary.updated_count
+        in_either = summary.total_components_updated + summary.removed_count
+        return changed / in_either
 
     def _generate_recommendations(
         self,

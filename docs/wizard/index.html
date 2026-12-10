@@ -2879,14 +2879,14 @@ tr.visible .expand-btn {
                     "Direction": "inbound",
                     "Port": "443",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "HTTPS management interface"
                 },
                 {
                     "Direction": "inbound",
                     "Port": "22",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "SSH administrative access"
                 },
                 {
@@ -2916,7 +2916,7 @@ tr.visible .expand-btn {
                     "Direction": "inbound",
                     "Port": "443",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "HTTPS API endpoint"
                 },
                 {
@@ -2939,21 +2939,21 @@ tr.visible .expand-btn {
                     "Direction": "inbound",
                     "Port": "443",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "HTTPS management interface"
                 },
                 {
                     "Direction": "inbound",
                     "Port": "22",
                     "Protocol": "TCP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "SSH administrative access"
                 },
                 {
                     "Direction": "inbound",
                     "Port": "161",
                     "Protocol": "UDP",
-                    "Endpoint": "*",
+                    "Endpoint": "TODO: Source IP, CIDR or hostname",
                     "Purpose": "SNMP monitoring"
                 },
                 {
@@ -5400,7 +5400,8 @@ function stepRowObjects(section, idx) {
         section.table_columns.forEach(function(col) {
             var val = row[col.label];
             if (isBlankAnswer(val)) return;
-            rowObj[col.key] = toJsonValue(col, val);
+            var json = toJsonValue(col, val);
+            if (json !== undefined) rowObj[col.key] = json;
         });
         if (Object.keys(rowObj).length > 0) objects.push(rowObj);
     });
@@ -5761,7 +5762,7 @@ function isBlankAnswer(text) {
     return isUnfilledValue(text) || low === "n/a" || low === "-" || low === "—";
 }
 
-// The JSON value tf-generate reads from a wizard answer
+// The JSON value tf-generate reads from a wizard answer, or undefined for none
 function toJsonValue(def, text) {
     text = String(text).trim();
     if (def.json_type === "bool") {
@@ -5774,7 +5775,17 @@ function toJsonValue(def, text) {
         return isFinite(num) ? num : text;
     }
     if (def.json_type === "list") {
-        return text.split(",").map(function(item) { return item.trim(); }).filter(Boolean);
+        // Same rule as split_answers() in file_loaders.py: a TBD item holds no
+        // answer, and a TODO item ends the list, as the hint after it often
+        // lists examples. md_parser writes no key for a list without answers.
+        var items = [];
+        var parts = text.split(",");
+        for (var i = 0; i < parts.length; i++) {
+            var item = parts[i].trim();
+            if (item.toUpperCase().indexOf("TODO") === 0) break;
+            if (!isUnfilledValue(item)) items.push(item);
+        }
+        return items.length ? items : undefined;
     }
     // A path does not say whether the file is CycloneDX, SPDX or CSAF
     if (def.json_type === "bom_ref") return { path: text };
@@ -8759,7 +8770,8 @@ function generateJSON() {
             section.fields.forEach(function(field) {
                 const val = getFieldValueByIdx(idx, field.label);
                 if (isBlankAnswer(val)) return;
-                setPath(sectionObj, field.key, toJsonValue(field, val));
+                const json = toJsonValue(field, val);
+                if (json !== undefined) setPath(sectionObj, field.key, json);
             });
             // As in generateMarkdown(), an uploaded file replaces a typed path
             if (section.heading === "Lifecycle") {

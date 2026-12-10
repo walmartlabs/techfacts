@@ -1,0 +1,161 @@
+# Copyright (c) Walmart Inc.
+#
+# This source code is licensed under the Apache 2.0 license found in the
+# LICENSE file in the root directory of this source tree.
+
+"""The baselines and controls the published schema names exist and check the fields they are on."""
+
+import inspect
+import json
+import re
+from functools import cache
+from typing import Any
+
+import pytest
+
+from techfacts.baselines.registry import BaselineRegistry
+from techfacts.cli.workflows.validation_runner import ValidationRunner
+from techfacts.schema import artifact_json_schema
+from techfacts.validation import SystemInventory, ValidationEngine
+
+# A baseline ID (TF_CORE_V1) or a control ID (TF-NET-002, TF-SL-FR1-CR1.1). A
+# control ID has three parts or more, so "TF-M" (Trusted Firmware-M) is not one.
+_REFERENCE = re.compile(r"\bTF_[A-Z0-9_]*?_V\d+\b|\bTF-[A-Z0-9]+(?:[-.][A-Z0-9]+)+")
+
+# The names a checker reads: the quoted snake_case words in its source
+_QUOTED_NAME = re.compile(r"[\"']([a-z_][a-z0-9_]*)[\"']")
+
+# JSON Schema keywords. The other keys of a property come from the model's
+# json_schema_extra metadata, where a baseline or control ID is a claim that it
+# checks the field: validation_baseline, why_we_need_this, if_value_is.
+_SCHEMA_KEYWORDS = {
+    "$ref",
+    "additionalProperties",
+    "allOf",
+    "anyOf",
+    "const",
+    "default",
+    "description",
+    "enum",
+    "examples",
+    "exclusiveMaximum",
+    "exclusiveMinimum",
+    "format",
+    "items",
+    "maxItems",
+    "maxLength",
+    "maximum",
+    "minItems",
+    "minLength",
+    "minimum",
+    "oneOf",
+    "pattern",
+    "prefixItems",
+    "properties",
+    "required",
+    "title",
+    "type",
+    "uniqueItems",
+}
+
+
+@cache
+def _schema() -> dict[str, Any]:
+    return artifact_json_schema()
+
+
+@cache
+def _registry() -> BaselineRegistry:
+    return BaselineRegistry(BaselineRegistry.get_bundled_registry_path(), load_plugins=False)
+
+
+@cache
+def _controls_by_baseline() -> dict[str, frozenset[str]]:
+    registry = _registry()
+    return {
+        baseline_id: frozenset(registry.get_baseline(baseline_id).get_all_controls())
+        for baseline_id in registry.list_baselines()
+    }
+
+
+@cache
+def _checkers() -> dict[str, type]:
+    """The checker class tf-generate registers for each control, with a template present."""
+    runner = ValidationRunner(BaselineRegistry.get_bundled_registry_path())
+    template = {"product_identity": {"product_type": "iot"}}
+    found: dict[str, type] = {}
+    for baseline_id in _controls_by_baseline():
+        baseline = runner._get_baseline(baseline_id)
+        engine = ValidationEngine(baseline)
+        runner._register_checkers(engine, baseline, baseline_id, template, SystemInventory())
+        found.update({cid: type(checker) for cid, checker in engine.checkers.items()})
+    return found
+
+
+def _names_read(control_ids: frozenset[str] | set[str]) -> set[str]:
+    checkers = _checkers()
+    return {
+        name
+        for cid in control_ids
+        if cid in checkers
+        for name in _QUOTED_NAME.findall(inspect.getsource(checkers[cid]))
+    }
+
+
+def _claims() -> list[tuple[str, str, str]]:
+    """(object, field, ID) for each ID in a property's metadata."""
+    schema = _schema()
+    objects = {**schema.get("$defs", {}), "TechFactsArtifact": schema}
+    found = []
+    for object_name, definition in sorted(objects.items()):
+        for field, prop in sorted(definition.get("properties", {}).items()):
+            metadata = {k: v for k, v in prop.items() if k not in _SCHEMA_KEYWORDS}
+            for ref in sorted(set(_REFERENCE.findall(json.dumps(metadata)))):
+                found.append((object_name, field, ref))
+    return found
+
+
+def _held_fields(object_name: str, field: str) -> set[str]:
+    """The fields of the object a property holds, alone or in a list."""
+    schema = _schema()
+    objects = {**schema.get("$defs", {}), "TechFactsArtifact": schema}
+    prop = json.dumps(objects[object_name]["properties"][field])
+    held = re.findall(r'"\$ref": "#/\$defs/([^"]+)"', prop)
+    return {name for ref in held for name in objects.get(ref, {}).get("properties", {})}
+
+
+def test_every_baseline_and_control_the_schema_names_exists():
+    known = set(_controls_by_baseline())
+    for controls in _controls_by_baseline().values():
+        known |= controls
+
+    named = set(_REFERENCE.findall(json.dumps(_schema())))
+
+    assert sorted(named - known) == []
+
+
+def test_the_reference_pattern_finds_both_kinds_of_id():
+    text = "TF_CORE_V1-TF-CORE-013, TF-SL-FR1-CR1.1 and TF-NET-002. ARM TrustZone with TF-M"
+
+    assert _REFERENCE.findall(text) == [
+        "TF_CORE_V1",
+        "TF-CORE-013",
+        "TF-SL-FR1-CR1.1",
+        "TF-NET-002",
+    ]
+
+
+@pytest.mark.parametrize(("object_name", "field", "ref"), _claims())
+def test_a_named_control_checks_the_field(object_name, field, ref):
+    controls_by_baseline = _controls_by_baseline()
+    if ref in controls_by_baseline:
+        # A baseline checks a field, or the fields of the objects it holds
+        read = _names_read(controls_by_baseline[ref])
+        assert read & ({field} | _held_fields(object_name, field)), (
+            f"{object_name}.{field} names {ref}, and no checker of {ref} reads it"
+        )
+    else:
+        assert ref in _checkers(), f"{object_name}.{field} names {ref}, which has no checker"
+        assert field in _names_read({ref}), (
+            f"{object_name}.{field} names {ref}, whose checker does not read {field}"
+        )

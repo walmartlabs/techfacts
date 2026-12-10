@@ -187,7 +187,7 @@ class TestDisclosureWiring:
 
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.FAIL,
                 message="Default credentials present",
                 details={"field": "default_credentials_present"},
@@ -216,7 +216,7 @@ class TestDisclosureWiring:
 
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.FAIL,
                 message="Default credentials present",
                 details={"field": "default_credentials_present"},
@@ -244,15 +244,15 @@ class TestDisclosureWiring:
 
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-001",
+                control_id="TF-IAM-003",
                 status=CheckResult.PASS,
-                message="Authentication required",
-                details={"field": "authentication_required"},
+                message="Authentication methods declared",
+                details={"field": "authentication_methods"},
             ),
         ]
         disclosures = [
             {
-                "field": "authentication_required",
+                "field": "authentication_methods",
                 "reason": "Unnecessary disclosure",
                 "mitigation": None,
             },
@@ -272,7 +272,7 @@ class TestDisclosureWiring:
 
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.FAIL,
                 message="Default credentials present",
             ),
@@ -292,7 +292,7 @@ class TestDisclosureWiring:
 
         results = [
             ControlCheckResult(
-                control_id="TF-CORE-003",
+                control_id="TF-IAM-001",
                 status=CheckResult.FAIL,
                 message="Default credentials present",
                 details={},  # No field in details
@@ -300,7 +300,7 @@ class TestDisclosureWiring:
         ]
         disclosures = [
             {
-                "field": "default_credentials",  # Maps to TF-CORE-003 via _FIELD_TO_CONTROL
+                "field": "default_credentials",  # Maps to TF-IAM-001 via _FIELD_TO_CONTROL
                 "reason": "Factory provisioning",
                 "mitigation": "Forced change",
             },

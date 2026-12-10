@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
   "meta": {
-    "report_uuid": "4e8f2b27-1a97-426b-8e87-39ebb7525c85",
-    "generated_at": "2026-12-09T22:58:49.867191Z",
+    "report_uuid": "52adb00a-7f7e-4356-8912-a3c4a2671ff3",
+    "generated_at": "2026-12-10T13:38:48.955156Z",
     "assurance_level": "SELF_ATTESTED",
     "baseline_standards": [
       "TF_CORE_V1",
@@ -17,12 +17,12 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
+        "public_key_ref": "sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
         "role": "vendor",
         "signer_identity": "Rockwell Automation, Inc.",
-        "timestamp": "2026-12-09T22:58:49Z",
-        "public_key_fingerprint": "84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
-        "value": "HyoCghcgwK1mnHbHaKdlyTbyx3qHWU4O4K5HO9RBRsGwEEe1GQJoxx2dipFdJY5vi3rW24vknUpnOBE6h3FWDQ=="
+        "timestamp": "2026-12-10T13:38:48Z",
+        "public_key_fingerprint": "4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23",
+        "value": "jp1kH4hh3UcjeWFfWrgqPC95WEH+AdLAXZ0ZEzoCcgnJXo+OQHKY+QIr067IuW4uz2Ya7B7PorGYePuPCPrOCg=="
       }
     ],
     "source_image": "Rockwell Automation, Inc./FactoryTalk View SE (Supervisory Edition) HMI Server:13.00.00 (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
@@ -309,7 +309,7 @@
             {
               "technology": "wifi_5ghz",
               "enabled": true,
-              "version": "N/A",
+              "version": "",
               "security_modes": [
                 "wpa2_enterprise",
                 "wpa3_enterprise"
@@ -1514,7 +1514,7 @@
     },
     "limiting_factor": "FR2",
     "overall_confidence": "VERIFIED",
-    "assessed_at": "2026-12-09T22:58:49.867169Z",
+    "assessed_at": "2026-12-10T13:38:48.955135Z",
     "total_crs_evaluated": 10,
     "total_crs_passed": 10
   }

@@ -51,6 +51,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   holds for each direction and which values TF-NET-002 and TF-NET-003 fail. The schema's
   network fields name the TF_NETWORK_INTENT_V1 baseline; they named TF_NETWORK_V1, which does
   not exist.
+- The wizard's starter rows for an IoT device, a SaaS product and an appliance ask which
+  addresses may reach each inbound port (`TODO: Source IP, CIDR or hostname`), as the tf-init
+  starter templates do. They named `*`, any address, for HTTPS, SSH and SNMP.
 - The Moxa, Rockwell and Siemens example artifacts and labels follow their updated templates,
   with the same deviations as before. The Moxa artifact's `meta.source_image` lists its OBOM,
   where it said UNKNOWN. A new demo key signs all four example artifacts, so verify them with
@@ -62,10 +65,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   industrial protocol row kept its TODO text. In a comma-separated Markdown list, a TODO item
   ends the list: from `ISO 27001, TODO: e.g., SOC 2`, tf-generate reads ISO 27001 alone. It
   read `TODO: e.g.` and `SOC 2` as two more certifications.
+- The wizard's JSON export reads a comma-separated answer as tf-generate reads the same answer
+  in the Markdown export: a TODO item ends the list, a TBD item holds no answer, and a list
+  without answers leaves its key out. From `TLSv1.3, TODO: e.g., TLSv1.2`, the JSON export
+  listed `TODO: e.g.` and `TLSv1.2` as two more TLS versions.
 - A network rule without a purpose, or an industrial protocol row without a role, stays in the
   artifact with the value blank, and TF-NET-004 reports the missing purpose. When a Markdown
   row left the purpose or the role blank or at TODO, tf-generate dropped the whole connectivity
   profile, every other rule with it.
+- A wireless capability without a version keeps a blank version in the artifact, and the label
+  leaves the version out. tf-generate wrote `N/A`, which reads as the vendor's answer that no
+  version applies. The Moxa and Rockwell example artifacts and labels no longer show `N/A` for
+  their radios.
 - TF-NET-002 fails a management port open to any address however the template writes it:
   `Any` and `ANY` fail as `any` did, spaces around the value do not matter, and `internet`
   counts as any address, as it did for TF-NET-003. tf-generate reads a rule's direction in any
@@ -104,6 +115,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
   points to it.
 - SKILL.md shows its example template as one code block. GitHub ended the block at the first
   nested JSON block and rendered the rest of the example as SKILL.md headings.
+- A vendor disclosure marks a failed control as disclosed only when that control checks the
+  disclosed field: Default Credentials (TF-IAM-001), Secure Boot (TF-IAM-006) and unrestricted
+  outbound access (TF-NET-003). tf-generate matched these fields to controls that do not exist,
+  or to the wrong control: the wizard's Default Credentials and Secure Boot disclosures left
+  TF-IAM-001 and TF-IAM-006 failed, an unrestricted outbound disclosure covered a rule without
+  a purpose (TF-NET-004), and a TLS Enforced disclosure covered weak ciphers (TF-CRYPTO-001).
+- The published artifact schema names, in `validation_baseline`, only controls that exist and
+  check the field, such as TF-IAM-001 for `default_credentials_exist`. It named controls and
+  baselines that do not exist, such as TF-SEC-001, TF-IOT-CORE-006 and TF_WIRELESS_V1. Fields
+  no control checks no longer name one, and the AI transparency profile says no baseline
+  checks it. Three network fields cite the control that checks them; they cited TF-CORE-008,
+  TF-NET-009 and TF-NET-010. The `Deviation.id` and `Mitigation.control` examples use
+  TF-CORE-013, a TF_CORE_V1 control, in place of TF-CORE-001, which does not exist.
+- `python -m techfacts.cli.diff artifacts` gives churn as a share of the components in either
+  artifact, so it stays at or below 100%. Two artifacts with one different component each
+  reported 200%, and adding three components to ten reported 30%; they report 100% and 23%.
+  The Total Components row shows a drop as `-1`; it showed `+-1`.
+- The CLI guide calls `minimal-artifact.json`, which tf-init writes, an example artifact. It
+  called the file a template.
 
 ## [1.0.0-rc1] - 2026-12-08
 
