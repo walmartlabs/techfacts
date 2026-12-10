@@ -116,11 +116,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This pr
 - SKILL.md shows its example template as one code block. GitHub ended the block at the first
   nested JSON block and rendered the rest of the example as SKILL.md headings.
 - A vendor disclosure marks a failed control as disclosed only when that control checks the
-  disclosed field: Default Credentials (TF-IAM-001), Secure Boot (TF-IAM-006) and unrestricted
-  outbound access (TF-NET-003). tf-generate matched these fields to controls that do not exist,
-  or to the wrong control: the wizard's Default Credentials and Secure Boot disclosures left
-  TF-IAM-001 and TF-IAM-006 failed, an unrestricted outbound disclosure covered a rule without
-  a purpose (TF-NET-004), and a TLS Enforced disclosure covered weak ciphers (TF-CRYPTO-001).
+  disclosed field: Default Credentials (TF-IAM-001), Secure Boot (TF-IAM-006), unrestricted
+  outbound access (TF-NET-003), TLS Enforced (TF-SL-FR3-CR3.1 and TF-SL-FR4-CR4.1) and
+  Authentication Required (TF-SL-FR1-CR1.1 and TF-SL-FR2-CR2.1). tf-generate matched these
+  fields to controls that do not exist, or to the wrong control: the wizard's Default
+  Credentials and Secure Boot disclosures left TF-IAM-001 and TF-IAM-006 failed, TLS Enforced
+  and Authentication Required disclosures left those IEC 62443 checks failed, an unrestricted
+  outbound disclosure covered a rule without a purpose (TF-NET-004), and a TLS Enforced
+  disclosure covered weak ciphers (TF-CRYPTO-001).
 - The published artifact schema names, in `validation_baseline`, only controls that exist and
   check the field, such as TF-IAM-001 for `default_credentials_exist`. It named controls and
   baselines that do not exist, such as TF-SEC-001, TF-IOT-CORE-006 and TF_WIRELESS_V1. Fields
