@@ -201,37 +201,52 @@ def normalize_compliance(vendor_template: dict[str, Any]) -> dict[str, Any]:
     return template
 
 
-def normalize_network_rules(vendor_template: dict[str, Any]) -> dict[str, Any]:
-    """Return the template with each network rule read as md_parser reads a table row.
+_NOTHING = object()  # What is left of a value that holds no answer
 
-    md_parser leaves out a cell that holds no answer, such as "TODO: Source
-    IP, CIDR or hostname", and leaves out a row with no answers. A JSON
-    template reaches the checkers as written, so a TODO source would pass
-    TF-NET-002 as an address and a TODO purpose would pass TF-NET-004 as a
-    purpose. This drops each unanswered value from each rule, and each rule
-    left with no values, so a JSON rule reads as its Markdown row does. The
-    input template is not modified.
+
+def _answers_in(value: Any) -> Any:
+    """``value`` without its unanswered parts, or _NOTHING when none are left.
+
+    An object or list that held values and loses them all holds no answer.
+    One that was empty as written stays. Keys that start with "_", such as
+    _metadata, are notes and stay as written.
     """
-    profiles = template_profiles(vendor_template)
-    connectivity = profiles.get("connectivity")
-    if not isinstance(connectivity, dict):
-        return vendor_template
-    rules = connectivity.get("network_requirements")
-    if not isinstance(rules, list):
-        return vendor_template
-    filled: list[Any] = []
-    for rule in rules:
-        if isinstance(rule, dict):
-            rule = {key: value for key, value in rule.items() if not is_unfilled(value)}
-            if not rule:
+    if is_unfilled(value):
+        return _NOTHING
+    if isinstance(value, dict):
+        kept: dict[Any, Any] = {}
+        for key, item in value.items():
+            if isinstance(key, str) and key.startswith("_"):
+                kept[key] = item
                 continue
-        filled.append(rule)
-    section = {**connectivity, "network_requirements": filled}
-    template = dict(vendor_template)
-    if profiles is vendor_template:
-        template["connectivity"] = section
-    else:
-        template["security_profiles"] = {**profiles, "connectivity": section}
+            answer = _answers_in(item)
+            if answer is not _NOTHING:
+                kept[key] = answer
+        return kept if kept or not value else _NOTHING
+    if isinstance(value, list):
+        items = [answer for answer in map(_answers_in, value) if answer is not _NOTHING]
+        return items if items or not value else _NOTHING
+    return value
+
+
+def normalize_unfilled(vendor_template: dict[str, Any]) -> dict[str, Any]:
+    """Return the template without its unanswered values, as md_parser reads Markdown.
+
+    md_parser leaves out a field, table cell or list item that holds no
+    answer, such as "TODO: Source IP, CIDR or hostname" or "TBD", and a row
+    left with no answers. A JSON template reaches tf-generate as written, so
+    a TODO certification would reach the artifact as a certification and a
+    TODO source would pass TF-NET-002 as an address. This drops each
+    unanswered value at any depth, and each object or list it leaves empty,
+    so a JSON template reads as its Markdown twin does. product_identity
+    and vendor_governance stay as objects, so the error for a missing
+    answer names its field. The input template is not modified.
+    """
+    answers = _answers_in(vendor_template)
+    template: dict[str, Any] = answers if isinstance(answers, dict) else {}
+    for name in REQUIRED_SECTIONS:
+        if isinstance(vendor_template.get(name), dict):
+            template.setdefault(name, {})
     return template
 
 
@@ -517,10 +532,10 @@ def generate_artifact(
     reaches the artifact through the template's compliance profile.
     """
     if vendor_template:
-        # The checkers then credit only the compliance values the artifact stores
+        # A TODO or TBD anywhere in a JSON template reads as no answer, as in Markdown
+        vendor_template = normalize_unfilled(vendor_template)
+        # and the checkers credit only the compliance values the artifact stores
         vendor_template = normalize_compliance(vendor_template)
-        # and read a TODO in a JSON network rule as no answer, as in Markdown
-        vendor_template = normalize_network_rules(vendor_template)
 
     # Step 1: Collect product information
     console.print("\n[bold]Step 1: Product Information[/bold]")

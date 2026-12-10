@@ -40,6 +40,7 @@ import click
 from rich.console import Console
 from rich.table import Table
 
+from techfacts.cli.options import HomePath, expand_home
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.crypto.canonical import parse_json
 from techfacts.crypto.signer import CryptoSigner, SignatureResult
@@ -81,11 +82,11 @@ def parse_key_spec(spec: str) -> tuple[str | None, Path]:
         role, path = None, spec
     if not path:
         raise ValueError(f"no key file in {spec!r}")
-    return role, Path(path).expanduser()
+    return role, Path(expand_home(path))
 
 
 @click.command()
-@click.argument("artifact_file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("artifact_file", type=HomePath(exists=True, dir_okay=False, path_type=Path))
 @click.option(
     "--public-key",
     "-k",

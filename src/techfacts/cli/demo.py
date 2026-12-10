@@ -27,6 +27,7 @@ from rich.console import Console
 from rich.markdown import Markdown
 from rich.panel import Panel
 
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics
 from techfacts.version import DOCS_URL, REPO_URL, __version__
 
@@ -142,7 +143,7 @@ SAMPLE_VENDOR_TEMPLATE = {
 @click.option(
     "--output",
     "-o",
-    type=click.Path(),
+    type=HomePath(),
     default="./techfacts-demo",
     help="Output directory for demo artifacts (default: ./techfacts-demo)",
 )

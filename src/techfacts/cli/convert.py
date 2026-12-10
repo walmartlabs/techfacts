@@ -21,6 +21,7 @@ from rich.console import Console
 
 from techfacts.cli.legacy_template import move_vulnerability_disclosure
 from techfacts.cli.md_parser import markdown_to_json, parse_markdown_string
+from techfacts.cli.options import HomePath
 from techfacts.cli.template_keys import json_field, parse_section, table_lines
 from techfacts.cli.template_sections import ALL_SECTIONS, TemplateSection
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
@@ -36,11 +37,11 @@ _MISSING = object()
 
 
 @click.command()
-@click.argument("input_file", type=click.Path(exists=True))
+@click.argument("input_file", type=HomePath(exists=True))
 @click.option(
     "--output",
     "-o",
-    type=click.Path(),
+    type=HomePath(),
     help="Output file path. Defaults to input filename with the target extension.",
 )
 def main(input_file: str, output: str | None) -> None:

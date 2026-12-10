@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
   "meta": {
-    "report_uuid": "0783958b-f13f-49f7-9aa0-461968a95d50",
-    "generated_at": "2026-12-04T03:08:53.603888Z",
+    "report_uuid": "e32c2c52-c0da-41e3-8dc6-21334901f6bd",
+    "generated_at": "2026-12-09T22:58:48.924765Z",
     "assurance_level": "SELF_ATTESTED",
     "baseline_standards": [
       "TF_CORE_V1",
@@ -17,15 +17,15 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "public_key_ref": "sha256:84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
         "role": "vendor",
         "signer_identity": "Moxa Inc.",
-        "timestamp": "2026-12-04T03:08:53Z",
-        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
-        "value": "WkrMOyXntXLUUJLLX7OaTkQZ8jh0XKyWtPlIvZtgBp1DXd7Ro8406cr/tMpf6zqxfrgikc7dyOImymNp8TytAA=="
+        "timestamp": "2026-12-09T22:58:48Z",
+        "public_key_fingerprint": "84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
+        "value": "2YRFA2s4KKyd5993WEsXQOO9GQw5dQk0oKKwBkLhUrh0SMPd8kmPJd6dbMGu5vFJyZEvB+WH+cK2AqMV+z9gDw=="
       }
     ],
-    "source_image": "Moxa Inc./ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway:3.2.1 (Debian Linux 11) (SBOM, CBOM, VEX, HBOM, MBOM, UNKNOWN, SaaSBOM)"
+    "source_image": "Moxa Inc./ThingsPro Gateway UC-8112A-ME-T Industrial IoT Edge Gateway:3.2.1 (Debian Linux 11) (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
   },
   "product_identity": {
     "vendor": "Moxa Inc.",
@@ -115,7 +115,7 @@
               "direction": "inbound",
               "port_range": "502",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "Modbus TCP server for SCADA polling (tag read/write)",
               "business_critical": false,
               "frequency": "CONTINUOUS",
@@ -131,7 +131,7 @@
               "direction": "inbound",
               "port_range": "1883",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.20.0/24",
               "purpose": "MQTT broker for sensor data ingestion (CoAP/MQTT bridge)",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -147,7 +147,7 @@
               "direction": "inbound",
               "port_range": "4840",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "OPC UA server for MES/SCADA integration and data collection",
               "business_critical": false,
               "frequency": "CONTINUOUS",
@@ -163,7 +163,7 @@
               "direction": "inbound",
               "port_range": "161",
               "protocol": "UDP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "10.0.0.0/8",
               "purpose": "SNMP agent for network monitoring and device management",
               "business_critical": false,
               "frequency": "ON_DEMAND",
@@ -1730,7 +1730,7 @@
     },
     "limiting_factor": "FR2",
     "overall_confidence": "VERIFIED",
-    "assessed_at": "2026-12-04T03:08:53.603867Z",
+    "assessed_at": "2026-12-09T22:58:48.924741Z",
     "total_crs_evaluated": 10,
     "total_crs_passed": 10
   }

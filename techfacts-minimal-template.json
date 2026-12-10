@@ -23,7 +23,6 @@
       "vulnerability_disclosure_policy_url": "TODO: URL to your vulnerability disclosure policy"
     },
     "connectivity": {
-      "network_required": true,
       "network_requirements": [
         {
           "direction": "inbound",

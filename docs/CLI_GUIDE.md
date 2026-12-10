@@ -118,7 +118,7 @@ bom/
 └── README.md                    # Where to put SBOM, VEX and CBOM files
 ```
 
-With `--minimal`, `.techfacts/templates/` stays empty and `techfacts-template.md` appears next to `bom/`.
+With `--minimal`, `tf-init` makes no `templates/` folder and writes `techfacts-template.md` next to `bom/`. When that file exists, `--minimal` and `--type` keep it and say so: name another file with `-o` to write a new template.
 
 `tf-init` creates `.techfacts/keys` with mode 700 and warns when other users can write to an existing one. Run again, it reuses the keys it finds and prints each key's SHA-256 fingerprint: sign with a reused key only if you created it. It refuses a private key that is a symbolic link or that another user owns.
 

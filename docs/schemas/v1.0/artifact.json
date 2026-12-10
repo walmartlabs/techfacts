@@ -1754,7 +1754,7 @@
               "port_range": "443",
               "protocol": "TCP",
               "purpose": "HTTPS management interface",
-              "remote_endpoint": "*"
+              "remote_endpoint": "10.20.0.0/24"
             },
             {
               "business_critical": true,
@@ -1771,7 +1771,7 @@
           "tier": "core",
           "title": "Network Requirements",
           "type": "array",
-          "validation_baseline": "TF_NETWORK_V1",
+          "validation_baseline": "TF_NETWORK_INTENT_V1",
           "why_we_need_this": "Firewall teams use this to generate ACLs"
         },
         "wireless_capabilities": {
@@ -1821,7 +1821,7 @@
           "tier": "extended",
           "title": "Allows Unrestricted Outbound",
           "type": "boolean",
-          "validation_baseline": "TF_NETWORK_V1",
+          "validation_baseline": "TF_NETWORK_INTENT_V1",
           "why_we_need_this": "Triggers TF-NET-003 validation - requires business justification"
         },
         "ip_assignment_method": {
@@ -4091,21 +4091,20 @@
         },
         "remote_endpoint": {
           "default": "*",
-          "description": "Remote IP/CIDR/hostname or '*' for any",
+          "description": "Source of an inbound rule, destination of an outbound rule: an IP, CIDR or hostname. '*' (the default) means any address",
           "examples": [
-            "*",
             "10.0.0.0/8",
             "192.168.1.10",
             "api.example.com",
             "pool.ntp.org"
           ],
           "if_value_is": {
-            "0.0.0.0/0 or *": "Triggers TF-NET-002 validation (no unrestricted ingress)"
+            "*, any, 0.0.0.0/0, ::/0 or internet": "Any address: TF-NET-002 fails an inbound management port open to it, and TF-NET-003 fails an outbound rule to it"
           },
           "tier": "extended",
           "title": "Remote Endpoint",
           "type": "string",
-          "validation_baseline": "TF_NETWORK_V1",
+          "validation_baseline": "TF_NETWORK_INTENT_V1",
           "why_we_need_this": "Determines if device needs internet access or stays on local network"
         },
         "purpose": {
@@ -7326,33 +7325,26 @@
         ],
         "name": "Linux OS",
         "security_profiles": {
-          "network": {
-            "compliance": "COMPLIANT",
-            "egress_rules": [],
-            "ingress_rules": [],
-            "network_behaviors": [
+          "connectivity": {
+            "network_requirements": [
               {
                 "behavior_type": "TELEMETRY",
-                "can_be_disabled": true,
-                "data_volume_per_event": "50KB",
-                "dest": "metrics.example.com",
-                "frequency": "PERIODIC",
-                "interval_seconds": 300,
-                "port": 443,
-                "proto": "TCP",
+                "business_critical": false,
+                "direction": "outbound",
+                "frequency": "periodic (every 5 min)",
+                "port_range": "443",
+                "protocol": "TCP",
                 "purpose": "Send device metrics and health telemetry to cloud monitoring",
-                "required_for_operation": false
+                "remote_endpoint": "metrics.example.com"
               },
               {
-                "behavior_type": "HEALTH_CHECK",
-                "can_be_disabled": false,
-                "dest": "redis.internal",
-                "frequency": "PERIODIC",
-                "interval_seconds": 30,
-                "port": 6379,
-                "proto": "TCP",
+                "behavior_type": "DATABASE",
+                "direction": "outbound",
+                "frequency": "periodic (every 30 s)",
+                "port_range": "6379",
+                "protocol": "TCP",
                 "purpose": "Check Redis cache availability via PING",
-                "required_for_operation": true
+                "remote_endpoint": "redis.internal"
               }
             ]
           }

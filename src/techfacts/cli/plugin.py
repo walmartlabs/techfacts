@@ -39,6 +39,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from techfacts.baselines.plugin_loader import PLUGIN_ID_PATTERN, PluginError, PluginLoader
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, safe_block, safe_text
 
 # emoji=False: a plugin field such as ":white_check_mark:" prints as typed
@@ -144,9 +145,7 @@ def info(plugin_id: str) -> None:
 @plugin_cli.command()
 @click.argument("plugin_id")
 @click.option("--name", "-n", required=True, help="Human-readable plugin name")
-@click.option(
-    "--output", "-o", type=click.Path(), help="Output file path (default: plugin_id.json)"
-)
+@click.option("--output", "-o", type=HomePath(), help="Output file path (default: plugin_id.json)")
 def create(plugin_id: str, name: str, output: str | None) -> None:
     """Create a new plugin template."""
     try:
@@ -191,7 +190,7 @@ def create(plugin_id: str, name: str, output: str | None) -> None:
 
 
 @plugin_cli.command()
-@click.argument("file_path", type=click.Path(exists=True))
+@click.argument("file_path", type=HomePath(exists=True))
 def validate(file_path: str) -> None:
     """Validate a custom baseline plugin file."""
     try:

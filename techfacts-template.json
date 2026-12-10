@@ -32,7 +32,7 @@
           "direction": "TODO: inbound | outbound",
           "port_range": "TODO: e.g., 443, 8080, 1024-2048",
           "protocol": "TODO: TCP | UDP | ICMP",
-          "remote_endpoint": "TODO: hostname, IP/CIDR, or * for any",
+          "remote_endpoint": "TODO: source (inbound) or destination (outbound): hostname, IP or CIDR",
           "purpose": "TODO: what this connection does",
           "business_critical": true,
           "frequency": "TODO: CONTINUOUS | ON_DEMAND | PERIODIC | STARTUP_ONLY",

@@ -10,6 +10,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, TypedDict
 
+from techfacts.exceptions import BomError
+
 
 class BomType(str, Enum):
     """Supported BOM types."""
@@ -55,34 +57,34 @@ def load_json_with_encoding(file_path: str) -> dict[str, Any]:
 
     Raises:
         FileNotFoundError: File doesn't exist
-        json.JSONDecodeError: Invalid JSON content
-        UnicodeDecodeError: Unable to decode file
+        BomError: The file is not text in one of these encodings, is not
+            JSON, or holds JSON other than an object, as in a file cut off
+            in a download or edited by hand. BomError is a ValueError.
     """
     path = Path(file_path)
     if not path.exists():
         raise FileNotFoundError(f"File not found: {file_path}")
 
     raw = path.read_bytes()
+    try:
+        data = json.loads(_decode(raw))
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise BomError(f"Cannot read {path.name} as a JSON object: {e}") from e
+    if not isinstance(data, dict):
+        raise BomError(
+            f"Cannot read {path.name} as a JSON object: it holds a {type(data).__name__}"
+        )
+    return data
 
-    # Detect encoding from BOM (Byte Order Mark).
+
+def _decode(raw: bytes) -> str:
+    """The text of a JSON file, in the encoding its Byte Order Mark names (UTF-8 without one)."""
     # Check UTF-32 before UTF-16 since UTF-32 LE BOM (FF FE 00 00) starts
     # with the same bytes as UTF-16 LE BOM (FF FE).
-    if raw[:4] == b"\xff\xfe\x00\x00":
-        text = raw.decode("utf-32")
-        text = text.lstrip("\ufeff")
-    elif raw[:4] == b"\x00\x00\xfe\xff":
-        text = raw.decode("utf-32")
-        text = text.lstrip("\ufeff")
-    elif raw[:3] == b"\xef\xbb\xbf":
-        text = raw[3:].decode("utf-8")
-    elif raw[:2] == b"\xff\xfe":
-        text = raw.decode("utf-16")
-        text = text.lstrip("\ufeff")
-    elif raw[:2] == b"\xfe\xff":
-        text = raw.decode("utf-16")
-        text = text.lstrip("\ufeff")
-    else:
-        text = raw.decode("utf-8")
-
-    data: dict[str, Any] = json.loads(text)
-    return data
+    if raw[:4] in (b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff"):
+        return raw.decode("utf-32").lstrip("\ufeff")
+    if raw[:3] == b"\xef\xbb\xbf":
+        return raw[3:].decode("utf-8")
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16").lstrip("\ufeff")
+    return raw.decode("utf-8")

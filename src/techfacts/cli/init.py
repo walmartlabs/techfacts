@@ -24,6 +24,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.prompt import Confirm
 
+from techfacts.cli.options import HomePath
 from techfacts.cli.product_archetypes import SOURCE_HINT
 from techfacts.cli.template_sections import ProductType, get_sections_for_type
 from techfacts.cli.terminal import install_safe_diagnostics
@@ -37,20 +38,21 @@ console = Console()
 
 
 class _Starter(NamedTuple):
-    """The starter vendor template tf-init --minimal wrote."""
+    """The starter vendor template of tf-init --minimal."""
 
     path: Path
     format_label: str
     source_label: str
     field_count: int
     archetype: "ProductArchetype | None"
+    written: bool = True  # False: a template was already there, and tf-init kept it
 
 
 @click.command()
 @click.option(
     "--path",
     "-p",
-    type=click.Path(),
+    type=HomePath(),
     default=".",
     help="Path to initialize TechFacts workspace",
 )
@@ -67,7 +69,7 @@ class _Starter(NamedTuple):
 @click.option(
     "--output",
     "-o",
-    type=click.Path(),
+    type=HomePath(),
     help="Output path for template (default: techfacts-template.md in --path)",
 )
 @click.option(
@@ -146,8 +148,14 @@ def main(
         pt = ProductType(product_type.lower())
         content = _build_typed_markdown(pt)
         out_path = Path(output) if output else folder / f"techfacts-template-{product_type}.md"
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(content, encoding="utf-8")
+        try:
+            written = _write_new(out_path, content)
+        except OSError as e:
+            console.print(f"[red]Error: {e}[/red]")
+            sys.exit(1)
+        if not written:
+            _say_template_kept(out_path)
+            sys.exit(0)
         section_count = len(get_sections_for_type(pt))
         console.print(f"[green]Created:[/green] {out_path}")
         console.print(f"[dim]{section_count} sections for {product_type} product type[/dim]")
@@ -172,11 +180,13 @@ def main(
         console.print("\n[bold]Step 1: Creating Directory Structure[/bold]")
         bom_dir = workspace / "bom"
         keys_dir = techfacts_dir / "keys"
+        # templates/ holds the example artifacts, which --minimal replaces with a vendor template
+        write_examples = create_template and not minimal
         directories = [
             techfacts_dir,
             keys_dir,
             techfacts_dir / "artifacts",
-            techfacts_dir / "templates",
+            *([techfacts_dir / "templates"] if write_examples else []),
             bom_dir,
         ]
 
@@ -233,11 +243,11 @@ def main(
             starter = _generate_minimal_template(
                 Path(output) if output else folder / default_name, fmt, archetype
             )
-        elif create_template:
-            console.print("\n[bold]Step 3: Creating Template Files[/bold]")
+        elif write_examples:
+            console.print("\n[bold]Step 3: Writing the Example Artifacts[/bold]")
             _create_templates(techfacts_dir / "templates")
         else:
-            console.print("\n[yellow]Skipping template creation[/yellow]")
+            console.print("\n[yellow]Skipping the example artifacts[/yellow]")
 
         # Create config file
         console.print("\n[bold]Step 4: Creating Configuration[/bold]")
@@ -254,15 +264,20 @@ def main(
     if starter is not None:
         _print_starter_summary(starter)
         return
+    examples = (
+        f"[cyan]Example artifacts:[/cyan] {techfacts_dir / 'templates'}\n" if write_examples else ""
+    )
+    # tf-init --minimal adds the vendor template to this workspace and keeps its keys
+    starter_command = "tf-init --minimal" + (f" --path {folder}" if folder != Path(".") else "")
     console.print(
         Panel.fit(
             "[bold green]✓ Workspace Initialized[/bold green]\n\n"
             f"[cyan]Location:[/cyan] {techfacts_dir}\n"
             f"[cyan]Keys:[/cyan] {techfacts_dir / 'keys'}\n"
-            f"[cyan]Templates:[/cyan] {techfacts_dir / 'templates'}\n\n"
+            f"{examples}\n"
             "[bold]Next Steps:[/bold]\n"
             "  1. Review configuration in .techfacts/config.json\n"
-            "  2. Customize templates in .techfacts/templates/\n"
+            f"  2. Write a vendor template: [cyan]{starter_command}[/cyan] or [cyan]tf-wizard[/cyan]\n"
             "  3. Generate artifact: [cyan]tf-generate --help[/cyan]",
             border_style="green",
         )
@@ -333,11 +348,26 @@ def _readable_by_others(private_path: Path) -> bool:
 
 
 def _create_templates(templates_dir: Path) -> None:
-    """Create template artifact files."""
+    """Write the example artifacts: what tf-generate writes, in the current format.
+
+    A file already there stays as it is.
+    """
     import json
 
-    # Minimal template
-    minimal_template = {
+    examples = {
+        "minimal-artifact.json": _minimal_example_artifact(),
+        "full-example-artifact.json": _full_example_artifact(),
+    }
+    for name, artifact in examples.items():
+        if _write_new(templates_dir / name, json.dumps(artifact, indent=2) + "\n"):
+            console.print(f"  [green]✓[/green] Created: {name}")
+        else:
+            console.print(f"  [yellow]⊘[/yellow] Exists: {name}")
+
+
+def _minimal_example_artifact() -> dict[str, Any]:
+    """The smallest artifact: the fields every artifact must have, and a security contact."""
+    return {
         "$schema": SCHEMA_URL,
         "meta": {
             "assurance_level": "SELF_ATTESTED",
@@ -358,31 +388,24 @@ def _create_templates(templates_dir: Path) -> None:
                 "type": "OPERATING_SYSTEM",
                 "inheritance": ["TF_CORE_V1"],
                 "security_profiles": {
-                    "network": {
-                        "compliance": "COMPLIANT",
-                        "ingress_rules": [],
-                        "egress_rules": [],
-                    },
-                    "compliance": {
-                        "security_contact": "security@example.com",
-                    },
+                    "compliance": {"security_contact": "security@example.com"},
                 },
             }
         ],
     }
 
-    minimal_path = templates_dir / "minimal-artifact.json"
-    if not minimal_path.exists():
-        with open(minimal_path, "w") as f:
-            json.dump(minimal_template, f, indent=2)
-        console.print(f"  [green]✓[/green] Created: {minimal_path.name}")
-    else:
-        console.print(f"  [yellow]⊘[/yellow] Exists: {minimal_path.name}")
 
-    # Full template with examples
-    full_template = {
+def _full_example_artifact() -> dict[str, Any]:
+    """An artifact with network rules, security settings and one deviation from TF_CORE_V1.
+
+    The deviation quotes its control's requirement as tf-generate does. It is
+    unsigned: sign a copy with tf-sign to see a signature.
+    """
+    return {
         "$schema": SCHEMA_URL,
         "meta": {
+            "report_uuid": "4f9d6c2e-8a1b-4c3d-9e5f-0a1b2c3d4e5f",
+            "generated_at": "2026-01-15T09:30:00Z",
             "assurance_level": "LAB_VERIFIED",
             "baseline_standards": ["TF_CORE_V1"],
         },
@@ -390,7 +413,7 @@ def _create_templates(templates_dir: Path) -> None:
             "vendor": "Acme Enterprise Solutions",
             "product_name": "Smart Gateway Pro",
             "version": "2.5.0",
-            "cpe": "cpe:2.3:h:acme:smart_gateway:2.5.0:*:*:*:*:*:*:*",
+            "cpe": "cpe:2.3:h:acme:smart_gateway_pro:2.5.0:*:*:*:*:*:*:*",
         },
         "vendor_governance": {
             "certifications": ["ISO-27001", "SOC2-Type2", "IEC-62443-4-1"],
@@ -403,71 +426,97 @@ def _create_templates(templates_dir: Path) -> None:
                 "name": "Linux OS (Hardened Debian 12)",
                 "type": "OPERATING_SYSTEM",
                 "inheritance": ["TF_CORE_V1"],
+                "baseline_compliance": {"TF_CORE_V1": 80.0},
                 "security_profiles": {
-                    "network": {
-                        "compliance": "PARTIAL",
-                        "ingress_rules": [
-                            {"port": 443, "proto": "TCP", "purpose": "HTTPS Management API"},
-                            {"port": 8883, "proto": "TCP", "purpose": "MQTT-TLS (IoT Data)"},
-                        ],
-                        "egress_rules": [
+                    "connectivity": {
+                        "network_requirements": [
                             {
-                                "dest": "ntp.pool.org",
-                                "port": 123,
-                                "proto": "UDP",
-                                "purpose": "Time Sync (NTP)",
+                                "direction": "inbound",
+                                "port_range": "443",
+                                "protocol": "TCP",
+                                "remote_endpoint": "10.20.0.0/24",
+                                "purpose": "HTTPS management API for the operations subnet",
+                                "behavior_type": "WEB_SERVICE",
+                                "authentication_method": "certificate",
+                                "encryption_method": "TLS 1.3",
                             },
                             {
-                                "dest": "updates.example.com",
-                                "port": 443,
-                                "proto": "TCP",
-                                "purpose": "Secure OTA Updates",
+                                "direction": "inbound",
+                                "port_range": "8883",
+                                "protocol": "TCP",
+                                "remote_endpoint": "10.30.0.0/16",
+                                "purpose": "MQTT over TLS from plant-floor sensors",
+                                "behavior_type": "TELEMETRY",
+                                "authentication_method": "certificate",
+                                "encryption_method": "TLS 1.3",
+                            },
+                            {
+                                "direction": "outbound",
+                                "port_range": "123",
+                                "protocol": "UDP",
+                                "remote_endpoint": "pool.ntp.org",
+                                "purpose": "NTP time synchronization",
+                                "behavior_type": "TIME_SYNC",
+                                "encryption_method": "none",
+                            },
+                            {
+                                "direction": "outbound",
+                                "port_range": "443",
+                                "protocol": "TCP",
+                                "remote_endpoint": "updates.example.com",
+                                "purpose": "Signed firmware updates",
+                                "behavior_type": "SOFTWARE_UPDATE",
+                                "encryption_method": "TLS 1.3",
                             },
                         ],
-                        "proxy_aware": True,
-                        "deviations": [
-                            {
-                                "id": "TF-CORE-002",
-                                "requirement": "Disable insecure protocols (Telnet, FTP, HTTP)",
-                                "status": "PARTIAL",
-                                "justification": "HTTP port 80 redirects to HTTPS for user convenience. No sensitive data transmitted over HTTP.",
-                                "mitigation": {
-                                    "control": "Automatic HTTPS Redirect",
-                                    "description": "All HTTP requests receive 301 redirect to HTTPS endpoint",
-                                },
-                                "risk_level": "ACCEPTED_LOW",
-                            }
-                        ],
                     },
-                    "iam": {
-                        "compliance": "COMPLIANT",
-                        "sso_support": ["SAML2.0", "OIDC"],
-                        "mfa_enforced": True,
-                        "default_creds": "UNIQUE_PER_DEVICE",
+                    "security": {
+                        "authentication_required": True,
+                        "default_credentials_exist": False,
+                        "mfa_supported": True,
+                        "mfa_enforced_by_default": True,
+                        "sso_supported": True,
+                        "rbac_supported": True,
+                        "tls_enforced": True,
+                        "tls_versions": ["TLS 1.3"],
+                        "secure_boot_enabled": True,
                     },
-                    "data": {
-                        "at_rest": "AES-256-GCM (Full Disk Encryption)",
-                        "in_transit": "TLS 1.3",
-                        "key_storage": "TPM 2.0",
+                    "lifecycle": {
+                        "update_mechanism": "signed_package",
+                        "rollback_supported": True,
                     },
                     "compliance": {
                         "security_contact": "psirt@example.com",
-                        "vulnerability_disclosure_policy_url": "https://example.com/.well-known/security.txt",
+                        "vulnerability_disclosure_policy_url": (
+                            "https://example.com/.well-known/security.txt"
+                        ),
                         "pgp_key_id": "0x1234567890ABCDEF",
                         "iso_29147_compliant": True,
                     },
                 },
+                "deviations": [
+                    {
+                        "id": "TF_CORE_V1-TF-CORE-015",
+                        "requirement": (
+                            "The vendor must disclose cryptographic algorithms, protocols, "
+                            "certificates, and key management practices via a Cryptography "
+                            "Bill of Materials (CBOM). This enables buyers to assess crypto "
+                            "posture and plan for post-quantum migration."
+                        ),
+                        "status": "NON_COMPLIANT",
+                        "justification": (
+                            "The CBOM for release 2.5.0 is in review and ships with release 2.5.1."
+                        ),
+                        "mitigation": (
+                            "The SBOM lists each cryptographic library, and the management, "
+                            "sensor and update connections use TLS 1.3."
+                        ),
+                        "risk_level": "ACCEPTED_LOW",
+                    }
+                ],
             }
         ],
     }
-
-    full_path = templates_dir / "full-example-artifact.json"
-    if not full_path.exists():
-        with open(full_path, "w") as f:
-            json.dump(full_template, f, indent=2)
-        console.print(f"  [green]✓[/green] Created: {full_path.name}")
-    else:
-        console.print(f"  [yellow]⊘[/yellow] Exists: {full_path.name}")
 
 
 def _create_config(techfacts_dir: Path) -> None:
@@ -535,10 +584,11 @@ def _generate_minimal_template(
 ) -> _Starter:
     """Write a minimal Tier 1 vendor template to output_path.
 
-    Produces a focused template with ~15 fields that a vendor can complete
-    in under 5 minutes. Covers only the essentials: product identity,
-    basic governance, vulnerability disclosure contact, and one network
-    rule example. All other profiles are omitted (not null, just absent).
+    Without an archetype, produces a focused template with 15 fields that a
+    vendor can complete in under 5 minutes. Covers only the essentials:
+    product identity, basic governance, vulnerability disclosure contact,
+    and example network rules. All other profiles are omitted (not null,
+    just absent).
 
     Default output is Markdown (.md). Use fmt="json" for JSON output.
 
@@ -575,39 +625,63 @@ def _generate_minimal_template(
             template = _build_blank_minimal_template()
         source_label = "blank Tier 1 template"
 
-    # Write the template
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    if use_markdown:
-        output_path.write_text(content, encoding="utf-8")
-        # Count lines with actual data (not blank or comment lines)
-        field_count = sum(
-            1
-            for line in content.splitlines()
-            if line.strip().startswith("- **")
-            or ("|" in line and "---" not in line and line.strip() != "")
-        )
-    else:
-        with open(output_path, "w") as f:
-            json.dump(template, f, indent=2)
-            f.write("\n")
-        field_count = _count_fields(template)
-    console.print(f"  [green]✓[/green] Wrote: {output_path}")
-
     format_label = "Markdown" if use_markdown else "JSON"
+    if use_markdown:
+        text = content
+        field_count = _count_markdown_fields(content)
+    else:
+        text = json.dumps(template, indent=2) + "\n"
+        field_count = _count_fields(template)
+    if not _write_new(output_path, text):
+        _say_template_kept(output_path)
+        return _Starter(output_path, format_label, source_label, 0, archetype, written=False)
+    console.print(f"  [green]✓[/green] Wrote: {output_path}")
     return _Starter(output_path, format_label, source_label, field_count, archetype)
+
+
+def _write_new(path: Path, text: str) -> bool:
+    """Write text to a new file at path. False, with nothing written, when a file is there.
+
+    A template already at the path may hold the vendor's answers. Exclusive
+    creation also refuses a symbolic link, so tf-init never writes through one.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(text)
+    except FileExistsError:
+        if path.is_dir():
+            raise IsADirectoryError(f"{path} is a folder: name a file with --output") from None
+        return False
+    return True
+
+
+def _say_template_kept(path: Path) -> None:
+    """Report a template that tf-init left as it found it."""
+    console.print(f"  [yellow]⊘[/yellow] Exists: {path}")
+    console.print("    tf-init keeps it. To write a new template, name another file with --output")
 
 
 def _print_starter_summary(starter: _Starter) -> None:
     """The closing panel of tf-init --minimal: the template it wrote and what to do next."""
     # The template's SBOM path, ./bom/product-sbom.json, starts from the template's folder
     sbom_path = starter.path.parent / "bom" / "product-sbom.json"
-    console.print(
-        Panel.fit(
+    if starter.written:
+        about = (
             f"[bold green]✓ Minimal template created[/bold green]\n\n"
             f"[cyan]File:[/cyan] {starter.path}\n"
             f"[cyan]Format:[/cyan] {starter.format_label}\n"
             f"[cyan]Source:[/cyan] {starter.source_label}\n"
-            f"[cyan]Fields:[/cyan] ~{starter.field_count} (Tier 1 only)\n\n"
+            f"[cyan]Fields:[/cyan] {starter.field_count} (Tier 1 only)\n\n"
+        )
+    else:
+        about = (
+            "[bold green]✓ Workspace initialized[/bold green]\n\n"
+            f"[cyan]Template:[/cyan] {starter.path} (kept as it was)\n\n"
+        )
+    console.print(
+        Panel.fit(
+            f"{about}"
             f"[bold]Next Steps:[/bold]\n"
             f"  1. Open [cyan]{starter.path}[/cyan] and replace TODO values\n"
             f"  2. Add/remove network rules for your product's actual ports\n"
@@ -619,7 +693,7 @@ def _print_starter_summary(starter: _Starter) -> None:
         )
     )
 
-    if starter.archetype is not None:
+    if starter.written and starter.archetype is not None:
         console.print(
             f"\n[dim]Pre-filled from [bold]{starter.archetype.name}[/bold] archetype "
             f"(typical vendors: {', '.join(starter.archetype.typical_vendors[:3])})[/dim]"
@@ -890,9 +964,10 @@ def _minimal_lifecycle() -> dict:
 def _build_blank_minimal_template() -> dict:
     """Build a blank minimal template with placeholder values.
 
-    15 fields across 4 sections: product identity (3), governance (2),
-    vulnerability disclosure (2, in the compliance profile), and one example
-    network rule (8 fields for inbound + outbound).
+    15 fields, as in the Markdown template: product identity (3), governance
+    (2), vulnerability disclosure (2, in the compliance profile), the 7
+    columns of the network rules and the SBOM path. ConnectivityProfile
+    reads a template without network_required as a networked product.
     """
     return {
         "_metadata": {
@@ -921,7 +996,6 @@ def _build_blank_minimal_template() -> dict:
                 "vulnerability_disclosure_policy_url": "TODO: URL to your vulnerability disclosure policy",
             },
             "connectivity": {
-                "network_required": True,
                 "network_requirements": [
                     {
                         "direction": "inbound",
@@ -969,7 +1043,6 @@ def _build_minimal_from_archetype(archetype: "ProductArchetype") -> dict[str, An
     industrial = connectivity.get("industrial_protocols", [])
 
     connectivity_section: dict = {
-        "network_required": True,
         "network_requirements": network_rules
         if network_rules
         else [
@@ -1027,26 +1100,37 @@ def _build_minimal_from_archetype(archetype: "ProductArchetype") -> dict[str, An
     return template
 
 
-def _count_fields(obj: dict | list, depth: int = 0) -> int:
-    """Count user-editable fields in a template (excludes _metadata)."""
+def _count_markdown_fields(content: str) -> int:
+    """Count the fields a Markdown template asks for.
+
+    Each labeled line ("- **Vendor:** ...") is one field, and each column
+    of a table is one: a network rule adds a row to fill in, not fields.
+    """
     count = 0
-    if isinstance(obj, dict):
-        for key, value in obj.items():
-            if key == "_metadata":
-                continue
-            if isinstance(value, dict):
-                count += _count_fields(value, depth + 1)
-            elif isinstance(value, list):
-                count += _count_fields(value, depth + 1)
-            else:
-                count += 1
-    elif isinstance(obj, list):
-        for item in obj:
-            if isinstance(item, dict):
-                count += _count_fields(item, depth + 1)
-            else:
-                count += 1
+    in_table = False
+    for line in content.splitlines():
+        text = line.strip()
+        if text.startswith("- **"):
+            count += 1
+        if text.startswith("|") and not in_table:
+            # The first row of a table names its columns
+            count += len(text.strip("|").split("|"))
+        in_table = text.startswith("|")
     return count
+
+
+def _count_fields(value: Any) -> int:
+    """Count the fields a JSON template asks for (excludes _metadata).
+
+    Counts as _count_markdown_fields does: a list of objects, such as the
+    network rules, is a table whose columns count once each, and a list of
+    values, such as the certifications, is one field.
+    """
+    if isinstance(value, dict):
+        return sum(_count_fields(item) for key, item in value.items() if key != "_metadata")
+    if isinstance(value, list) and value and all(isinstance(row, dict) for row in value):
+        return len({key for row in value for key in row})
+    return 1
 
 
 if __name__ == "__main__":

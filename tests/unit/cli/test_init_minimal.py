@@ -6,6 +6,7 @@
 """Tests for tf-init --minimal template generation."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -17,10 +18,12 @@ from techfacts.cli.init import (
     _build_minimal_from_archetype,
     _build_minimal_markdown_from_archetype,
     _count_fields,
+    _count_markdown_fields,
     main,
 )
 from techfacts.cli.md_parser import parse_markdown_string
 from techfacts.cli.product_archetypes import ARCHETYPES, ProductArchetype
+from techfacts.models.artifact import is_any_address
 from techfacts.validation.file_loaders import template_profiles
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -154,6 +157,60 @@ def test_lifecycle_sits_with_the_other_profiles(build):
     assert lifecycle["bom_references"]["sbom"]["path"] == "./bom/product-sbom.json"
 
 
+class TestFieldCount:
+    """tf-init counts each field its template asks for once, as the docs count them.
+
+    The blank starter asks for 8 labeled fields and the 7 columns of the
+    network rules table: 15 fields, however many rules a vendor lists.
+    """
+
+    def test_the_blank_template_asks_for_15_fields_in_either_format(self):
+        assert _count_markdown_fields(_build_blank_minimal_markdown()) == 15
+        assert _count_fields(_build_blank_minimal_template()) == 15
+
+    def test_another_network_rule_adds_no_field(self):
+        template = _build_blank_minimal_template()
+        rules = template["security_profiles"]["connectivity"]["network_requirements"]
+        rules.append(dict(rules[0]))
+        rows = "| outbound | 53 | UDP | dns.example.com | DNS lookups | none | DNS_LOOKUP |"
+        markdown = _build_blank_minimal_markdown().replace(
+            "| TIME_SYNC |", f"| TIME_SYNC |\n{rows}"
+        )
+
+        assert _count_fields(template) == 15
+        assert _count_markdown_fields(markdown) == 15
+
+    def test_the_json_template_asks_what_the_markdown_template_asks(self):
+        """The Markdown starter has no Network Required line: the JSON starter has no key for it."""
+        connectivity = _build_blank_minimal_template()["security_profiles"]["connectivity"]
+        assert set(connectivity) == {"network_requirements"}
+
+    @pytest.mark.parametrize("fmt", ["md", "json"])
+    def test_the_summary_reports_the_count(self, tmp_path, monkeypatch, fmt):
+        monkeypatch.chdir(tmp_path)
+
+        result = CliRunner().invoke(main, ["--minimal", "--format", fmt])
+
+        assert result.exit_code == 0, result.output
+        assert "Fields: 15 (Tier 1 only)" in result.output
+
+    def test_the_help_and_the_docs_state_the_count(self):
+        count = _count_fields(_build_blank_minimal_template())
+        minimal = next(option for option in main.params if option.name == "minimal")
+        pages = [_REPO / "README.md", _REPO / "SKILL.md", _REPO / "techfacts-template.md"]
+        pages += [*sorted((_REPO / "docs").glob("*.md")), *sorted((_REPO / "docs").glob("*.html"))]
+        claims = {
+            "tf-init --help": re.findall(r"(\d+)-field", f"{main.help} {minimal.help}"),
+        }
+        for page in pages:
+            for number, line in enumerate(page.read_text(encoding="utf-8").splitlines(), 1):
+                if "--minimal" in line:
+                    claims[f"{page.name}:{number}"] = re.findall(r"(\d+)[- ]fields?\b", line)
+
+        assert claims["tf-init --help"] == [str(count)] * 2
+        assert {where: found for where, found in claims.items() if set(found) - {str(count)}} == {}
+
+
 def test_committed_minimal_template_is_what_tf_init_writes():
     """techfacts-minimal-template.json is the tf-init --minimal --format json output."""
     committed = Path(__file__).resolve().parents[3] / "techfacts-minimal-template.json"
@@ -273,7 +330,7 @@ class TestMinimalWorkspace:
         result = CliRunner().invoke(main, ["--minimal"])
 
         assert result.exit_code == 0, result.output
-        assert list((tmp_path / ".techfacts" / "templates").glob("*")) == []
+        assert not (tmp_path / ".techfacts" / "templates").exists()
 
     def test_minimal_sets_up_the_folder_path_names(self, tmp_path, monkeypatch):
         elsewhere, project = tmp_path / "elsewhere", tmp_path / "project"
@@ -308,6 +365,65 @@ class TestMinimalWorkspace:
         assert result.exit_code == 0, result.output
         assert key.read_bytes() == before
         assert (tmp_path / "techfacts-template.md").is_file()
+
+
+# A template the vendor has started to fill in
+_ANSWERED = "# TechFacts Vendor Template\n\n## Product Identity\n\n- **Vendor:** Example Vendor\n"
+
+
+class TestTemplateAlreadyThere:
+    """tf-init keeps a template at its output path, as it keeps every file it finds."""
+
+    @pytest.fixture(autouse=True)
+    def _workspace(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+
+    @pytest.mark.parametrize(
+        ("arguments", "name"),
+        [
+            (["--minimal"], "techfacts-template.md"),
+            (["--minimal", "--format", "json"], "techfacts-template.json"),
+            (["--minimal", "--archetype", "plc", "-o", "plc.md"], "plc.md"),
+            (["--type", "iot"], "techfacts-template-iot.md"),
+            (["--type", "saas", "-o", "saas.md"], "saas.md"),
+        ],
+    )
+    def test_the_vendor_answers_survive_a_second_run(self, tmp_path, arguments, name):
+        template = tmp_path / name
+        template.write_text(_ANSWERED, encoding="utf-8")
+
+        result = CliRunner().invoke(main, arguments)
+
+        assert result.exit_code == 0, result.output
+        assert template.read_text(encoding="utf-8") == _ANSWERED
+        assert f"Exists: {name}" in result.output
+        assert "--output" in result.output  # How to write a new template instead
+        for claim in (f"Wrote: {name}", f"Created: {name}", "template created"):
+            assert claim not in result.output
+
+    def test_a_second_minimal_run_still_sets_up_the_workspace(self, tmp_path):
+        """A template from an earlier release, which wrote no keys, gets its keys and bom/."""
+        (tmp_path / "techfacts-template.md").write_text(_ANSWERED, encoding="utf-8")
+
+        result = CliRunner().invoke(main, ["--minimal"])
+
+        assert result.exit_code == 0, result.output
+        assert (tmp_path / _KEYS / "ed25519-private.pem").is_file()
+        assert (tmp_path / "bom" / "README.md").is_file()
+        assert "Fields:" not in result.output  # tf-init did not write the template it kept
+
+    @pytest.mark.parametrize(
+        "arguments", [["--minimal"], ["--type", "iot"]], ids=["minimal", "type"]
+    )
+    def test_a_folder_at_the_output_path_stops_tf_init(self, tmp_path, arguments):
+        (tmp_path / "template").mkdir()
+
+        result = CliRunner().invoke(main, [*arguments, "-o", "template"])
+
+        assert result.exit_code == 1
+        assert "template is a folder" in result.output
+        assert "Traceback" not in result.output
+        assert list((tmp_path / "template").iterdir()) == []
 
 
 class TestMarkdownMinimalTemplates:
@@ -366,8 +482,6 @@ class TestMarkdownMinimalTemplates:
         assert "## Industrial Protocols" not in md
 
 
-# The sources TF-NET-002 reads as any address
-_ANY_SOURCE = {"*", "any", "0.0.0.0/0", "::/0"}
 _MARKDOWN_STARTERS = {
     "blank": _build_blank_minimal_markdown,
     "examples/templates/minimal-template.md": lambda: (
@@ -414,7 +528,7 @@ def test_no_markdown_starter_template_opens_an_inbound_port_to_any_address(name)
     sources = _markdown_inbound_sources(_MARKDOWN_STARTERS[name]())
 
     assert sources
-    assert [s for s in sources if not s or s.casefold() in _ANY_SOURCE] == []
+    assert [s for s in sources if is_any_address(s)] == []
 
 
 @pytest.mark.parametrize("name", sorted(_JSON_STARTERS))
@@ -422,9 +536,7 @@ def test_no_json_starter_template_opens_an_inbound_port_to_any_address(name):
     sources = _json_inbound_sources(_JSON_STARTERS[name]())
 
     assert sources
-    assert [
-        s for s in sources if not isinstance(s, str) or not s.strip() or s.casefold() in _ANY_SOURCE
-    ] == []
+    assert [s for s in sources if is_any_address(s)] == []
 
 
 @pytest.mark.parametrize(

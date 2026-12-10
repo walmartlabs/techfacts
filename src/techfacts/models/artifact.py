@@ -588,6 +588,32 @@ class WirelessCapability(BaseModel):
     )
 
 
+#: Remote endpoint values that name every address
+ANY_ADDRESS = frozenset({"*", "any", "0.0.0.0/0", "::/0", "internet"})
+
+
+def is_any_address(endpoint: object) -> bool:
+    """True when a network rule's remote endpoint allows every address.
+
+    Letter case and surrounding spaces do not matter, so "Any" and " * "
+    count. A rule without an endpoint counts too: NetworkRequirement records
+    "*" for it.
+    """
+    if endpoint is None:
+        return True
+    text = str(endpoint).strip().lower()
+    return not text or text in ANY_ADDRESS
+
+
+def covers_direction(direction: object, wanted: str) -> bool:
+    """True when a network rule with this direction carries ``wanted`` traffic.
+
+    ``wanted`` is "inbound" or "outbound". A "both" rule carries each. Letter
+    case and surrounding spaces do not matter.
+    """
+    return str(direction or "").strip().lower() in (wanted, "both")
+
+
 class NetworkRequirement(BaseModel):
     """Single network connectivity requirement (Tier 1/2 - Intent-focused).
 
@@ -631,20 +657,25 @@ class NetworkRequirement(BaseModel):
 
     remote_endpoint: str = Field(
         default="*",
-        description="Remote IP/CIDR/hostname or '*' for any",
+        description=(
+            "Source of an inbound rule, destination of an outbound rule: an IP, CIDR "
+            "or hostname. '*' (the default) means any address"
+        ),
         json_schema_extra={
             "tier": "extended",
             "examples": [
-                "*",  # Any source/destination
                 "10.0.0.0/8",  # Private network only
                 "192.168.1.10",  # Specific device
                 "api.example.com",  # Cloud endpoint
                 "pool.ntp.org",  # Public service
             ],
             "why_we_need_this": "Determines if device needs internet access or stays on local network",
-            "validation_baseline": "TF_NETWORK_V1",
+            "validation_baseline": "TF_NETWORK_INTENT_V1",
             "if_value_is": {
-                "0.0.0.0/0 or *": "Triggers TF-NET-002 validation (no unrestricted ingress)"
+                "*, any, 0.0.0.0/0, ::/0 or internet": (
+                    "Any address: TF-NET-002 fails an inbound management port open to it, "
+                    "and TF-NET-003 fails an outbound rule to it"
+                )
             },
         },
     )
@@ -775,6 +806,12 @@ class NetworkRequirement(BaseModel):
             "why_we_need_this": "Understanding resilience and graceful degradation capabilities",
         },
     )
+
+    @field_validator("direction", mode="before")
+    @classmethod
+    def _lower_case_direction(cls, value: Any) -> Any:
+        """Record "Inbound" as "inbound", so every reader of the artifact matches it."""
+        return value.strip().lower() if isinstance(value, str) else value
 
 
 class IndustrialProtocol(BaseModel):
@@ -1379,14 +1416,14 @@ class ConnectivityProfile(BaseModel):
         json_schema_extra={
             "tier": "core",
             "why_we_need_this": "Firewall teams use this to generate ACLs",
-            "validation_baseline": "TF_NETWORK_V1",
+            "validation_baseline": "TF_NETWORK_INTENT_V1",
             "common_mistakes": "Don't list discovered ports - list INTENDED connectivity",
             "examples": [
                 {
                     "direction": "inbound",
                     "port_range": "443",
                     "protocol": "TCP",
-                    "remote_endpoint": "*",
+                    "remote_endpoint": "10.20.0.0/24",
                     "purpose": "HTTPS management interface",
                     "business_critical": True,
                 },
@@ -1439,7 +1476,7 @@ class ConnectivityProfile(BaseModel):
             "tier": "extended",
             "why_we_need_this": "Triggers TF-NET-003 validation - requires business justification",
             "if_true_expect": "Deviation required explaining why device can't use specific destinations",
-            "validation_baseline": "TF_NETWORK_V1",
+            "validation_baseline": "TF_NETWORK_INTENT_V1",
         },
     )
 
@@ -5640,33 +5677,26 @@ class TechFactsArtifact(BaseModel):
                         "type": "OPERATING_SYSTEM",
                         "inheritance": ["TF_CORE_V1"],
                         "security_profiles": {
-                            "network": {
-                                "compliance": "COMPLIANT",
-                                "ingress_rules": [],
-                                "egress_rules": [],
-                                "network_behaviors": [
+                            "connectivity": {
+                                "network_requirements": [
                                     {
-                                        "behavior_type": "TELEMETRY",
-                                        "dest": "metrics.example.com",
-                                        "port": 443,
-                                        "proto": "TCP",
-                                        "frequency": "PERIODIC",
-                                        "interval_seconds": 300,
-                                        "data_volume_per_event": "50KB",
+                                        "direction": "outbound",
+                                        "port_range": "443",
+                                        "protocol": "TCP",
+                                        "remote_endpoint": "metrics.example.com",
                                         "purpose": "Send device metrics and health telemetry to cloud monitoring",
-                                        "can_be_disabled": True,
-                                        "required_for_operation": False,
+                                        "business_critical": False,
+                                        "frequency": "periodic (every 5 min)",
+                                        "behavior_type": "TELEMETRY",
                                     },
                                     {
-                                        "behavior_type": "HEALTH_CHECK",
-                                        "dest": "redis.internal",
-                                        "port": 6379,
-                                        "proto": "TCP",
-                                        "frequency": "PERIODIC",
-                                        "interval_seconds": 30,
+                                        "direction": "outbound",
+                                        "port_range": "6379",
+                                        "protocol": "TCP",
+                                        "remote_endpoint": "redis.internal",
                                         "purpose": "Check Redis cache availability via PING",
-                                        "can_be_disabled": False,
-                                        "required_for_operation": True,
+                                        "frequency": "periodic (every 30 s)",
+                                        "behavior_type": "DATABASE",
                                     },
                                 ],
                             }

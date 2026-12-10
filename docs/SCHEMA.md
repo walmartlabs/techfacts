@@ -676,7 +676,7 @@ Vendors describe "what the device needs to talk to" not firewall ACLs.
 | `direction` | `str` | yes | Traffic direction from device perspective |
 | `port_range` | `str` | yes | Port or port range. Use 'any' for variable ports. |
 | `protocol` | `str` | no | Network protocol |
-| `remote_endpoint` | `str` | no | Remote IP/CIDR/hostname or '*' for any |
+| `remote_endpoint` | `str` | no | Source of an inbound rule, destination of an outbound rule: an IP, CIDR or hostname. '*' (the def... |
 | `purpose` | `str` | yes | Business purpose of this network requirement |
 | `business_critical` | `bool` | no | If false, degraded operation acceptable if blocked |
 | `frequency` | `str \| None` | no | How often this connection is used |
@@ -1258,33 +1258,26 @@ wrote from the templates in [`examples/templates/`](../examples/templates).
         "TF_CORE_V1"
       ],
       "security_profiles": {
-        "network": {
-          "compliance": "COMPLIANT",
-          "ingress_rules": [],
-          "egress_rules": [],
-          "network_behaviors": [
+        "connectivity": {
+          "network_requirements": [
             {
-              "behavior_type": "TELEMETRY",
-              "dest": "metrics.example.com",
-              "port": 443,
-              "proto": "TCP",
-              "frequency": "PERIODIC",
-              "interval_seconds": 300,
-              "data_volume_per_event": "50KB",
+              "direction": "outbound",
+              "port_range": "443",
+              "protocol": "TCP",
+              "remote_endpoint": "metrics.example.com",
               "purpose": "Send device metrics and health telemetry to cloud monitoring",
-              "can_be_disabled": true,
-              "required_for_operation": false
+              "business_critical": false,
+              "frequency": "periodic (every 5 min)",
+              "behavior_type": "TELEMETRY"
             },
             {
-              "behavior_type": "HEALTH_CHECK",
-              "dest": "redis.internal",
-              "port": 6379,
-              "proto": "TCP",
-              "frequency": "PERIODIC",
-              "interval_seconds": 30,
+              "direction": "outbound",
+              "port_range": "6379",
+              "protocol": "TCP",
+              "remote_endpoint": "redis.internal",
               "purpose": "Check Redis cache availability via PING",
-              "can_be_disabled": false,
-              "required_for_operation": true
+              "frequency": "periodic (every 30 s)",
+              "behavior_type": "DATABASE"
             }
           ]
         }

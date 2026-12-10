@@ -19,6 +19,7 @@ from typing import Literal
 import click
 from rich.console import Console
 
+from techfacts.cli.options import HomePath
 from techfacts.cli.terminal import install_safe_diagnostics, safe_text
 from techfacts.exporters.badge import BadgeGenerator
 
@@ -37,7 +38,7 @@ def export_group() -> None:
 
 
 @export_group.command(name="badge")
-@click.argument("artifact", type=click.Path(exists=True, path_type=Path))
+@click.argument("artifact", type=HomePath(exists=True, path_type=Path))
 @click.option(
     "--baseline",
     "-b",
@@ -68,7 +69,7 @@ def export_group() -> None:
 @click.option(
     "--output",
     "-o",
-    type=click.Path(path_type=Path),
+    type=HomePath(path_type=Path),
     help="Output file path. Defaults to stdout for SVG, <artifact>-badge.png for PNG.",
 )
 def export_badge(
@@ -148,7 +149,7 @@ def export_badge(
 
 
 @export_group.command(name="summary-card")
-@click.argument("artifact", type=click.Path(exists=True, path_type=Path))
+@click.argument("artifact", type=HomePath(exists=True, path_type=Path))
 @click.option(
     "--format",
     "-f",
@@ -157,7 +158,7 @@ def export_badge(
     help="Output format (HTML for embedding, PNG for images).",
 )
 @click.option(
-    "--output", "-o", type=click.Path(path_type=Path), required=True, help="Output file path."
+    "--output", "-o", type=HomePath(path_type=Path), required=True, help="Output file path."
 )
 def export_summary_card(artifact: Path, format: Literal["html", "png"], output: Path) -> None:
     """Generate visual summary card from TechFacts artifact.

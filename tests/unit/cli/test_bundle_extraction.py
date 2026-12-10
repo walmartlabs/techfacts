@@ -309,6 +309,66 @@ class TestUnsafeBundleMembers:
             extract_bundle(str(bundle))
 
 
+def _damaged(path: Path, damage: str) -> Path:
+    """The archive at ``path`` cut off halfway, or with one byte of its compressed data changed."""
+    data = bytearray(path.read_bytes())
+    if damage == "truncated":
+        del data[len(data) // 2 :]
+    else:
+        data[len(data) // 2] ^= 0xFF
+    path.write_bytes(bytes(data))
+    return path
+
+
+class TestDamagedBundles:
+    """A bundle cut short in a download or changed on disk is a bundle error, not a crash."""
+
+    @pytest.mark.parametrize("damage", ["truncated", "corrupt"])
+    def test_damaged_tar_is_a_bundle_error(self, tmp_path, damage):
+        bundle = _damaged(_write_tar(tmp_path / "bundle.tar.gz", _wizard_members()), damage)
+        dirs_before = _bundle_dirs()
+
+        result = _generate_from(tmp_path, bundle)
+
+        assert result.exit_code == 1, result.output
+        assert "Bundle error: Cannot extract bundle.tar.gz" in result.output
+        assert "Unexpected error" not in result.output
+        assert "Traceback" not in result.output
+        assert not (tmp_path / "out.json").exists()
+        assert _bundle_dirs() == dirs_before
+
+    def test_damaged_zip_member_is_a_bundle_error(self, tmp_path):
+        bundle = tmp_path / "bundle.zip"
+        with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for member in _wizard_members():
+                archive.writestr(member["name"], member["data"])
+        # The SBOM is the largest member, so the middle of the file is its compressed data
+        _damaged(bundle, "corrupt")
+
+        result = _generate_from(tmp_path, bundle)
+
+        assert result.exit_code == 1, result.output
+        assert "Bundle error: Cannot extract bundle.zip" in result.output
+        assert "Unexpected error" not in result.output
+
+    def test_a_damaged_bundle_does_not_ask_for_template_md(self, tmp_path):
+        bundle = _damaged(_write_tar(tmp_path / "bundle.tar.gz", _wizard_members()), "truncated")
+
+        result = _generate_from(tmp_path, bundle)
+
+        assert "template.md" not in result.output
+
+    def test_a_bundle_without_a_template_asks_for_template_md(self, tmp_path):
+        bundle = tmp_path / "bundle.zip"
+        with zipfile.ZipFile(bundle, "w") as archive:
+            archive.writestr("commands.txt", "tf-generate\n")
+
+        result = _generate_from(tmp_path, bundle)
+
+        assert result.exit_code == 1, result.output
+        assert "Bundles must contain template.md at the root level." in result.output
+
+
 class TestSafeBundles:
     def test_zip_name_with_two_dots_inside_is_extracted(self, tmp_path):
         bundle = tmp_path / "bundle.zip"

@@ -35,8 +35,8 @@ The vendor creates a Markdown template with product identity and design-time sec
 
 | Direction | Port | Protocol | Endpoint | Purpose | Type | Auth | Encryption |
 |---|---|---|---|---|---|---|---|
-| inbound | 443 | TCP | * | Management API (HTTPS) | WEB_SERVICE | certificate | TLS 1.3 |
-| inbound | 8883 | TCP | * | MQTT/TLS (Telemetry) | TELEMETRY | certificate | TLS 1.3 |
+| inbound | 443 | TCP | 10.20.0.0/24 | Management API (HTTPS) | WEB_SERVICE | certificate | TLS 1.3 |
+| inbound | 8883 | TCP | 10.30.0.0/16 | MQTT/TLS (Telemetry) | TELEMETRY | certificate | TLS 1.3 |
 | outbound | 443 | TCP | updates.example.com | Firmware Updates | SOFTWARE_UPDATE | certificate | TLS 1.3 |
 | outbound | 123 | UDP | ntp.pool.org | Time Sync (NTP) | TIME_SYNC | none | none |
 

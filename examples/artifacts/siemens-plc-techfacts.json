@@ -1,8 +1,8 @@
 {
   "$schema": "https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json",
   "meta": {
-    "report_uuid": "74183539-b6b2-416c-926e-a3282c43c5c2",
-    "generated_at": "2026-12-04T03:08:54.078205Z",
+    "report_uuid": "325ad85b-3a71-4ba4-85d2-c50103caba8a",
+    "generated_at": "2026-12-09T22:58:49.403176Z",
     "assurance_level": "SELF_ATTESTED",
     "baseline_standards": [
       "TF_CORE_V1",
@@ -17,12 +17,12 @@
     "signatures": [
       {
         "algorithm": "Ed25519",
-        "public_key_ref": "sha256:d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
+        "public_key_ref": "sha256:84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
         "role": "vendor",
         "signer_identity": "Siemens AG",
-        "timestamp": "2026-12-04T03:08:54Z",
-        "public_key_fingerprint": "d947e4343965baa419d49147a6940e1229f35fa9b873c2187b5ccafd458567e1",
-        "value": "UdhJrtQiI083S2ZIjdJLu97h7eHhE/HYJedKgeb2H2ryN1/KJqAOMLGUStpL66fq0isg8FBf9Eq6iH8O2exwBw=="
+        "timestamp": "2026-12-09T22:58:49Z",
+        "public_key_fingerprint": "84c234150698bd648f3bf36cdf31c4249ef359330efa9450aa355beb47ff0467",
+        "value": "l2GGicvraCLMU8uTjex168rRU+0FaHaga/V5h4Do4S7YSiPhiVUrGTvmZhNJNESa4t0xgra/uJWI1dkumNVNCw=="
       }
     ],
     "source_image": "Siemens AG/SIMATIC S7-1500 Programmable Logic Controller:V2.9.4 (Firmware) (SBOM, CBOM, VEX, HBOM, MBOM, OBOM, SaaSBOM)"
@@ -81,7 +81,7 @@
               "direction": "inbound",
               "port_range": "102",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "Siemens S7 Communication (proprietary protocol for PLC programming and data exchange)",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -97,7 +97,7 @@
               "direction": "inbound",
               "port_range": "161",
               "protocol": "UDP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "10.0.0.0/8",
               "purpose": "SNMP monitoring for device status and diagnostics",
               "business_critical": false,
               "frequency": "CONTINUOUS",
@@ -129,7 +129,7 @@
               "direction": "inbound",
               "port_range": "502",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "Modbus TCP for third-party SCADA integration",
               "business_critical": false,
               "frequency": "CONTINUOUS",
@@ -145,7 +145,7 @@
               "direction": "inbound",
               "port_range": "4840",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.10.0/24",
               "purpose": "OPC UA Server for industrial IoT data collection",
               "business_critical": false,
               "frequency": "CONTINUOUS",
@@ -161,7 +161,7 @@
               "direction": "inbound",
               "port_range": "20000",
               "protocol": "TCP",
-              "remote_endpoint": "*",
+              "remote_endpoint": "192.168.1.0/24",
               "purpose": "Profinet DCP (Discovery and Configuration Protocol)",
               "business_critical": true,
               "frequency": "CONTINUOUS",
@@ -1371,7 +1371,7 @@
     },
     "limiting_factor": "FR2",
     "overall_confidence": "VERIFIED",
-    "assessed_at": "2026-12-04T03:08:54.078183Z",
+    "assessed_at": "2026-12-09T22:58:49.403153Z",
     "total_crs_evaluated": 10,
     "total_crs_passed": 10
   }

@@ -98,6 +98,25 @@ def test_a_template_that_cannot_be_parsed_is_one_error(tmp_path, text, name):
     _assert_one_line_error(result, f"Cannot read template {name}:")
 
 
+@pytest.mark.parametrize(
+    "content",
+    [b'{"bomFormat": "CycloneDX", "components": [', b'{"bomFormat": "\xc3\x28"}', b"[]"],
+    ids=["cut-short", "not-text", "not-an-object"],
+)
+def test_a_bom_file_that_is_not_a_json_object_is_named(tmp_path, content):
+    """A hand-edited or half-downloaded BOM stops tf-generate with one line naming the file."""
+    (tmp_path / "broken-sbom.json").write_bytes(content)
+    template = {
+        **_IDENTITY,
+        "lifecycle": {"bom_references": {"sbom": {"path": "broken-sbom.json"}}},
+    }
+
+    result, output = _run(tmp_path, template, "--baseline", "TF_CORE_V1")
+
+    _assert_one_line_error(result, "Error: Cannot read broken-sbom.json as a JSON object")
+    assert not output.exists()
+
+
 def test_the_input_errors_are_still_value_errors():
     """The wizard and other callers caught ValueError before these classes existed."""
     assert issubclass(BomError, ValueError)

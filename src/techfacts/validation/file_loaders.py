@@ -128,6 +128,23 @@ def is_unfilled(value: Any) -> bool:
     return False
 
 
+def split_answers(text: str) -> list[str]:
+    """The answers in comma-separated text, without the unanswered items.
+
+    "TLSv1.2, TLSv1.3" holds two answers and "TBD" none. A TODO item holds
+    none and ends the list: the hint after TODO often lists examples
+    ("TODO: e.g., ISO 27001, SOC 2"), and those are not the vendor's answers.
+    """
+    answers = []
+    for item in text.split(","):
+        item = item.strip()
+        if item.upper().startswith("TODO"):
+            break
+        if not is_unfilled(item):
+            answers.append(item)
+    return answers
+
+
 _YES = frozenset({"true", "yes", "1", "on", "enabled", "supported", "required"})
 _NO = frozenset({"false", "no", "0", "off", "disabled", "none", "n/a", "na", "not supported"})
 # A note may follow the answer: "true - configurable", "Yes, via security.txt"
@@ -170,7 +187,7 @@ def load_sbom_from_file(sbom_path: str, generate_summary: bool = True) -> dict[s
 
     Raises:
         FileNotFoundError: SBOM file not found
-        json.JSONDecodeError: Invalid JSON format
+        BomError: The file is not a JSON object (BomError is a ValueError)
         ValueError: Unsupported SBOM format
     """
     from techfacts.bom.types import load_json_with_encoding
@@ -212,7 +229,7 @@ def load_vex_from_file(vex_path: str) -> dict[str, Any]:
 
     Raises:
         FileNotFoundError: VEX file not found
-        json.JSONDecodeError: Invalid JSON format
+        BomError: The file is not a JSON object (BomError is a ValueError)
         ValueError: Unsupported VEX format
     """
     from techfacts.bom.types import load_json_with_encoding

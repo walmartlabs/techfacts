@@ -37,6 +37,8 @@ from techfacts.models.artifact import (
     PhysicalProfile,
     SecurityProfile,
     TechFactsArtifact,
+    covers_direction,
+    is_any_address,
 )
 from techfacts.models.sl_capability import FRScore, IEC62443SLScore
 from techfacts.parsers.cbom_refs import key_is_weak
@@ -797,8 +799,12 @@ def _build_executive_summary(
     # 2. Port Exposure
     connectivity = getattr(component.security_profiles, "connectivity", None)
     requirements = getattr(connectivity, "network_requirements", []) if connectivity else []
-    inbound = sum(1 for r in requirements if getattr(r, "direction", "") == "inbound")
-    outbound = sum(1 for r in requirements if getattr(r, "direction", "") == "outbound")
+    inbound = sum(
+        1 for r in requirements if covers_direction(getattr(r, "direction", None), "inbound")
+    )
+    outbound = sum(
+        1 for r in requirements if covers_direction(getattr(r, "direction", None), "outbound")
+    )
     items.append(
         f'<div class="risk-indicator">'
         f'<span class="label">Port Exposure:</span>'
@@ -987,9 +993,9 @@ def _build_network_onboarding_section(
     # Build outbound allowlist (non-wildcard outbound endpoints only)
     allowlist_lines = []
     for req in requirements:
-        direction = str(getattr(req, "direction", "")).lower()
+        direction = getattr(req, "direction", "")
         endpoint = str(getattr(req, "remote_endpoint", "*"))
-        if direction == "outbound" and endpoint != "*":
+        if covers_direction(direction, "outbound") and not is_any_address(endpoint):
             port = str(getattr(req, "port_range", "?"))
             protocol = str(getattr(req, "protocol", "?"))
             allowlist_lines.append(f"{_esc(endpoint)}:{_esc(port)}/{_esc(protocol)}")
@@ -4355,8 +4361,12 @@ def _render_connectivity_profile(connectivity_obj: ConnectivityProfile | None) -
     # Network Requirements (v1.0 unified structure) - CRITICAL FOR FIREWALL TEAMS
     net_reqs = getattr(connectivity_obj, "network_requirements", None)
     if net_reqs and len(net_reqs) > 0:
-        inbound = [r for r in net_reqs if getattr(r, "direction", None) == "inbound"]
-        outbound = [r for r in net_reqs if getattr(r, "direction", None) == "outbound"]
+        inbound = [
+            r for r in net_reqs if covers_direction(getattr(r, "direction", None), "inbound")
+        ]
+        outbound = [
+            r for r in net_reqs if covers_direction(getattr(r, "direction", None), "outbound")
+        ]
 
         items.append(
             f'<li style="margin-top: 12px;"><strong>Network Requirements</strong> <span style="color: #666;">({len(inbound)} inbound, {len(outbound)} outbound)</span>:</li>'
@@ -4393,7 +4403,7 @@ def _render_connectivity_profile(connectivity_obj: ConnectivityProfile | None) -
 
             for _idx, req in enumerate(reqs, 1):
                 direction = getattr(req, "direction", "unknown")
-                direction_icon = "↓" if direction == "inbound" else "↑"
+                direction_icon = {"inbound": "↓", "both": "↕"}.get(direction, "↑")
                 direction_color = "#28a745" if direction == "inbound" else "#fd7e14"
 
                 port_range = getattr(req, "port_range", "N/A")
@@ -4685,8 +4695,12 @@ def _build_connectivity_card_section(connectivity: ConnectivityProfile | None) -
     # Network Requirements
     net_reqs = getattr(connectivity, "network_requirements", None)
     if net_reqs and len(net_reqs) > 0:
-        inbound = [r for r in net_reqs if getattr(r, "direction", None) == "inbound"]
-        outbound = [r for r in net_reqs if getattr(r, "direction", None) == "outbound"]
+        inbound = [
+            r for r in net_reqs if covers_direction(getattr(r, "direction", None), "inbound")
+        ]
+        outbound = [
+            r for r in net_reqs if covers_direction(getattr(r, "direction", None), "outbound")
+        ]
 
         html.append(f"""
             <div class="subsection">
@@ -4727,7 +4741,7 @@ def _build_connectivity_card_section(connectivity: ConnectivityProfile | None) -
 
             for req in reqs:
                 direction = getattr(req, "direction", "unknown")
-                direction_icon = "↓" if direction == "inbound" else "↑"
+                direction_icon = {"inbound": "↓", "both": "↕"}.get(direction, "↑")
                 direction_color = "green" if direction == "inbound" else "orange"
 
                 port_range = getattr(req, "port_range", "N/A")

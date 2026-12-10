@@ -1112,6 +1112,22 @@ class TestTodoStripping:
         assert "certifications" not in data.get("vendor_governance", {})
         assert "session_timeout_minutes" not in data["security_profiles"]["security"]
 
+    def test_an_unanswered_list_item_is_no_item(self):
+        """A TODO item also ends the list: its hint names examples, not answers."""
+        data = parse_markdown_string("""
+## Governance
+
+- **Certifications:** IEC 62443-4-1, TBD, TODO: e.g., ISO 27001, SOC 2
+- **SDLC Attestation:** Yes
+
+## Security
+
+- **TLS Versions:** TBD, TODO
+- **MFA Supported:** Yes
+""")
+        assert data["vendor_governance"]["certifications"] == ["IEC 62443-4-1"]
+        assert "tls_versions" not in data["security_profiles"]["security"]
+
     def test_parser_bare_todo_becomes_none(self):
         """Bare TODO (no real value) produces None, field omitted."""
         data = parse_markdown_string("""

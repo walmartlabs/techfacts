@@ -171,6 +171,9 @@ def test_role_bound_key_that_signed_as_another_role_fails(artifact_path, keys):
         ("third_party=a=b.pem", ("third_party", Path("a=b.pem"))),
         ("notary=keys/n.pem", (None, Path("notary=keys/n.pem"))),
         ("vendor=~/k.pem", ("vendor", Path.home() / "k.pem")),
+        # A user this system does not have: the path stays as typed, and the
+        # exists check names the missing file
+        ("~no-such-user-tf/k.pem", (None, Path("~no-such-user-tf/k.pem"))),
     ],
 )
 def test_parse_key_spec(spec, expected):

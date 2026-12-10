@@ -114,6 +114,11 @@
 > Add one row per port your product opens (inbound) or connects to (outbound).
 > This is the most important section for network security teams.
 >
+> **Endpoint:** for an inbound row, the addresses that connect to the port; for
+> an outbound row, the destination. Give an IP, CIDR or hostname. TF-NET-002
+> fails an inbound management port open to any address (`*`, `any`, `0.0.0.0/0`),
+> and TF-NET-003 fails an outbound row to any address.
+>
 > **Type values:** WEB_SERVICE, API, DATABASE, INDUSTRIAL_PROTOCOL, TELEMETRY,
 > MANAGEMENT, TIME_SYNC, SOFTWARE_UPDATE, LICENSE_VALIDATION, NOTIFICATION,
 > LOGGING, AUTHENTICATION, REMOTE_MANAGEMENT, HEALTH_CHECK, DNS_LOOKUP, OTHER
@@ -127,7 +132,7 @@
 
 | Direction | Port | Protocol | Endpoint | Purpose | Type | Auth | Encryption |
 |---|---|---|---|---|---|---|---|
-| inbound | 443 | TCP | * | Web management interface | WEB_SERVICE | certificate | TLS 1.3 |
+| inbound | 443 | TCP | 10.20.0.0/24 | Web management interface | WEB_SERVICE | certificate | TLS 1.3 |
 | outbound | 123 | UDP | pool.ntp.org | NTP time synchronization | TIME_SYNC | none | none |
 | outbound | 443 | TCP | updates.example.com | Firmware update check | SOFTWARE_UPDATE | certificate | TLS 1.3 |
 

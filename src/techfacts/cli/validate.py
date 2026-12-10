@@ -63,7 +63,7 @@ class Check:
 
 
 @click.command()
-@click.argument("artifact_file", type=click.Path(exists=True, dir_okay=False))
+@click.argument("artifact_file", type=HomePath(exists=True, dir_okay=False))
 @click.option(
     "--public-key",
     "-k",

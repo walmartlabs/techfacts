@@ -36,7 +36,7 @@ console = Console(emoji=False)
 
 
 @click.command()
-@click.argument("artifact_file", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.argument("artifact_file", type=HomePath(exists=True, dir_okay=False, path_type=Path))
 @click.option(
     "--key",
     "-k",
@@ -69,7 +69,7 @@ console = Console(emoji=False)
 @click.option(
     "--output",
     "-o",
-    type=click.Path(dir_okay=False, path_type=Path),
+    type=HomePath(dir_okay=False, path_type=Path),
     help="Write the signed artifact here (default: overwrite ARTIFACT_FILE)",
 )
 def main(
