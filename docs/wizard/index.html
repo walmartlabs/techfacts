@@ -8472,7 +8472,7 @@ function ensurePyodideLoaded() {
             // none of which generate_artifact()'s code path touches or which
             // this page vendors.
             await micropip.install.callKwargs(
-                new URL("./dist/techfacts-1.0.0rc1-py3-none-any.whl", window.location.href).href,
+                new URL("./dist/techfacts-1.0.0rc2-py3-none-any.whl", window.location.href).href,
                 { deps: false }
             );
 

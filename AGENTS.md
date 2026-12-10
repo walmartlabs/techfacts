@@ -1,6 +1,6 @@
 # TechFacts: AI Agent Instructions
 
-> **Release:** 1.0.0-rc1 | **Artifact format:** 1.0 | **License:** Apache-2.0
+> **Release:** 1.0.0-rc2 | **Artifact format:** 1.0 | **License:** Apache-2.0
 
 ---
 

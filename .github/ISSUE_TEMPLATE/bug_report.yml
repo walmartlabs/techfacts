@@ -13,7 +13,7 @@ body:
     attributes:
       label: TechFacts Version
       description: Output of `tf-generate --version` or `pip show techfacts`
-      placeholder: "1.0.0rc1"
+      placeholder: "1.0.0rc2"
     validations:
       required: true
 
