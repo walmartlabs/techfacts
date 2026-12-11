@@ -42,6 +42,12 @@ a template that names two files of one type.
   generator, named two example artifacts that do not exist, and wrote labels under names the
   examples do not use. `examples/regenerate_templates.sh` rebuilds the example artifacts and
   labels.
+- `tests/test_batch_validation.py`. It held no tests, read a fixtures folder that does not exist,
+  and pointed to a script that does not exist. `tests/README.md` drops it and points its artifact
+  generation and HTML label sections at test files that exist; they named two that do not.
+- The script mode of `tests/test_multi_bom_integration.py`. Run with `python`, it stopped with a
+  pytest error in any checkout without a local `training_data/` folder, which the repository does
+  not ship. pytest runs its tests as before.
 
 ### Fixed
 
