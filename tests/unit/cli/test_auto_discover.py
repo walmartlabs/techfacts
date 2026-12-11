@@ -7,6 +7,7 @@
 
 import json
 import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,15 @@ from click.testing import CliRunner
 from techfacts.cli.commands.generate_cmd import discover_bom_files, generate
 
 posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX symbolic links")
+
+_EXAMPLE_BOMS = Path(__file__).resolve().parents[3] / "examples" / "bom"
+_OTHER_TYPES = {
+    "cbom": "CBOM",
+    "hbom": "HBOM",
+    "mbom": "MBOM",
+    "saasbom": "SaaSBOM",
+    "obom": "OBOM",
+}
 
 SBOM = {
     "bomFormat": "CycloneDX",
@@ -142,6 +152,22 @@ def test_first_sbom_by_name_is_loaded_and_the_rest_are_named(workdir):
     assert "Found SBOM: a.sbom.json" in result.output
     assert "Also found, not loaded (one SBOM per run): b-sbom.json" in result.output
     assert Path("out.json").is_file()
+
+
+@pytest.mark.parametrize("bom_type", sorted(_OTHER_TYPES))
+def test_first_file_of_each_other_type_is_loaded_and_the_rest_are_named(workdir, bom_type):
+    Path("app-sbom.json").write_text(json.dumps(SBOM), encoding="utf-8")
+    shutil.copyfile(_EXAMPLE_BOMS / f"acme-edgeguard-x9-{bom_type}.json", f"a-{bom_type}.json")
+    shutil.copyfile(_EXAMPLE_BOMS / f"siemens-s7-1500-{bom_type}.json", f"b-{bom_type}.json")
+
+    result = _generate()
+
+    output = " ".join(result.output.split())
+    label = _OTHER_TYPES[bom_type]
+    assert result.exit_code == 0, result.output
+    assert f"Found BOM: a-{bom_type}.json" in output
+    assert f"Also found, not loaded (one {label} per run): b-{bom_type}.json" in output
+    assert f"Found BOM: b-{bom_type}.json" not in output
 
 
 def test_explicit_sbom_wins_over_discovery(workdir):

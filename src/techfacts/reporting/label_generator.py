@@ -177,9 +177,7 @@ def generate_html_label(
         Path to generated HTML file
     """
 
-    component = artifact.components[0] if artifact.components else None
-    if not component:
-        raise ValueError("Artifact must contain at least one component")
+    component = artifact.single_component("the HTML label")
 
     # Calculate objective validation metrics (no compliance scoring)
     total_passed = sum(r["result"].passed for r in baseline_results.values())
@@ -231,9 +229,7 @@ def generate_executive_dashboard(
     Returns:
         Path to generated HTML file
     """
-    component = artifact.components[0] if artifact.components else None
-    if not component:
-        raise ValueError("Artifact must contain at least one component")
+    component = artifact.single_component("the executive dashboard")
 
     # Calculate metrics
     total_passed = sum(r["result"].passed for r in baseline_results.values())

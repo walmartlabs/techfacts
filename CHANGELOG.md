@@ -4,6 +4,62 @@ All notable changes to the TechFacts project are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+tf-generate refuses some inputs that 1.0.0rc2 accepted: two BOM files of one type in a run, and
+a template that names two files of one type.
+
+### Added
+
+- Rules for an artifact with several components, in the schema descriptions of `components`,
+  `iec62443_sl_capability` and `bom_references` and in a new section of the schema contributor
+  guide: a consumer reads every component, each component's `bom_references` names that
+  component's files only, and the SL capability gives the lowest level any component reaches.
+  The rules describe format 1.0 and do not change it.
+- `TechFactsArtifact.single_component()` returns an artifact's one component and raises
+  `ComponentCountError` when the artifact has none or several.
+
+### Changed
+
+- tf-generate reads one BOM file of each type in a run and stops with one line that names the
+  files when it gets two, from `--sbom`, `--vex` and `--bom-file` or from the template. It
+  merged both files' packages, parts or vulnerabilities into the artifact, whose
+  `bom_references` named only one of them. A template list that gives alternative paths for one
+  type still works when one of the listed files exists; it fails when two exist.
+- A Markdown template that names two files of one BOM type stops tf-generate with one line that
+  names both. The Lifecycle and BOM References sections count together, and a line that repeats
+  a path is no conflict. The parser kept the last line.
+- `--auto-discover` loads the first CBOM, HBOM, MBOM, OBOM and SaaSBOM file by name and lists the
+  others, as it already did for the SBOM and the VEX. It loaded every file it found.
+- The HTML label, the executive dashboard, the CycloneDX attestation and tf-generate's network
+  rules and decision gate exports raise `ComponentCountError` for an artifact with more than one
+  component. They showed the first component as the whole product. tf-generate writes artifacts
+  with one component, so its output does not change.
+
+### Removed
+
+- `scripts/regenerate_labels.py`. It stopped with an AttributeError on the current label
+  generator, named two example artifacts that do not exist, and wrote labels under names the
+  examples do not use. `examples/regenerate_templates.sh` rebuilds the example artifacts and
+  labels.
+- `tests/test_batch_validation.py`. It held no tests, read a fixtures folder that does not exist,
+  and pointed to a script that does not exist. `tests/README.md` drops it and points its artifact
+  generation and HTML label sections at test files that exist; they named two that do not.
+- The script mode of `tests/test_multi_bom_integration.py`. Run with `python`, it stopped with a
+  pytest error in any checkout without a local `training_data/` folder, which the repository does
+  not ship. pytest runs its tests as before.
+
+### Fixed
+
+- A Markdown template that names BOM files under both a Lifecycle and a BOM References heading
+  keeps all of them. The section that came second replaced the first one's files.
+- `examples/bom/README.md` covers the four example products, gives the format of each file, and
+  shows the 1.0 `bom_references` layout and a `tf-generate` command that runs. It covered three
+  products, used the pre-1.0 `*_ref` keys, and ran tf-generate with a `--template` option and a
+  template that do not exist. It also listed CVE IDs and file sizes the files do not hold, and
+  claimed a CycloneDX 1.6 schema check of every file; the files mix CycloneDX 1.5, CycloneDX 1.6
+  and SPDX 2.3.
+
 ## [1.0.0-rc2] - 2026-12-10
 
 Second release candidate. Some controls fail templates that 1.0.0rc1 passed: TF-NET-002 and

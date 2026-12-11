@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
 
+from techfacts.exceptions import BomError
 from techfacts.sbom_summary import parse_cyclonedx_sbom, parse_spdx_sbom
 
 
@@ -408,6 +409,32 @@ def build_inventory_from_files(
     return inventory
 
 
+def _refuse_repeated_bom_types(typed_files: list[tuple[dict[str, Any], str]]) -> None:
+    """Raise BomError when two files share a BOM type.
+
+    An inventory describes one component, and a component's
+    lifecycle.bom_references names one file of each BOM type. A second file of
+    a type would add its packages, parts or vulnerabilities under a reference
+    that names only the first. Files of unknown type do not count here.
+    """
+    from techfacts.bom.types import BomType
+
+    names_by_type: dict[str, list[str]] = {}
+    for bom_file, bom_type in typed_files:
+        if bom_type != BomType.UNKNOWN.value:
+            names_by_type.setdefault(bom_type, []).append(Path(bom_file["path"]).name)
+    repeated = [
+        f"{len(names)} {bom_type} files ({', '.join(names)})"
+        for bom_type, names in names_by_type.items()
+        if len(names) > 1
+    ]
+    if repeated:
+        raise BomError(
+            f"Got {' and '.join(repeated)}. An artifact reads one file of each BOM type: "
+            "pass one of each, or generate a separate artifact for each file."
+        )
+
+
 def build_inventory_from_multiple_boms(
     bom_files: list[dict[str, Any]],
     vendor_template: dict[str, Any] | None = None,
@@ -469,8 +496,9 @@ def build_inventory_from_multiple_boms(
     # below by that type and never by file name: uploads sit under temp names and vendors
     # name files as they like, so a name check silently drops the SBOM, VEX or CBOM.
     typed_files = list(zip(bom_files, inventory.bom_types, strict=True))
+    _refuse_repeated_bom_types(typed_files)
 
-    # Set primary SBOM reference (first SBOM file found)
+    # Set the SBOM reference (the only SBOM file, if any)
     # Uses encoding-aware loader to handle UTF-16/UTF-32 encoded files
     from techfacts.bom.types import load_json_with_encoding
 
@@ -515,7 +543,7 @@ def build_inventory_from_multiple_boms(
 
     # Set VEX reference if VEX BOM was detected
     if "VEX" in inventory.bom_types:
-        # Find first VEX file in bom_files list
+        # Find the VEX file in bom_files
         for bom_file, bom_type in typed_files:
             bom_path = bom_file["path"]
             if bom_type == "VEX":
@@ -534,7 +562,7 @@ def build_inventory_from_multiple_boms(
 
     # Set CBOM reference if CBOM was detected (for crypto validation)
     if "CBOM" in inventory.bom_types:
-        # Find first CBOM file in bom_files list
+        # Find the CBOM file in bom_files
         for bom_file, bom_type in typed_files:
             bom_path = bom_file["path"]
             if bom_type == "CBOM":

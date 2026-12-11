@@ -20,6 +20,7 @@ from pydantic import (
     model_validator,
 )
 
+from techfacts.exceptions import ComponentCountError
 from techfacts.models.sl_capability import IEC62443SLScore
 from techfacts.version import SCHEMA_URL
 
@@ -4338,8 +4339,9 @@ class LifecycleProfile(BaseModel):
 
     bom_references: dict[str, Any] | None = Field(
         None,
-        description="Bill of Materials file references by type. Paths are relative to vendor template "
-        "or absolute. tf-generate auto-scans these files — no CLI args needed. "
+        description="Bill of Materials file references by type. Each entry names one file, and "
+        "the entries describe this component only. Paths are relative to vendor template "
+        "or absolute. tf-generate auto-scans these files, so it needs no CLI args. "
         "Supported keys: sbom, cbom, hbom, mbom, obom, saasbom, vex. "
         "Each entry can be a string path or an object with 'path' and optional 'format'.",
         json_schema_extra={
@@ -4351,7 +4353,8 @@ class LifecycleProfile(BaseModel):
                 "vex": {"path": "./bom/product-vex.json", "format": "openvex"},
             },
             "why_we_need_this": "Single location for all BOM file paths. tf-generate reads these paths "
-            "and auto-scans the referenced files, so it needs no --sbom/--hbom/--cbom CLI args.",
+            "and auto-scans the referenced files, so it needs no --sbom, --vex or --bom-file "
+            "options.",
             "supported_keys": ["sbom", "cbom", "hbom", "mbom", "obom", "saasbom", "vex"],
         },
     )
@@ -5616,12 +5619,16 @@ class TechFactsArtifact(BaseModel):
     components: list[Component] = Field(
         ...,
         min_length=1,
-        description="System components (OS, applications, services) - at least one required",
+        description="System components (OS, applications, services); at least one. Each "
+        "component holds its own security profiles, BOM references and deviations. A consumer "
+        "must read every component: a finding in any one is a finding for the product.",
     )
     iec62443_sl_capability: IEC62443SLScore | None = Field(
         None,
         description="IEC 62443-4-2 Security Level Capability assessment. "
-        "Present when TF_IEC62443_SL_V1 baseline is validated.",
+        "Present when TF_IEC62443_SL_V1 baseline is validated. It rates the whole product: "
+        "when the artifact has several components, overall_sl and each per-FR sl_achieved give "
+        "the lowest level any component reaches.",
     )
 
     model_config = ConfigDict(
@@ -5683,3 +5690,24 @@ class TechFactsArtifact(BaseModel):
     def to_json_dict(self) -> dict[str, Any]:
         """Convert to JSON-serializable dictionary."""
         return self.model_dump(by_alias=True, exclude_none=True)
+
+    def single_component(self, output: str) -> Component:
+        """The artifact's one component, for an output that shows one component.
+
+        An artifact can hold several components. The HTML label, the executive
+        dashboard and the CycloneDX attestation each show one, and showing the
+        first would leave the others' findings out. output names the output for
+        the message, as in "the HTML label".
+
+        Raises:
+            ComponentCountError: The artifact has no component or more than one.
+        """
+        count = len(self.components)
+        if count == 0:
+            raise ComponentCountError("Artifact must contain at least one component")
+        if count > 1:
+            raise ComponentCountError(
+                f"This artifact has {count} components, and {output} covers one. "
+                "Generate a separate artifact for each component."
+            )
+        return self.components[0]

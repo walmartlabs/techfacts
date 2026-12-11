@@ -138,13 +138,13 @@ The real output lists all seven BOM types and all eight baselines.
 | `predicate.techfacts_version` | Format version named in the artifact's `$schema` URL |
 | `baselines[].compliance_status` | `COMPLIANT` when the baseline result is compliant, otherwise `COMPLIANT_WITH_DEVIATIONS` |
 | `baselines[].failed_controls` | FAIL results plus ERROR results (a check that raised verified nothing) |
-| `bom_metadata.bom_types` | Keys present in the first component's `lifecycle.bom_references` |
+| `bom_metadata.bom_types` | Keys present in the component's `lifecycle.bom_references` |
 | `bom_metadata.sbom_components` | `lifecycle.sbom_data.component_count` |
-| `bom_metadata.*_vulnerabilities` | `observability.vulnerability_summary` of the first component |
-| `cryptographic_assets` | `{total_certificates, expired_certificates}` from `security.certificates` of the first component |
+| `bom_metadata.*_vulnerabilities` | `observability.vulnerability_summary` of the component |
+| `cryptographic_assets` | `{total_certificates, expired_certificates}` from `security.certificates` of the component |
 | `signatures[]` | One entry per `meta.signatures` entry; the value is shortened to a 16-character preview |
 
-`bom_metadata`, `cryptographic_assets`, and the vulnerability counts read the first entry of `components` only.
+`bom_metadata`, `cryptographic_assets`, and the vulnerability counts describe one component. The exporter raises `ComponentCountError` for an artifact with more than one.
 
 ---
 

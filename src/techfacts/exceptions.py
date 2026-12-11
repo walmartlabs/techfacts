@@ -49,16 +49,25 @@ class ControlCheckError(TechFactsError):
 
 
 class TemplateError(TechFactsError, ValueError):
-    """Raised when a vendor template lacks a required section or holds one of the wrong type.
+    """Raised when a vendor template lacks a required section, holds one of the wrong type,
+    or names two files of one BOM type.
 
     Subclasses ValueError, which callers caught before this class existed.
     """
 
 
 class BomError(TechFactsError, ValueError):
-    """Raised when no BOM file is given or a BOM file cannot be read as a known BOM type.
+    """Raised when no BOM file is given, a BOM file cannot be read as a known BOM type,
+    or a run gets two files of one BOM type.
 
     Subclasses ValueError, which callers caught before this class existed.
+    """
+
+
+class ComponentCountError(TechFactsError, ValueError):
+    """Raised when an output that shows one component gets an artifact with none or several.
+
+    Subclasses ValueError, which callers caught for an artifact without components.
     """
 
 
