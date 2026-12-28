@@ -17,7 +17,7 @@ Examples:
 
 import sys
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import Any, NoReturn, cast
 
 import click
 from pydantic import ValidationError
@@ -135,7 +135,7 @@ def _load_artifact(path: Path) -> dict[str, Any]:
         _fail(f"{path.name} is not a valid TechFacts artifact ({e.error_count()} errors)")
     except (OSError, ValueError) as e:
         _fail(f"Cannot read {path.name}: {e}")
-    return document
+    return cast(dict[str, Any], document)
 
 
 def _fail(message: str) -> NoReturn:
