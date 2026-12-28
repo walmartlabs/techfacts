@@ -35,6 +35,12 @@ a template that names two files of one type.
   rules and decision gate exports raise `ComponentCountError` for an artifact with more than one
   component. They showed the first component as the whole product. tf-generate writes artifacts
   with one component, so its output does not change.
+- The documentation site pages share one stylesheet, `docs/styles.css`, with one type family,
+  ruled sections in place of cards and a pale blue wash behind the text. `docs/index.html` no
+  longer carries its own copy of the rules. `documentation.html` and `schema.html` gain a sticky
+  section index, and every page has a skip link and one `h1`. `documentation.html` and
+  `schema.html` now load Libre Franklin and IBM Plex Mono from Google Fonts, as the other three
+  pages already did.
 
 ### Removed
 

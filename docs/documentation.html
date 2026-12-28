@@ -20,185 +20,190 @@
 <meta property="og:image:alt" content="TechFacts: a signed security label for a connected device">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;700;800;900&display=swap">
 <link rel="stylesheet" href="styles.css">
 <style>
-  /* ── Docs layout ─── */
+  /* ── Layout: a sticky contents column beside one reading column ─── */
   .docs-layout {
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    min-height: calc(100vh - 64px);
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    min-height: calc(100vh - var(--nav-h));
   }
 
+  /* ── Contents column ─── */
   .docs-sidebar {
-    position: sticky; top: 64px; height: calc(100vh - 64px);
-    overflow-y: auto;
-    background: var(--gray-50);
-    border-right: 1px solid var(--gray-200);
-    padding: 32px 24px;
+    position: sticky; top: var(--nav-h);
+    height: calc(100vh - var(--nav-h));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--paper);
+    border-right: 1px solid var(--rule);
+    padding: 24px 24px 32px 28px;
   }
 
-  .sidebar-section { margin-bottom: 28px; }
+  .sidebar-section { margin-bottom: 22px; }
 
   .sidebar-heading {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--gray-500);
-    margin-bottom: 8px; padding-bottom: 6px;
-    border-bottom: 1px solid var(--gray-200);
+    font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink);
+    border-top: 3px solid var(--ink);
+    padding-top: 8px; margin-bottom: 8px;
   }
 
-  .sidebar-links { display: flex; flex-direction: column; gap: 2px; }
+  .sidebar-links { display: flex; flex-direction: column; }
 
-  .sidebar-link {
-    font-size: 13px; font-weight: 500; color: var(--gray-700);
-    text-decoration: none; padding: 5px 8px; border-radius: 6px;
+  .sidebar-link, .sidebar-link-mono {
+    display: block;
+    padding: 4px 8px 4px 12px;
+    border-left: 3px solid transparent;
+    font-size: 14px; line-height: 1.4; color: var(--text);
+    text-decoration: none;
   }
-  .sidebar-link:hover { background: var(--gray-200); color: var(--black); }
-  .sidebar-link.active { background: var(--blue-light); color: var(--blue-dark); font-weight: 600; }
+  .sidebar-link-mono { font-family: var(--mono); font-size: 13px; padding-top: 3px; padding-bottom: 3px; }
+  .sidebar-link:hover, .sidebar-link-mono:hover { color: var(--ink); border-left-color: var(--gray-300); }
+  .sidebar-link.active, .sidebar-link-mono.active { color: var(--ink); border-left-color: var(--ink); }
+  .sidebar-link.active { font-weight: 700; }
+  .sidebar-link-mono.active { font-weight: 500; }
 
-  .sidebar-link-mono {
-    font-family: var(--mono);
-    font-size: 12px; font-weight: 500; color: var(--blue-dark);
-    text-decoration: none; padding: 5px 8px; border-radius: 6px;
-  }
-  .sidebar-link-mono:hover { background: var(--blue-light); }
-
-  /* ── Docs content ─── */
+  /* ── Reading column ─── */
   .docs-content {
-    padding: 56px 80px;
-    max-width: 860px;
+    --col: 820px;
+    --pad: clamp(20px, 4.5vw, 64px);
+    width: 100%;
+    max-width: calc(var(--col) + 2 * var(--pad));
+    margin-inline: auto;
+    padding: 64px var(--pad) 120px;
   }
 
   .docs-content h1 {
-    font-family: var(--serif);
-    font-size: 40px; font-weight: 700; letter-spacing: -1px;
-    color: var(--black); margin-bottom: 12px; line-height: 1.1;
+    border-top: 8px solid var(--ink);
+    padding-top: 28px; margin-bottom: 28px;
+    font-size: clamp(44px, 6vw, 76px);
+    font-weight: 900; letter-spacing: -0.035em; line-height: 1;
   }
 
   .docs-content h2 {
-    font-family: var(--serif);
-    font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
-    color: var(--black);
-    margin-top: 56px; margin-bottom: 16px;
-    padding-top: 24px; border-top: 1px solid var(--gray-200);
+    border-top: 3px solid var(--ink);
+    padding-top: 16px; margin: 80px 0 20px;
+    font-size: clamp(28px, 3.4vw, 36px);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
   }
-
-  .docs-content h2:first-of-type { border-top: none; padding-top: 0; margin-top: 40px; }
 
   .docs-content h3 {
-    font-size: 18px; font-weight: 700; color: var(--black);
-    margin-top: 32px; margin-bottom: 10px;
+    margin: 44px 0 10px;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3;
   }
 
-  .docs-content p {
-    font-size: 15px; color: var(--gray-700); line-height: 1.75;
-    margin-bottom: 16px;
+  .docs-content p, .docs-content li {
+    font-size: 17px; line-height: 1.7; color: var(--text);
+  }
+  .docs-content p { max-width: 40rem; margin-bottom: 18px; }
+  .docs-content ul { max-width: calc(40rem + 22px); margin: 12px 0 22px; padding-left: 22px; }
+  .docs-content li { margin-bottom: 8px; }
+  .docs-content li strong { color: var(--ink); }
+
+  .docs-content p.docs-lead {
+    max-width: 44rem; margin-bottom: 48px;
+    font-size: clamp(18px, 1.7vw, 21px); line-height: 1.55;
   }
 
-  .docs-content ul {
-    margin: 12px 0 16px 20px;
-  }
-  .docs-content li {
-    font-size: 15px; color: var(--gray-700); line-height: 1.7;
-    margin-bottom: 4px;
+  .table-wrap + p { margin-top: 20px; }
+
+  @media (min-width: 601px) {
+    .docs-content td:first-child { white-space: nowrap; }
   }
 
-  .docs-lead {
-    font-size: 17px; color: var(--gray-700); line-height: 1.7;
-    margin-bottom: 32px;
-    padding-bottom: 24px; border-bottom: 1px solid var(--gray-200);
-  }
+  /* Inline flags and paths never break at their hyphens. */
+  .docs-content :is(p, li, .callout-tip, .callout-warn) code { white-space: nowrap; }
 
-  /* ── CLI command cards ─── */
+  /* Bold code needs a face; IBM Plex Mono loads at 400 and 500 only. */
+  .docs-content :is(strong, th, td) code { font-weight: 500; }
+
+  .docs-content .callout-tip, .docs-content .callout-warn { max-width: calc(40rem + 46px); }
+
+  /* ── Command list: ruled entries, no boxes ─── */
   .cmd-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    gap: 12px; margin: 20px 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+    margin: 32px 0 0;
   }
-
-  .cmd-card {
-    background: var(--gray-50); border: 1px solid var(--gray-200);
-    border-radius: 10px; padding: 20px;
-  }
-
+  .cmd-card { padding: 16px 0 20px; border-top: 1px solid var(--rule); }
+  .cmd-card:nth-child(-n+2) { border-top: 0; }
   .cmd-name {
-    font-family: var(--mono); font-size: 14px; font-weight: 700;
-    color: var(--blue-dark); margin-bottom: 6px;
+    font-family: var(--mono); font-size: 16px; font-weight: 500; line-height: 1.3;
+    color: var(--ink); margin-bottom: 6px;
   }
+  .docs-content .cmd-card p { font-size: 16px; line-height: 1.6; margin: 0; }
 
-  .cmd-card p { font-size: 13px; color: var(--gray-700); line-height: 1.6; margin: 0; }
-
-  /* ── Baseline table ─── */
+  /* ── Baseline IDs in the table ─── */
   .baseline-tag {
-    font-family: var(--mono); font-size: 11px; font-weight: 600;
-    background: var(--blue-light); color: var(--blue-dark);
-    padding: 2px 7px; border-radius: 4px;
+    font-family: var(--mono); font-size: 0.875em; font-weight: 500;
+    background: var(--gray-100); color: var(--ink);
+    padding: 0.08em 0.38em; border-radius: var(--radius);
     white-space: nowrap;
   }
 
-  /* ── Workflow diagram ─── */
-  .workflow {
-    background: var(--gray-50); border: 1px solid var(--gray-200);
-    border-radius: 10px; padding: 24px; margin: 20px 0;
-  }
+  /* Code blocks: the shared sheet sets the mono face on the block, but <pre> brings its own */
+  .code-body pre { font: inherit; }
 
-  .workflow-step {
-    display: flex; gap: 12px; align-items: flex-start;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--gray-200);
-    font-size: 14px; color: var(--gray-700);
-  }
-  .workflow-step:last-child { border-bottom: none; }
-
-  .wf-num {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--blue); color: white;
-    font-size: 11px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; margin-top: 1px;
-  }
-
-  /* ── Callout boxes ─── */
-  .callout-tip {
-    background: var(--blue-light); border: 1px solid var(--blue-mid);
-    border-left: 4px solid var(--blue);
-    border-radius: 0 8px 8px 0; padding: 14px 16px;
-    font-size: 14px; color: var(--blue-dark); line-height: 1.65;
-    margin: 16px 0;
-  }
-  .callout-warn {
-    background: #fef9c3; border: 1px solid #fde68a;
-    border-left: 4px solid #f59e0b;
-    border-radius: 0 8px 8px 0; padding: 14px 16px;
-    font-size: 14px; color: #92400e; line-height: 1.65;
-    margin: 16px 0;
-  }
-  .callout-tip strong, .callout-warn strong { font-weight: 700; }
-
-  /* ── Links into the page and the footer ─── */
-  [id] { scroll-margin-top: 80px; }
-  .table-wrap + p { margin-top: 20px; }
-  .footer-meta a { color: inherit; }
-  .footer-meta a:hover { color: white; }
-
-  /* ── Narrow screens: the sidebar sits above the content ─── */
+  /* ── Narrow screens: the contents sit above the text ─── */
   @media (max-width: 900px) {
-    .docs-layout { grid-template-columns: minmax(0, 1fr); }
+    .docs-layout { display: block; min-height: 0; }
     .docs-sidebar {
       position: static; height: auto; overflow: visible;
-      border-right: none; border-bottom: 1px solid var(--gray-200);
-      padding: 20px;
+      border-right: 0; border-bottom: 1px solid var(--ink);
+      padding: 24px var(--gutter) 8px;
     }
     .sidebar-section { margin-bottom: 14px; }
-    .sidebar-links { flex-direction: row; flex-wrap: wrap; }
-    .docs-content { padding: 32px 20px 56px; }
-    .docs-content h1 { font-size: 32px; }
-    .docs-content p code, .docs-content li code,
-    .callout-tip code, .callout-warn code { overflow-wrap: anywhere; }
+    .sidebar-heading { padding-top: 6px; margin-bottom: 2px; }
+    .sidebar-links { flex-direction: row; flex-wrap: wrap; column-gap: 18px; }
+    .sidebar-link, .sidebar-link-mono {
+      padding: 7px 0 4px; border-left: 0; border-bottom: 3px solid transparent;
+    }
+    .sidebar-link:hover, .sidebar-link-mono:hover { border-bottom-color: var(--gray-300); }
+    .sidebar-link.active, .sidebar-link-mono.active { border-bottom-color: var(--ink); }
+
+    .docs-content { padding: 40px var(--gutter) 80px; }
+    .docs-content h2 { margin-top: 64px; }
+  }
+
+  /* Phones */
+  @media (max-width: 600px) {
     .cmd-grid { grid-template-columns: minmax(0, 1fr); }
-    [id] { scroll-margin-top: 16px; }
+    .cmd-card:nth-child(2) { border-top: 1px solid var(--rule); }
+
+    /* A code span stays whole when it fits on a line and wraps anywhere only when it is longer than the line. */
+    .docs-content :is(p, li, .callout-tip, .callout-warn) code {
+      display: inline-block; max-width: 100%; line-height: 1.45;
+      white-space: normal; overflow-wrap: anywhere;
+    }
+    .docs-content a code { text-decoration: inherit; }
+
+    /* Each table row becomes a short stack, with the column header above any cell after the first */
+    .docs-layout .docs-content .table-wrap table { min-width: 0; }
+    .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; }
+    .table-wrap thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    .table-wrap tr { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    .table-wrap tbody tr:first-child { border-top: 3px solid var(--ink); }
+    .table-wrap td { padding: 0; border: 0; }
+    .table-wrap td:first-child { margin-bottom: 4px; }
+    .table-wrap td[data-label] { margin-top: 8px; }
+    .table-wrap td[data-label]::before {
+      content: attr(data-label); display: block;
+      font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .table-wrap tbody tr:hover td { background: none; }
+    .table-wrap td code { white-space: normal; overflow-wrap: anywhere; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <nav class="site-nav">
   <div class="nav-left">
@@ -272,7 +277,7 @@
   </aside>
 
   <!-- Content -->
-  <main class="docs-content">
+  <main id="main" class="docs-content">
 
     <section id="overview">
       <h1>Documentation</h1>
@@ -301,7 +306,7 @@
         </div>
         <div class="cmd-card">
           <div class="cmd-name">tf-validate-template</div>
-          <p>Validate a vendor template before running tf-generate. Catches errors early.</p>
+          <p>Validate a vendor template before running <code>tf-generate</code>. Catches errors early.</p>
         </div>
         <div class="cmd-card">
           <div class="cmd-name">tf-wizard</div>
@@ -338,9 +343,9 @@
         <table>
           <thead><tr><th>Number</th><th>Where it lives</th><th>Example</th><th>Changes when</th></tr></thead>
           <tbody>
-            <tr><td>Package version</td><td><code>techfacts.__version__</code>, PyPI</td><td><code>1.0.0rc2</code></td><td>Any release of the Python package</td></tr>
-            <tr><td>Format version</td><td><code>techfacts.version.FORMAT_VERSION</code>, the artifact <code>$schema</code> URL</td><td><code>1.0</code></td><td>The artifact JSON format changes</td></tr>
-            <tr><td>Baseline ID</td><td><code>meta.baseline_standards</code> in each artifact</td><td><code>TF_CORE_V1</code></td><td>A baseline's controls or pass rules change</td></tr>
+            <tr><td>Package version</td><td data-label="Where it lives"><code>techfacts.__version__</code>, PyPI</td><td data-label="Example"><code>1.0.0rc2</code></td><td data-label="Changes when">Any release of the Python package</td></tr>
+            <tr><td>Format version</td><td data-label="Where it lives"><code>techfacts.version.FORMAT_VERSION</code>, the artifact <code>$schema</code> URL</td><td data-label="Example"><code>1.0</code></td><td data-label="Changes when">The artifact JSON format changes</td></tr>
+            <tr><td>Baseline ID</td><td data-label="Where it lives"><code>meta.baseline_standards</code> in each artifact</td><td data-label="Example"><code>TF_CORE_V1</code></td><td data-label="Changes when">A baseline's controls or pass rules change</td></tr>
           </tbody>
         </table>
       </div>
@@ -373,9 +378,6 @@
 
       <div class="code-block">
         <div class="code-bar">
-          <span class="code-dot" style="background:#ff5f57"></span>
-          <span class="code-dot" style="background:#febc2e;margin-left:4px"></span>
-          <span class="code-dot" style="background:#28c840;margin-left:4px"></span>
           <span class="code-bar-label">terminal</span>
         </div>
         <div class="code-body"><pre><span class="t-comment"># From PyPI</span>
@@ -407,7 +409,7 @@
       <p><code>tf-demo</code> needs no template or BOM files. It writes a sample SBOM, vendor template, signed artifact and HTML label to <code>techfacts-demo/</code>. Then check the artifact the way a buyer would.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">pip install techfacts</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-demo</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> \
@@ -429,7 +431,7 @@
       <p>Run <code>tf-init --minimal</code> to generate signing keys, a <code>bom/</code> folder and a starter template. For a guided walkthrough, run <code>tf-init</code> for the keys and the folder, then fill in the template in the browser wizard.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Option A: Signing keys, a bom/ folder and a starter template (techfacts-template.md)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--minimal</span>
 
@@ -443,7 +445,7 @@
       <p>TechFacts reads pre-generated BOM files. Add BOM paths to your template's <code>bom_references</code> section and <code>tf-generate</code> loads them automatically.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">BOM generation</span></div>
+        <div class="code-bar"><span class="code-bar-label">BOM generation</span></div>
         <div class="code-body"><pre><span class="t-comment"># SBOM with syft</span>
 <span class="t-prompt">$</span> <span class="t-cmd">syft scan docker:myapp:latest</span> <span class="t-flag">-o</span> cyclonedx-json <span class="t-flag">&gt;</span> sbom.json
 
@@ -457,7 +459,7 @@
       <h3>Step 3: Generate the artifact</h3>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">recommended command</span></div>
+        <div class="code-bar"><span class="code-bar-label">recommended command</span></div>
         <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
     <span class="t-flag">--input</span> <span class="t-str">techfacts-template.md</span> \
     <span class="t-flag">--all-baselines</span> \
@@ -474,7 +476,7 @@
       <h3>Step 4: Sign and validate (production)</h3>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">production signing</span></div>
+        <div class="code-bar"><span class="code-bar-label">production signing</span></div>
         <div class="code-body"><pre><span class="t-comment"># Generate signed artifact</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
     <span class="t-flag">--input</span> <span class="t-str">techfacts-template.md</span> \
@@ -500,7 +502,7 @@
       <p>Add artifact generation to your release pipeline. Inject signing keys from CI secrets, and never commit private keys.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">release.sh</span></div>
+        <div class="code-bar"><span class="code-bar-label">release.sh</span></div>
         <div class="code-body"><pre><span class="t-comment">#!/bin/bash</span>
 <span class="t-cmd">set -e</span>
 <span class="t-cmd">VERSION=${1:-latest}</span>
@@ -542,49 +544,49 @@
           <tbody>
             <tr>
               <td><span class="baseline-tag">TF_CORE_V1</span></td>
-              <td>5</td>
-              <td>Update mechanism, vulnerability disclosure policy, SBOM, VEX and CBOM publication</td>
+              <td data-label="Controls">5</td>
+              <td data-label="Focus Area">Update mechanism, vulnerability disclosure policy, SBOM, VEX and CBOM publication</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_CRYPTO_ASSURANCE_V1</span></td>
-              <td>5</td>
-              <td>Cryptographic posture: weak ciphers, key sizes, certificate expiry, quantum-safe awareness, key storage (CBOM-based)</td>
+              <td data-label="Controls">5</td>
+              <td data-label="Focus Area">Cryptographic posture: weak ciphers, key sizes, certificate expiry, quantum-safe awareness, key storage (CBOM-based)</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_VEX_VALIDATION_V1</span></td>
-              <td>4</td>
-              <td>Vulnerability management: KEV detection, critical unpatched CVEs, timely response, VEX freshness (VEX-based)</td>
+              <td data-label="Controls">4</td>
+              <td data-label="Focus Area">Vulnerability management: KEV detection, critical unpatched CVEs, timely response, VEX freshness (VEX-based)</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_NETWORK_INTENT_V1</span></td>
-              <td>9</td>
-              <td>Network transparency: ingress declaration, wildcard egress, business purpose, protocol validity</td>
+              <td data-label="Controls">9</td>
+              <td data-label="Focus Area">Network transparency: ingress declaration, wildcard egress, business purpose, protocol validity</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_NETWORK_INFRASTRUCTURE_V1</span></td>
-              <td>5</td>
-              <td>Network infrastructure declarations: IP assignment, DHCP options, MTU and QoS, multicast, DNS</td>
+              <td data-label="Controls">5</td>
+              <td data-label="Focus Area">Network infrastructure declarations: IP assignment, DHCP options, MTU and QoS, multicast, DNS</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_IEC62443_SL_V1</span></td>
-              <td>10</td>
-              <td>IEC 62443-4-2 Security Level capability scoring for OT/ICS devices</td>
+              <td data-label="Controls">10</td>
+              <td data-label="Focus Area">IEC 62443-4-2 Security Level capability scoring for OT/ICS devices</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_IDENTITY_ACCESS_V1</span></td>
-              <td>6</td>
-              <td>Identity and access: default credentials, MFA, authentication method, session timeout, incident notification SLA, secure boot</td>
+              <td data-label="Controls">6</td>
+              <td data-label="Focus Area">Identity and access: default credentials, MFA, authentication method, session timeout, incident notification SLA, secure boot</td>
             </tr>
             <tr>
               <td><span class="baseline-tag">TF_LIFECYCLE_V1</span></td>
-              <td>6</td>
-              <td>Operational security: EOL date, backup encryption, log retention, cloud dependency, supplier transparency, encryption at rest</td>
+              <td data-label="Controls">6</td>
+              <td data-label="Focus Area">Operational security: EOL date, backup encryption, log retention, cloud dependency, supplier transparency, encryption at rest</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="callout-tip" id="all-baselines" style="margin-top:24px">
+      <div class="callout-tip" id="all-baselines">
         <strong>Recommended:</strong> Use <code>--all-baselines</code> for procurement artifacts. Individual baseline selection (<code>-b TF_CORE_V1</code>) is useful for CI checks targeting a specific control set.
       </div>
     </section>
@@ -623,7 +625,7 @@
       <h3 id="bom-input">BOM input methods</h3>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">BOM input options</span></div>
+        <div class="code-bar"><span class="code-bar-label">BOM input options</span></div>
         <div class="code-body"><pre><span class="t-comment"># Recommended: vendor template with bom_references (auto-loads BOMs)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> <span class="t-flag">--input</span> vendor-template.md <span class="t-flag">--all-baselines</span>
 
@@ -642,7 +644,7 @@
 
       <h3>Basic usage</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Initialize in current directory</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span>
 
@@ -661,7 +663,7 @@
 
       <h3>What it creates</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">directory structure</span></div>
+        <div class="code-bar"><span class="code-bar-label">directory structure</span></div>
         <div class="code-body"><pre><span class="t-val">.techfacts/</span>
 <span class="t-val">├── keys/</span>
 <span class="t-key">│   ├── ed25519-private.pem</span>     <span class="t-comment"># Primary signing key: KEEP SECURE</span>
@@ -707,7 +709,7 @@
 
       <h3>Basic usage</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Validate schema and structure only</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json
 
@@ -742,7 +744,7 @@
 
       <h3>Example output (condensed, unsigned artifact)</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-validate</span> artifact.json <span class="t-flag">--no-strict</span>
 
 <span class="t-ok">✓ JSON Parsing              Valid JSON structure</span>
@@ -778,7 +780,7 @@
 
       <h3>Basic usage</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Vendor signature (the identity defaults to product_identity.vendor)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-sign</span> artifact.json <span class="t-flag">--key</span> <span class="t-str">vendor-private.pem</span>
 
@@ -815,7 +817,7 @@
 
       <h3>Basic usage</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Vendor signature only</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> artifact.json <span class="t-flag">--public-key</span> <span class="t-str">vendor-public.pem</span>
 
@@ -860,7 +862,7 @@
 
       <h3>Basic usage</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Validate a Markdown template</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-validate-template</span> techfacts-template.md
 
@@ -894,7 +896,7 @@
 
       <h3>Basic usage</h3>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-comment"># Start the wizard (opens http://127.0.0.1:8321)</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-wizard</span>
 
@@ -929,7 +931,7 @@
       <p>To start small, run <code>tf-init --minimal</code>. It writes a 15-field Tier 1 template: product identity, vendor governance, a security contact and disclosure policy URL, and example network rules. Add <code>--archetype</code> with <code>iot_gateway</code>, <code>plc</code>, <code>hmi</code>, <code>medical_device</code> or <code>cloud_service</code> to pre-fill it for that kind of product, then add profiles as you collect the answers.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">tier selection</span></div>
+        <div class="code-bar"><span class="code-bar-label">tier selection</span></div>
         <div class="code-body"><pre><span class="t-comment"># 1 = Core, 2 = Core + Extended, 3 = all fields</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-generate</span> \
     <span class="t-flag">--all-baselines</span> \
@@ -946,7 +948,7 @@
       <p>TechFacts signs with Ed25519 (default) or RSA-4096 (RSASSA-PSS with SHA-256). <code>tf-init</code> creates an Ed25519 key pair and offers an RSA-4096 pair. Each party adds its own signature to <code>meta.signatures</code> with <code>tf-sign</code>, and buyers check them with <code>tf-verify</code>. The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/guides/multi-signature-workflow.md">multi-signature guide</a> documents the signature format.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">key generation and publishing</span></div>
+        <div class="code-bar"><span class="code-bar-label">key generation and publishing</span></div>
         <div class="code-body"><pre><span class="t-comment"># Generate signing keys without the example artifacts</span>
 <span class="t-prompt">$</span> <span class="t-cmd">tf-init</span> <span class="t-flag">--no-create-template</span>
 
@@ -983,7 +985,7 @@
       </ul>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">key fingerprint</span></div>
+        <div class="code-bar"><span class="code-bar-label">key fingerprint</span></div>
         <div class="code-body"><pre><span class="t-comment"># Hex SHA-256 of the DER public key, as in public_key_fingerprint</span>
 <span class="t-prompt">$</span> <span class="t-cmd">openssl pkey</span> <span class="t-flag">-pubin -in</span> <span class="t-str">vendor-public.pem</span> <span class="t-flag">-outform</span> DER | <span class="t-cmd">openssl dgst</span> <span class="t-flag">-sha256</span></pre></div>
       </div>
@@ -1005,6 +1007,42 @@
     <a href="schema.html">Schema</a>
   </div>
 </footer>
+
+<script>
+  // Marks the contents link for the section nearest the top of the viewport.
+  (function () {
+    var sidebar = document.querySelector('.docs-sidebar');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.docs-content section[id]'));
+    var links = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.docs-sidebar a[href^="#"]'), function (a) {
+      links[a.getAttribute('href').slice(1)] = a;
+    });
+    var queued = false, current = null;
+
+    function update() {
+      queued = false;
+      var active = sections[0];
+      sections.forEach(function (s) {
+        if (s.getBoundingClientRect().top <= 120) active = s;
+      });
+      var link = links[active.id];
+      if (!link || link === current) return;
+      if (current) { current.classList.remove('active'); current.removeAttribute('aria-current'); }
+      link.classList.add('active'); link.setAttribute('aria-current', 'location');
+      current = link;
+      if (sidebar.scrollHeight > sidebar.clientHeight) {
+        var top = link.offsetTop, bottom = top + link.offsetHeight;
+        if (top < sidebar.scrollTop + 40) sidebar.scrollTop = Math.max(0, top - 40);
+        else if (bottom > sidebar.scrollTop + sidebar.clientHeight - 40) sidebar.scrollTop = bottom - sidebar.clientHeight + 40;
+      }
+    }
+    function onScroll() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  })();
+</script>
 
 </body>
 </html>

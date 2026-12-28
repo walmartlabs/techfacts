@@ -22,194 +22,134 @@
 <meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-:root{
-  --blue:#0071dc;
-  --blue-dark:#004f9a;
-  --blue-deep:#002f5f;
-  --blue-light:#e8f1ff;
-  --blue-mid:#cfe2ff;
-  --yellow:#ffc220;
-  --black:#111827;
-  --gray-900:#1f2937;
-  --gray-700:#374151;
-  --gray-500:#6b7280;
-  --gray-300:#d1d5db;
-  --gray-200:#e5e7eb;
-  --gray-100:#f3f4f6;
-  --gray-50:#f9fafb;
-  --white:#ffffff;
-  --green:#065f46;
-  --green-light:#d1fae5;
-  --red:#991b1b;
-  --red-light:#fee2e2;
-  --serif:"Source Serif 4",Georgia,serif;
-  --sans:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
-  --mono:"IBM Plex Mono",Consolas,monospace;
+/* Procurement guide: page-specific layout. Nav, footer, buttons, tables, code and
+   callouts come from styles.css. */
+
+/* ── Layout: "On this page" column beside the content column ── */
+.layout {
+  display: grid;
+  grid-template-columns: calc(var(--gutter) + 248px) minmax(0, 1fr);
+  border-top: 8px solid var(--ink);
 }
-html{scroll-behavior:smooth;}
-body{font-family:var(--sans);color:var(--black);background:var(--white);line-height:1.6;}
-
-/* NAV */
-.site-nav{
-  position:sticky;top:0;z-index:100;
-  background:var(--white);border-bottom:1px solid var(--gray-200);
-  padding:0 60px;height:64px;
-  display:flex;align-items:center;justify-content:space-between;
+.sidebar {
+  position: sticky; top: var(--nav-h); align-self: start;
+  height: calc(100vh - var(--nav-h)); overflow-y: auto;
+  padding: 32px 24px 32px var(--gutter);
+  border-right: 1px solid var(--ink);
 }
-.nav-left{display:flex;align-items:center;gap:40px;}
-.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
-.logo-spark{width:24px;height:24px;background:var(--blue);flex-shrink:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
-.logo-name{font-size:17px;font-weight:700;color:var(--black);letter-spacing:-0.3px;}
-.logo-name em{font-style:normal;color:var(--blue);}
-.nav-items{display:flex;}
-.nav-item{padding:0 16px;height:64px;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--gray-700);text-decoration:none;border-bottom:2px solid transparent;}
-.nav-item:hover,.nav-item.active{color:var(--blue);border-bottom-color:var(--blue);}
-.nav-right{display:flex;gap:12px;align-items:center;}
-.nav-cta{background:var(--blue);color:white;padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;text-decoration:none;}
-.nav-cta:hover{background:var(--blue-dark);}
-
-/* LAYOUT */
-.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 64px);}
-
-/* SIDEBAR */
-.sidebar{
-  position:sticky;top:64px;height:calc(100vh - 64px);
-  overflow-y:auto;background:var(--gray-50);
-  border-right:1px solid var(--gray-200);
-  padding:28px 20px;
+.sidebar-head {
+  font-size: 14px; font-weight: 800; color: var(--ink);
+  padding-bottom: 8px; border-bottom: 3px solid var(--ink);
 }
-.sidebar-head{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray-500);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--gray-200);}
-.sidebar-links{display:flex;flex-direction:column;gap:2px;margin-bottom:24px;}
-.nav-link{font-size:13px;font-weight:500;color:var(--gray-700);text-decoration:none;padding:6px 10px;border-radius:6px;display:flex;align-items:center;gap:8px;transition:background 150ms,color 150ms;}
-.nav-link:hover{background:var(--gray-200);color:var(--black);}
-.nav-link.active{background:var(--blue-light);color:var(--blue-dark);font-weight:600;}
-.nav-link-num{width:20px;height:20px;border-radius:50%;background:var(--gray-200);color:var(--gray-500);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.nav-link.active .nav-link-num{background:var(--blue);color:white;}
-.sidebar-footer{font-size:11px;color:var(--gray-500);line-height:1.6;padding-top:20px;border-top:1px solid var(--gray-200);}
-
-/* CONTENT */
-.content{padding:56px 80px 120px 72px;max-width:860px;}
-section{margin-bottom:80px;scroll-margin-top:80px;}
-
-.section-overline{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--blue);margin-bottom:10px;}
-.section-h1{font-family:var(--serif);font-size:clamp(32px,4vw,44px);font-weight:700;letter-spacing:-1px;line-height:1.1;color:var(--black);margin-bottom:16px;}
-.section-h2{font-family:var(--serif);font-size:clamp(20px,2.5vw,26px);font-weight:700;letter-spacing:-0.3px;line-height:1.2;color:var(--black);margin-bottom:12px;padding-top:24px;border-top:1px solid var(--gray-200);}
-.section-h2:first-of-type{border-top:none;padding-top:0;}
-.section-lead{font-size:16px;color:var(--gray-700);line-height:1.7;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--gray-200);}
-p{font-size:15px;color:var(--gray-700);line-height:1.75;margin-bottom:14px;}
-p:last-child{margin-bottom:0;}
-code{font-family:var(--mono);font-size:13px;background:var(--gray-100);padding:2px 6px;border-radius:4px;}
-
-/* CALLOUT */
-.callout{background:var(--blue-light);border:1px solid var(--blue-mid);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:14px 18px;font-size:14px;color:var(--blue-deep);line-height:1.65;margin:20px 0;}
-.callout strong{font-weight:700;}
-.callout-warn{background:var(--red-light);border:1px solid #fca5a5;border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:14px 18px;font-size:13px;color:var(--red);line-height:1.65;margin:20px 0;}
-
-/* TABLE */
-.tbl-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:10px;overflow:hidden;margin:20px 0;}
-table{width:100%;border-collapse:collapse;font-size:13.5px;}
-th{padding:11px 16px;text-align:left;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gray-500);background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
-td{padding:11px 16px;border-bottom:1px solid var(--gray-200);vertical-align:top;}
-tr:last-child td{border-bottom:none;}
-tr:hover td{background:var(--gray-50);}
-td:first-child{font-weight:600;}
-
-/* DISTINCTION TABLE */
-.distinction-table .col-corp{background:#fef9c3;}
-.distinction-table .col-tf{background:var(--blue-light);}
-.distinction-table th.col-corp{background:#fef9c3;color:#92400e;}
-.distinction-table th.col-tf{background:var(--blue-light);color:var(--blue-dark);}
-
-/* REG TABLE */
-.reg-table td:first-child{font-family:var(--mono);font-size:12px;color:var(--blue-dark);font-weight:600;}
-.reg-note{font-size:12px;color:var(--gray-500);font-style:italic;margin-top:4px;}
-
-/* REQUEST GRID */
-.request-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;}
-.req-card{background:var(--white);border:1px solid var(--gray-200);border-radius:10px;padding:20px;}
-.req-card.do-not{border-color:#fca5a5;background:var(--red-light);}
-.req-card.do{border-color:#6ee7b7;background:var(--green-light);}
-.req-card-head{font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid;}
-.req-card.do .req-card-head{color:var(--green);border-color:#6ee7b7;}
-.req-card.do-not .req-card-head{color:var(--red);border-color:#fca5a5;}
-.req-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
-.req-list li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--gray-700);}
-.req-list li::before{content:'';width:18px;height:18px;border-radius:50%;flex-shrink:0;margin-top:1px;background-size:10px;background-position:center;background-repeat:no-repeat;}
-.req-card.do .req-list li::before{background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath fill='white' d='M1 5l3.5 3.5L11 1'/%3E%3C/svg%3E");}
-.req-card.do-not .req-list li::before{background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='white' d='M2 2l6 6M8 2l-6 6' stroke='white' stroke-width='2'/%3E%3C/svg%3E");}
-
-/* OBJECTIONS */
-.objection{border:1px solid var(--gray-200);border-radius:10px;overflow:hidden;margin-bottom:10px;}
-.objection-trigger{width:100%;background:var(--white);border:none;cursor:pointer;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--black);text-align:left;gap:12px;}
-.objection-trigger:hover{background:var(--gray-50);}
-.objection-trigger.open{background:var(--blue-light);color:var(--blue-dark);}
-.objection-chevron{width:20px;height:20px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 200ms;font-size:11px;color:var(--gray-500);}
-.objection-trigger.open .objection-chevron{transform:rotate(180deg);background:var(--blue);color:white;}
-.objection-body{display:none;padding:0 20px 20px;border-top:1px solid var(--gray-200);}
-.objection-body.open{display:block;}
-.objection-quote{background:var(--blue-light);border-radius:8px;padding:14px 18px;font-size:14px;color:var(--blue-deep);line-height:1.7;margin:12px 0;font-style:italic;}
-.objection-tip{font-size:12.5px;color:var(--gray-500);margin-top:8px;}
-.objection-tip strong{color:var(--gray-700);}
-
-/* WORKFLOW STEPS */
-.steps{display:flex;flex-direction:column;gap:0;}
-.step-row{display:grid;grid-template-columns:44px 1fr;gap:20px;padding:24px 0;border-bottom:1px solid var(--gray-200);align-items:start;}
-.step-row:last-child{border-bottom:none;}
-.step-num{width:40px;height:40px;border-radius:50%;background:var(--blue);color:white;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
-.step-content h3{font-size:17px;font-weight:700;color:var(--black);margin-bottom:8px;}
-.step-content p{margin-bottom:10px;}
-
-/* EMAIL TEMPLATES */
-.email-card{background:var(--white);border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;margin-bottom:20px;}
-.email-card-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;background:var(--gray-50);border-bottom:1px solid var(--gray-200);}
-.email-title{font-size:14px;font-weight:700;color:var(--black);}
-.email-when{font-size:12px;color:var(--gray-500);margin-top:2px;}
-.copy-btn{background:var(--blue);color:white;border:none;cursor:pointer;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;font-family:var(--sans);white-space:nowrap;flex-shrink:0;transition:background 150ms;}
-.copy-btn:hover{background:var(--blue-dark);}
-.copy-btn.copied{background:var(--green);}
-.email-subject{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--black);background:var(--blue-light);border-bottom:1px solid var(--blue-mid);padding:8px 20px;letter-spacing:0.03em;}
-.email-subject span{font-weight:400;color:var(--gray-700);}
-.email-body{padding:20px;font-family:var(--mono);font-size:12.5px;color:var(--gray-700);line-height:1.75;white-space:pre-wrap;}
-.email-legal{padding:10px 20px;font-size:11px;color:var(--red);background:var(--red-light);border-top:1px solid #fca5a5;}
-
-/* FOOTER */
-footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;}
-.footer-brand{font-size:16px;font-weight:700;}
-.footer-brand em{font-style:normal;color:var(--yellow);}
-.footer-meta{font-size:11px;color:var(--gray-500);margin-top:4px;}
-
-@media(max-width:900px){
-  .layout{grid-template-columns:1fr;}
-  .sidebar{display:none;}
-  .content{padding:32px 24px 80px;}
-  .request-grid{grid-template-columns:1fr;}
-  .site-nav{padding:0 20px;}
+.sidebar-links { display: flex; flex-direction: column; margin-bottom: 28px; }
+.nav-link {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 8px 0 8px 10px;
+  border-bottom: 1px solid var(--rule); border-left: 4px solid transparent;
+  font-size: 15px; font-weight: 500; line-height: 1.35;
+  color: var(--text); text-decoration: none;
 }
+.nav-link:hover { color: var(--blue-dark); }
+.nav-link.active { color: var(--ink); font-weight: 700; border-left-color: var(--ink); }
+.nav-link-num { flex: none; min-width: 1.5em; font-weight: 700; color: var(--text-soft); font-variant-numeric: tabular-nums; }
+.nav-link.active .nav-link-num { color: var(--ink); }
+.sidebar-footer { font-size: 14px; line-height: 1.55; color: var(--text-soft); }
 
-/* ── Narrow screens: nav and content column ── */
-@media(max-width:1100px){
-  .site-nav{padding:0 24px;}
-  .nav-left{gap:24px;}
-  .nav-item{padding:0 12px;}
-  .layout{grid-template-columns:240px minmax(0,1fr);}
+/* ── Content column ── */
+/* Rules and text share one column: the 8px section rule stops where the text stops. */
+.content > .section { margin-inline: var(--gutter); padding-inline: 0; }
+.content > .section.first { border-top: 0; padding-top: 56px; }
+:where(.content) p, :where(.content) li { font-size: 17px; line-height: 1.65; }
+:where(.content) p { max-width: 68ch; margin-bottom: 16px; }
+.content .callout-tip, .content .callout-warn { max-width: 72ch; }
+
+.sub-h {
+  font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2;
+  margin: 56px 0 16px; padding-top: 14px; border-top: 3px solid var(--ink);
 }
-@media(max-width:960px){
-  .nav-right{display:none;}
+.prose-list { margin: 12px 0 20px; padding-left: 1.3em; max-width: 68ch; }
+.prose-list li { margin-bottom: 6px; padding-left: 4px; }
+.content code { white-space: nowrap; }
+.content code.wrap { white-space: normal; }
+.step-content p, .step-content li { font-size: 17px; }
+.steps { margin-bottom: 28px; }
+
+/* ── Two-column ruled comparison ── */
+.cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; margin: 28px 0; }
+.cmp-col { border-top: 3px solid var(--ink); }
+.cmp-head { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; padding: 14px 0 12px; }
+.cmp-list { list-style: none; }
+.cmp-list li {
+  position: relative; padding: 12px 0 12px 32px;
+  border-top: 1px solid var(--rule);
+  font-size: 16.5px; line-height: 1.5;
 }
-@media(max-width:900px){
-  .site-nav{position:static;height:auto;padding:0;flex-wrap:wrap;}
-  .nav-left{flex-wrap:wrap;gap:0;width:100%;}
-  .nav-logo{padding:14px 20px;}
-  .nav-items{width:100%;overflow-x:auto;border-top:1px solid var(--gray-200);}
-  .nav-item{height:44px;padding:0 14px;white-space:nowrap;}
-  .layout{grid-template-columns:minmax(0,1fr);}
+.cmp-list li::before { position: absolute; left: 0; top: 11px; font-size: 18px; font-weight: 800; line-height: 1.4; }
+.cmp-col.is-no li::before  { content: "\2717"; color: var(--fail); }
+.cmp-col.is-yes li::before { content: "\2713"; color: var(--pass); }
+
+/* ── Regulatory table ── */
+.reg-table td:first-child { min-width: 11em; }
+.reg-note { font-size: 14px; font-weight: 400; color: var(--text-soft); }
+
+/* ── Accordion: vendor objections ── */
+.acc { border-top: 3px solid var(--ink); margin: 28px 0; }
+.objection { border-bottom: 1px solid var(--rule); }
+.objection-trigger {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 18px 0; background: none; border: 0; cursor: pointer; text-align: left;
+  font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--ink);
+}
+.objection-trigger:hover { color: var(--blue-dark); }
+.objection-chevron {
+  flex: none; width: 10px; height: 10px; margin-right: 6px;
+  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform .15s;
+}
+.objection-trigger.open .objection-chevron { transform: translateY(3px) rotate(-135deg); }
+.objection-body { display: none; padding: 2px 0 24px; }
+.objection-body.open { display: block; }
+.objection-body > * { max-width: 70ch; }
+.objection-body > .objection-quote:first-child { margin-top: 6px; }
+.objection-quote { border-left: 3px solid var(--ink); padding: 2px 0 2px 20px; margin: 16px 0; font-size: 17px; line-height: 1.65; color: var(--ink); }
+.objection-tip { font-size: 15.5px; color: var(--text-soft); margin-top: 10px; }
+.objection-tip strong { color: var(--ink); }
+
+/* ── Email templates ── */
+.email-card { border-top: 3px solid var(--ink); max-width: 880px; margin: 0 0 40px; }
+.email-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 16px 0 14px; }
+.email-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--ink); }
+.email-when { font-size: 15px; color: var(--text-soft); margin-top: 4px; }
+.btn-primary.copy-btn { flex: none; padding: 8px 16px; font-family: inherit; font-size: 14px; cursor: pointer; }
+.btn-primary.copy-btn.copied { background: var(--pass); border-color: var(--pass); }
+.email-subject { padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; font-weight: 800; color: var(--ink); }
+.email-subject span { font-weight: 500; color: var(--text); }
+.email-body {
+  padding: 20px 24px; background: var(--wash);
+  font-family: var(--mono); font-size: 14px; line-height: 1.75; color: var(--text);
+  white-space: pre-wrap; overflow-wrap: break-word;
+}
+.content .email-legal { max-width: none; margin: 12px 0 0; font-size: 15.5px; }
+
+/* ── Narrow screens ── */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .content > .section.first { padding-top: 40px; }
+  .cmp { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .sub-h { margin-top: 44px; }
+  .objection-trigger { font-size: 17px; }
+  .email-card-head { flex-direction: column; gap: 12px; }
+  .email-body { padding: 16px; font-size: 13px; }
 }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <nav class="site-nav">
   <div class="nav-left">
@@ -220,7 +160,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
     <div class="nav-items">
       <a href="index.html"          class="nav-item">Overview</a>
       <a href="for-vendors.html"    class="nav-item">For Vendors</a>
-      <a href="for-procurement.html" class="nav-item active">For Procurement</a>
+      <a href="for-procurement.html" class="nav-item active" aria-current="page">For Procurement</a>
       <a href="documentation.html"  class="nav-item">Documentation</a>
       <a href="schema.html"         class="nav-item">Schema</a>
       <a href="wizard/index.html"   class="nav-item">Wizard</a>
@@ -233,10 +173,10 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
 
 <div class="layout">
 
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="On this page">
     <p class="sidebar-head">On this page</p>
     <div class="sidebar-links">
-      <a href="#overview"     class="nav-link active"><span class="nav-link-num">1</span>What This Gives You</a>
+      <a href="#overview"     class="nav-link active" aria-current="location"><span class="nav-link-num">1</span>What This Gives You</a>
       <a href="#distinction"  class="nav-link"><span class="nav-link-num">2</span>The Key Distinction</a>
       <a href="#scope"        class="nav-link"><span class="nav-link-num">3</span>What TechFacts Requests</a>
       <a href="#regulatory"   class="nav-link"><span class="nav-link-num">4</span>Regulatory Authority</a>
@@ -248,31 +188,31 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
       <a href="#escalation"   class="nav-link"><span class="nav-link-num">10</span>Escalation</a>
     </div>
     <p class="sidebar-footer">
-      This guide covers the full procurement engagement process — from initial vendor contact to validated artifact. Reference the <a href="for-vendors.html" style="color:var(--blue);">Vendor Guide</a> for the vendor-facing counterpart.
+      This guide covers the full procurement engagement process — from initial vendor contact to validated artifact. Reference the <a href="for-vendors.html">Vendor Guide</a> for the vendor-facing counterpart.
     </p>
   </aside>
 
-  <main class="content">
+  <main class="content" id="main">
 
     <!-- Section 1 -->
-    <section id="overview">
-      <p class="section-overline">Procurement Guide</p>
-      <h1 class="section-h1">For Procurement Teams</h1>
-      <p class="section-lead">
+    <section class="section first" id="overview">
+      <p class="page-overline">Procurement Guide</p>
+      <h1 class="page-h1">For Procurement Teams</h1>
+      <p class="page-sub">
         After reading this guide, you can explain what TechFacts requests and why the requested data carries little risk to share, answer common vendor objections, use vendor certifications to reduce their completion burden, and run the three-step onboarding workflow from kickoff to validated artifact.
       </p>
 
       <p>TechFacts front-loads the technical verification that enterprise security reviews require. Asking for an artifact before contract execution gives your security team a concrete, signed document to evaluate instead of starting from zero after the vendor is under agreement.</p>
 
-      <div class="callout">
+      <div class="callout-tip">
         <strong>How to use this guide:</strong> Sections 2 and 3 give you the conceptual grounding to handle any objection. Section 6 has the word-for-word responses. Sections 8 and 9 have the operational workflow and copy-paste email templates.
       </div>
     </section>
 
     <!-- Section 2 -->
-    <section id="distinction">
+    <section class="section" id="distinction">
       <p class="section-overline">Core Concept</p>
-      <h1 class="section-h1">The Key Distinction</h1>
+      <h2 class="section-h2">The Key Distinction</h2>
       <p class="section-lead">
         Every common vendor objection traces back to a single confusion: the vendor is treating a <strong>product attestation</strong> as if it were a <strong>corporate security audit</strong>. Once you resolve that confusion, most objections dissolve.
       </p>
@@ -283,40 +223,40 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
 
       <p>A vendor can hold a perfect SOC 2 Type II and still ship a product that opens unsecured ports on installation. The frameworks operate in different domains and neither substitutes for the other.</p>
 
-      <div class="tbl-wrap">
-        <table class="distinction-table">
+      <div class="table-wrap">
+        <table>
           <thead>
             <tr>
               <th>Dimension</th>
-              <th class="col-corp">Corporate Audit</th>
-              <th class="col-tf">TechFacts Attestation</th>
+              <th>Corporate Audit</th>
+              <th>TechFacts Attestation</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>Audit target</td><td class="col-corp">Company policies, HR, physical access</td><td class="col-tf">One product build or firmware release</td></tr>
-            <tr><td>Network visibility</td><td class="col-corp">Vendor's corporate firewall</td><td class="col-tf">Declared ports, protocols, outbound destinations</td></tr>
-            <tr><td>Vulnerability management</td><td class="col-corp">Vendor maintains a patching policy on paper</td><td class="col-tf">SBOM and VEX data, checked by TF_VEX_VALIDATION_V1</td></tr>
-            <tr><td>Hardware &amp; wireless</td><td class="col-corp">Out of scope</td><td class="col-tf">Wireless capabilities, debug interfaces, hardware certifications</td></tr>
-            <tr><td>Role in TechFacts</td><td class="col-corp">Can pre-fill governance fields</td><td class="col-tf">Technical input for network integration</td></tr>
+            <tr><td>Audit target</td><td>Company policies, HR, physical access</td><td>One product build or firmware release</td></tr>
+            <tr><td>Network visibility</td><td>Vendor's corporate firewall</td><td>Declared ports, protocols, outbound destinations</td></tr>
+            <tr><td>Vulnerability management</td><td>Vendor maintains a patching policy on paper</td><td>SBOM and VEX data, checked by TF_VEX_VALIDATION_V1</td></tr>
+            <tr><td>Hardware &amp; wireless</td><td>Out of scope</td><td>Wireless capabilities, debug interfaces, hardware certifications</td></tr>
+            <tr><td>Role in TechFacts</td><td>Can pre-fill governance fields</td><td>Technical input for network integration</td></tr>
           </tbody>
         </table>
       </div>
 
-      <div class="callout">
+      <div class="callout-tip">
         When a vendor offers SOC 2 as a substitute: <strong>"We accept your SOC 2 and will use it to pre-fill your governance sections. We still need the product-specific technical data."</strong>
       </div>
     </section>
 
     <!-- Section 3 -->
-    <section id="scope">
+    <section class="section" id="scope">
       <p class="section-overline">Scope</p>
-      <h1 class="section-h1">What TechFacts Requests</h1>
+      <h2 class="section-h2">What TechFacts Requests</h2>
       <p class="section-lead">TechFacts requests metadata about a product's operational footprint. It is designed to be as narrow as possible — collecting only what network and security engineers need to deploy and monitor a product safely.</p>
 
-      <div class="request-grid">
-        <div class="req-card do-not">
-          <p class="req-card-head">Does not request</p>
-          <ul class="req-list">
+      <div class="cmp">
+        <div class="cmp-col is-no">
+          <h3 class="cmp-head">Does not request</h3>
+          <ul class="cmp-list">
             <li>Source code or compiled binaries</li>
             <li>Proprietary algorithms or trade secret logic</li>
             <li>Internal architecture documents</li>
@@ -324,9 +264,9 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
             <li>Engineering credentials or internal access</li>
           </ul>
         </div>
-        <div class="req-card do">
-          <p class="req-card-head">Does request</p>
-          <ul class="req-list">
+        <div class="cmp-col is-yes">
+          <h3 class="cmp-head">Does request</h3>
+          <ul class="cmp-list">
             <li>Package names, version strings, open-source licenses (SBOM)</li>
             <li>Which ports the product opens and which domains it contacts</li>
             <li>Authentication methods, encryption, and update mechanisms</li>
@@ -337,7 +277,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
         </div>
       </div>
 
-      <h2 class="section-h2">Why SBOM data carries little risk to share</h2>
+      <h3 class="sub-h">Why SBOM data carries little risk to share</h3>
       <p>An SBOM identifies the third-party software components included in a product: package names, version strings, and open-source license types. This is the same category of information visible in publicly available package manifests and open-source dependency files. It contains no source code, internal logic, or patentable algorithms. A vendor may still treat the composition of its product as commercially sensitive. Confidentiality terms belong in your agreement with the vendor, and TechFacts does not enforce them. The EU Cyber Resilience Act and U.S. Executive Order 14028 both address software component transparency, so vendors in regulated markets already generate this data.</p>
       <p>If a vendor asserts that component metadata constitutes a trade secret, ask them to identify the specific SBOM field they believe is protectable. In most cases, once the actual data fields are examined (supplier name, component name, version, license) the concern resolves because these are identifiers for publicly available third-party packages and not proprietary information about the vendor's internal product design. For any fields where the vendor believes heightened protection is warranted, consider additional access controls.</p>
 
@@ -347,12 +287,12 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
     </section>
 
     <!-- Section 4 -->
-    <section id="regulatory">
+    <section class="section" id="regulatory">
       <p class="section-overline">Legal Authority</p>
-      <h1 class="section-h1">Regulatory Backing</h1>
+      <h2 class="section-h2">Regulatory Backing</h2>
       <p class="section-lead">These frameworks give you independent authority for requesting product attestation data. Reference them when a vendor raises legal or compliance objections. Have your legal team verify specific interpretations before formal use in contract negotiations.</p>
 
-      <div class="tbl-wrap">
+      <div class="table-wrap">
         <table class="reg-table">
           <thead><tr><th>Framework</th><th>Relevance</th><th>Procurement use</th></tr></thead>
           <tbody>
@@ -390,18 +330,18 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
         </table>
       </div>
 
-      <div class="callout">
+      <div class="callout-tip">
         <strong>Contractual baseline:</strong> Beyond regulatory frameworks, you can write SBOM maintenance and IEC 62443 conformance into your security addendum. An artifact lets the vendor check readiness before signing instead of discovering gaps afterward. Have your legal team review the wording.
       </div>
     </section>
 
     <!-- Section 5 -->
-    <section id="certifications">
+    <section class="section" id="certifications">
       <p class="section-overline">Reducing Vendor Burden</p>
-      <h1 class="section-h1">Using Vendor Certifications</h1>
+      <h2 class="section-h2">Using Vendor Certifications</h2>
       <p class="section-lead">Before sending the TechFacts template, ask for the vendor's existing certifications. Each one maps to a set of template fields (see the <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a>, a draft), which reduces the vendor's completion burden.</p>
 
-      <div class="tbl-wrap">
+      <div class="table-wrap">
         <table>
           <thead><tr><th>Certification</th><th>Sections pre-filled</th><th>Still required from vendor</th></tr></thead>
           <tbody>
@@ -423,17 +363,19 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
     </section>
 
     <!-- Section 6 -->
-    <section id="objections">
+    <section class="section" id="objections">
       <p class="section-overline">Vendor Conversations</p>
-      <h1 class="section-h1">Handling Objections</h1>
+      <h2 class="section-h2">Handling Objections</h2>
       <p class="section-lead">These six objections come up often. Each includes a suggested response and notes for follow-up. Click any to expand.</p>
 
+      <div class="acc">
+
       <div class="objection" id="obj1">
-        <button class="objection-trigger" onclick="toggleObj('obj1')">
+        <button type="button" class="objection-trigger" onclick="toggleObj('obj1')" aria-expanded="false" aria-controls="obj1-body">
           "BOMs contain our intellectual property and trade secrets."
-          <span class="objection-chevron">&#9660;</span>
+          <span class="objection-chevron" aria-hidden="true"></span>
         </button>
-        <div class="objection-body">
+        <div class="objection-body" id="obj1-body">
           <div class="objection-quote">"An SBOM lists third-party package names, version strings, and open-source licenses, the same information visible in any open-source dependency file. It contains no source code, internal logic, or patentable algorithms. We understand that vendors may treat the specific composition of their product as commercially sensitive. That is why submissions are handled under [your confidentiality terms, for example your executed NDA]. We are not asking you to waive any IP rights, but we are asking you to share component metadata under those protections."</div>
           <p class="objection-tip"><strong>If they persist:</strong> Ask the vendor to name a specific SBOM field they believe is protectable. In most cases, once the actual fields are examined (supplier, component name, version, license), the concern resolves because these are identifiers for publicly available third-party packages. For any fields where they believe heightened protection is warranted, consider additional access controls.</p>
           <p class="objection-tip"><strong>Regulatory anchor:</strong> EO 14028 and the EU CRA both address SBOM disclosure. You can also write SBOM maintenance into your security addendum.</p>
@@ -441,63 +383,65 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
       </div>
 
       <div class="objection" id="obj2">
-        <button class="objection-trigger" onclick="toggleObj('obj2')">
+        <button type="button" class="objection-trigger" onclick="toggleObj('obj2')" aria-expanded="false" aria-controls="obj2-body">
           "We have SOC 2 Type II — isn't that sufficient?"
-          <span class="objection-chevron">&#9660;</span>
+          <span class="objection-chevron" aria-hidden="true"></span>
         </button>
-        <div class="objection-body">
+        <div class="objection-body" id="obj2-body">
           <div class="objection-quote">"Your SOC 2 report is valuable, and we will use it to pre-fill your governance, SDLC, and background check fields so you do not need to re-answer those questions. SOC 2 audits your company's operational policies. It cannot declare which ports your software opens inside our network perimeter or which third-party libraries are compiled into your binary. We need those product-specific facts to configure our firewalls and monitor CVEs. Your attestation burden is smaller because of your SOC 2, not larger."</div>
           <p class="objection-tip"><strong>Key framing:</strong> SOC 2 reduces the work, it does not replace the request. Frame the certification as an asset that helps the vendor, not a rejected credential.</p>
         </div>
       </div>
 
       <div class="objection" id="obj3">
-        <button class="objection-trigger" onclick="toggleObj('obj3')">
+        <button type="button" class="objection-trigger" onclick="toggleObj('obj3')" aria-expanded="false" aria-controls="obj3-body">
           "Disclosing our components creates a security risk."
-          <span class="objection-chevron">&#9660;</span>
+          <span class="objection-chevron" aria-hidden="true"></span>
         </button>
-        <div class="objection-body">
+        <div class="objection-body" id="obj3-body">
           <div class="objection-quote">"Submissions are handled under [your confidentiality terms]. We also accept VEX (Vulnerability Exploitability eXchange) statements: if a CVE affects a component in your product but is unreachable or mitigated by your architecture, a VEX statement records that status. Without a component list, we treat every CVE affecting any version of every common package as potentially active in your product. Disclosure lets you correct that assumption."</div>
           <p class="objection-tip"><strong>VEX offer:</strong> Proactively mentioning VEX support often resolves this objection — vendors with known CVEs can declare their exposure status rather than leaving everything as an open question.</p>
         </div>
       </div>
 
       <div class="objection" id="obj4">
-        <button class="objection-trigger" onclick="toggleObj('obj4')">
+        <button type="button" class="objection-trigger" onclick="toggleObj('obj4')" aria-expanded="false" aria-controls="obj4-body">
           "The EU Cyber Resilience Act doesn't apply to us — we're a US company."
-          <span class="objection-chevron">&#9660;</span>
+          <span class="objection-chevron" aria-hidden="true"></span>
         </button>
-        <div class="objection-body">
+        <div class="objection-body" id="obj4-body">
           <div class="objection-quote">"Your enterprise security policy applies the same standards to all suppliers regardless of origin. The CRA's technical requirements, such as a machine-readable SBOM and vulnerability handling, parallel NIST SP 800-161 and CISA supply chain guidance, which are domestic standards. The policy is consistent regardless of vendor country of origin."</div>
           <p class="objection-tip">EO 14028 provides the domestic regulatory anchor for US-headquartered vendors who may be unfamiliar with EU requirements. Both frameworks converge on the same data requirements.</p>
         </div>
       </div>
 
       <div class="objection" id="obj5">
-        <button class="objection-trigger" onclick="toggleObj('obj5')">
+        <button type="button" class="objection-trigger" onclick="toggleObj('obj5')" aria-expanded="false" aria-controls="obj5-body">
           "We can't generate a Hardware BOM — it's too complex."
-          <span class="objection-chevron">&#9660;</span>
+          <span class="objection-chevron" aria-hidden="true"></span>
         </button>
-        <div class="objection-body">
+        <div class="objection-body" id="obj5-body">
           <div class="objection-quote">"For physical appliances and embedded devices, we do not require schematics or silicon designs. High-level functional declarations satisfy the baseline requirement: which external physical interfaces the device exposes, which radio chipsets are present (BLE, Wi-Fi, LTE, Zigbee), and confirmation that hardware debug ports (JTAG/UART) are disabled in production units. That is a short checklist, not an engineering document."</div>
         </div>
       </div>
 
       <div class="objection" id="obj6">
-        <button class="objection-trigger" onclick="toggleObj('obj6')">
+        <button type="button" class="objection-trigger" onclick="toggleObj('obj6')" aria-expanded="false" aria-controls="obj6-body">
           "You are the only customer who has ever asked for this."
-          <span class="objection-chevron">&#9660;</span>
+          <span class="objection-chevron" aria-hidden="true"></span>
         </button>
-        <div class="objection-body">
+        <div class="objection-body" id="obj6-body">
           <div class="objection-quote">"That may be accurate. It means every other buyer is deploying your product without verified knowledge of what it does on their network. We are not comfortable with that approach. EO 14028, the EU CRA, and CISA supply chain guidance all address SBOM disclosure and vulnerability handling. We are asking now so we can build this capability together."</div>
           <p class="objection-tip"><strong>Address it directly, not defensively.</strong> An honest response builds more credibility than deflection.</p>
           <p class="objection-tip"><strong>Contractual angle:</strong> If your security addendum requires SBOM maintenance or IEC 62443 conformance, say so. An artifact lets the vendor check readiness before signing.</p>
         </div>
       </div>
 
-      <div style="margin-top:24px;">
-        <h2 class="section-h2" style="border-top:none;padding-top:0;">What to offer when a vendor pushes back</h2>
-        <div class="tbl-wrap">
+      </div>
+
+      <div>
+        <h3 class="sub-h">What to offer when a vendor pushes back</h3>
+        <div class="table-wrap">
           <table>
             <thead><tr><th>Vendor concern</th><th>What you can do</th></tr></thead>
             <tbody>
@@ -513,33 +457,33 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
     </section>
 
     <!-- Section 7 -->
-    <section id="iot-ot">
+    <section class="section" id="iot-ot">
       <p class="section-overline">Hardware &amp; Industrial</p>
-      <h1 class="section-h1">IoT/OT Considerations</h1>
+      <h2 class="section-h2">IoT/OT Considerations</h2>
       <p class="section-lead">Vendors supplying physical devices, industrial equipment, or IoT products face operational constraints that differ from software-only vendors. Surface these during the TechFacts engagement so vendors understand what enterprise deployment requires before contract execution.</p>
 
-      <h2 class="section-h2">Remote access</h2>
+      <h3 class="sub-h">Remote access</h3>
       <p>Enterprise OT environments typically require that all remote access go through an approved privileged access mechanism with MFA enforced, a jump host or PAM solution, and session recording. Persistent always-on connections to production OT systems are generally not permitted.</p>
       <p><strong>What to tell vendors:</strong> Their technicians cannot VPN directly into production OT environments. If their support or update workflows require remote access, their product documentation should describe the access mechanism so it can be provisioned through the approved pathway.</p>
 
-      <h2 class="section-h2">Safe state coordination</h2>
+      <h3 class="sub-h">Safe state coordination</h3>
       <p>Patching, isolation, or shutdown actions that affect physical operations typically require coordination with operations and security contacts before execution. Vendors cannot unilaterally push emergency patches or configuration changes to production OT systems.</p>
       <p><strong>What to tell vendors:</strong> Their incident response and PSIRT process needs a coordination checkpoint for OT environments. Ask them to identify their security incident contact during the TechFacts process — this becomes the contractual notification contact at agreement execution.</p>
 
-      <h2 class="section-h2">Active scanning restrictions</h2>
+      <h3 class="sub-h">Active scanning restrictions</h3>
       <p>Active vulnerability scanning and network probing of production OT systems is generally not permitted in enterprise environments. Passive monitoring is acceptable in production. Active scanning is restricted to test or non-production environments.</p>
       <p><strong>What to tell vendors:</strong> If their product includes built-in active scanning, auto-discovery, or network probing components, those must be configurable to operate passively or must be scoped away from production OT network segments. This should be declared in the network intent section of the TechFacts template.</p>
     </section>
 
     <!-- Section 8 -->
-    <section id="workflow">
+    <section class="section" id="workflow">
       <p class="section-overline">Process</p>
-      <h1 class="section-h1">The Three-Step Workflow</h1>
+      <h2 class="section-h2">The Three-Step Workflow</h2>
       <p class="section-lead">From initial vendor contact to a validated security artifact ready for your security team's evaluation. The signed artifact produced here is the evidence base for contract-stage review.</p>
 
       <div class="steps">
         <div class="step-row">
-          <div class="step-num">1</div>
+          <div class="step-circle">1</div>
           <div class="step-content">
             <h3>Collect vendor certifications</h3>
             <p>Before sending the TechFacts template, request the vendor's existing security certifications. Use these to pre-fill the template's governance sections before sending. The vendor receives a partially completed document, not a blank one — this reduces resistance and turnaround time.</p>
@@ -548,7 +492,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
         </div>
 
         <div class="step-row">
-          <div class="step-num">2</div>
+          <div class="step-circle">2</div>
           <div class="step-content">
             <h3>Issue the pre-filled template</h3>
             <p>Use <code>tf-wizard</code> to apply the <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/reference/certification-mapping.md">certification mapping</a> to the vendor's certification list and start a partially completed template. The vendor completes only the remaining product-specific sections: network intent, component inventory, and any product-specific technical fields not covered by their certifications.</p>
@@ -557,26 +501,27 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
         </div>
 
         <div class="step-row">
-          <div class="step-num">3</div>
+          <div class="step-circle">3</div>
           <div class="step-content">
             <h3>Route to your security team for validation</h3>
             <p>Submit the completed template, SBOM, and any VEX statements to your security review team. The team runs <code>tf-generate</code> on them, or runs <code>tf-verify</code> and <code>tf-validate</code> on an artifact the vendor already signed, and reviews:</p>
-            <ul style="margin-left:20px;margin-top:8px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;">
-              <li style="font-size:14px;color:var(--gray-700);">Baseline results and any deviations, with their risk levels</li>
-              <li style="font-size:14px;color:var(--gray-700);">Vendor-provided justifications and mitigations for each deviation</li>
-              <li style="font-size:14px;color:var(--gray-700);">Network rules exported as JSON with <code>tf-generate --export-network-rules</code></li>
-              <li style="font-size:14px;color:var(--gray-700);">The signature check result for each signer</li>
+            <ul class="prose-list">
+              <li>Baseline results and any deviations, with their risk levels</li>
+              <li>Vendor-provided justifications and mitigations for each deviation</li>
+              <li>Network rules exported as JSON with <code class="wrap">tf-generate --export-network-rules</code></li>
+              <li>The signature check result for each signer</li>
             </ul>
             <p>During this step, confirm the vendor's security incident point of contact (PSIRT or equivalent). Their security addendum will establish incident notification obligations at contract execution — having the correct contact on record now prevents delays when notifications are needed.</p>
           </div>
         </div>
       </div>
+      <p>For the vendor's product-model and release workflow, see the <a href="for-vendors.html#portfolio-scale">large portfolio example</a>.</p>
     </section>
 
     <!-- Section 9 -->
-    <section id="templates">
+    <section class="section" id="templates">
       <p class="section-overline">Copy-Paste Ready</p>
-      <h1 class="section-h1">Email Templates</h1>
+      <h2 class="section-h2">Email Templates</h2>
       <p class="section-lead">Four templates covering the full vendor engagement arc. Replace fields in <strong>[brackets]</strong> before sending. Customize the escalation template with your legal team's guidance before use.</p>
 
       <!-- Template 1 -->
@@ -586,7 +531,7 @@ footer{background:var(--gray-900);color:white;padding:36px 40px;display:flex;ali
             <div class="email-title">Template 1 — Initial Request</div>
             <div class="email-when">Use when: first contact with a vendor for a new product evaluation</div>
           </div>
-          <button class="copy-btn" onclick="copyEmail('email-body-1', this)">Copy</button>
+          <button type="button" class="btn-primary copy-btn" onclick="copyEmail('email-body-1', this)">Copy</button>
         </div>
         <div class="email-subject">Subject: <span>Security Attestation Required for [Product Name] Evaluation</span></div>
         <div class="email-body" id="email-body-1">Hi [Vendor Contact Name],
@@ -630,7 +575,7 @@ If you would prefer an alignment call before completing the template, let me kno
             <div class="email-title">Template 2 — Follow-Up</div>
             <div class="email-when">Use when: no vendor response after 5 business days</div>
           </div>
-          <button class="copy-btn" onclick="copyEmail('email-body-2', this)">Copy</button>
+          <button type="button" class="btn-primary copy-btn" onclick="copyEmail('email-body-2', this)">Copy</button>
         </div>
         <div class="email-subject">Subject: <span>Re: Security Attestation Required for [Product Name] Evaluation</span></div>
         <div class="email-body" id="email-body-2">Hi [Vendor Contact Name],
@@ -653,7 +598,7 @@ Please reply by [date, typically one week out] so we can keep the evaluation on 
             <div class="email-title">Template 3 — Escalation Response</div>
             <div class="email-when">Use when: vendor objects to the request or raises IP/legal concerns</div>
           </div>
-          <button class="copy-btn" onclick="copyEmail('email-body-3', this)">Copy</button>
+          <button type="button" class="btn-primary copy-btn" onclick="copyEmail('email-body-3', this)">Copy</button>
         </div>
         <div class="email-subject">Subject: <span>TechFacts Attestation — Response to [Vendor Name]'s Questions</span></div>
         <div class="email-body" id="email-body-3">Hi [Vendor Contact Name],
@@ -679,7 +624,7 @@ We can schedule a technical walkthrough of the template, section by section, wit
 [Your Name]
 [Title], [Team]
 [Contact Information]</div>
-        <div class="email-legal">&#9888; Confirm with your legal team that regulatory claims match your organization's legal position before sending. No binding regulatory interpretation should be made to a vendor without legal sign-off.</div>
+        <div class="email-legal callout-warn">Confirm with your legal team that regulatory claims match your organization's legal position before sending. No binding regulatory interpretation should be made to a vendor without legal sign-off.</div>
       </div>
 
       <!-- Template 4 -->
@@ -689,7 +634,7 @@ We can schedule a technical walkthrough of the template, section by section, wit
             <div class="email-title">Template 4 — Completion Acknowledgment</div>
             <div class="email-when">Use when: vendor has submitted their completed attestation</div>
           </div>
-          <button class="copy-btn" onclick="copyEmail('email-body-4', this)">Copy</button>
+          <button type="button" class="btn-primary copy-btn" onclick="copyEmail('email-body-4', this)">Copy</button>
         </div>
         <div class="email-subject">Subject: <span>TechFacts Submission Received — [Product Name]</span></div>
         <div class="email-body" id="email-body-4">Hi [Vendor Contact Name],
@@ -707,12 +652,12 @@ Thank you for completing the attestation.
     </section>
 
     <!-- Section 10 -->
-    <section id="escalation">
+    <section class="section" id="escalation">
       <p class="section-overline">When to Escalate</p>
-      <h1 class="section-h1">Escalation Triggers</h1>
+      <h2 class="section-h2">Escalation Triggers</h2>
       <p class="section-lead">Most vendor objections resolve with the responses in Section 6. Escalate to your legal team if the conversation reaches any of the following points.</p>
 
-      <div class="tbl-wrap">
+      <div class="table-wrap">
         <table>
           <thead><tr><th>Trigger</th><th>Why it requires legal involvement</th></tr></thead>
           <tbody>
@@ -732,7 +677,7 @@ Thank you for completing the attestation.
   </main>
 </div>
 
-<footer>
+<footer class="site-footer">
   <div>
     <div class="footer-brand">Tech<em>Facts</em></div>
     <p class="footer-meta">Procurement Guide &middot; TechFacts</p>
@@ -747,6 +692,7 @@ function toggleObj(id) {
   var isOpen = body.classList.contains('open');
   trigger.classList.toggle('open', !isOpen);
   body.classList.toggle('open', !isOpen);
+  trigger.setAttribute('aria-expanded', String(!isOpen));
 }
 
 function copyEmail(id, btn) {
@@ -782,16 +728,32 @@ var observer = new IntersectionObserver(function(entries) {
       navLinks.forEach(function(link) {
         var matches = link.getAttribute('href') === '#' + id;
         link.classList.toggle('active', matches);
-        var num = link.querySelector('.nav-link-num');
-        if (num) {
-          num.style.background = matches ? 'var(--blue)' : '';
-          num.style.color = matches ? 'white' : '';
+        if (matches) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
         }
       });
     }
   });
 }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
 sections.forEach(function(s) { observer.observe(s); });
+
+// A web-font swap reflows the page after the browser has already scrolled to a #hash
+// target. Scroll to the target again once fonts settle, unless the reader has moved.
+(function () {
+  if (!location.hash || !document.fonts) return;
+  var moved = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { moved = true; }, { once: true, passive: true });
+  });
+  window.addEventListener('load', function () {
+    document.fonts.ready.then(function () {
+      var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (t && !moved) t.scrollIntoView();
+    });
+  });
+})();
 </script>
 </body>
 </html>
