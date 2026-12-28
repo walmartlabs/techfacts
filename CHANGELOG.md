@@ -41,6 +41,12 @@ a template that names two files of one type.
   section index, and every page has a skip link and one `h1`. `documentation.html` and
   `schema.html` now load Libre Franklin and IBM Plex Mono from Google Fonts, as the other three
   pages already did.
+- The wizard (`docs/wizard/index.html`, served by tf-wizard) follows the site design and keeps
+  its dark mode. The first screen states the three steps and shows a sample label. Once you
+  choose a product type, a progress rail beside the form lists every section with its status.
+  Fields flow into as many columns as the window fits, and type, spacing and widths grow with
+  the window from 1440px up. The product type cards take Tab, Enter and Space; they answered
+  only a mouse click. Questions, fields and exports are unchanged.
 
 ### Removed
 
