@@ -20,221 +20,147 @@
 <meta property="og:image:alt" content="TechFacts: a signed security label for a connected device">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-  /* ── Schema layout ─── */
+  /* Schema reference. Shared type, tables, badges, code blocks and callouts come from
+     styles.css. This sheet adds the sidebar index and the page's own layout. */
+
   .schema-layout {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    min-height: calc(100vh - 64px);
+    grid-template-columns: 250px minmax(0, 1fr);
+    padding: 0 max(var(--gutter), calc((100% - var(--page-max)) / 2));
+    border-top: 8px solid var(--ink);
   }
 
+  /* ── Index ─── */
   .schema-sidebar {
-    position: sticky; top: 64px; height: calc(100vh - 64px);
-    overflow-y: auto;
-    background: var(--gray-50); border-right: 1px solid var(--gray-200);
-    padding: 28px 20px;
+    position: sticky; top: var(--nav-h); align-self: start;
+    height: calc(100vh - var(--nav-h)); overflow-y: auto;
+    padding: 32px 24px 48px 0;
+    border-right: 1px solid var(--rule);
   }
-
-  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-section { margin-bottom: 28px; }
   .sidebar-heading {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--gray-500);
-    margin-bottom: 6px; padding-bottom: 6px;
-    border-bottom: 1px solid var(--gray-200);
+    font-size: 13px; font-weight: 700; color: var(--ink);
+    border-top: 3px solid var(--ink);
+    padding-top: 8px; margin-bottom: 6px;
   }
-  .sidebar-links { display: flex; flex-direction: column; gap: 2px; }
-  .sidebar-link {
-    font-size: 13px; font-weight: 500; color: var(--gray-700);
-    text-decoration: none; padding: 4px 8px; border-radius: 6px;
+  .sidebar-links { display: flex; flex-direction: column; }
+  .sidebar-link, .sidebar-link-mono {
+    display: block; padding: 5px 0 5px 12px;
+    border-left: 3px solid transparent;
+    color: var(--text); text-decoration: none; line-height: 1.35;
   }
-  .sidebar-link:hover { background: var(--gray-200); color: var(--black); }
-  .sidebar-link.active { background: var(--blue-light); color: var(--blue-dark); font-weight: 600; }
-  .sidebar-link-mono {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
-    color: var(--blue-dark); text-decoration: none;
-    padding: 4px 8px; border-radius: 6px;
-  }
-  .sidebar-link-mono:hover { background: var(--blue-light); }
+  .sidebar-link { font-size: 14px; font-weight: 500; }
+  .sidebar-link-mono { font-family: var(--mono); font-size: 13px; }
+  .sidebar-link:hover, .sidebar-link.active,
+  .sidebar-link-mono:hover { color: var(--ink); border-left-color: var(--ink); }
+  .sidebar-link:hover, .sidebar-link.active { font-weight: 700; }
+  .sidebar-link-mono:hover { font-weight: 500; }
 
-  /* ── Schema content ─── */
-  .schema-content {
-    padding: 56px 80px;
-    max-width: 900px;
+  /* ── Content ─── */
+  .schema-content { padding: 56px 0 96px 56px; }
+  .schema-content > section + section {
+    border-top: 8px solid var(--ink);
+    margin-top: 72px; padding-top: 28px;
   }
 
   .schema-content h1 {
-    font-family: var(--serif);
-    font-size: 40px; font-weight: 700; letter-spacing: -1px;
-    color: var(--black); margin-bottom: 12px; line-height: 1.1;
+    font-size: clamp(40px, 5vw, 64px); font-weight: 900;
+    letter-spacing: -0.035em; line-height: 1;
+    margin-bottom: 28px;
   }
-
   .schema-content h2 {
-    font-family: var(--serif);
-    font-size: 26px; font-weight: 700; letter-spacing: -0.5px; color: var(--black);
-    margin-top: 56px; margin-bottom: 16px;
-    padding-top: 24px; border-top: 1px solid var(--gray-200);
+    font-size: clamp(28px, 3vw, 38px); font-weight: 900;
+    letter-spacing: -0.03em; line-height: 1.05;
+    margin-bottom: 16px;
   }
-  .schema-content h2:first-of-type { border-top: none; padding-top: 0; margin-top: 40px; }
-
   .schema-content h3 {
-    font-size: 18px; font-weight: 700; color: var(--black);
-    margin-top: 32px; margin-bottom: 10px;
-    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+    margin: 40px 0 10px;
   }
+  .schema-content p { line-height: 1.65; margin-bottom: 16px; max-width: 70ch; }
+  .schema-content .docs-lead { font-size: 18px; max-width: 64ch; margin-bottom: 28px; }
+  .schema-content .callout-tip { max-width: 70ch; }
 
-  .schema-content p {
-    font-size: 15px; color: var(--gray-700); line-height: 1.75; margin-bottom: 16px;
+  .principles { list-style: none; border-top: 3px solid var(--ink); max-width: 70ch; }
+  .principles li { padding: 12px 0; border-bottom: 1px solid var(--rule); line-height: 1.6; }
+  .principles strong { color: var(--ink); font-weight: 800; }
+
+  /* ── Reference tables: name, type and status stay on one line; the description takes the rest ─── */
+  .ref-table th:not(:last-child), .ref-table td:not(:last-child) { width: 1%; padding-right: 28px; }
+  .ref-table td:first-child:not(:only-child) code {
+    background: none; padding: 0; font-size: 14px; font-weight: 500; white-space: nowrap;
   }
+  .ref-table td:only-child { font-weight: 400; color: var(--text); }
+  .bom-table td:nth-child(2) { white-space: nowrap; }
+  .field-table td:nth-child(2), .field-table td:nth-child(3) { white-space: nowrap; }
+  .field-table td:nth-child(2) { font-family: var(--mono); font-size: 13.5px; color: var(--text-soft); }
+  .badge-ink { color: var(--ink); }
+  .baseline-id { font-family: var(--mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .baseline-table td:nth-child(2), .baseline-table td:nth-child(3) { font-variant-numeric: tabular-nums; }
 
-  .docs-lead {
-    font-size: 17px; color: var(--gray-700); line-height: 1.7;
-    margin-bottom: 32px; padding-bottom: 24px;
-    border-bottom: 1px solid var(--gray-200);
-  }
-
-  /* ── Root structure diagram ─── */
-  .root-diagram {
-    background: var(--gray-900); border-radius: 10px;
-    padding: 24px 28px; margin: 20px 0;
-    font-family: var(--mono); font-size: 13px; line-height: 1.8;
-    overflow-x: auto;
-  }
-
-  .d-key   { color: #79c0ff; }
-  .d-type  { color: #8b949e; }
-  .d-req   { color: #3fb950; }
-  .d-opt   { color: #484f58; }
-  .d-str   { color: #a5d6ff; }
-  .d-brace { color: #e6edf3; }
-
-  /* ── Profile cards ─── */
+  /* ── Profiles and assurance levels: ruled columns from .card ─── */
   .profile-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    gap: 16px; margin-top: 24px;
+    display: grid; gap: 44px 40px; margin-top: 28px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   }
-
-  .profile-card {
-    background: white; border: 1px solid var(--gray-200);
-    border-radius: 12px; overflow: hidden;
-  }
-
   .profile-head {
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--gray-200);
-    display: flex; align-items: center; gap: 12px;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px;
+    margin-bottom: 10px;
   }
+  .profile-head h4 { font-size: 19px; letter-spacing: -0.02em; margin: 0; }
+  .profile-id { font-family: var(--mono); font-size: 13.5px; color: var(--text-soft); }
+  .profile-card p { margin-bottom: 14px; }
+  .profile-tiers, .profile-fields { display: flex; flex-wrap: wrap; gap: 6px; }
+  .profile-tiers { margin-bottom: 14px; }
+  .profile-fields code { white-space: nowrap; }
 
-  .profile-emoji { font-size: 18px; }
-
-  .profile-head h4 {
-    font-size: 15px; font-weight: 700; color: var(--black); margin: 0;
-    margin-bottom: 2px;
-  }
-
-  .profile-id {
-    font-family: var(--mono); font-size: 10px; color: var(--gray-500);
-    font-weight: 600;
-  }
-
-  .profile-body { padding: 16px 20px; }
-  .profile-body p { font-size: 13px; color: var(--gray-700); line-height: 1.65; margin: 0 0 10px; }
-
-  .profile-tiers {
-    display: flex; gap: 6px; flex-wrap: wrap;
-  }
-
-  .tier-chip {
-    font-size: 10px; font-weight: 700; padding: 2px 8px;
-    border-radius: 4px; white-space: nowrap;
-  }
-  .t1 { background: #dbeafe; color: #1e40af; }
-  .t2 { background: #dcfce7; color: #166534; }
-  .t3 { background: #fef9c3; color: #854d0e; }
-
-  .profile-fields {
-    margin-top: 10px; display: flex; gap: 4px; flex-wrap: wrap;
-  }
-
-  .field-tag {
-    font-family: var(--mono); font-size: 10px; font-weight: 600;
-    background: var(--gray-100); color: var(--gray-500);
-    padding: 2px 6px; border-radius: 3px;
-  }
-
-  /* ── Baseline table ─── */
-  .baseline-id {
-    font-family: var(--mono); font-size: 12px; font-weight: 600;
-    background: var(--blue-light); color: var(--blue-dark);
-    padding: 2px 7px; border-radius: 4px; white-space: nowrap;
-  }
-
-  /* ── Assurance levels ─── */
-  .assurance-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 16px; margin-top: 20px;
-  }
-
-  .assurance-card {
-    padding: 20px; border-radius: 10px;
-    border: 1px solid var(--gray-200);
-  }
-
-  .al-self     { background: var(--gray-50); }
-  .al-lab      { background: var(--blue-light); border-color: var(--blue-mid); }
-  .al-third    { background: #f0fdf4; border-color: #bbf7d0; }
-
-  .al-name {
-    font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--black);
-  }
-  .al-id {
-    font-family: var(--mono); font-size: 10px; font-weight: 600;
-    color: var(--gray-500); margin-bottom: 10px;
-  }
-  .al-desc { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+  .assurance-grid { margin-top: 28px; gap: 32px; }
+  .al-name { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--ink); }
+  .al-id { font-family: var(--mono); font-size: 13.5px; color: var(--text-soft); margin: 4px 0 12px; }
+  .al-desc { font-size: 15.5px; line-height: 1.65; }
 
   /* ── Example JSON ─── */
   .json-scroll { max-height: 560px; overflow: auto; }
-  .json-scroll:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-  .json-scroll pre { color: #e6edf3; }
-  .j-key { color: #79c0ff; }
-  .j-str { color: #a5d6ff; }
   .j-lit { color: #ffa657; }
 
-  .callout-tip {
-    background: var(--blue-light); border-left: 4px solid var(--blue);
-    border-radius: 0 8px 8px 0; padding: 14px 16px;
-    font-size: 14px; color: var(--blue-dark); line-height: 1.65;
-    margin: 16px 0;
+  /* The three assurance columns need about 700px of content width. */
+  @media (max-width: 1180px) {
+    .assurance-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   }
-  .callout-tip strong { font-weight: 700; }
 
-  /* ── Links into the page and the footer ─── */
-  [id] { scroll-margin-top: 80px; }
-  .footer-meta a { color: inherit; }
-  .footer-meta a:hover { color: white; }
-
-  /* ── Narrow screens: the sidebar sits above the content ─── */
+  /* ── Narrow screens: the index sits above the content ─── */
   @media (max-width: 900px) {
-    .schema-layout { grid-template-columns: minmax(0, 1fr); }
+    .schema-layout { grid-template-columns: minmax(0, 1fr); padding: 0 var(--gutter); }
     .schema-sidebar {
       position: static; height: auto; overflow: visible;
-      border-right: none; border-bottom: 1px solid var(--gray-200);
-      padding: 20px;
+      border-right: none; border-bottom: 1px solid var(--rule);
+      padding: 24px 0 8px;
     }
-    .sidebar-section { margin-bottom: 14px; }
-    .sidebar-links { flex-direction: row; flex-wrap: wrap; }
-    .schema-content { padding: 32px 20px 56px; }
-    .schema-content h1 { font-size: 32px; }
+    .sidebar-section { margin-bottom: 18px; }
+    .sidebar-links { flex-direction: row; flex-wrap: wrap; gap: 0 18px; }
+    .sidebar-link, .sidebar-link-mono {
+      padding: 5px 0; border-left: 0; border-bottom: 3px solid transparent;
+    }
+    .sidebar-link:hover, .sidebar-link.active,
+    .sidebar-link-mono:hover { border-bottom-color: var(--ink); }
+    .schema-content { padding: 36px 0 64px; }
+    .schema-content > section + section { margin-top: 56px; padding-top: 24px; }
     .schema-content p code, .schema-content li code,
     .callout-tip code { overflow-wrap: anywhere; }
-    .profile-grid, .assurance-grid { grid-template-columns: minmax(0, 1fr); }
-    .root-diagram { white-space: nowrap; padding: 20px; }
-    [id] { scroll-margin-top: 16px; }
+    /* Tables scroll sideways (styles.css); give the description column room when they do. */
+    .ref-table th:not(:last-child), .ref-table td:not(:last-child) { padding-right: 18px; }
+    .table-wrap table.field-table:has(th:nth-child(3)),
+    .table-wrap table.baseline-table { min-width: 780px; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <nav class="site-nav">
   <div class="nav-left">
@@ -303,7 +229,7 @@
   </aside>
 
   <!-- Content -->
-  <main class="schema-content">
+  <main id="main" class="schema-content">
 
     <section id="overview">
       <h1>Schema Reference</h1>
@@ -314,7 +240,7 @@
       </div>
 
       <h3>Key principles</h3>
-      <ul>
+      <ul class="principles">
         <li><strong>Exception-based reporting</strong>: the artifact lists only deviations from baselines ("Silence is Compliance")</li>
         <li><strong>Fractal resolution</strong>: readable at Executive, NetOps, and Security levels from one artifact</li>
         <li><strong>Multi-baseline validation</strong>: a device inherits several compliance frameworks at once</li>
@@ -328,15 +254,15 @@
       <h2>Root Object: TechFactsArtifact</h2>
       <p>The root model representing a signed, machine-readable security attestation for a hardware or software product.</p>
 
-      <div class="root-diagram">
-        <div><span class="d-brace">{</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"$schema"</span><span class="d-type">: string,</span>    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: format version reference</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"meta"</span><span class="d-type">: Meta,</span>           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: signatures, timestamps, assurance level</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"product_identity"</span><span class="d-type">: ProductIdentity,</span>  <span class="d-req">// required: vendor, product, version, CPE</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"vendor_governance"</span><span class="d-type">: VendorGovernance,</span> <span class="d-req">// required: certifications, SDLC attestation</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"components"</span><span class="d-type">: Component[],</span>  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="d-req">// required: at least one component</span></div>
-        <div>&nbsp;&nbsp;<span class="d-key">"iec62443_sl_capability"</span><span class="d-type">: IEC62443SLScore,</span> <span class="d-req">// optional: present with TF_IEC62443_SL_V1</span></div>
-        <div><span class="d-brace">}</span></div>
+      <div class="code-block">
+        <div class="code-body" tabindex="0" role="region" aria-label="Root object structure"><pre>{
+  <span class="t-key">"$schema"</span>: <span class="t-cmd">string,</span>                          <span class="t-ok">// required: format version reference</span>
+  <span class="t-key">"meta"</span>: <span class="t-cmd">Meta,</span>                               <span class="t-ok">// required: signatures, timestamps, assurance level</span>
+  <span class="t-key">"product_identity"</span>: <span class="t-cmd">ProductIdentity,</span>        <span class="t-ok">// required: vendor, product, version, CPE</span>
+  <span class="t-key">"vendor_governance"</span>: <span class="t-cmd">VendorGovernance,</span>      <span class="t-ok">// required: certifications, SDLC attestation</span>
+  <span class="t-key">"components"</span>: <span class="t-cmd">Component[],</span>                  <span class="t-ok">// required: at least one component</span>
+  <span class="t-key">"iec62443_sl_capability"</span>: <span class="t-cmd">IEC62443SLScore,</span>  <span class="t-comment">// optional: present with TF_IEC62443_SL_V1</span>
+}</pre></div>
       </div>
 
       <div class="callout-tip">
@@ -350,117 +276,117 @@
       <p>The repository ships a signed artifact for the EdgeGuard X9, one of its four example products. This excerpt leaves out most of the file but keeps the order and values of what it shows. A value that ends in … is cut short here. The whole file is <a href="https://github.com/walmartlabs/techfacts/blob/main/examples/artifacts/gold-standard-techfacts.json">examples/artifacts/gold-standard-techfacts.json</a>.</p>
 
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">gold-standard-techfacts.json (excerpt)</span></div>
+        <div class="code-bar"><span class="code-bar-label">gold-standard-techfacts.json (excerpt)</span></div>
         <div class="code-body json-scroll" tabindex="0" role="region" aria-label="Excerpt of gold-standard-techfacts.json"><pre data-excerpt-of="examples/artifacts/gold-standard-techfacts.json">{
-  <span class="j-key">"$schema"</span>: <span class="j-str">"https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json"</span>,
-  <span class="j-key">"meta"</span>: {
-    <span class="j-key">"report_uuid"</span>: <span class="j-str">"25d7b0ca-8f39-42b7-85d5-c46e5ee5309f"</span>,
-    <span class="j-key">"generated_at"</span>: <span class="j-str">"2026-12-04T03:08:52.947149Z"</span>,
-    <span class="j-key">"assurance_level"</span>: <span class="j-str">"SELF_ATTESTED"</span>,
-    <span class="j-key">"baseline_standards"</span>: [
-      <span class="j-str">"TF_CORE_V1"</span>,
-      <span class="j-str">"TF_CRYPTO_ASSURANCE_V1"</span>,
-      <span class="j-str">"TF_IDENTITY_ACCESS_V1"</span>,
-      <span class="j-str">"TF_IEC62443_SL_V1"</span>,
-      <span class="j-str">"TF_LIFECYCLE_V1"</span>,
-      <span class="j-str">"TF_NETWORK_INFRASTRUCTURE_V1"</span>,
-      <span class="j-str">"TF_NETWORK_INTENT_V1"</span>,
-      <span class="j-str">"TF_VEX_VALIDATION_V1"</span>
+  <span class="t-key">"$schema"</span>: <span class="t-str">"https://github.com/walmartlabs/techfacts/blob/main/docs/schemas/v1.0/artifact.json"</span>,
+  <span class="t-key">"meta"</span>: {
+    <span class="t-key">"report_uuid"</span>: <span class="t-str">"25d7b0ca-8f39-42b7-85d5-c46e5ee5309f"</span>,
+    <span class="t-key">"generated_at"</span>: <span class="t-str">"2026-12-04T03:08:52.947149Z"</span>,
+    <span class="t-key">"assurance_level"</span>: <span class="t-str">"SELF_ATTESTED"</span>,
+    <span class="t-key">"baseline_standards"</span>: [
+      <span class="t-str">"TF_CORE_V1"</span>,
+      <span class="t-str">"TF_CRYPTO_ASSURANCE_V1"</span>,
+      <span class="t-str">"TF_IDENTITY_ACCESS_V1"</span>,
+      <span class="t-str">"TF_IEC62443_SL_V1"</span>,
+      <span class="t-str">"TF_LIFECYCLE_V1"</span>,
+      <span class="t-str">"TF_NETWORK_INFRASTRUCTURE_V1"</span>,
+      <span class="t-str">"TF_NETWORK_INTENT_V1"</span>,
+      <span class="t-str">"TF_VEX_VALIDATION_V1"</span>
     ],
-    <span class="j-key">"signatures"</span>: [
+    <span class="t-key">"signatures"</span>: [
       {
-        <span class="j-key">"algorithm"</span>: <span class="j-str">"Ed25519"</span>,
-        <span class="j-key">"public_key_ref"</span>: <span class="j-str">"sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23"</span>,
-        <span class="j-key">"role"</span>: <span class="j-str">"vendor"</span>,
-        <span class="j-key">"signer_identity"</span>: <span class="j-str">"Acme Industrial Systems"</span>,
-        <span class="j-key">"timestamp"</span>: <span class="j-str">"2026-12-10T13:39:16Z"</span>,
-        <span class="j-key">"value"</span>: <span class="j-str">"OlKzjBhzzLc/HTP78+23euqa…"</span>
+        <span class="t-key">"algorithm"</span>: <span class="t-str">"Ed25519"</span>,
+        <span class="t-key">"public_key_ref"</span>: <span class="t-str">"sha256:4e1bf75e2a9b4ca26c5db84b5eca17249335d7f09d508070f1ddcb1f2ba9dd23"</span>,
+        <span class="t-key">"role"</span>: <span class="t-str">"vendor"</span>,
+        <span class="t-key">"signer_identity"</span>: <span class="t-str">"Acme Industrial Systems"</span>,
+        <span class="t-key">"timestamp"</span>: <span class="t-str">"2026-12-10T13:39:16Z"</span>,
+        <span class="t-key">"value"</span>: <span class="t-str">"OlKzjBhzzLc/HTP78+23euqa…"</span>
       }
     ]
   },
-  <span class="j-key">"product_identity"</span>: {
-    <span class="j-key">"vendor"</span>: <span class="j-str">"Acme Industrial Systems"</span>,
-    <span class="j-key">"product_name"</span>: <span class="j-str">"EdgeGuard X9 Industrial Edge Controller"</span>,
-    <span class="j-key">"version"</span>: <span class="j-str">"5.4.2 (Ubuntu 22.04 LTS)"</span>,
-    <span class="j-key">"cpe"</span>: <span class="j-str">"cpe:2.3:o:acme:edgeguard_x9_firmware:5.4.2:*:*:*:*:*:*:*"</span>
+  <span class="t-key">"product_identity"</span>: {
+    <span class="t-key">"vendor"</span>: <span class="t-str">"Acme Industrial Systems"</span>,
+    <span class="t-key">"product_name"</span>: <span class="t-str">"EdgeGuard X9 Industrial Edge Controller"</span>,
+    <span class="t-key">"version"</span>: <span class="t-str">"5.4.2 (Ubuntu 22.04 LTS)"</span>,
+    <span class="t-key">"cpe"</span>: <span class="t-str">"cpe:2.3:o:acme:edgeguard_x9_firmware:5.4.2:*:*:*:*:*:*:*"</span>
   },
-  <span class="j-key">"vendor_governance"</span>: {
-    <span class="j-key">"certifications"</span>: [
-      <span class="j-str">"IEC 62443-4-1 (Secure Product Development Lifecycle)"</span>,
-      <span class="j-str">"IEC 62443-4-2 SL 3 (Technical Security Requirements)"</span>
+  <span class="t-key">"vendor_governance"</span>: {
+    <span class="t-key">"certifications"</span>: [
+      <span class="t-str">"IEC 62443-4-1 (Secure Product Development Lifecycle)"</span>,
+      <span class="t-str">"IEC 62443-4-2 SL 3 (Technical Security Requirements)"</span>
     ],
-    <span class="j-key">"sdlc_attestation"</span>: <span class="j-lit">true</span>
+    <span class="t-key">"sdlc_attestation"</span>: <span class="j-lit">true</span>
   },
-  <span class="j-key">"components"</span>: [
+  <span class="t-key">"components"</span>: [
     {
-      <span class="j-key">"name"</span>: <span class="j-str">"EdgeGuard X9 Industrial Edge Controller"</span>,
-      <span class="j-key">"type"</span>: <span class="j-str">"OPERATING_SYSTEM"</span>,
-      <span class="j-key">"baseline_compliance"</span>: {
-        <span class="j-key">"TF_CORE_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_CRYPTO_ASSURANCE_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_IDENTITY_ACCESS_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_IEC62443_SL_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_LIFECYCLE_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_NETWORK_INFRASTRUCTURE_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_NETWORK_INTENT_V1"</span>: <span class="j-lit">100.0</span>,
-        <span class="j-key">"TF_VEX_VALIDATION_V1"</span>: <span class="j-lit">50.0</span>
+      <span class="t-key">"name"</span>: <span class="t-str">"EdgeGuard X9 Industrial Edge Controller"</span>,
+      <span class="t-key">"type"</span>: <span class="t-str">"OPERATING_SYSTEM"</span>,
+      <span class="t-key">"baseline_compliance"</span>: {
+        <span class="t-key">"TF_CORE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_CRYPTO_ASSURANCE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_IDENTITY_ACCESS_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_IEC62443_SL_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_LIFECYCLE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_NETWORK_INFRASTRUCTURE_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_NETWORK_INTENT_V1"</span>: <span class="j-lit">100.0</span>,
+        <span class="t-key">"TF_VEX_VALIDATION_V1"</span>: <span class="j-lit">50.0</span>
       },
-      <span class="j-key">"security_profiles"</span>: {
-        <span class="j-key">"connectivity"</span>: {
-          <span class="j-key">"network_requirements"</span>: [
+      <span class="t-key">"security_profiles"</span>: {
+        <span class="t-key">"connectivity"</span>: {
+          <span class="t-key">"network_requirements"</span>: [
             {
-              <span class="j-key">"direction"</span>: <span class="j-str">"inbound"</span>,
-              <span class="j-key">"port_range"</span>: <span class="j-str">"22"</span>,
-              <span class="j-key">"protocol"</span>: <span class="j-str">"TCP"</span>,
-              <span class="j-key">"remote_endpoint"</span>: <span class="j-str">"10.0.0.0/8"</span>,
-              <span class="j-key">"purpose"</span>: <span class="j-str">"SSH administrative access restricted to…"</span>
+              <span class="t-key">"direction"</span>: <span class="t-str">"inbound"</span>,
+              <span class="t-key">"port_range"</span>: <span class="t-str">"22"</span>,
+              <span class="t-key">"protocol"</span>: <span class="t-str">"TCP"</span>,
+              <span class="t-key">"remote_endpoint"</span>: <span class="t-str">"10.0.0.0/8"</span>,
+              <span class="t-key">"purpose"</span>: <span class="t-str">"SSH administrative access restricted to…"</span>
             },
             {
-              <span class="j-key">"direction"</span>: <span class="j-str">"inbound"</span>,
-              <span class="j-key">"port_range"</span>: <span class="j-str">"443"</span>,
-              <span class="j-key">"protocol"</span>: <span class="j-str">"TCP"</span>,
-              <span class="j-key">"remote_endpoint"</span>: <span class="j-str">"10.0.0.0/8"</span>,
-              <span class="j-key">"purpose"</span>: <span class="j-str">"HTTPS web management UI and REST API (TLS…"</span>
+              <span class="t-key">"direction"</span>: <span class="t-str">"inbound"</span>,
+              <span class="t-key">"port_range"</span>: <span class="t-str">"443"</span>,
+              <span class="t-key">"protocol"</span>: <span class="t-str">"TCP"</span>,
+              <span class="t-key">"remote_endpoint"</span>: <span class="t-str">"10.0.0.0/8"</span>,
+              <span class="t-key">"purpose"</span>: <span class="t-str">"HTTPS web management UI and REST API (TLS…"</span>
             }
           ]
         }
       },
-      <span class="j-key">"deviations"</span>: [
+      <span class="t-key">"deviations"</span>: [
         {
-          <span class="j-key">"id"</span>: <span class="j-str">"TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-003"</span>,
-          <span class="j-key">"requirement"</span>: <span class="j-str">"No certificates may be expired or expiring…"</span>,
-          <span class="j-key">"status"</span>: <span class="j-str">"UNVERIFIED"</span>,
-          <span class="j-key">"justification"</span>: <span class="j-str">"Auto-generated: Review required"</span>,
-          <span class="j-key">"risk_level"</span>: <span class="j-str">"UNASSESSED"</span>
+          <span class="t-key">"id"</span>: <span class="t-str">"TF_CRYPTO_ASSURANCE_V1-TF-CRYPTO-003"</span>,
+          <span class="t-key">"requirement"</span>: <span class="t-str">"No certificates may be expired or expiring…"</span>,
+          <span class="t-key">"status"</span>: <span class="t-str">"UNVERIFIED"</span>,
+          <span class="t-key">"justification"</span>: <span class="t-str">"Auto-generated: Review required"</span>,
+          <span class="t-key">"risk_level"</span>: <span class="t-str">"UNASSESSED"</span>
         },
         {
-          <span class="j-key">"id"</span>: <span class="j-str">"TF_VEX_VALIDATION_V1-TF-VEX-003"</span>,
-          <span class="j-key">"requirement"</span>: <span class="j-str">"Vulnerabilities must not be stuck 'under…"</span>,
-          <span class="j-key">"status"</span>: <span class="j-str">"NON_COMPLIANT"</span>,
-          <span class="j-key">"justification"</span>: <span class="j-str">"Auto-generated: Review required"</span>,
-          <span class="j-key">"risk_level"</span>: <span class="j-str">"UNASSESSED"</span>
+          <span class="t-key">"id"</span>: <span class="t-str">"TF_VEX_VALIDATION_V1-TF-VEX-003"</span>,
+          <span class="t-key">"requirement"</span>: <span class="t-str">"Vulnerabilities must not be stuck 'under…"</span>,
+          <span class="t-key">"status"</span>: <span class="t-str">"NON_COMPLIANT"</span>,
+          <span class="t-key">"justification"</span>: <span class="t-str">"Auto-generated: Review required"</span>,
+          <span class="t-key">"risk_level"</span>: <span class="t-str">"UNASSESSED"</span>
         },
         {
-          <span class="j-key">"id"</span>: <span class="j-str">"TF_VEX_VALIDATION_V1-TF-VEX-004"</span>,
-          <span class="j-key">"requirement"</span>: <span class="j-str">"VEX document must be updated within the last…"</span>,
-          <span class="j-key">"status"</span>: <span class="j-str">"NON_COMPLIANT"</span>,
-          <span class="j-key">"justification"</span>: <span class="j-str">"Auto-generated: Review required"</span>,
-          <span class="j-key">"risk_level"</span>: <span class="j-str">"UNASSESSED"</span>
+          <span class="t-key">"id"</span>: <span class="t-str">"TF_VEX_VALIDATION_V1-TF-VEX-004"</span>,
+          <span class="t-key">"requirement"</span>: <span class="t-str">"VEX document must be updated within the last…"</span>,
+          <span class="t-key">"status"</span>: <span class="t-str">"NON_COMPLIANT"</span>,
+          <span class="t-key">"justification"</span>: <span class="t-str">"Auto-generated: Review required"</span>,
+          <span class="t-key">"risk_level"</span>: <span class="t-str">"UNASSESSED"</span>
         }
       ]
     }
   ],
-  <span class="j-key">"iec62443_sl_capability"</span>: {
-    <span class="j-key">"standard"</span>: <span class="j-str">"IEC 62443-4-2:2019"</span>,
-    <span class="j-key">"assessment_type"</span>: <span class="j-str">"MODIFIED_SL_CAPABILITY"</span>,
-    <span class="j-key">"overall_sl"</span>: <span class="j-lit">2</span>
+  <span class="t-key">"iec62443_sl_capability"</span>: {
+    <span class="t-key">"standard"</span>: <span class="t-str">"IEC 62443-4-2:2019"</span>,
+    <span class="t-key">"assessment_type"</span>: <span class="t-str">"MODIFIED_SL_CAPABILITY"</span>,
+    <span class="t-key">"overall_sl"</span>: <span class="j-lit">2</span>
   }
 }</pre></div>
       </div>
 
       <p>From a clone of <a href="https://github.com/walmartlabs/techfacts">the repository</a>, the vendor signature verifies against the example public key:</p>
       <div class="code-block">
-        <div class="code-bar"><span class="code-dot" style="background:#ff5f57"></span><span class="code-dot" style="background:#febc2e;margin-left:4px"></span><span class="code-dot" style="background:#28c840;margin-left:4px"></span><span class="code-bar-label">terminal</span></div>
+        <div class="code-bar"><span class="code-bar-label">terminal</span></div>
         <div class="code-body"><pre><span class="t-prompt">$</span> <span class="t-cmd">tf-verify</span> <span class="t-str">examples/artifacts/gold-standard-techfacts.json</span> \
     <span class="t-flag">-k</span> <span class="t-str">vendor=examples/keys/demo-vendor-public.pem</span>
 <span class="t-ok">✓ Verified 1 of 1 signature(s)</span></pre></div>
@@ -476,18 +402,18 @@
       <h2>Assurance Levels</h2>
       <p>Every artifact carries an assurance level that declares the rigor applied to its generation. The vendor sets it with <code>tf-generate --assurance-level</code>. Buyers can require a minimum level in procurement contracts.</p>
 
-      <div class="assurance-grid">
-        <div class="assurance-card al-self">
+      <div class="assurance-grid card-grid-3">
+        <div class="card assurance-card">
           <div class="al-name">Self-Attested</div>
           <div class="al-id">SELF_ATTESTED</div>
           <div class="al-desc">Vendor generates and signs the artifact using their own tooling and data. Not independently verified.</div>
         </div>
-        <div class="assurance-card al-lab">
+        <div class="card assurance-card">
           <div class="al-name">Lab Verified</div>
           <div class="al-id">LAB_VERIFIED</div>
           <div class="al-desc">Runtime scans confirm the declarations in the vendor template.</div>
         </div>
-        <div class="assurance-card al-third">
+        <div class="card assurance-card">
           <div class="al-name">Third-Party Audited</div>
           <div class="al-id">THIRD_PARTY_AUDITED</div>
           <div class="al-desc">An independent auditor validated the artifact. The auditor can add a signature with <code>role</code> set to <code>auditor</code>.</div>
@@ -501,13 +427,13 @@
       <p>Metadata and verification information. Contains the signatures, timestamp, assurance level, and baseline identifiers.</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="ref-table field-table">
           <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>report_uuid</code></td><td>UUID</td><td><span class="badge badge-gray">optional</span></td><td>Unique identifier for this artifact</td></tr>
             <tr><td><code>generated_at</code></td><td>datetime (UTC)</td><td><span class="badge badge-gray">optional</span></td><td>Timestamp when the artifact was generated</td></tr>
-            <tr><td><code>assurance_level</code></td><td>AssuranceLevel</td><td><span class="badge badge-green">required</span></td><td>Level of verification rigor applied</td></tr>
-            <tr><td><code>baseline_standards</code></td><td>string[]</td><td><span class="badge badge-green">required</span></td><td>IDs of all baselines the artifact was validated against</td></tr>
+            <tr><td><code>assurance_level</code></td><td>AssuranceLevel</td><td><span class="badge badge-ink">required</span></td><td>Level of verification rigor applied</td></tr>
+            <tr><td><code>baseline_standards</code></td><td>string[]</td><td><span class="badge badge-ink">required</span></td><td>IDs of all baselines the artifact was validated against</td></tr>
             <tr><td><code>signatures</code></td><td>Signature[]</td><td><span class="badge badge-gray">optional</span></td><td>One entry per signer. Add entries with <code>tf-sign</code> or <code>tf-generate --sign</code></td></tr>
             <tr><td><code>source_image</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Source image reference, if any</td></tr>
           </tbody>
@@ -517,15 +443,15 @@
       <h3>Signature</h3>
       <p>Each entry signs the RFC 8785 canonical JSON of the artifact without <code>meta.signatures</code>, a fixed context string, and the entry without its <code>value</code>.</p>
       <div class="table-wrap">
-        <table>
+        <table class="ref-table field-table">
           <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>algorithm</code></td><td>SignatureAlgorithm</td><td><span class="badge badge-green">required</span></td><td><code>Ed25519</code> or <code>RSA-4096</code></td></tr>
-            <tr><td><code>value</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>The signature</td></tr>
-            <tr><td><code>public_key_ref</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>The signer's note on where to get the public key, such as a <code>.well-known</code> URL or a <code>sha256:</code> fingerprint. <code>tf-verify</code> does not fetch it; see <a href="documentation.html#key-trust">Key trust</a></td></tr>
-            <tr><td><code>role</code></td><td>SignerRole</td><td><span class="badge badge-green">required</span></td><td><code>vendor</code>, <code>auditor</code>, <code>buyer</code>, <code>integrator</code> or <code>third_party</code></td></tr>
-            <tr><td><code>signer_identity</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Name of the signing party</td></tr>
-            <tr><td><code>timestamp</code></td><td>datetime</td><td><span class="badge badge-green">required</span></td><td>When the entry was signed</td></tr>
+            <tr><td><code>algorithm</code></td><td>SignatureAlgorithm</td><td><span class="badge badge-ink">required</span></td><td><code>Ed25519</code> or <code>RSA-4096</code></td></tr>
+            <tr><td><code>value</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>The signature</td></tr>
+            <tr><td><code>public_key_ref</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>The signer's note on where to get the public key, such as a <code>.well-known</code> URL or a <code>sha256:</code> fingerprint. <code>tf-verify</code> does not fetch it; see <a href="documentation.html#key-trust">Key trust</a></td></tr>
+            <tr><td><code>role</code></td><td>SignerRole</td><td><span class="badge badge-ink">required</span></td><td><code>vendor</code>, <code>auditor</code>, <code>buyer</code>, <code>integrator</code> or <code>third_party</code></td></tr>
+            <tr><td><code>signer_identity</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>Name of the signing party</td></tr>
+            <tr><td><code>timestamp</code></td><td>datetime</td><td><span class="badge badge-ink">required</span></td><td>When the entry was signed</td></tr>
             <tr><td><code>public_key_fingerprint</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Fingerprint of the signing key</td></tr>
           </tbody>
         </table>
@@ -538,12 +464,12 @@
       <p>Product identification bound to the artifact. Ties the attestation to a specific product version.</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="ref-table field-table">
           <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>vendor</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Vendor or manufacturer name</td></tr>
-            <tr><td><code>product_name</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Product model name or identifier</td></tr>
-            <tr><td><code>version</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Software or firmware version</td></tr>
+            <tr><td><code>vendor</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>Vendor or manufacturer name</td></tr>
+            <tr><td><code>product_name</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>Product model name or identifier</td></tr>
+            <tr><td><code>version</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>Software or firmware version</td></tr>
             <tr><td><code>cpe</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Common Platform Enumeration identifier</td></tr>
             <tr><td><code>swid</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Software Identification (SWID) tag reference</td></tr>
           </tbody>
@@ -557,10 +483,10 @@
       <p>Vendor-level security practices.</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="ref-table field-table">
           <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>sdlc_attestation</code></td><td>boolean</td><td><span class="badge badge-green">required</span></td><td>The vendor attests to a secure development lifecycle</td></tr>
+            <tr><td><code>sdlc_attestation</code></td><td>boolean</td><td><span class="badge badge-ink">required</span></td><td>The vendor attests to a secure development lifecycle</td></tr>
             <tr><td><code>certifications</code></td><td>string[]</td><td><span class="badge badge-gray">optional</span></td><td>Organizational certifications such as ISO 27001 or SOC 2 Type II</td></tr>
             <tr><td><code>privacy_policy</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Privacy policy reference</td></tr>
             <tr><td><code>background_checks</code></td><td>boolean</td><td><span class="badge badge-gray">optional</span></td><td>Personnel background checks are performed</td></tr>
@@ -576,13 +502,13 @@
       <p>A logical system layer of the product, such as the OS, an application or the firmware.</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="ref-table field-table">
           <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>name</code></td><td>string</td><td><span class="badge badge-green">required</span></td><td>Component name</td></tr>
-            <tr><td><code>type</code></td><td>ComponentType</td><td><span class="badge badge-green">required</span></td><td>See Enumerations</td></tr>
-            <tr><td><code>inheritance</code></td><td>string[]</td><td><span class="badge badge-green">required</span></td><td>Baseline IDs the component inherits</td></tr>
-            <tr><td><code>security_profiles</code></td><td>SecurityProfiles</td><td><span class="badge badge-green">required</span></td><td>The profiles described below</td></tr>
+            <tr><td><code>name</code></td><td>string</td><td><span class="badge badge-ink">required</span></td><td>Component name</td></tr>
+            <tr><td><code>type</code></td><td>ComponentType</td><td><span class="badge badge-ink">required</span></td><td>See Enumerations</td></tr>
+            <tr><td><code>inheritance</code></td><td>string[]</td><td><span class="badge badge-ink">required</span></td><td>Baseline IDs the component inherits</td></tr>
+            <tr><td><code>security_profiles</code></td><td>SecurityProfiles</td><td><span class="badge badge-ink">required</span></td><td>The profiles described below</td></tr>
             <tr><td><code>baseline_compliance</code></td><td>object</td><td><span class="badge badge-gray">optional</span></td><td>Compliance score per baseline</td></tr>
             <tr><td><code>deviations</code></td><td>Deviation[]</td><td><span class="badge badge-gray">optional</span></td><td>FAIL, MANUAL, ERROR and vendor-disclosed results. Each has <code>id</code>, <code>requirement</code>, <code>status</code>, <code>justification</code>, <code>risk_level</code> and an optional <code>mitigation</code></td></tr>
             <tr><td><code>description</code>, <code>use_case</code>, <code>deployment_environment</code></td><td>string</td><td><span class="badge badge-gray">optional</span></td><td>Descriptive context</td></tr>
@@ -597,199 +523,175 @@
       <p>Security profiles live in <code>components[].security_profiles</code>. Each profile is optional and should only be present if the device has the relevant capability. The container also holds <code>data_classification</code>, <code>vulnerability_assessment</code>, <code>client_services</code> and <code>network_infrastructure</code>. See <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/SCHEMA.md">docs/SCHEMA.md</a> for those.</p>
 
       <div class="profile-grid">
-        <div class="profile-card" id="connectivity">
+        <div class="card profile-card" id="connectivity">
           <div class="profile-head">
-            <span class="profile-emoji">🌐</span>
-            <div>
-              <h4>ConnectivityProfile</h4>
-              <div class="profile-id">connectivity</div>
-            </div>
+            <h4>ConnectivityProfile</h4>
+            <div class="profile-id">connectivity</div>
           </div>
           <div class="profile-body">
             <p>Network and communication requirements. Covers wired/wireless connectivity, industrial protocols, firewall zone recommendations, and wildcard access policy. Machine-parsable by firewall orchestrators.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Basic ports</span>
-              <span class="tier-chip t2">T2: Wireless, detailed rules</span>
-              <span class="tier-chip t3">T3: Industrial protocols</span>
+              <span class="badge badge-gray">T1: Basic ports</span>
+              <span class="badge badge-gray">T2: Wireless, detailed rules</span>
+              <span class="badge badge-gray">T3: Industrial protocols</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">network_required</span>
-              <span class="field-tag">network_requirements</span>
-              <span class="field-tag">wireless_capabilities</span>
-              <span class="field-tag">allows_unrestricted_outbound</span>
-              <span class="field-tag">industrial_protocols</span>
-              <span class="field-tag">firewall_zone_recommendation</span>
+              <code>network_required</code>
+              <code>network_requirements</code>
+              <code>wireless_capabilities</code>
+              <code>allows_unrestricted_outbound</code>
+              <code>industrial_protocols</code>
+              <code>firewall_zone_recommendation</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="security-profile">
+        <div class="card profile-card" id="security-profile">
           <div class="profile-head">
-            <span class="profile-emoji">🔐</span>
-            <div>
-              <h4>SecurityProfile</h4>
-              <div class="profile-id">security</div>
-            </div>
+            <h4>SecurityProfile</h4>
+            <div class="profile-id">security</div>
           </div>
           <div class="profile-body">
             <p>Authentication, encryption, and system hardening. Covers how users authenticate, how data is protected at rest and in transit, and which hardening features (secure boot, LSMs) are enabled.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Auth, encryption status</span>
-              <span class="tier-chip t2">T2: Certs, MFA, hardening</span>
-              <span class="tier-chip t3">T3: FIPS, kernel params</span>
+              <span class="badge badge-gray">T1: Auth, encryption status</span>
+              <span class="badge badge-gray">T2: Certs, MFA, hardening</span>
+              <span class="badge badge-gray">T3: FIPS, kernel params</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">authentication_methods</span>
-              <span class="field-tag">authentication_required</span>
-              <span class="field-tag">default_credentials_exist</span>
-              <span class="field-tag">session_timeout_minutes</span>
-              <span class="field-tag">encryption_capabilities</span>
-              <span class="field-tag">secure_boot_enabled</span>
-              <span class="field-tag">tls_enforced</span>
-              <span class="field-tag">tls_versions</span>
-              <span class="field-tag">firewall_enabled</span>
+              <code>authentication_methods</code>
+              <code>authentication_required</code>
+              <code>default_credentials_exist</code>
+              <code>session_timeout_minutes</code>
+              <code>encryption_capabilities</code>
+              <code>secure_boot_enabled</code>
+              <code>tls_enforced</code>
+              <code>tls_versions</code>
+              <code>firewall_enabled</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="physical">
+        <div class="card profile-card" id="physical">
           <div class="profile-head">
-            <span class="profile-emoji">🏭</span>
-            <div>
-              <h4>PhysicalProfile</h4>
-              <div class="profile-id">physical</div>
-            </div>
+            <h4>PhysicalProfile</h4>
+            <div class="profile-id">physical</div>
           </div>
           <div class="profile-body">
             <p>Physical security features, power requirements, and environmental specifications. Relevant for OT/ICS deployments and regulatory certifications that cover physical tamper resistance.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Physical security basics</span>
-              <span class="tier-chip t2">T2: Environmental specs</span>
+              <span class="badge badge-gray">T1: Physical security basics</span>
+              <span class="badge badge-gray">T2: Environmental specs</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">has_tamper_detection</span>
-              <span class="field-tag">power_requirements</span>
-              <span class="field-tag">environmental_specs</span>
-              <span class="field-tag">regulatory_certifications</span>
+              <code>has_tamper_detection</code>
+              <code>power_requirements</code>
+              <code>environmental_specs</code>
+              <code>regulatory_certifications</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="observability">
+        <div class="card profile-card" id="observability">
           <div class="profile-head">
-            <span class="profile-emoji">📊</span>
-            <div>
-              <h4>ObservabilityProfile</h4>
-              <div class="profile-id">observability</div>
-            </div>
+            <h4>ObservabilityProfile</h4>
+            <div class="profile-id">observability</div>
           </div>
           <div class="profile-body">
             <p>Logging capabilities, management interfaces, time synchronization, and monitoring features. Enables SOC teams to assess whether a device integrates with their SIEM and monitoring stack.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Log support</span>
-              <span class="tier-chip t2">T2: Syslog config, NTP</span>
-              <span class="tier-chip t3">T3: SIEM rules</span>
+              <span class="badge badge-gray">T1: Log support</span>
+              <span class="badge badge-gray">T2: Syslog config, NTP</span>
+              <span class="badge badge-gray">T3: SIEM rules</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">supports_remote_logging</span>
-              <span class="field-tag">log_destinations</span>
-              <span class="field-tag">time_sync_config</span>
-              <span class="field-tag">management_interfaces</span>
+              <code>supports_remote_logging</code>
+              <code>log_destinations</code>
+              <code>time_sync_config</code>
+              <code>management_interfaces</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="lifecycle">
+        <div class="card profile-card" id="lifecycle">
           <div class="profile-head">
-            <span class="profile-emoji">🔄</span>
-            <div>
-              <h4>LifecycleProfile</h4>
-              <div class="profile-id">lifecycle</div>
-            </div>
+            <h4>LifecycleProfile</h4>
+            <div class="profile-id">lifecycle</div>
           </div>
           <div class="profile-body">
             <p>Software update mechanisms, end-of-life policy, and references to the BOM files. Captures how updates reach the device and when security support ends. <code>bom_references</code> maps a BOM type to its file, for example <code>{"sbom": {"path": "sbom.json", "format": "cyclonedx"}}</code>.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Update mechanism, EOL</span>
-              <span class="tier-chip t2">T2: BOM references, update frequency</span>
+              <span class="badge badge-gray">T1: Update mechanism, EOL</span>
+              <span class="badge badge-gray">T2: BOM references, update frequency</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">bom_references</span>
-              <span class="field-tag">update_mechanism</span>
-              <span class="field-tag">eol_date</span>
-              <span class="field-tag">update_frequency</span>
-              <span class="field-tag">rollback_supported</span>
+              <code>bom_references</code>
+              <code>update_mechanism</code>
+              <code>eol_date</code>
+              <code>update_frequency</code>
+              <code>rollback_supported</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="cloud">
+        <div class="card profile-card" id="cloud">
           <div class="profile-head">
-            <span class="profile-emoji">☁️</span>
-            <div>
-              <h4>CloudProfile</h4>
-              <div class="profile-id">cloud</div>
-            </div>
+            <h4>CloudProfile</h4>
+            <div class="profile-id">cloud</div>
           </div>
           <div class="profile-body">
             <p>Cloud service dependencies, data residency requirements, and offline behavior. Determines whether the device can operate without cloud connectivity and where data is stored.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Cloud dependency</span>
-              <span class="tier-chip t2">T2: Data residency, offline</span>
+              <span class="badge badge-gray">T1: Cloud dependency</span>
+              <span class="badge badge-gray">T2: Data residency, offline</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">requires_cloud_connectivity</span>
-              <span class="field-tag">offline_graceful_degradation</span>
-              <span class="field-tag">data_residency_regions</span>
-              <span class="field-tag">cloud_services_used</span>
+              <code>requires_cloud_connectivity</code>
+              <code>offline_graceful_degradation</code>
+              <code>data_residency_regions</code>
+              <code>cloud_services_used</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="ai-transparency">
+        <div class="card profile-card" id="ai-transparency">
           <div class="profile-head">
-            <span class="profile-emoji">🤖</span>
-            <div>
-              <h4>AITransparencyProfile</h4>
-              <div class="profile-id">ai_transparency</div>
-            </div>
+            <h4>AITransparencyProfile</h4>
+            <div class="profile-id">ai_transparency</div>
           </div>
           <div class="profile-body">
             <p>AI/ML model transparency, training data sources, and bias testing. Include it for products that use artificial intelligence or machine learning.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t2">T2: Model disclosure</span>
-              <span class="tier-chip t3">T3: Training data, bias</span>
+              <span class="badge badge-gray">T2: Model disclosure</span>
+              <span class="badge badge-gray">T3: Training data, bias</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">model_purpose</span>
-              <span class="field-tag">model_card_ref</span>
-              <span class="field-tag">training_data_source</span>
-              <span class="field-tag">bias_testing_performed</span>
+              <code>model_purpose</code>
+              <code>model_card_ref</code>
+              <code>training_data_source</code>
+              <code>bias_testing_performed</code>
             </div>
           </div>
         </div>
 
-        <div class="profile-card" id="compliance-profile">
+        <div class="card profile-card" id="compliance-profile">
           <div class="profile-head">
-            <span class="profile-emoji">✅</span>
-            <div>
-              <h4>ComplianceProfile</h4>
-              <div class="profile-id">compliance</div>
-            </div>
+            <h4>ComplianceProfile</h4>
+            <div class="profile-id">compliance</div>
           </div>
           <div class="profile-body">
             <p>Security certifications, compliance standards, and vulnerability disclosure policies. Covers regulatory certifications the device holds and frameworks it has been validated against.</p>
             <div class="profile-tiers">
-              <span class="tier-chip t1">T1: Certifications</span>
-              <span class="tier-chip t2">T2: Standards mapping</span>
+              <span class="badge badge-gray">T1: Certifications</span>
+              <span class="badge badge-gray">T2: Standards mapping</span>
             </div>
             <div class="profile-fields">
-              <span class="field-tag">regulatory_certifications</span>
-              <span class="field-tag">security_standards_compliance</span>
-              <span class="field-tag">security_contact</span>
-              <span class="field-tag">vulnerability_disclosure_policy_url</span>
-              <span class="field-tag">pgp_key_id</span>
-              <span class="field-tag">iso_29147_compliant</span>
+              <code>regulatory_certifications</code>
+              <code>security_standards_compliance</code>
+              <code>security_contact</code>
+              <code>vulnerability_disclosure_policy_url</code>
+              <code>pgp_key_id</code>
+              <code>iso_29147_compliant</code>
             </div>
           </div>
         </div>
@@ -802,7 +704,7 @@
       <p>Baselines are versioned control sets bundled with the package and loaded at validation time: 8 baselines, 50 controls. Run <code>tf-baselines list</code> to list them and <code>tf-baselines show &lt;ID&gt;</code> to see the controls.</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="ref-table baseline-table">
           <thead>
             <tr>
               <th>Baseline</th>
@@ -871,7 +773,7 @@
       <p>TechFacts recognizes seven BOM types. All are optional, so include the types relevant to your device. Artifacts that reference more BOM types give the baselines more data to validate and give buyers more visibility.</p>
 
       <div class="table-wrap">
-        <table>
+        <table class="ref-table bom-table">
           <thead><tr><th>BOM Type</th><th>Format</th><th>What It Covers</th></tr></thead>
           <tbody>
             <tr><td><strong>SBOM</strong></td><td>CycloneDX, SPDX</td><td>Software components, packages, versions, licenses, and dependency graph</td></tr>
@@ -892,7 +794,7 @@
 
       <h3>AssuranceLevel</h3>
       <div class="table-wrap">
-        <table>
+        <table class="ref-table">
           <thead><tr><th>Value</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>SELF_ATTESTED</code></td><td>Vendor-generated, vendor-signed, no independent verification</td></tr>
@@ -904,7 +806,7 @@
 
       <h3>ComponentType</h3>
       <div class="table-wrap">
-        <table>
+        <table class="ref-table">
           <thead><tr><th>Value</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>OPERATING_SYSTEM</code></td><td>OS layer: Linux distribution, RTOS, Windows</td></tr>
@@ -918,7 +820,7 @@
 
       <h3>DeviationStatus</h3>
       <div class="table-wrap">
-        <table>
+        <table class="ref-table">
           <thead><tr><th>Value</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>NON_COMPLIANT</code></td><td>The check ran and the control failed</td></tr>
@@ -930,7 +832,7 @@
 
       <h3>RiskLevel</h3>
       <div class="table-wrap">
-        <table>
+        <table class="ref-table">
           <thead><tr><th>Value</th></tr></thead>
           <tbody>
             <tr><td><code>INFO</code>, <code>ACCEPTED_LOW</code>, <code>ACCEPTED_MEDIUM</code>, <code>CRITICAL</code>, <code>UNASSESSED</code> (nobody rated the risk)</td></tr>
@@ -940,7 +842,7 @@
 
       <h3>SignatureAlgorithm and SignerRole</h3>
       <div class="table-wrap">
-        <table>
+        <table class="ref-table">
           <thead><tr><th>Enumeration</th><th>Values</th></tr></thead>
           <tbody>
             <tr><td>SignatureAlgorithm</td><td><code>Ed25519</code>, <code>RSA-4096</code></td></tr>

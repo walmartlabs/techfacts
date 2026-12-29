@@ -103,7 +103,9 @@ def test_the_wizard_types_every_example_bom_by_its_content(tmp_path):
         zip((path.stem for path in _EXAMPLES), _detect_in_wizard(tmp_path, boms), strict=True)
     )
 
-    assert len(detected) == 28
+    # The four example products hold seven BOMs each. A fixture added to the
+    # folder is typed too, so the count is a floor and not an exact match.
+    assert len(detected) >= 28
     assert detected == {path.stem: _SUFFIX_TYPES[path.stem.rsplit("-", 1)[1]] for path in _EXAMPLES}
 
 

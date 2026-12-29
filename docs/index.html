@@ -20,204 +20,82 @@
 <meta property="og:image:alt" content="TechFacts: a signed security label for a connected device">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+  /* Home page only. Tokens, nav, buttons, tables, code and footer live in styles.css. */
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --blue:       #0071dc;
-    --blue-dark:  #004f9a;
-    --blue-deep:  #002f5f;
-    --blue-light: #e8f1ff;
-    --blue-mid:   #cfe2ff;
-    --yellow:     #ffc220;
-    --black:      #111827;
-    --gray-900:   #1f2937;
-    --gray-700:   #374151;
-    --gray-500:   #6b7280;
-    --gray-300:   #d1d5db;
-    --gray-200:   #e5e7eb;
-    --gray-100:   #f3f4f6;
-    --gray-50:    #f9fafb;
-    --white:      #ffffff;
-    --green:      #065f46;
-    --green-light:#d1fae5;
-    --red:        #991b1b;
-    --red-light:  #fee2e2;
-    --label-black:#0a0a0a;   /* the label's own ink color */
-    --label-green:#1a7a3e;
-    --label-red:  #c0392b;
+  /* Full-bleed bands share one inset, so content lines up at every width. */
+  .hero, .split, .tier-cue, .quote-banner, .stats-bar, .anatomy-section, .try-section,
+  .how-section, .principles-section, .stakeholders-section, .compliance-section, .cta-section {
+    --inset: max(var(--gutter), calc((100% - var(--page-max)) / 2));
+    padding-inline: var(--inset);
   }
+  .split, .stats-bar, .try-section, .how-section, .principles-section,
+  .stakeholders-section, .compliance-section, .cta-section { border-top: 8px solid var(--ink); }
 
-  html { scroll-behavior: smooth; }
-  [id] { scroll-margin-top: 80px; }   /* keeps link targets clear of the sticky nav */
-
-  body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: var(--black);
-    background: var(--white);
-    line-height: 1.6;
-  }
-
-  code { font-family: 'IBM Plex Mono', monospace; font-size: 0.9em; }
-
-  /* ═══════════════════════════════════════
-     NAV
-  ═══════════════════════════════════════ */
-  nav {
-    position: sticky; top: 0; z-index: 100;
-    background: var(--white);
-    border-bottom: 1px solid var(--gray-200);
-    padding: 0 60px;
-    height: 64px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-
-  .nav-left { display: flex; align-items: center; gap: 40px; }
-
-  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .logo-spark {
-    width: 24px; height: 24px;
-    background: var(--blue);
-    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-  }
-  .logo-name { font-size: 17px; font-weight: 700; color: var(--black); letter-spacing: -0.3px; }
-  .logo-name em { font-style: normal; color: var(--blue); }
-
-  .nav-items { display: flex; }
-  .nav-item {
-    padding: 0 16px; height: 64px;
-    display: flex; align-items: center;
-    font-size: 14px; font-weight: 500;
-    color: var(--gray-700); text-decoration: none;
-    border-bottom: 2px solid transparent;
-  }
-  .nav-item:hover, .nav-item.active { color: var(--blue); border-bottom-color: var(--blue); }
-
-  .nav-right { display: flex; gap: 12px; align-items: center; }
-  .nav-ghost {
-    font-size: 14px; font-weight: 500; color: var(--gray-700);
-    text-decoration: none; padding: 8px 16px;
-  }
-  .nav-ghost:hover { color: var(--blue); }
-  .nav-cta {
-    background: var(--blue); color: white;
-    padding: 9px 20px; font-size: 14px; font-weight: 600;
-    text-decoration: none; border-radius: 6px;
-  }
-  .nav-cta:hover { background: var(--blue-dark); }
-
-  /* ═══════════════════════════════════════
-     HERO: copy on the left, sample label on the right
-  ═══════════════════════════════════════ */
+  /* ── Hero: the label is the page ─── */
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 480px;
-    gap: 0;
-    min-height: calc(100vh - 64px);
-    border-bottom: 1px solid var(--gray-200);
-  }
-
-  .hero-copy {
-    padding: 80px 60px 80px 80px;
-    display: flex; flex-direction: column; justify-content: center;
-    border-right: 1px solid var(--gray-200);
-    background: linear-gradient(160deg, var(--blue-light) 0%, var(--white) 55%);
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(360px, 36vw, 500px));
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    padding-block: 64px 72px;
+    border-top: 8px solid var(--ink);
+    min-height: calc(100vh - var(--nav-h));
+    background: linear-gradient(160deg, var(--blue-light) 0%, var(--paper) 58%);
   }
 
   .hero-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: white; border: 1px solid var(--gray-200);
-    border-radius: 100px; padding: 5px 14px 5px 8px;
-    font-size: 13px; font-weight: 500; color: var(--gray-700);
-    margin-bottom: 28px; width: fit-content;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    text-decoration: none;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
+    margin-bottom: 28px;
+    font-size: 15px; color: var(--text);
+    text-decoration: none; width: fit-content;
   }
-  .hero-pill:hover { border-color: var(--blue); }
   .pill-badge {
-    background: var(--blue); color: white;
-    font-size: 10px; font-weight: 700;
-    padding: 2px 8px; border-radius: 100px; letter-spacing: 0.06em;
-    white-space: nowrap; flex-shrink: 0;
+    background: var(--ink); color: var(--paper);
+    font-size: 13px; font-weight: 800;
+    padding: 2px 8px; border-radius: var(--radius);
+    white-space: nowrap;
   }
-  .pill-link { color: var(--blue-dark); font-weight: 600; white-space: nowrap; }
+  .pill-link { color: var(--blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+  .hero-pill:hover .pill-link { color: var(--blue); }
 
   .hero-h1 {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: clamp(40px, 5.5vw, 64px);
-    font-weight: 700; line-height: 1.08; letter-spacing: -1.5px;
-    color: var(--black); margin-bottom: 24px;
+    font-size: clamp(42px, 4.9vw, 76px);
+    font-weight: 900; line-height: 1; letter-spacing: -0.035em;
+    margin-bottom: 28px;
   }
-  .hero-h1 .hl { color: var(--blue); }
 
   .hero-sub {
-    font-size: 18px; line-height: 1.65; color: var(--gray-700);
-    max-width: 480px; margin-bottom: 36px; font-weight: 400;
+    font-size: clamp(18px, 1.5vw, 20px); line-height: 1.6; color: var(--text);
+    max-width: 34em; margin-bottom: 32px;
   }
-  .hero-sub strong { color: var(--black); font-weight: 600; }
+  .hero-sub strong { color: var(--ink); font-weight: 700; }
 
-  .hero-actions { display: flex; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
-
-  .btn-primary {
-    background: var(--blue); color: white;
-    padding: 12px 24px; font-size: 14px; font-weight: 600;
-    text-decoration: none; border-radius: 7px;
-    box-shadow: 0 2px 8px rgba(0,113,220,0.25);
-  }
-  .btn-primary:hover { background: var(--blue-dark); }
-
-  .btn-secondary {
-    background: white; color: var(--gray-700);
-    padding: 12px 24px; font-size: 14px; font-weight: 600;
-    text-decoration: none; border-radius: 7px;
-    border: 1px solid var(--gray-300);
-  }
-  .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+  .hero-actions { display: flex; gap: 12px; margin-bottom: 36px; flex-wrap: wrap; }
 
   .hero-standards {
     display: flex; gap: 8px; flex-wrap: wrap;
-    padding-top: 20px; border-top: 1px solid var(--gray-200);
+    padding-top: 20px; border-top: 1px solid var(--rule);
   }
   .std-chip {
-    background: var(--gray-50); border: 1px solid var(--gray-200);
-    border-radius: 5px; padding: 4px 10px;
-    font-size: 11px; font-weight: 600; color: var(--gray-500);
-    font-family: 'IBM Plex Mono', monospace;
+    border: 1.5px solid var(--ink); border-radius: var(--radius);
+    padding: 3px 10px;
+    font-size: 13px; font-weight: 700; color: var(--ink);
   }
 
-  /* ── Sample label panel (right side of hero) ── */
-  .hero-label-panel {
-    background: var(--gray-50);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px;
-    padding: 48px 36px;
-  }
+  /* ── Sample label (right side of the hero) ─── */
+  .hero-label-panel { min-width: 0; }
+  .label-card { width: 100%; }
 
-  /* The card around the sample label and its JSON */
-  .label-card {
-    background: white;
-    border-radius: 4px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 20px 48px rgba(0,0,0,0.1);
-    overflow: hidden;
-    width: 100%;
-    max-width: 400px;
-  }
-
-  .label-card-chrome {
-    background: var(--gray-100);
-    border-bottom: 1px solid var(--gray-200);
-    padding: 6px 8px 6px 14px;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .chrome-dot { width: 10px; height: 10px; border-radius: 50%; }
-
-  /* Label / JSON switch: a radio group drawn as two tabs */
+  /* Label / JSON switch: a radio group drawn as two tabs on top of the label box */
+  .label-card-chrome { display: flex; }
   .view-switch {
-    margin-left: auto; border: 0; min-inline-size: 0;
-    display: flex; gap: 2px; padding: 2px;
-    background: var(--gray-200); border-radius: 6px;
+    border: 0; min-inline-size: 0;
+    display: flex; gap: 4px;
   }
   .view-switch legend {
     position: absolute; width: 1px; height: 1px;
@@ -225,27 +103,33 @@
   }
   .view-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .view-switch label {
-    font-size: 11px; font-weight: 600; color: var(--gray-700);
-    padding: 3px 12px; border-radius: 4px; cursor: pointer;
+    font-size: 14px; font-weight: 700; color: var(--text-soft);
+    padding: 7px 18px 6px; cursor: pointer;
+    border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px;
+    position: relative;
   }
+  .view-switch label:hover { color: var(--ink); }
   .view-switch input:checked + label {
-    background: white; color: var(--black);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    color: var(--ink); background: var(--paper);
+    border-color: var(--ink);
   }
-  .view-switch input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .view-switch input:checked + label::after {   /* hides the box rule under the active tab */
+    content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--paper);
+  }
+  .view-switch input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 1px; }
 
-  /* The JSON covers the label, so the card keeps the label's height */
-  .sample-panels { position: relative; }
+  /* The JSON covers the label, so the box keeps the label's height */
+  .sample-panels { position: relative; border: 1px solid var(--ink); background: var(--paper); }
   .sample-json {
     position: absolute; inset: 0; overflow: auto;
-    background: #0e1117; color: #e6edf3;
-    padding: 14px 16px;
+    background: #111315; color: #e6edf3;
+    padding: 16px 18px;
     visibility: hidden;
   }
-  .sample-json:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .sample-json:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
   .sample-json pre {
     margin: 0; white-space: pre;
-    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 1.6;
+    font-family: var(--mono); font-size: 12px; line-height: 1.65;
   }
   .label-card:has(#sample-view-json:checked) .tf-label { visibility: hidden; }
   .label-card:has(#sample-view-json:checked) .sample-json { visibility: visible; }
@@ -254,635 +138,256 @@
   .j-lit { color: #ffa657; }
 
   .label-caption {
-    max-width: 400px; text-align: center;
-    font-size: 12px; line-height: 1.5; color: var(--gray-500);
+    margin-top: 14px;
+    font-size: 14px; line-height: 1.55; color: var(--text-soft);
   }
-  .label-caption a { color: var(--blue-dark); }
 
-  /* FDA-style label inside the card */
+  /* The label itself: set in the same Helvetica that FDA labels use, so it reads as the artifact, not as site chrome */
   .tf-label {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    padding: 0;
-    font-size: 12px;
-    border-top: 3px solid var(--label-black);
+    font-size: 12px; color: var(--label-black, #0a0a0a);
+    border-top: 3px solid var(--ink);
+    zoom: 1.2;
+    --ink: #0a0a0a;   /* the label is a printed object: true black */
   }
-
   .tf-header { padding: 8px 12px 4px; }
-  .tf-title {
-    font-size: 30px; font-weight: 900; line-height: 1;
-    letter-spacing: -1px; margin: 0; color: var(--label-black);
-  }
-  .tf-product { font-size: 13px; font-weight: 800; margin: 6px 0 2px; padding: 0 12px; color: var(--label-black); }
+  .tf-title { font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: -1px; margin: 0; color: var(--ink); }
+  .tf-product { font-size: 13px; font-weight: 800; margin: 6px 0 2px; padding: 0 12px; color: var(--ink); }
   .tf-meta { font-size: 9.5px; color: #555; line-height: 1.5; padding: 2px 12px 8px; }
 
-  .lf-thick  { height: 8px;  background: var(--label-black); margin: 4px 0; }
-  .lf-medium { height: 4px;  background: var(--label-black); margin: 2px 0; }
+  .lf-thick  { height: 8px;  background: var(--ink); margin: 4px 0; }
+  .lf-medium { height: 4px;  background: var(--ink); margin: 2px 0; }
   .lf-thin   { height: 1px;  background: #bbb; margin: 2px 10px; }
 
   .lf-section-head {
     padding: 3px 10px; font-size: 9px; font-weight: 900;
-    text-transform: uppercase; letter-spacing: 0.1em;
-    background: var(--label-black); color: white;
+    text-transform: uppercase; letter-spacing: 0.1em;   /* the label's own typography */
+    background: var(--ink); color: white;
   }
-
   .lf-row {
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
     padding: 3px 10px; font-size: 10.5px;
   }
-  .lf-row .lbl { font-weight: 700; color: var(--label-black); }
-  .lf-row .val {
-    font-family: 'IBM Plex Mono', monospace; font-size: 9.5px;
-  }
-  .val-pass { color: var(--label-green); font-weight: 700; }
-  .val-fail { color: var(--label-red);   font-weight: 700; }
+  .lf-row .lbl { font-weight: 700; color: var(--ink); }
+  .lf-row .val { font-family: var(--mono); font-size: 9.5px; text-align: right; }
+  .val-pass { color: #1a7a3e; font-weight: 700; }
+  .val-fail { color: #c0392b; font-weight: 700; }
   .lf-counts { justify-content: flex-start; gap: 16px; }
 
-  /* ═══════════════════════════════════════
-     QUOTE BANNER
-  ═══════════════════════════════════════ */
-  .quote-banner {
-    background: var(--black);
-    padding: 52px 80px;
-    text-align: center;
-    border-bottom: 1px solid #000;
-  }
-
+  /* ── Quote band ─── */
+  .quote-banner { background: var(--ink); padding-block: 72px; }
   .quote-text {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: clamp(22px, 3.5vw, 36px);
-    font-weight: 600; font-style: italic;
-    color: var(--white);
-    line-height: 1.4; letter-spacing: -0.5px;
-    max-width: 840px; margin: 0 auto;
+    font-size: clamp(28px, 4.2vw, 60px);
+    font-weight: 500; line-height: 1.1; letter-spacing: -0.03em;
+    color: rgba(255,255,255,.78);
+    max-width: 22em;
   }
+  .quote-text strong { font-weight: 900; color: var(--paper); }
 
-  .quote-text strong {
-    font-style: normal; font-weight: 700; color: var(--yellow);
-  }
-
-  /* ═══════════════════════════════════════
-     STATS BAR
-  ═══════════════════════════════════════ */
+  /* ── Stats ─── */
   .stats-bar {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    border-bottom: 1px solid var(--gray-200);
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 40px; padding-block: 56px 48px;
   }
-
-  .stat-cell {
-    padding: 36px 40px;
-    border-right: 1px solid var(--gray-200);
-    position: relative;
-  }
-  .stat-cell:last-child { border-right: none; }
-
-  .stat-cell::before {
-    content: '';
-    position: absolute; top: 0; left: 40px; right: 40px;
-    height: 3px; background: var(--blue);
-  }
-
+  .stat-cell { border-top: 3px solid var(--ink); padding-top: 16px; }
   .stat-num {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: 44px; font-weight: 700; letter-spacing: -1.5px;
-    color: var(--black); line-height: 1; margin-bottom: 8px;
+    font-size: clamp(56px, 6vw, 88px); font-weight: 900;
+    letter-spacing: -0.03em; line-height: 0.95; color: var(--ink);
+    font-variant-numeric: tabular-nums; margin-bottom: 14px;
   }
-  .stat-num span { color: var(--blue); }
-
-  .stat-label { font-size: 14px; font-weight: 600; color: var(--black); }
-  .stat-sub   { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+  .stat-label { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .stat-sub   { font-size: 14.5px; color: var(--text-soft); margin-top: 4px; line-height: 1.5; }
 
   .tier-cue {
-    padding: 14px 40px; text-align: center;
-    font-size: 14px; color: var(--gray-700);
-    background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
+    padding-block: 16px;
+    font-size: 15px; color: var(--text);
+    background: var(--wash); border-top: 1px solid var(--rule);
   }
-  .tier-cue code {
-    background: white; border: 1px solid var(--gray-200); border-radius: 4px;
-    padding: 1px 6px; color: var(--blue-dark);
-  }
-  .tier-cue a { color: var(--blue-dark); font-weight: 600; }
+  .stats-bar + .tier-cue, .split + .tier-cue { border-top: 1px solid var(--ink); }
 
-  /* ═══════════════════════════════════════
-     PROBLEM / SOLUTION
-  ═══════════════════════════════════════ */
-  .split {
-    display: grid; grid-template-columns: 1fr 1fr;
-    border-bottom: 1px solid var(--gray-200);
-  }
+  /* ── Two-column statements: vendors and buyers, problem and solution ─── */
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .split-col { padding: 56px 0 64px; }
+  .split-col:first-child { padding-right: clamp(24px, 4vw, 64px); }
+  .split-col:last-child  { padding-left:  clamp(24px, 4vw, 64px); border-left: 1px solid var(--rule); }
 
-  .split-col { padding: 72px 64px; }
-  .split-col:first-child { border-right: 1px solid var(--gray-200); }
-  .split-col.tinted { background: var(--gray-50); }
-
-  .split-tag {
-    display: inline-block;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
-    text-transform: uppercase; padding: 4px 10px;
-    border-radius: 4px; margin-bottom: 20px;
-  }
-  .tag-problem { background: var(--red-light);  color: var(--red); }
-  .tag-solution{ background: var(--green-light); color: var(--green); }
+  .split-tag { display: block; font-size: 15px; font-weight: 700; color: var(--blue-dark); margin-bottom: 16px; }
+  .tag-problem  { color: var(--fail); }
+  .tag-solution { color: var(--pass); }
 
   .split-h2 {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: clamp(28px, 3vw, 38px); font-weight: 700;
-    letter-spacing: -0.5px; line-height: 1.15;
-    margin-bottom: 20px; color: var(--black);
+    font-size: clamp(30px, 3.4vw, 48px); font-weight: 900;
+    letter-spacing: -0.03em; line-height: 1.05;
+    margin-bottom: 20px;
   }
-
-  .split-lead {
-    font-size: 15px; color: var(--gray-700); line-height: 1.7;
-    margin-bottom: 28px;
-  }
+  .split-lead { font-size: 18px; line-height: 1.6; color: var(--text); margin-bottom: 20px; max-width: 34em; }
+  .split-col > p:not(.split-lead) { font-size: 16.5px; line-height: 1.65; max-width: 34em; }
   .split-lead a { color: var(--blue-dark); }
 
-  .item-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .item-list { list-style: none; border-top: 3px solid var(--ink); margin-top: 28px; }
   .item-list li {
-    display: flex; gap: 10px; align-items: flex-start;
-    font-size: 14px; color: var(--gray-700); line-height: 1.5;
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid var(--rule);
+    font-size: 16px; color: var(--text); line-height: 1.5;
   }
-  .item-list li strong { color: var(--black); }
+  .item-list li strong { color: var(--ink); }
+  .i-icon { font-size: 16px; font-weight: 900; width: 1.1em; flex-shrink: 0; }
+  .i-bad  { color: var(--fail); }
+  .i-good { color: var(--pass); }
 
-  .i-icon {
-    width: 20px; height: 20px; border-radius: 50%;
-    font-size: 10px; font-weight: 800;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0; margin-top: 1px;
-  }
-  .i-bad  { background: var(--red-light);   color: var(--red); }
-  .i-good { background: var(--green-light);  color: var(--green); }
-
-  /* Mini timeline cards */
-  .tl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
-
-  .tl-card { padding: 16px; border-radius: 8px; }
-  .tl-card.old { background: var(--red-light); }
-  .tl-card.new { background: var(--green-light); }
-
-  .tl-card h4 {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-    text-transform: uppercase; margin-bottom: 10px;
-  }
-  .tl-card.old h4 { color: var(--red); }
-  .tl-card.new h4 { color: var(--green); }
-
-  .tl-row {
-    display: flex; justify-content: space-between;
-    font-size: 12px; color: var(--gray-700);
-    padding: 3px 0;
-  }
-  .tl-row .t { font-weight: 700; }
-
-  .tl-total {
-    font-size: 13px; font-weight: 700;
-    display: flex; justify-content: space-between;
-    padding-top: 8px; margin-top: 4px;
-    border-top: 1px solid;
-  }
-  .tl-card.old .tl-total { border-color: #fca5a5; color: var(--red); }
-  .tl-card.new .tl-total { border-color: #6ee7b7; color: var(--green); }
-
-  /* ═══════════════════════════════════════
-     LABEL ANATOMY SHOWCASE
-  ═══════════════════════════════════════ */
-  .anatomy-section {
-    padding: 80px;
-    background: var(--blue-deep);
-    border-bottom: 1px solid var(--gray-200);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .anatomy-section::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: repeating-linear-gradient(
-      -45deg,
-      rgba(255,255,255,0.02) 0px,
-      rgba(255,255,255,0.02) 1px,
-      transparent 1px,
-      transparent 28px
-    );
-  }
-
-  .anatomy-inner {
-    position: relative; z-index: 1;
-    max-width: 1200px; margin: 0 auto;
-  }
-
-  .anatomy-overline {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--yellow); margin-bottom: 12px;
-  }
-
+  /* ── Label anatomy: the one dark part of the page ─── */
+  .anatomy-section { background: var(--ink); color: rgba(255,255,255,.78); padding-block: 88px; }
+  .anatomy-inner { max-width: none; }
   .anatomy-title {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: clamp(28px, 3.5vw, 44px); font-weight: 700;
-    letter-spacing: -1px; color: white;
-    margin-bottom: 12px; line-height: 1.15;
+    font-size: clamp(32px, 4.2vw, 60px); font-weight: 900;
+    letter-spacing: -0.035em; line-height: 1.02; color: var(--paper);
+    margin-bottom: 20px;
   }
-
-  .anatomy-sub {
-    font-size: 16px; color: rgba(255,255,255,0.65);
-    max-width: 560px; margin-bottom: 60px; line-height: 1.6;
-  }
+  .anatomy-sub { font-size: 18px; max-width: 40em; margin-bottom: 56px; line-height: 1.6; }
+  .anatomy-sub code { background: rgba(255,255,255,.12); color: var(--paper); }
 
   .anatomy-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 64px; align-items: start;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px); align-items: start;
   }
+  .anatomy-figure { position: sticky; top: calc(var(--nav-h) + 24px); }
+  .anatomy-figure img { display: block; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.3); }
+  .anatomy-figure figcaption { margin-top: 14px; font-size: 14.5px; line-height: 1.6; }
+  .anatomy-figure figcaption a { color: var(--paper); }
+  .anatomy-figure figcaption code { background: rgba(255,255,255,.12); color: var(--paper); }
 
-  /* The rendered example label */
-  .anatomy-figure { position: sticky; top: 80px; }
-  .anatomy-figure img {
-    display: block; width: 100%; height: auto; border-radius: 6px;
-    box-shadow: 0 0 0 6px rgba(255,255,255,0.08), 0 24px 64px rgba(0,0,0,0.5);
-  }
-  .anatomy-figure figcaption {
-    margin-top: 16px; font-size: 13px; line-height: 1.6;
-    color: rgba(255,255,255,0.65);
-  }
-  .anatomy-figure figcaption a { color: white; }
-
-  /* Callout annotations */
-  .callouts { display: flex; flex-direction: column; gap: 20px; }
-
+  .callouts { display: flex; flex-direction: column; border-top: 3px solid var(--paper); }
   .callout {
-    display: flex; gap: 16px;
-    padding: 20px 24px;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 10px;
-    backdrop-filter: blur(4px);
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px;
+    padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,.25);
   }
+  .callout-num { font-size: 32px; font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--paper); }
+  .callout-title { font-size: 19px; font-weight: 800; color: var(--paper); margin-bottom: 6px; letter-spacing: -0.01em; }
+  .callout-desc  { font-size: 16px; line-height: 1.6; }
+  .callout-desc code { background: rgba(255,255,255,.12); color: var(--paper); }
 
-  .callout-num {
-    width: 32px; height: 32px;
-    background: var(--blue); color: white;
-    border-radius: 50%;
-    font-size: 13px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .callout-title { font-size: 15px; font-weight: 700; color: white; margin-bottom: 6px; }
-  .callout-desc  { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.6; }
-
-  /* ═══════════════════════════════════════
-     TRY IT
-  ═══════════════════════════════════════ */
+  /* ── Try it ─── */
   .try-section {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: 56px; align-items: center;
-    padding: 80px;
-    border-bottom: 1px solid var(--gray-200);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 5vw, 72px); align-items: start;
+    padding-block: 72px;
   }
-  .try-section .section-h2 { margin-bottom: 20px; }
-  .try-note { font-size: 14px; color: var(--gray-700); line-height: 1.7; margin-bottom: 12px; }
-  .try-section .btn-secondary { display: inline-block; margin-top: 12px; }
+  .try-section .section-h2 { margin-bottom: 24px; }
+  .try-note { font-size: 16.5px; color: var(--text); line-height: 1.65; margin-bottom: 14px; max-width: 34em; }
+  .try-section .btn-secondary { margin-top: 12px; }
 
-  .term {
-    background: #0e1117; border: 1px solid #21262d;
-    border-radius: 10px; overflow: hidden;
-  }
-  .term-bar {
-    background: #161b22; border-bottom: 1px solid #21262d;
-    padding: 8px 16px; display: flex; align-items: center; gap: 6px;
-  }
-  .term-label {
-    margin-left: 6px; font-size: 11px; color: #8b949e;
-    font-family: 'IBM Plex Mono', monospace;
-  }
+  .term { background: #111315; color: #e6edf3; border-top: 4px solid var(--blue); }
+  .term-bar { padding: 8px 20px; border-bottom: 1px solid #2a2e33; }
+  .term-label { font-size: 12px; color: #9aa4af; font-family: var(--mono); }
   .term pre {
     margin: 0; padding: 18px 20px; overflow-x: auto;
-    font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.75;
-    color: #e6edf3;
+    font-family: var(--mono); font-size: 13.5px; line-height: 1.75;
   }
-  .t-prompt { color: #58a6ff; }
-  .t-ok     { color: #3fb950; }
-  .t-out    { color: #8b949e; }
+  .t-out { color: #9aa4af; }
 
-  /* ═══════════════════════════════════════
-     HOW IT WORKS
-  ═══════════════════════════════════════ */
-  .how-section {
-    padding: 80px;
-    border-bottom: 1px solid var(--gray-200);
-    background: var(--gray-50);
-  }
-
-  .section-overline {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--blue); margin-bottom: 12px;
-  }
-
-  .section-h2 {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: clamp(28px, 3.5vw, 40px); font-weight: 700;
-    letter-spacing: -0.8px; color: var(--black);
-    margin-bottom: 48px; line-height: 1.2;
-  }
-
+  /* ── How it works: a real sequence, so the numbers stay ─── */
+  .how-section { background: var(--wash); padding-block: 72px; }
   .steps-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 1px; background: var(--gray-200);
-    border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px 40px;
   }
-
-  .step-card {
-    background: white; padding: 28px 24px;
-    position: relative;
-  }
-
+  .step-card { border-top: 3px solid var(--ink); padding-top: 14px; }
   .step-num {
-    font-size: 11px; font-weight: 700; color: var(--gray-300);
-    font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.06em;
-    margin-bottom: 12px;
+    font-size: 40px; font-weight: 900; letter-spacing: -0.03em; line-height: 1;
+    color: var(--ink); font-variant-numeric: tabular-nums; margin-bottom: 14px;
   }
-
-  .step-icon {
-    width: 36px; height: 36px;
-    background: var(--blue-light); border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 17px; margin-bottom: 14px;
-  }
-
-  .step-card h4 { font-size: 14px; font-weight: 700; color: var(--black); margin-bottom: 6px; line-height: 1.3; }
-  .step-card p  { font-size: 12px; color: var(--gray-500); line-height: 1.65; }
-
-  .step-card.step-result { background: var(--blue-light); }
+  .step-card h4 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 6px; line-height: 1.25; }
+  .step-card p  { font-size: 15.5px; color: var(--text); line-height: 1.6; }
+  .step-card.step-result { border-top-color: var(--blue); }
   .step-card.step-result .step-num { color: var(--blue); }
 
-  /* ═══════════════════════════════════════
-     PRINCIPLES
-  ═══════════════════════════════════════ */
-  .principles-section {
-    padding: 80px;
-    border-bottom: 1px solid var(--gray-200);
-  }
-
-  .principles-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 24px; margin-top: 48px;
-  }
-
-  .principle-card {
-    border: 1px solid var(--gray-200); border-radius: 12px; padding: 32px;
-  }
-
-  .principle-num {
-    width: 36px; height: 36px;
-    background: var(--blue-light); color: var(--blue-dark);
-    font-size: 13px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: 8px; margin-bottom: 16px;
-  }
-
-  .principle-card h3 { font-size: 19px; font-weight: 700; color: var(--black); margin-bottom: 10px; line-height: 1.2; }
-  .principle-card p  { font-size: 14px; color: var(--gray-700); line-height: 1.7; }
+  /* ── Principles ─── */
+  .principles-section { padding-block: 72px; }
+  .principles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 40px; }
+  .principle-card { border-top: 3px solid var(--ink); padding-top: 16px; }
+  .principle-card h3 { font-size: 23px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 10px; }
+  .principle-card p  { font-size: 16px; color: var(--text); line-height: 1.65; }
   .principle-card p + p { margin-top: 10px; }
-  .principle-card a  { color: var(--blue-dark); font-weight: 600; }
-
   .principle-pull {
-    background: var(--blue-light); border-radius: 6px;
-    padding: 12px 16px; margin-top: 16px;
-    font-size: 13px; font-style: italic; color: var(--blue-dark); line-height: 1.5;
+    border-left: 3px solid var(--rule); padding-left: 14px; margin-top: 16px;
+    font-size: 15px; font-style: italic; color: var(--text-soft); line-height: 1.55;
   }
 
-  /* ═══════════════════════════════════════
-     STAKEHOLDERS
-  ═══════════════════════════════════════ */
-  .stakeholders-section {
-    padding: 80px;
-    background: var(--gray-50);
-    border-bottom: 1px solid var(--gray-200);
-  }
-
-  .stakeholders-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 20px; margin-top: 48px;
-  }
-
-  .s-card {
-    background: white; border: 1px solid var(--gray-200);
-    border-radius: 12px; overflow: hidden;
-  }
-
-  .s-head {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--gray-200);
-  }
-
-  .s1 .s-head { background: #f0fdf4; }
-  .s2 .s-head { background: var(--blue-light); }
-  .s3 .s-head { background: #fefce8; }
-  .s4 .s-head { background: #fdf4ff; }
-
-  .s-role {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
-    text-transform: uppercase; margin-bottom: 5px;
-  }
-  .s1 .s-role { color: #065f46; }
-  .s2 .s-role { color: var(--blue-dark); }
-  .s3 .s-role { color: #92400e; }
-  .s4 .s-role { color: #6b21a8; }
-
-  .s-head h3 { font-size: 18px; font-weight: 700; color: var(--black); line-height: 1.2; }
-
-  .s-body { padding: 20px 24px; }
+  /* ── Stakeholders ─── */
+  .stakeholders-section { background: var(--wash); padding-block: 72px; }
+  .stakeholders-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+  .s-card { border-top: 3px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; }
+  .s-role { font-size: 15px; font-weight: 500; color: var(--text-soft); }
+  .s-head h3 { font-size: 26px; font-weight: 900; letter-spacing: -0.025em; line-height: 1.08; margin-bottom: 18px; }
+  .s-body { display: flex; flex-direction: column; flex: 1; }
   .s-challenge {
-    font-size: 12px; color: var(--gray-500); font-style: italic;
-    margin-bottom: 12px; padding-bottom: 12px;
-    border-bottom: 1px solid var(--gray-200); line-height: 1.5;
+    font-size: 15px; color: var(--text-soft); font-style: italic; line-height: 1.5;
+    padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    margin-bottom: 14px;
   }
-  .s-benefit { font-size: 13px; color: var(--gray-700); line-height: 1.65; margin-bottom: 16px; }
-  .roi-chip {
-    display: inline-flex; align-items: center;
-    background: var(--blue-light); color: var(--blue-dark);
-    font-size: 12px; font-weight: 600;
-    padding: 5px 10px; border-radius: 6px;
-  }
+  .s-benefit { font-size: 15.5px; color: var(--text); line-height: 1.65; margin-bottom: 16px; flex: 1; }
+  .roi-chip { font-size: 15px; font-weight: 800; color: var(--blue-dark); }
 
-  /* ═══════════════════════════════════════
-     COMPLIANCE TABLE
-  ═══════════════════════════════════════ */
-  .compliance-section {
-    padding: 80px;
-    border-bottom: 1px solid var(--gray-200);
-  }
+  /* ── Compliance table ─── */
+  .compliance-section { padding-block: 72px; }
+  .compliance-wrap { overflow-x: auto; margin: 0 0 20px; }
+  .compliance-wrap td:nth-child(2) { max-width: 22em; }
+  .compliance-section .split-lead { margin-bottom: 0; }
 
-  .compliance-wrap {
-    background: white; border: 1px solid var(--gray-200);
-    border-radius: 12px; overflow: hidden; margin-top: 40px;
-  }
-
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-
-  th {
-    padding: 12px 20px; text-align: left;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
-    text-transform: uppercase; color: var(--gray-500);
-    background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
-  }
-
-  td {
-    padding: 13px 20px;
-    border-bottom: 1px solid var(--gray-200); vertical-align: middle;
-  }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: var(--gray-50); }
-  td:first-child { font-weight: 700; }
-
-  .cov-wrap { display: flex; align-items: center; gap: 8px; }
-  .cov-bar {
-    width: 72px; height: 6px;
-    background: var(--gray-200); border-radius: 3px; overflow: hidden;
-    flex-shrink: 0;
-  }
-  .cov-fill { height: 100%; background: var(--blue); border-radius: 3px; }
-  .cov-num { font-size: 13px; font-weight: 600; color: var(--black); }
-
-  /* ═══════════════════════════════════════
-     CTA
-  ═══════════════════════════════════════ */
+  /* ── Closing call to action ─── */
   .cta-section {
-    background: var(--blue);
-    padding: 80px 60px;
-    text-align: center;
-    position: relative; overflow: hidden;
+    background: var(--blue); color: var(--paper);
+    display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px); align-items: end;
+    padding-block: 80px;
   }
-
-  .cta-section::before {
-    content: '';
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 60% 50%, rgba(255,255,255,0.06) 0%, transparent 70%);
-  }
-
-  .cta-inner { position: relative; z-index: 1; }
-
+  .cta-inner { display: contents; }
   .cta-h2 {
-    font-family: 'Source Serif 4', Georgia, serif;
-    font-size: clamp(32px, 4.5vw, 52px); font-weight: 700;
-    letter-spacing: -1px; color: white; line-height: 1.1;
-    margin-bottom: 16px;
+    color: var(--paper); font-size: clamp(36px, 5vw, 72px);
+    font-weight: 900; letter-spacing: -0.035em; line-height: 1;
   }
+  .cta-sub { font-size: 19px; line-height: 1.55; color: rgba(255,255,255,.92); margin-bottom: 28px; max-width: 30em; }
+  .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cta-copy { align-self: end; }
 
-  .cta-sub {
-    font-size: 18px; color: rgba(255,255,255,0.8);
-    max-width: 520px; margin: 0 auto 36px; line-height: 1.6;
+  /* ── Narrow screens ─── */
+  @media (max-width: 1200px) {
+    .tf-label { zoom: 1; }
   }
-
-  .cta-actions { display: flex; justify-content: center; gap: 12px; }
-
-  .btn-white {
-    background: white; color: var(--blue);
-    padding: 13px 28px; font-size: 15px; font-weight: 600;
-    text-decoration: none; border-radius: 8px;
-  }
-  .btn-white:hover { background: rgba(255,255,255,0.92); }
-
-  .btn-ghost-white {
-    background: transparent; color: white;
-    padding: 13px 28px; font-size: 15px; font-weight: 600;
-    text-decoration: none; border-radius: 8px;
-    border: 1.5px solid rgba(255,255,255,0.45);
-  }
-  .btn-ghost-white:hover { border-color: white; }
-
-  /* ═══════════════════════════════════════
-     FOOTER
-  ═══════════════════════════════════════ */
-  footer {
-    background: var(--gray-900); color: white;
-    padding: 48px 60px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-
-  .footer-brand { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-  .footer-brand em { font-style: normal; color: var(--yellow); }
-  .footer-meta { font-size: 12px; color: var(--gray-500); }
-  .footer-meta a { color: inherit; }
-  .footer-meta a:hover { color: white; }
-  .footer-links { display: flex; gap: 24px; }
-  .footer-links a { color: var(--gray-500); text-decoration: none; font-size: 13px; }
-  .footer-links a:hover { color: white; }
-
-  /* ═══════════════════════════════════════
-     NARROW SCREENS
-  ═══════════════════════════════════════ */
-  /* One nav row needs about 1080px at full padding. */
   @media (max-width: 1100px) {
-    nav { padding: 0 24px; }
-    .nav-left { gap: 24px; }
-    .nav-item { padding: 0 12px; }
-    .hero-copy { padding: 64px 40px; }
+    .stakeholders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  /* The Documentation button repeats the Documentation tab. */
-  @media (max-width: 960px) {
-    .nav-right { display: none; }
-  }
-
-  /* Phones and small tablets: one column, tabs on their own scrolling row. */
   @media (max-width: 900px) {
-    nav { position: static; height: auto; padding: 0; flex-wrap: wrap; }
-    .nav-left { flex-wrap: wrap; gap: 0; width: 100%; }
-    .nav-logo { padding: 14px 20px; }
-    .nav-items { width: 100%; overflow-x: auto; border-top: 1px solid var(--gray-200); }
-    .nav-item { height: 44px; padding: 0 14px; white-space: nowrap; }
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 40px 48px; }
+    .tf-label { zoom: 1; }
+    .quote-banner { padding-block: 48px; }
 
-    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .hero-copy {
-      padding: 48px 20px 40px;
-      border-right: none; border-bottom: 1px solid var(--gray-200);
-    }
-    .hero-label-panel { padding: 32px 16px; }
-    .quote-banner { padding: 40px 20px; }
-
-    .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat-cell { padding: 28px 20px; border-bottom: 1px solid var(--gray-200); }
-    .stat-cell:nth-child(2n) { border-right: none; }
-    .stat-cell:nth-child(n+3) { border-bottom: none; }
-    .stat-cell::before { left: 20px; right: 20px; }
-    .tier-cue { padding: 14px 20px; }
-
+    .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding-block: 40px; }
     .split { grid-template-columns: minmax(0, 1fr); }
-    .split-col { padding: 48px 20px; }
-    .split-col:first-child { border-right: none; border-bottom: 1px solid var(--gray-200); }
+    .split-col, .split-col:first-child, .split-col:last-child { padding: 40px 0 8px; border-left: 0; }
+    .split-col:last-child { padding-bottom: 48px; border-top: 1px solid var(--rule); }
 
-    .anatomy-section, .try-section, .how-section,
-    .principles-section, .stakeholders-section, .compliance-section { padding: 48px 20px; }
+    .anatomy-section, .try-section, .how-section, .principles-section,
+    .stakeholders-section, .compliance-section { padding-block: 48px; }
     .anatomy-sub { margin-bottom: 32px; }
-    .anatomy-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .anatomy-body, .try-section, .cta-section { grid-template-columns: minmax(0, 1fr); }
     .anatomy-figure { position: static; }
-    .try-section { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-
-    .steps-grid, .stakeholders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .principles-grid { grid-template-columns: minmax(0, 1fr); }
-    .compliance-wrap { overflow-x: auto; }
-    .compliance-wrap table { min-width: 600px; }
-
-    .cta-section { padding: 56px 20px; }
-    .cta-actions { flex-wrap: wrap; }
-    footer {
-      flex-direction: column; align-items: flex-start;
-      gap: 20px; padding: 32px 20px;
-    }
-    .footer-links { flex-wrap: wrap; gap: 12px 20px; }
+    .principles-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+    .compliance-wrap table { min-width: 640px; }
+    .cta-section { padding-block: 56px; gap: 28px; }
   }
-
   @media (max-width: 560px) {
-    .steps-grid, .stakeholders-grid, .tl-grid { grid-template-columns: minmax(0, 1fr); }
-    .principle-card { padding: 24px; }
-    .hero-pill { flex-wrap: wrap; }
+    .steps-grid, .stakeholders-grid { grid-template-columns: minmax(0, 1fr); }
+    .callout { grid-template-columns: 36px minmax(0, 1fr); }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <!-- ── Nav ───────────────────────────────────── -->
-<nav>
+<nav class="site-nav" aria-label="Site">
   <div class="nav-left">
     <a href="index.html" class="nav-logo">
       <div class="logo-spark"></div>
@@ -902,6 +407,7 @@
   </div>
 </nav>
 
+<main id="main">
 <!-- ── Hero ──────────────────────────────────── -->
 <section class="hero">
   <div class="hero-copy">
@@ -911,8 +417,7 @@
       <span class="pill-link">What may change →</span>
     </a>
     <h1 class="hero-h1">
-      Security Nutrition Labels<br>
-      for <span class="hl">Every Connected Device</span>
+      Security Nutrition Labels for Every Connected Device
     </h1>
     <p class="hero-sub">
       TechFacts transforms IT/OT/IoT procurement from <strong>subjective questionnaires</strong> to <strong>cryptographically signed, machine-verifiable attestations</strong> generated from a vendor template and the device's BOM files.
@@ -935,9 +440,6 @@
   <div class="hero-label-panel">
     <div class="label-card">
       <div class="label-card-chrome">
-        <span class="chrome-dot" style="background:#ff5f57"></span>
-        <span class="chrome-dot" style="background:#febc2e;margin-left:4px"></span>
-        <span class="chrome-dot" style="background:#28c840;margin-left:4px"></span>
         <fieldset class="view-switch">
           <legend>Show the example as</legend>
           <input type="radio" name="sample-view" id="sample-view-label" checked>
@@ -1055,6 +557,23 @@
   </div>
 </section>
 
+<!-- Supplement: Product value for vendors and buyers -->
+<section class="split">
+  <div class="split-col">
+    <span class="split-tag">For product vendors</span>
+    <h2 class="split-h2">One signed answer per release</h2>
+    <p class="split-lead">Generate one TechFacts artifact for each product model and firmware release, then reuse that product-specific record across customer reviews.</p>
+    <p>For an illustrative portfolio of 739 models, that means one artifact per model and release, not a fresh set of product answers for each buyer. The vendor maintains the release pipeline, product index, and publishing channel.</p>
+  </div>
+  <div class="split-col">
+    <span class="split-tag">For enterprise buyers</span>
+    <h2 class="split-h2">Check the version you will deploy</h2>
+    <p class="split-lead">Find the artifact for the exact model and firmware version, verify the vendor signature, and validate its baseline results.</p>
+    <p>Security reviews documented exceptions and component data. Network Operations uses the structured network rules to prepare firewall policy before installation.</p>
+  </div>
+</section>
+<p class="tier-cue">TechFacts generates, signs, validates, and renders product artifacts. Vendors manage cataloging, hosting, customer access, and notifications. <a href="for-vendors.html#portfolio-scale">See the worked 739-model example</a>.</p>
+
 <!-- ── Quote Banner ───────────────────────────── -->
 <div class="quote-banner">
   <p class="quote-text">
@@ -1102,7 +621,7 @@
       <li><div class="i-icon i-bad">✗</div><span><strong>Data stale</strong> the moment it's submitted, with no continuous monitoring</span></li>
     </ul>
   </div>
-  <div class="split-col tinted">
+  <div class="split-col">
     <span class="split-tag tag-solution">The Solution</span>
     <h2 class="split-h2">Objective, Cryptographic <br>Attestation</h2>
     <p class="split-lead">TechFacts builds a signed "Nutrition Label" from a device's BOM files and vendor template, and any stakeholder can verify the signature.</p>
@@ -1119,7 +638,6 @@
 <!-- ── Label Anatomy ──────────────────────────── -->
 <section class="anatomy-section" id="label-anatomy">
   <div class="anatomy-inner">
-    <p class="anatomy-overline">The TechFacts Label</p>
     <h2 class="anatomy-title">What you get from <br>every vendor, every device</h2>
     <p class="anatomy-sub"><code>tf-generate</code> renders each artifact as an HTML label. Executives read the posture summary, NetOps reads the firewall rules, and Security reads the signed JSON.</p>
 
@@ -1174,8 +692,7 @@
 <!-- ── Try It ─────────────────────────────────── -->
 <section class="try-section" id="try-it">
   <div>
-    <p class="section-overline">Try It</p>
-    <h2 class="section-h2">Generate and verify a signed artifact in 60 seconds</h2>
+      <h2 class="section-h2">Generate and verify a signed artifact in 60 seconds</h2>
     <p class="split-lead">Install the CLI from PyPI (Python 3.11 or later), run the demo, then check the result the way a buyer would.</p>
     <p class="try-note"><code>tf-demo</code> writes a sample SBOM, a vendor template, the signed artifact and its HTML label to <code>./techfacts-demo</code>. Open <code>demo-label.html</code> in a browser to see the label.</p>
     <p class="try-note">On first use, <code>tf-demo</code> creates a key pair in <code>~/.techfacts/keys/</code> and signs with it. <code>tf-generate</code> signs with the same default key.</p>
@@ -1184,9 +701,6 @@
   </div>
   <div class="term">
     <div class="term-bar">
-      <span class="chrome-dot" style="background:#ff5f57"></span>
-      <span class="chrome-dot" style="background:#febc2e"></span>
-      <span class="chrome-dot" style="background:#28c840"></span>
       <span class="term-label">terminal</span>
     </div>
 <pre><span class="t-prompt">$</span> pip install techfacts
@@ -1205,95 +719,81 @@
 
 <!-- ── How It Works ───────────────────────────── -->
 <section class="how-section">
-  <p class="section-overline">How It Works</p>
   <h2 class="section-h2">From vendor template to signed artifact</h2>
   <div class="steps-grid">
     <div class="step-card">
       <div class="step-num">01</div>
-      <div class="step-icon">📄</div>
       <h4>Vendor prepares attestation</h4>
       <p>References existing BOMs, such as the SBOM, CBOM and VEX. No new tooling required.</p>
     </div>
     <div class="step-card">
       <div class="step-num">02</div>
-      <div class="step-icon">🌐</div>
       <h4>Declares network intent</h4>
       <p>Explicitly states required ports, protocols, and remote behaviors.</p>
     </div>
     <div class="step-card">
       <div class="step-num">03</div>
-      <div class="step-icon">⚙️</div>
       <h4>Validation engine runs</h4>
       <p>BOM data is checked against the selected baselines.</p>
     </div>
     <div class="step-card">
       <div class="step-num">04</div>
-      <div class="step-icon">📋</div>
       <h4>Exceptions documented</h4>
       <p>Each deviation carries a justification, a risk level, and an optional mitigation.</p>
     </div>
     <div class="step-card">
       <div class="step-num">05</div>
-      <div class="step-icon">🔐</div>
       <h4>Cryptographic signature</h4>
       <p>An Ed25519 or RSA-4096 signature ties the artifact to the vendor's key. Auditors and buyers can add their own.</p>
     </div>
     <div class="step-card">
       <div class="step-num">06</div>
-      <div class="step-icon">🌍</div>
       <h4>Vendor publishes the artifact</h4>
-      <p>Host the artifact and the public key, for example under <code style="font-size:11px">/.well-known/techfacts/</code>.</p>
+      <p>Host the artifact and the public key, for example under <code>/.well-known/techfacts/</code>.</p>
     </div>
     <div class="step-card step-result">
-      <div class="step-num" style="color:var(--blue-dark)">07</div>
-      <div class="step-icon" style="background:var(--blue);color:white">✓</div>
+      <div class="step-num">07</div>
       <h4>Buyer verifies</h4>
-      <p><code style="font-size:11px">tf-verify</code> checks the signature and <code style="font-size:11px">tf-validate</code> checks the schema and baselines.</p>
+      <p><code>tf-verify</code> checks the signature and <code>tf-validate</code> checks the schema and baselines.</p>
     </div>
     <div class="step-card step-result">
-      <div class="step-num" style="color:var(--blue-dark)">∞</div>
-      <div class="step-icon" style="background:var(--blue);color:white">🔄</div>
+      <div class="step-num">∞</div>
       <h4>Repeat per release</h4>
       <p>Vendors generate a new artifact for each firmware release.</p>
     </div>
   </div>
 </section>
 
+<p class="tier-cue">For the per-model release workflow, see the <a href="for-vendors.html#portfolio-scale">large portfolio example for vendors</a>.</p>
+
 <!-- ── Principles ─────────────────────────────── -->
 <section class="principles-section">
-  <p class="section-overline">Core Principles</p>
   <h2 class="section-h2">What makes TechFacts different</h2>
   <div class="principles-grid">
     <div class="principle-card">
-      <div class="principle-num">01</div>
       <h3>Silence is Compliance</h3>
       <p>Vendors declare only their deviations from a baseline, not a list of every control that passed. Procurement teams see risk immediately rather than parsing compliance theater.</p>
       <div class="principle-pull">"We meet TF_CORE_V1 with 2 documented exceptions." Security teams start from the gaps, their risk levels and the vendor's plan.</div>
     </div>
     <div class="principle-card">
-      <div class="principle-num">02</div>
       <h3>BOM Aggregation, Not Generation</h3>
       <p>TechFacts doesn't replace syft, trivy, or cdxgen. It validates what those tools produce and answers questions a BOM alone cannot.</p>
       <div class="principle-pull">"Is this crypto stack quantum-safe?" "Is this VEX document fresh?" "Which KEVs are unaddressed?"</div>
     </div>
     <div class="principle-card">
-      <div class="principle-num">03</div>
       <h3>Cryptographic Attestation</h3>
       <p>Every artifact carries one or more Ed25519 or RSA-4096 signatures over its RFC 8785 canonical JSON, so any change breaks verification. Buyers and auditors can add their own signatures.</p>
       <p>TechFacts uses no certificates or PKI: you choose which public keys to trust and pass them to <code>tf-verify</code>. <a href="documentation.html#key-trust">Key trust</a> covers fingerprints, rotation and leaked keys.</p>
     </div>
     <div class="principle-card" id="progressive-disclosure">
-      <div class="principle-num">04</div>
       <h3>Progressive Disclosure</h3>
       <p>Three field tiers, selected with <code>tf-generate --tier-level</code>: 1 is Core, 2 is Core plus Extended, 3 is all fields. Small vendors can start with the 15-field Tier 1 template from <code>tf-init --minimal</code> and add detail later. <a href="documentation.html#tiers">Field tiers</a></p>
     </div>
     <div class="principle-card">
-      <div class="principle-num">05</div>
       <h3>Transparent Deviation</h3>
       <p>Unlike pass/fail frameworks, TechFacts requires vendors to document why they deviate and how they mitigate. Deviations are justified and auditable, not hidden or ignored.</p>
     </div>
     <div class="principle-card">
-      <div class="principle-num">06</div>
       <h3>Open Standard</h3>
       <p>Apache 2.0. No vendor lock-in. Custom baselines are supported. Open JSON Schema and open-source validation logic. Works with existing CycloneDX, SPDX, CSAF and OpenVEX files.</p>
     </div>
@@ -1302,7 +802,6 @@
 
 <!-- ── Stakeholders ───────────────────────────── -->
 <section class="stakeholders-section">
-  <p class="section-overline">Who Benefits</p>
   <h2 class="section-h2">Built for every stakeholder <br>in the procurement chain</h2>
   <div class="stakeholders-grid">
     <div class="s-card s1">
@@ -1354,7 +853,6 @@
 
 <!-- ── Compliance ─────────────────────────────── -->
 <section class="compliance-section">
-  <p class="section-overline">Regulatory Alignment</p>
   <h2 class="section-h2">Baselines that map to regulatory requirements</h2>
   <div class="compliance-wrap">
     <table>
@@ -1394,23 +892,27 @@
       </tbody>
     </table>
   </div>
-  <p class="split-lead" style="margin-top:20px">This table is a mapping, not a certification. <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/CONTROL_AUDIT.md">docs/CONTROL_AUDIT.md</a> in the repository lists the controls that cover each requirement and the gaps that remain.</p>
+  <p class="split-lead">This table is a mapping, not a certification. <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/CONTROL_AUDIT.md">docs/CONTROL_AUDIT.md</a> in the repository lists the controls that cover each requirement and the gaps that remain.</p>
 </section>
 
 <!-- ── CTA ───────────────────────────────────── -->
 <section class="cta-section">
   <div class="cta-inner">
     <h2 class="cta-h2">Stop connecting devices <br>without TechFacts.</h2>
-    <p class="cta-sub">Start requiring cryptographic attestation from your vendors. One signed artifact per release, verifiable by every buyer.</p>
-    <div class="cta-actions">
-      <a href="documentation.html" class="btn-white">View Documentation</a>
-      <a href="schema.html" class="btn-ghost-white">Read the Schema</a>
+    <div class="cta-copy">
+      <p class="cta-sub">Start requiring cryptographic attestation from your vendors. One signed artifact per release, verifiable by every buyer.</p>
+      <div class="cta-actions">
+        <a href="documentation.html" class="btn-white">View Documentation</a>
+        <a href="schema.html" class="btn-ghost-white">Read the Schema</a>
+      </div>
     </div>
   </div>
 </section>
 
+</main>
+
 <!-- ── Footer ────────────────────────────────── -->
-<footer>
+<footer class="site-footer">
   <div>
     <div class="footer-brand">Tech<em>Facts</em></div>
     <p class="footer-meta">Apache 2.0 · Format 1.0 · <a href="documentation.html#release-status">1.0.0-rc2</a></p>
