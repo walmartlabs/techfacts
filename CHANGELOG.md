@@ -26,7 +26,9 @@ a template that names two files of one type.
   accepted files (CycloneDX JSON and SPDX 2.x JSON), generation with Syft, Trivy and cdxgen in
   both formats, the fields TechFacts reads from each format, the results of the SBOM presence
   check and how the component count is formed, and a troubleshooting table. The commands and
-  results come from running those tools on a sample project.
+  results come from running those tools on a sample project. The site nav gains an "SBOM Guide"
+  tab for it, and the Documentation button in the nav hides below 1240px, not 960px, to make
+  room for the seventh tab.
 
 ### Changed
 
