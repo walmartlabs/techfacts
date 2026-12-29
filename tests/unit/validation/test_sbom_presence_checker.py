@@ -11,6 +11,7 @@ from techfacts.validation.checkers.core_bom_validators import SBOMPresenceChecke
 from techfacts.validation.engine import CheckResult
 from techfacts.validation.file_loaders import (
     SystemInventory,
+    build_inventory_from_multiple_boms,
     load_sbom_from_file,
 )
 
@@ -74,6 +75,35 @@ def test_minimal_cyclonedx_fixture_passes_real_loader_and_checker():
     assert result.details["component_count"] == 1
     assert result.details["license_count"] == 1
     assert any("Low component count" in issue for issue in result.details["quality_issues"])
+
+
+def test_minimal_spdx_fixture_passes_tf_generate_loader_and_checker():
+    path = Path(__file__).parents[3] / "examples/bom/minimal-spdx-sbom.json"
+    inventory = build_inventory_from_multiple_boms([{"path": str(path)}])
+
+    result = SBOMPresenceChecker(_control()).check(inventory)
+
+    assert inventory.sbom_format == "spdx"
+    assert result.status is CheckResult.PASS
+    assert result.details["component_count"] == 1
+    assert result.details["license_count"] == 1
+    assert any("Low component count" in issue for issue in result.details["quality_issues"])
+
+
+def test_minimal_spdx_fixture_passes_real_loader_and_checker():
+    path = Path(__file__).parents[3] / "examples/bom/minimal-spdx-sbom.json"
+    loaded = load_sbom_from_file(str(path))
+    inventory = SystemInventory()
+    inventory.sbom_ref = str(path)
+    inventory.sbom_format = loaded["format"]
+    inventory.sbom_summary = loaded["summary"]
+
+    result = SBOMPresenceChecker(_control()).check(inventory)
+
+    assert loaded["format"] == "spdx"
+    assert result.status is CheckResult.PASS
+    assert loaded["summary"]["total_components"] == 1
+    assert result.details["license_count"] == 1
 
 
 def test_aggregate_summary_passes_presence_checker():

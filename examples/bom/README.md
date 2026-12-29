@@ -2,7 +2,7 @@
 
 This directory holds the Bill of Materials (BOM) files for the four example products. Each product has seven files, one of each BOM type, named `<product>-<type>.json`. The product's template in `examples/templates/` names the files in its `bom_references`, and `tf-generate` loads them from there. [`../README.md`](../README.md#products) lists the template, artifact and label for each product.
 
-`minimal-cyclonedx-sbom.json` belongs to no product. It is the smallest CycloneDX 1.5 SBOM that TechFacts loads and that passes the SBOM presence check, with one component and one license. The [SBOM intake guide](https://walmartlabs.github.io/techfacts/bom-intake.html) describes it, and `tests/unit/validation/test_sbom_presence_checker.py` runs it.
+`minimal-cyclonedx-sbom.json` and `minimal-spdx-sbom.json` belong to no product. Each is the smallest SBOM in its format, CycloneDX 1.5 and SPDX 2.3, that TechFacts loads and that passes the SBOM presence check, with one component and one license. The [SBOM intake guide](https://walmartlabs.github.io/techfacts/bom-intake.html) describes both, and `tests/unit/validation/test_sbom_presence_checker.py` runs them.
 
 The example products and their data are illustrative. They are not security statements by the named vendors. Some CVE IDs in the VEX files, such as CVE-2024-12345, are placeholders.
 

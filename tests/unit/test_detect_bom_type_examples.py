@@ -28,9 +28,10 @@ _SUFFIX_TYPES = {
     "obom": BomType.OBOM,
     "saasbom": BomType.SAASBOM,
 }
-# The minimal intake fixture is not part of the four curated product examples.
+# The minimal intake fixtures are not part of the four curated product examples.
+_INTAKE_FIXTURES = {"minimal-cyclonedx-sbom.json", "minimal-spdx-sbom.json"}
 _PRODUCT_EXAMPLES = sorted(
-    path for path in _BOM_DIR.glob("*.json") if path.name != "minimal-cyclonedx-sbom.json"
+    path for path in _BOM_DIR.glob("*.json") if path.name not in _INTAKE_FIXTURES
 )
 
 
