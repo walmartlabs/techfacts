@@ -72,8 +72,14 @@ class SBOMPresenceChecker(ControlChecker):
                 },
             )
 
-        component_count = inventory.sbom_summary.get("component_count", 0)
-        licenses = inventory.sbom_summary.get("licenses", [])
+        # BOMLoader and the vendor template give component_count and licenses.
+        # load_sbom_from_file, and so build_inventory_from_files, gives
+        # total_components and license_summary, a dict of license to count.
+        summary = inventory.sbom_summary
+        component_count = summary.get("component_count", summary.get("total_components", 0))
+        licenses = summary.get("licenses")
+        if licenses is None:
+            licenses = list(summary.get("license_summary", {}))
 
         if component_count == 0:
             return self._create_result(

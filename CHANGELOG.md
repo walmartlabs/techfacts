@@ -66,6 +66,11 @@ a template that names two files of one type.
 
 ### Fixed
 
+- The SBOM presence check (TF-CORE-013) counts the components and licenses of an SBOM
+  that `load_sbom_from_file()` or `build_inventory_from_files()` loaded. It read
+  `component_count` and `licenses`, which the vendor template and tf-generate's BOM loader
+  set, and not the `total_components` and `license_summary` of a file summary, so a valid
+  SBOM file failed with "contains 0 components". tf-generate was not affected.
 - A Markdown template that names BOM files under both a Lifecycle and a BOM References heading
   keeps all of them. The section that came second replaced the first one's files.
 - `examples/bom/README.md` covers the four example products, gives the format of each file, and
