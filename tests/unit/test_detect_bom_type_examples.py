@@ -28,7 +28,10 @@ _SUFFIX_TYPES = {
     "obom": BomType.OBOM,
     "saasbom": BomType.SAASBOM,
 }
-_EXAMPLES = sorted(_BOM_DIR.glob("*.json"))
+# The minimal intake fixture is not part of the four curated product examples.
+_PRODUCT_EXAMPLES = sorted(
+    path for path in _BOM_DIR.glob("*.json") if path.name != "minimal-cyclonedx-sbom.json"
+)
 
 
 def _expected_type(path: Path) -> BomType:
@@ -36,11 +39,11 @@ def _expected_type(path: Path) -> BomType:
     return _SUFFIX_TYPES[path.stem.rsplit("-", 1)[1]]
 
 
-def test_the_examples_hold_seven_boms_for_each_of_four_products():
-    assert len(_EXAMPLES) == 28
+def test_product_examples_hold_seven_boms_for_each_of_four_products():
+    assert len(_PRODUCT_EXAMPLES) == 28
 
 
-@pytest.mark.parametrize("path", _EXAMPLES, ids=lambda path: path.stem)
+@pytest.mark.parametrize("path", _PRODUCT_EXAMPLES, ids=lambda path: path.stem)
 def test_detects_the_type_the_file_name_names(path):
     assert detect_bom_type(load_json_with_encoding(str(path))) is _expected_type(path)
 

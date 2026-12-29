@@ -18,6 +18,9 @@ a template that names two files of one type.
   The rules describe format 1.0 and do not change it.
 - `TechFactsArtifact.single_component()` returns an artifact's one component and raises
   `ComponentCountError` when the artifact has none or several.
+- `examples/bom/minimal-cyclonedx-sbom.json`, the smallest CycloneDX 1.5 SBOM that passes the
+  SBOM presence check: one component with a name, a version, a Package URL and a license. It
+  belongs to none of the four example products.
 
 ### Changed
 
