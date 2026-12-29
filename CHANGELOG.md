@@ -18,13 +18,15 @@ a template that names two files of one type.
   The rules describe format 1.0 and do not change it.
 - `TechFactsArtifact.single_component()` returns an artifact's one component and raises
   `ComponentCountError` when the artifact has none or several.
-- `examples/bom/minimal-cyclonedx-sbom.json`, the smallest CycloneDX 1.5 SBOM that passes the
-  SBOM presence check: one component with a name, a version, a Package URL and a license. It
-  belongs to none of the four example products.
-- `docs/bom-intake.html`, the SBOM intake guide linked from the vendor guide: the Syft command, the
-  fields TechFacts reads from a CycloneDX SBOM, why a one-component SBOM passes the presence
-  check without being complete, the identifiers that improve vulnerability matching, and the
-  component types the `installed_packages` and `critical_components` aggregations include.
+- `examples/bom/minimal-cyclonedx-sbom.json` and `examples/bom/minimal-spdx-sbom.json`, the
+  smallest CycloneDX 1.5 and SPDX 2.3 SBOMs that pass the SBOM presence check: one component
+  with a name, a version, a Package URL and a license. They belong to none of the four example
+  products.
+- `docs/bom-intake.html`, the SBOM intake guide linked from the vendor guide. It covers the
+  accepted files (CycloneDX JSON and SPDX 2.x JSON), generation with Syft, Trivy and cdxgen in
+  both formats, the fields TechFacts reads from each format, the results of the SBOM presence
+  check and how the component count is formed, and a troubleshooting table. The commands and
+  results come from running those tools on a sample project.
 
 ### Changed
 
