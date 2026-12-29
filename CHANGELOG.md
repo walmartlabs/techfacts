@@ -47,6 +47,11 @@ a template that names two files of one type.
   Fields flow into as many columns as the window fits, and type, spacing and widths grow with
   the window from 1440px up. The product type cards take Tab, Enter and Space; they answered
   only a mouse click. Questions, fields and exports are unchanged.
+- `docs/assets/social-preview.png`, the link preview image of every docs page, shows the top
+  of the current home page: its headline, lead and example label. It showed the old design,
+  with a serif headline and a label in a window with colored dots. `label-preview.png` drops
+  the same window frame. `docs/assets/src/render.sh` takes image names, so
+  `render.sh social-preview.png label-preview.png` draws only those two.
 
 ### Removed
 
