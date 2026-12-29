@@ -48,14 +48,21 @@ jobs:
 
   test:
     name: Test (${{ matrix.os }}, Python ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
         python-version: ["3.11", "3.12", "3.13"]
         include:
+          # macos-latest is an arm64 runner. GitHub reports capacity constraints
+          # for that pool ("jobs targeting macOS arm64 runners may experience
+          # longer queue times"), and the job was cancelled after 15 minutes
+          # without a runner. The Intel image has its own pool. The check keeps
+          # the name "Test (macos-latest, Python 3.13)" because the "main
+          # branch" ruleset requires that name.
           - os: macos-latest
+            runner: macos-15-intel
             python-version: "3.13"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
