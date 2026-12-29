@@ -59,8 +59,11 @@ def detect_bom_type(bom_data: dict[str, Any]) -> BomType:
     if "document" in bom_data and bom_data.get("document", {}).get("category") == "csaf_vex":
         return BomType.VEX
     if "vulnerabilities" in bom_data and bom_data.get("bomFormat") == "CycloneDX":
-        # CycloneDX BOM with vulnerabilities array
-        return BomType.VEX
+        # A CycloneDX BOM with vulnerability entries is a VEX. An empty list
+        # next to components is not: Trivy writes "vulnerabilities": [] into
+        # every CycloneDX SBOM it generates.
+        if bom_data["vulnerabilities"] or not bom_data.get("components"):
+            return BomType.VEX
 
     # Grype native JSON format: has "matches" array + "descriptor.name" == "grype"
     # Grype can output its own JSON format (not CycloneDX) with vulnerability match data.
@@ -291,6 +294,51 @@ def _mbom_processes(mbom: dict[str, Any]) -> list[dict[str, str]]:
     return processes
 
 
+# SPDX values that say a field is unknown or empty, not a value
+_SPDX_NO_VALUE = ("NOASSERTION", "NONE")
+
+
+def _spdx_package_to_component(pkg: dict[str, Any]) -> dict[str, Any]:
+    """Convert an SPDX 2.x package to the CycloneDX-style component the aggregator reads.
+
+    SPDX keeps the package URL and the CPE in externalRefs, tagged by
+    referenceType, and tools list them in any order: Syft writes a dozen CPE
+    variants before the purl. Pick each by its type, not by position.
+    """
+    purl = None
+    cpe = None
+    for ref in pkg.get("externalRefs") or []:
+        locator = ref.get("referenceLocator")
+        ref_type = ref.get("referenceType")
+        if not locator:
+            continue
+        if ref_type == "purl" and purl is None:
+            purl = locator
+        elif ref_type in ("cpe23Type", "cpe22Type") and cpe is None:
+            cpe = locator
+
+    component: dict[str, Any] = {
+        "name": pkg.get("name"),
+        "version": pkg.get("versionInfo"),
+        "type": "library",  # SPDX has no component type, so every package is a library
+        "purl": purl,
+        "cpe": cpe,
+    }
+    # licenseConcluded is the vendor's conclusion and licenseDeclared the
+    # package's own claim. NOASSERTION and NONE mean no license was recorded.
+    license_id = next(
+        (
+            value
+            for value in (pkg.get("licenseConcluded"), pkg.get("licenseDeclared"))
+            if value and value not in _SPDX_NO_VALUE
+        ),
+        None,
+    )
+    if license_id:
+        component["licenses"] = [{"license": {"id": license_id}}]
+    return component
+
+
 class BomAggregator:
     """
     Aggregates multiple BOM files into unified TechFacts profile data.
@@ -419,55 +467,11 @@ class BomAggregator:
             bom_components: list[dict[str, Any]] = bom_data.get("components", [])
             return bom_components
 
-        # SPDX format with direct packages field
-        if "packages" in bom_data:
-            # Convert SPDX packages to CycloneDX-like component format
-            packages = bom_data.get("packages", [])
-            components = []
-            for pkg in packages:
-                component = {
-                    "name": pkg.get("name"),
-                    "version": pkg.get("versionInfo"),
-                    "type": "library",  # SPDX doesn't specify type, default to library
-                    "purl": pkg.get("externalRefs", [{}])[0].get("referenceLocator")
-                    if pkg.get("externalRefs")
-                    else None,
-                }
-                # Extract license from SPDX format
-                license_concluded = pkg.get("licenseConcluded")
-                license_declared = pkg.get("licenseDeclared")
-                if license_concluded or license_declared:
-                    component["licenses"] = [
-                        {"license": {"id": license_concluded or license_declared}}
-                    ]
-                components.append(component)
-            return components
-
-        # SPDX format with Document wrapper (Rockwell format)
-        if "Document" in bom_data:
-            doc = bom_data["Document"]
-            if "packages" in doc:
-                # Convert SPDX packages to CycloneDX-like component format
-                packages = doc.get("packages", [])
-                components = []
-                for pkg in packages:
-                    component = {
-                        "name": pkg.get("name"),
-                        "version": pkg.get("versionInfo"),
-                        "type": "library",  # SPDX doesn't specify type, default to library
-                        "purl": pkg.get("externalRefs", [{}])[0].get("referenceLocator")
-                        if pkg.get("externalRefs")
-                        else None,
-                    }
-                    # Extract license from SPDX format
-                    license_concluded = pkg.get("licenseConcluded")
-                    license_declared = pkg.get("licenseDeclared")
-                    if license_concluded or license_declared:
-                        component["licenses"] = [
-                            {"license": {"id": license_concluded or license_declared}}
-                        ]
-                    components.append(component)
-                return components
+        # SPDX format, as the top-level document or inside a "Document" wrapper
+        # (the Rockwell example).
+        spdx = bom_data.get("Document") if "Document" in bom_data else bom_data
+        if isinstance(spdx, dict) and "packages" in spdx:
+            return [_spdx_package_to_component(pkg) for pkg in spdx.get("packages", [])]
 
         return []
 

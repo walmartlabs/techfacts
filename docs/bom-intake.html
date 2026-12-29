@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFacts — SBOM Intake Guide</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="How to generate a CycloneDX or SPDX SBOM with Syft, Trivy or cdxgen, which fields TechFacts reads, and how to check a file before you run tf-generate.">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://walmartlabs.github.io/techfacts/bom-intake.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TechFacts">
+<meta property="og:title" content="TechFacts — SBOM Intake Guide">
+<meta property="og:description" content="How to generate a CycloneDX or SPDX SBOM with Syft, Trivy or cdxgen, which fields TechFacts reads, and how to check a file before you run tf-generate.">
+<meta property="og:url" content="https://walmartlabs.github.io/techfacts/bom-intake.html">
+<meta property="og:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="TechFacts: a signed security label for a connected device">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ── Layout: a sticky contents column beside one reading column ─── */
+  .docs-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    min-height: calc(100vh - var(--nav-h));
+  }
+
+  /* ── Contents column ─── */
+  .docs-sidebar {
+    position: sticky; top: var(--nav-h);
+    height: calc(100vh - var(--nav-h));
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--paper);
+    border-right: 1px solid var(--rule);
+    padding: 24px 24px 32px 28px;
+  }
+  .sidebar-section { margin-bottom: 22px; }
+  .sidebar-heading {
+    font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink);
+    border-top: 3px solid var(--ink);
+    padding-top: 8px; margin-bottom: 8px;
+  }
+  .sidebar-links { display: flex; flex-direction: column; }
+  .sidebar-link {
+    display: block;
+    padding: 4px 8px 4px 12px;
+    border-left: 3px solid transparent;
+    font-size: 14px; line-height: 1.4; color: var(--text);
+    text-decoration: none;
+  }
+  .sidebar-link:hover { color: var(--ink); border-left-color: var(--gray-300); }
+  .sidebar-link.active { color: var(--ink); border-left-color: var(--ink); font-weight: 700; }
+
+  /* ── Reading column ─── */
+  .docs-content {
+    --col: 820px;
+    --pad: clamp(20px, 4.5vw, 64px);
+    width: 100%;
+    max-width: calc(var(--col) + 2 * var(--pad));
+    margin-inline: auto;
+    padding: 64px var(--pad) 120px;
+  }
+  .docs-content h1 {
+    border-top: 8px solid var(--ink);
+    padding-top: 28px; margin-bottom: 28px;
+    font-size: clamp(40px, 5.4vw, 64px);
+    font-weight: 900; letter-spacing: -0.035em; line-height: 1;
+  }
+  .docs-content h2 {
+    border-top: 3px solid var(--ink);
+    padding-top: 16px; margin: 80px 0 20px;
+    font-size: clamp(28px, 3.4vw, 36px);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  }
+  .docs-content h3 {
+    margin: 44px 0 10px;
+    font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3;
+  }
+  .docs-content p, .docs-content li { font-size: 17px; line-height: 1.7; color: var(--text); }
+  .docs-content p { max-width: 40rem; margin-bottom: 18px; }
+  .docs-content ul { max-width: calc(40rem + 22px); margin: 12px 0 22px; padding-left: 22px; }
+  .docs-content li { margin-bottom: 8px; }
+  .docs-content li strong { color: var(--ink); }
+  .docs-content p.docs-lead {
+    max-width: 44rem; margin-bottom: 40px;
+    font-size: clamp(18px, 1.7vw, 21px); line-height: 1.55;
+  }
+  .table-wrap + p { margin-top: 20px; }
+
+  /* Inline flags and paths never break at their hyphens. */
+  .docs-content :is(p, li, .callout-tip, .callout-warn) code { white-space: nowrap; }
+  .docs-content :is(strong, th, td) code { font-weight: 500; }
+  .docs-content .callout-tip, .docs-content .callout-warn { max-width: calc(40rem + 46px); }
+
+  /* The shared sheet sets the mono face on the block, but <pre> brings its own */
+  .code-body pre { font: inherit; }
+  .code-block + p { margin-top: 20px; }
+
+  /* ── Narrow screens: the contents sit above the text ─── */
+  @media (max-width: 900px) {
+    .docs-layout { display: block; min-height: 0; }
+    .docs-sidebar {
+      position: static; height: auto; overflow: visible;
+      border-right: 0; border-bottom: 1px solid var(--ink);
+      padding: 24px var(--gutter) 8px;
+    }
+    .sidebar-section { margin-bottom: 14px; }
+    .sidebar-heading { padding-top: 6px; margin-bottom: 2px; }
+    .sidebar-links { flex-direction: row; flex-wrap: wrap; column-gap: 18px; }
+    .sidebar-link { padding: 7px 0 4px; border-left: 0; border-bottom: 3px solid transparent; }
+    .sidebar-link:hover { border-bottom-color: var(--gray-300); }
+    .sidebar-link.active { border-bottom-color: var(--ink); }
+    .docs-content { padding: 40px var(--gutter) 80px; }
+    .docs-content h2 { margin-top: 64px; }
+  }
+
+  /* Phones */
+  @media (max-width: 600px) {
+    /* A code span stays whole when it fits on a line and wraps anywhere only when it is longer than the line. */
+    .docs-content :is(p, li, .callout-tip, .callout-warn) code {
+      display: inline-block; max-width: 100%; line-height: 1.45;
+      white-space: normal; overflow-wrap: anywhere;
+    }
+    .docs-content a code { text-decoration: inherit; }
+
+    /* Each table row becomes a short stack, with the column header above any cell after the first */
+    .docs-layout .docs-content .table-wrap table { min-width: 0; }
+    .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; }
+    .table-wrap thead {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    .table-wrap tr { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+    .table-wrap tbody tr:first-child { border-top: 3px solid var(--ink); }
+    .table-wrap td { padding: 0; border: 0; }
+    .table-wrap td:first-child { margin-bottom: 4px; }
+    .table-wrap td[data-label] { margin-top: 8px; }
+    .table-wrap td[data-label]::before {
+      content: attr(data-label); display: block;
+      font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .table-wrap tbody tr:hover td { background: none; }
+    .table-wrap td code { white-space: normal; overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-spark"></div>
+      <span class="logo-name">Tech<em>Facts</em></span>
+    </a>
+    <div class="nav-items">
+      <a href="index.html"           class="nav-item">Overview</a>
+      <a href="for-vendors.html"    class="nav-item">For Vendors</a>
+      <a href="for-procurement.html" class="nav-item">For Procurement</a>
+      <a href="documentation.html"  class="nav-item">Documentation</a>
+      <a href="bom-intake.html"     class="nav-item active" aria-current="page">SBOM Guide</a>
+      <a href="schema.html"         class="nav-item">Schema</a>
+      <a href="wizard/index.html"   class="nav-item">Wizard</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="documentation.html" class="nav-cta">Documentation</a>
+  </div>
+</nav>
+
+<div class="docs-layout">
+
+  <aside class="docs-sidebar">
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Prepare the file</p>
+      <div class="sidebar-links">
+        <a href="#overview" class="sidebar-link active">Overview</a>
+        <a href="#use"      class="sidebar-link">How TechFacts uses it</a>
+        <a href="#formats"  class="sidebar-link">Accepted files</a>
+        <a href="#generate" class="sidebar-link">Generate an SBOM</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">What TechFacts reads</p>
+      <div class="sidebar-links">
+        <a href="#cyclonedx" class="sidebar-link">CycloneDX fields</a>
+        <a href="#spdx"      class="sidebar-link">SPDX fields</a>
+        <a href="#check"     class="sidebar-link">The presence check</a>
+        <a href="#examples"  class="sidebar-link">Minimal examples</a>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <p class="sidebar-heading">Improve and fix</p>
+      <div class="sidebar-links">
+        <a href="#quality"         class="sidebar-link">Make it useful</a>
+        <a href="#verify"          class="sidebar-link">Check a file</a>
+        <a href="#troubleshooting" class="sidebar-link">Troubleshooting</a>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="docs-content">
+
+    <section id="overview">
+      <h1>SBOM intake guide</h1>
+      <p class="docs-lead">TechFacts reads one SBOM per run, as CycloneDX JSON or SPDX 2.x JSON. This guide covers how to generate that file with Syft, Trivy or cdxgen, which fields TechFacts reads from each format, what the SBOM presence check passes and fails, and how to test a file before you publish.</p>
+      <p>Every command and result here comes from running the tools on a small Python and Node project and passing the output to <code>tf-generate</code>. The tool versions were Syft 1.57.2, Trivy 0.76.2 and cdxgen 12.1.1. Output differs across versions and targets.</p>
+    </section>
+
+    <section id="use">
+      <h2>How TechFacts uses an SBOM</h2>
+      <p><code>tf-generate</code> loads the file once and uses it in three places:</p>
+      <ul>
+        <li><strong>The SBOM presence check, TF-CORE-013,</strong> passes or fails it. A pass is silent, because an artifact lists deviations only.</li>
+        <li><strong>The lifecycle profile</strong> records the file's path and format under <code>bom_references.sbom</code>, and the component count, license list and component details under <code>sbom_data</code> and <code>critical_components</code>.</li>
+        <li><strong>Each recorded component</strong> keeps its Package URL, CPE and ecosystem, so a buyer's scanner can look up vulnerabilities from the artifact without the raw SBOM.</li>
+      </ul>
+      <p>Pass the file with <code>--sbom</code>, with <code>-B</code> (<code>--bom-file</code>), or through <code>bom_references</code> in the vendor template. A run reads one SBOM. Given two, <code>tf-generate</code> stops:</p>
+      <div class="code-block"><div class="code-body"><pre><code>Error: Got 2 SBOM files (a.json, b.json). An artifact reads one file of each BOM
+type: pass one of each, or generate a separate artifact for each file.</code></pre></div></div>
+    </section>
+
+    <section id="formats">
+      <h2>Accepted files</h2>
+      <p>TechFacts parses JSON only. It detects the format from the contents, not from the file name or the tool that wrote it.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Result</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>CycloneDX JSON</td><td data-label="Result"><span class="badge badge-green">Read</span></td><td data-label="Notes">Any <code>specVersion</code>. Versions 1.5, 1.6 and 1.7 were tested.</td></tr>
+            <tr><td>SPDX 2.x JSON</td><td data-label="Result"><span class="badge badge-green">Read</span></td><td data-label="Notes">Needs <code>spdxVersion</code> and <code>packages</code>. SPDX 2.3 was tested. The document may also sit inside a <code>Document</code> object.</td></tr>
+            <tr><td>CycloneDX XML</td><td data-label="Result"><span class="badge badge-yellow">Rejected</span></td><td data-label="Notes"><code>Cannot read &lt;file&gt; as a JSON object</code></td></tr>
+            <tr><td>SPDX tag-value</td><td data-label="Result"><span class="badge badge-yellow">Rejected</span></td><td data-label="Notes">The same message. So is any other file that is not JSON, such as YAML or RDF/XML.</td></tr>
+            <tr><td>SPDX 3.0 JSON-LD</td><td data-label="Result"><span class="badge badge-yellow">Not recognized</span></td><td data-label="Notes">The file loads but is not typed as an SBOM, so TF-CORE-013 fails with "No SBOM provided".</td></tr>
+            <tr><td>SPDX 2.x with <code>files</code> and no <code>packages</code></td><td data-label="Result"><span class="badge badge-yellow">Not recognized</span></td><td data-label="Notes">The same failure.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Convert a rejected encoding to JSON with <code>syft convert</code>. XML to SPDX JSON and tag-value to CycloneDX JSON both worked:</p>
+      <div class="code-block"><div class="code-body"><pre><code>syft convert sbom.cdx.xml -o spdx-json=sbom.spdx.json
+syft convert sbom.spdx    -o cyclonedx-json=sbom.cdx.json</code></pre></div></div>
+
+      <h3>How TechFacts decides a file is an SBOM</h3>
+      <p>TechFacts types every BOM by its contents:</p>
+      <ul>
+        <li>An SPDX file with <code>spdxVersion</code> and <code>packages</code> is an SBOM.</li>
+        <li>A CycloneDX file is an SBOM when at least one component has type <code>library</code>, <code>application</code> or <code>framework</code>, and the file has no vulnerability entries.</li>
+        <li>A CycloneDX file with entries in <code>vulnerabilities</code> is a VEX. An empty <code>"vulnerabilities": []</code> next to components is still an SBOM.</li>
+      </ul>
+      <p>A file that is not typed as an SBOM leaves TF-CORE-013 reporting "No SBOM provided", even though you passed it. Keep each BOM type in its own file: SBOM, VEX, HBOM, CBOM, MBOM, SaaSBOM and OBOM.</p>
+    </section>
+
+    <section id="generate">
+      <h2>Generate an SBOM</h2>
+      <p>Scan what you ship. A container image or an extracted firmware root filesystem lists what is installed. A source folder lists what the build files declare. A folder that holds only a <code>requirements.txt</code> gave no license data from Syft or Trivy.</p>
+
+      <h3>Syft</h3>
+      <div class="code-block"><div class="code-body"><pre><span class="t-comment"># CycloneDX JSON and SPDX JSON from one scan</span>
+syft scan dir:. -o cyclonedx-json=sbom.cdx.json -o spdx-json=sbom.spdx.json
+
+<span class="t-comment"># A container image</span>
+syft scan docker:myapp:1.4.2 -o cyclonedx-json=sbom.cdx.json</pre></div></div>
+      <p>Syft's SPDX output lists a dozen CPE references on each package before the purl. TechFacts picks each by its type, so the order does not matter. For an extracted firmware image, scan the extracted folder with <code>dir:</code>.</p>
+
+      <h3>Trivy</h3>
+      <div class="code-block"><div class="code-body"><pre>trivy fs --format cyclonedx --output sbom.cdx.json .
+trivy fs --format spdx-json --output sbom.spdx.json .
+trivy image --format cyclonedx --output sbom.cdx.json myapp:1.4.2</pre></div></div>
+      <p>With these formats Trivy turns security scanning off and writes <code>"vulnerabilities": []</code> into the CycloneDX file, which TechFacts reads as an SBOM. Do not add <code>--scanners vuln</code>. The same scan with it wrote 28 vulnerability entries into the file, TechFacts read the file as a VEX, and TF-CORE-013 failed as non-compliant. Put vulnerability data in a separate VEX file.</p>
+      <p>Trivy did not detect licenses for the Python packages, because it found no <code>site-packages</code> directory to read them from.</p>
+
+      <h3>cdxgen</h3>
+      <div class="code-block"><div class="code-body"><pre>cdxgen -o sbom.cdx.json .</pre></div></div>
+      <p>cdxgen writes CycloneDX only. It ran <code>npm install</code> in the scanned folder before it listed the Node dependencies, and it listed 85 components for a project with two direct dependencies, with licenses and hashes. Run it in a copy of the project or in a CI workspace.</p>
+
+      <h3>Other tools</h3>
+      <p>The <a href="https://github.com/walmartlabs/techfacts/blob/main/docs/VENDOR_TOOLING_GUIDE.md">vendor tooling guide</a> also lists Tern and ScanCode Toolkit. Any tool works if it writes CycloneDX JSON or SPDX 2.x JSON with <code>packages</code>. Check the formats the tool writes against the table above, and convert with <code>syft convert</code> when needed.</p>
+    </section>
+
+    <section id="cyclonedx">
+      <h2>CycloneDX fields</h2>
+      <p>TechFacts reads these fields. The rest of the file stays in your copy and does not reach the artifact.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Used for</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>bomFormat</code></td><td data-label="Used for">Format check</td><td data-label="Notes">Set it to <code>CycloneDX</code>. The Python function <code>load_sbom_from_file</code> rejects a file without it.</td></tr>
+            <tr><td><code>specVersion</code></td><td data-label="Used for">The file summary</td><td data-label="Notes">Any version loads.</td></tr>
+            <tr><td><code>components[].type</code></td><td data-label="Used for">Which components count</td><td data-label="Notes"><code>library</code>, <code>application</code> and <code>framework</code> count. <code>file</code>, <code>firmware</code>, <code>operating-system</code>, <code>device</code>, <code>container</code> and the other types are skipped. A file whose components are all of those types is not read as an SBOM.</td></tr>
+            <tr><td><code>name</code>, <code>version</code></td><td data-label="Used for">Component name and version</td><td data-label="Notes">Both go into the artifact as written.</td></tr>
+            <tr><td><code>purl</code></td><td data-label="Used for">Package URL and ecosystem</td><td data-label="Notes">The ecosystem is the part after <code>pkg:</code>, as in <code>pypi</code> or <code>npm</code>.</td></tr>
+            <tr><td><code>cpe</code></td><td data-label="Used for">CPE for NVD lookups</td><td data-label="Notes">Each <code>syft:cpe23</code> property adds a CPE variant to a <code>cpes</code> list.</td></tr>
+            <tr><td><code>licenses[].license.id</code> or <code>.name</code></td><td data-label="Used for">The license list</td><td data-label="Notes">The id wins over the name. A <code>licenses[].expression</code> entry is not read, so a component whose only license is an expression has none.</td></tr>
+            <tr><td><code>hashes</code>, <code>externalReferences</code>, <code>evidence</code></td><td data-label="Used for">Component enrichment</td><td data-label="Notes">Kept per component. External references of type <code>vcs</code>, <code>documentation</code>, <code>issue-tracker</code>, <code>distribution</code>, <code>website</code> and <code>mailing-list</code> are kept.</td></tr>
+            <tr><td><code>vulnerabilities</code></td><td data-label="Used for">The file's type</td><td data-label="Notes">Entries make the file a VEX. An empty list does not.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="spdx">
+      <h2>SPDX fields</h2>
+      <p>SPDX stores more of the same data in different places. TechFacts reads these fields from each package.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Used for</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>spdxVersion</code>, <code>packages</code></td><td data-label="Used for">Format check</td><td data-label="Notes">Both are required, at the top level or inside <code>Document</code>.</td></tr>
+            <tr><td><code>name</code>, <code>versionInfo</code></td><td data-label="Used for">Component name and version</td><td data-label="Notes">Both go into the artifact as written.</td></tr>
+            <tr><td><code>externalRefs</code> with <code>referenceType: purl</code></td><td data-label="Used for">Package URL and ecosystem</td><td data-label="Notes">The first purl listed. Other reference types are never used as a purl.</td></tr>
+            <tr><td><code>externalRefs</code> with <code>cpe23Type</code> or <code>cpe22Type</code></td><td data-label="Used for">CPE for NVD lookups</td><td data-label="Notes">The first CPE listed. TechFacts ignores the others, so Syft's other CPE variants do not reach the artifact.</td></tr>
+            <tr><td><code>licenseConcluded</code>, then <code>licenseDeclared</code></td><td data-label="Used for">The license list</td><td data-label="Notes">The first that is not <code>NOASSERTION</code> or <code>NONE</code>. An expression such as <code>MIT OR Apache-2.0</code> is kept whole.</td></tr>
+            <tr><td>Package type</td><td data-label="Used for">Which packages count</td><td data-label="Notes">SPDX has no component type, so every package counts as a <code>library</code>. <code>primaryPackagePurpose</code> is not read.</td></tr>
+            <tr><td><code>files</code>, <code>relationships</code>, <code>checksums</code>, <code>annotations</code></td><td data-label="Used for">Nothing</td><td data-label="Notes">Not read and not carried into the artifact.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A package needs a purl or a CPE to be matched against vulnerability data. SPDX packages carry them in <code>externalRefs</code>, and Trivy and Syft both write a purl there.</p>
+    </section>
+
+    <section id="check">
+      <h2>The presence check</h2>
+      <p>TF-CORE-013 returns one of these results.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Result</th><th>When</th><th>What you see</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-yellow">FAIL</span></td><td data-label="When">No file is typed as an SBOM. A CycloneDX file with no components lands here.</td><td data-label="What you see">"No SBOM provided"</td></tr>
+            <tr><td><span class="badge badge-yellow">FAIL</span></td><td data-label="When">An SPDX file with an empty <code>packages</code> list.</td><td data-label="What you see">"SBOM provided but contains 0 components"</td></tr>
+            <tr><td><span class="badge badge-green">PASS</span></td><td data-label="When">Fewer than 5 components.</td><td data-label="What you see">The quality note "Low component count (N) - may be incomplete".</td></tr>
+            <tr><td><span class="badge badge-green">PASS</span></td><td data-label="When">No licenses.</td><td data-label="What you see">The quality note "No license information found in SBOM".</td></tr>
+            <tr><td><span class="badge badge-green">PASS</span></td><td data-label="When">5 or more components and at least one license.</td><td data-label="What you see">Nothing. The artifact lists deviations only.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The component count is the number TechFacts keeps, which can be lower than the number in your file. When at least one component has a purl, a CPE, a hash, an external reference or evidence, only components that have one of those count. Otherwise every <code>library</code>, <code>application</code> and <code>framework</code> component counts. A five-component SBOM in which only one component had a purl counted as one component and got the low-count note.</p>
+      <div class="callout-tip"><strong>A pass is not a completeness review.</strong> A one-component SBOM passes with a note. The check confirms that a readable inventory exists. It does not confirm that the inventory covers the product.</div>
+    </section>
+
+    <section id="examples">
+      <h2>Minimal examples</h2>
+      <p>These are the smallest files that load and pass the check, one per format. Both are in <a href="https://github.com/walmartlabs/techfacts/tree/main/examples/bom"><code>examples/bom/</code></a>, belong to no product, and run through the loader and the presence check in the test suite.</p>
+      <h3>CycloneDX 1.5</h3>
+      <p>File: <a href="https://github.com/walmartlabs/techfacts/blob/main/examples/bom/minimal-cyclonedx-sbom.json"><code>minimal-cyclonedx-sbom.json</code></a></p>
+      <div class="code-block"><div class="code-body"><pre><code>{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "components": [
+    {
+      "type": "library",
+      "name": "example-library",
+      "version": "1.0.0",
+      "purl": "pkg:pypi/example-library@1.0.0",
+      "licenses": [{ "license": { "id": "MIT" } }]
+    }
+  ]
+}</code></pre></div></div>
+
+      <h3>SPDX 2.3</h3>
+      <p>File: <a href="https://github.com/walmartlabs/techfacts/blob/main/examples/bom/minimal-spdx-sbom.json"><code>minimal-spdx-sbom.json</code></a></p>
+      <div class="code-block"><div class="code-body"><pre><code>{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "example-product-sbom",
+  "documentNamespace": "https://example.com/spdx/example-product-1.0.0",
+  "creationInfo": {
+    "created": "2026-01-15T00:00:00Z",
+    "creators": ["Tool: example-generator-1.0"]
+  },
+  "packages": [
+    {
+      "name": "example-library",
+      "SPDXID": "SPDXRef-Package-example-library",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:pypi/example-library@1.0.0"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-Package-example-library"
+    }
+  ]
+}</code></pre></div></div>
+    </section>
+
+    <section id="quality">
+      <h2>Make the SBOM useful</h2>
+      <p>These changes cost little and decide whether a buyer can match your components to vulnerability data.</p>
+      <ul>
+        <li><strong>Give every component a purl.</strong> In SPDX, add an <code>externalRefs</code> entry with <code>referenceType</code> <code>purl</code>. Components without an identifier drop out of the count as soon as one component has one.</li>
+        <li><strong>Add a CPE where the package has one.</strong> NVD publishes its data against CPE names.</li>
+        <li><strong>Record the license you know.</strong> Use <code>license.id</code> in CycloneDX and <code>licenseConcluded</code> or <code>licenseDeclared</code> in SPDX, with SPDX license IDs. Leave <code>NOASSERTION</code> for the cases where you do not know.</li>
+        <li><strong>Keep hashes and external references</strong> when your tool writes them. They rank a component higher in <code>critical_components</code>.</li>
+        <li><strong>List what runs inside firmware as libraries.</strong> Firmware, operating-system and device entries are valid CycloneDX, and TechFacts skips them. List the packages inside them as libraries or applications.</li>
+        <li><strong>Keep vulnerabilities out.</strong> Generate the SBOM without a vulnerability scan, and write findings to a VEX file.</li>
+      </ul>
+      <p><code>critical_components</code> holds up to 500 components, ranked by how much identifying data each carries.</p>
+    </section>
+
+    <section id="verify">
+      <h2>Check a file before you publish</h2>
+      <p>Run <code>tf-generate</code> on the SBOM alone. It needs no template:</p>
+      <div class="code-block"><div class="code-body"><pre>tf-generate --no-interactive --no-sign --baseline TF_CORE_V1 \
+  --sbom sbom.cdx.json --sbom-summary
+
+jq '.components[0].security_profiles.lifecycle.sbom_data
+    | {component_count, licenses}' techfacts-artifact.json</pre></div></div>
+      <p>The first command prints <code>SBOM Components: N</code>. The second shows the count and licenses as the artifact records them. For Syft's SPDX file from the sample project:</p>
+      <div class="code-block"><div class="code-body"><pre><code>SBOM Components: 5
+{
+  "component_count": 5,
+  "licenses": []
+}</code></pre></div></div>
+      <p>If TF-CORE-013 failed, it appears in the artifact as a deviation:</p>
+      <div class="code-block"><div class="code-body"><pre>jq '.components[0].deviations[] | select(.id | endswith("TF-CORE-013"))
+    | {id, status}' techfacts-artifact.json</pre></div></div>
+      <p>The wizard types an uploaded BOM with the same rules as <code>tf-generate</code>. <code>python -m techfacts.sbom_summary sbom.json</code> prints a quick summary, and its counts can differ from <code>tf-generate</code>'s. For Syft's SPDX file it printed 6 components where <code>tf-generate</code> kept 5, because <code>tf-generate</code> skips the root package, which has no purl or CPE. Treat the <code>tf-generate</code> numbers as the reference.</p>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Troubleshooting</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td><code>Cannot read &lt;file&gt; as a JSON object</code></td><td data-label="Cause">The file is XML, SPDX tag-value or another format that is not JSON, or a download cut it short.</td><td data-label="Fix">Write JSON, or convert with <code>syft convert</code>.</td></tr>
+            <tr><td>"No SBOM provided" for a file you passed</td><td data-label="Cause">The file has vulnerability entries, so TechFacts typed it as a VEX.</td><td data-label="Fix">Generate the SBOM without a vulnerability scan. For Trivy, drop <code>--scanners vuln</code>.</td></tr>
+            <tr><td>"No SBOM provided" for a file you passed</td><td data-label="Cause">A CycloneDX file with only <code>firmware</code>, <code>operating-system</code>, <code>device</code> or <code>file</code> components.</td><td data-label="Fix">Add the libraries and applications inside the firmware as components.</td></tr>
+            <tr><td>"No SBOM provided" for a file you passed</td><td data-label="Cause">An SPDX 3.0 file, or an SPDX 2.x file with <code>files</code> and no <code>packages</code>.</td><td data-label="Fix">Write SPDX 2.3 JSON with a <code>packages</code> list.</td></tr>
+            <tr><td><code>Got 2 SBOM files</code></td><td data-label="Cause">A run reads one SBOM, and the command or template named two.</td><td data-label="Fix">Pass the one that covers the product, or generate one artifact per file.</td></tr>
+            <tr><td>"Low component count" on a large SBOM</td><td data-label="Cause">Few components carry a purl, CPE, hash, external reference or evidence, and TechFacts counts only those.</td><td data-label="Fix">Add a purl to each component. In SPDX, add a <code>purl</code> reference.</td></tr>
+            <tr><td>"Low component count" on a small SBOM</td><td data-label="Cause">You scanned a manifest or a source folder, not the shipped artifact.</td><td data-label="Fix">Scan the image or the extracted filesystem.</td></tr>
+            <tr><td>"No license information found"</td><td data-label="Cause">The tool found no licenses, the SPDX fields say <code>NOASSERTION</code>, or the licenses are CycloneDX <code>expression</code> entries.</td><td data-label="Fix">Scan an installed environment, set <code>license.id</code>, or fill <code>licenseConcluded</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="for-vendors.html">Back to the vendor guide</a></p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div>
+    <div class="footer-brand">Tech<em>Facts</em></div>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · <a href="documentation.html#release-status">1.0.0-rc2</a></p>
+  </div>
+  <div class="footer-links">
+    <a href="index.html">Overview</a>
+    <a href="for-vendors.html">For Vendors</a>
+    <a href="schema.html">Schema</a>
+  </div>
+</footer>
+
+<script>
+  // Marks the contents link for the section nearest the top of the viewport.
+  (function () {
+    var sidebar = document.querySelector('.docs-sidebar');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.docs-content section[id]'));
+    var links = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.docs-sidebar a[href^="#"]'), function (a) {
+      links[a.getAttribute('href').slice(1)] = a;
+    });
+    var queued = false, current = null;
+
+    function update() {
+      queued = false;
+      var active = sections[0];
+      sections.forEach(function (s) {
+        if (s.getBoundingClientRect().top <= 120) active = s;
+      });
+      var link = links[active.id];
+      if (!link || link === current) return;
+      if (current) { current.classList.remove('active'); current.removeAttribute('aria-current'); }
+      link.classList.add('active'); link.setAttribute('aria-current', 'location');
+      current = link;
+      if (sidebar.scrollHeight > sidebar.clientHeight) {
+        var top = link.offsetTop, bottom = top + link.offsetHeight;
+        if (top < sidebar.scrollTop + 40) sidebar.scrollTop = Math.max(0, top - 40);
+        else if (bottom > sidebar.scrollTop + sidebar.clientHeight - 40) sidebar.scrollTop = bottom - sidebar.clientHeight + 40;
+      }
+    }
+    function onScroll() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  })();
+</script>
+
+</body>
+</html>

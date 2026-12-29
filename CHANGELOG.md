@@ -18,6 +18,17 @@ a template that names two files of one type.
   The rules describe format 1.0 and do not change it.
 - `TechFactsArtifact.single_component()` returns an artifact's one component and raises
   `ComponentCountError` when the artifact has none or several.
+- `examples/bom/minimal-cyclonedx-sbom.json` and `examples/bom/minimal-spdx-sbom.json`, the
+  smallest CycloneDX 1.5 and SPDX 2.3 SBOMs that pass the SBOM presence check: one component
+  with a name, a version, a Package URL and a license. They belong to none of the four example
+  products.
+- `docs/bom-intake.html`, the SBOM intake guide linked from the vendor guide. It covers the
+  accepted files (CycloneDX JSON and SPDX 2.x JSON), generation with Syft, Trivy and cdxgen in
+  both formats, the fields TechFacts reads from each format, the results of the SBOM presence
+  check and how the component count is formed, and a troubleshooting table. The commands and
+  results come from running those tools on a sample project. The site nav gains an "SBOM Guide"
+  tab for it, and the Documentation button in the nav hides below 1240px, not 960px, to make
+  room for the seventh tab.
 
 ### Changed
 
@@ -68,6 +79,11 @@ a template that names two files of one type.
 
 ### Fixed
 
+- The SBOM presence check (TF-CORE-013) counts the components and licenses of an SBOM
+  that `load_sbom_from_file()` or `build_inventory_from_files()` loaded. It read
+  `component_count` and `licenses`, which the vendor template and tf-generate's BOM loader
+  set, and not the `total_components` and `license_summary` of a file summary, so a valid
+  SBOM file failed with "contains 0 components". tf-generate was not affected.
 - A Markdown template that names BOM files under both a Lifecycle and a BOM References heading
   keeps all of them. The section that came second replaced the first one's files.
 - `examples/bom/README.md` covers the four example products, gives the format of each file, and
@@ -76,6 +92,15 @@ a template that names two files of one type.
   template that do not exist. It also listed CVE IDs and file sizes the files do not hold, and
   claimed a CycloneDX 1.6 schema check of every file; the files mix CycloneDX 1.5, CycloneDX 1.6
   and SPDX 2.3.
+- A CycloneDX SBOM with components and an empty `vulnerabilities` list is an SBOM. tf-generate
+  and the wizard typed it as a VEX, so an SBOM from `trivy image --format cyclonedx` failed the
+  presence check (TF-CORE-013) with "No SBOM provided". A list with entries, or an empty list
+  and no components, is still a VEX.
+- tf-generate reads an SPDX package's purl and CPE by `referenceType` and skips `NOASSERTION`
+  and `NONE` licenses. It took the first entry of `externalRefs` as the purl, so Syft's SPDX
+  output, which lists CPEs first, gave every package a CPE as its purl, no CPE and no
+  ecosystem. `NOASSERTION` counted as a license, so an SPDX SBOM that named none passed the
+  license check.
 
 ## [1.0.0-rc2] - 2026-12-10
 

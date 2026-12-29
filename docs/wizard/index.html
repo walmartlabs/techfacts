@@ -8982,8 +8982,11 @@ function detectBomType(data) {
 
     // 1. VEX: CSAF VEX
     if (data.document && data.document.category === "csaf_vex") return "VEX";
-    // VEX: CycloneDX with vulnerabilities
-    if (data.vulnerabilities && data.bomFormat === "CycloneDX") return "VEX";
+    // VEX: CycloneDX with vulnerability entries. An empty list next to
+    // components is an SBOM: Trivy writes "vulnerabilities": [] into its SBOMs.
+    if (data.vulnerabilities && data.bomFormat === "CycloneDX") {
+        if (data.vulnerabilities.length > 0 || !(data.components && data.components.length > 0)) return "VEX";
+    }
     // VEX: Grype native JSON
     var descriptor = data.descriptor || {};
     if (data.matches && typeof descriptor === "object" && descriptor.name === "grype") return "VEX";
