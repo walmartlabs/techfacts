@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechFacts — SBOM Intake Supplement</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="A minimal tested CycloneDX example and notes for preparing a useful SBOM for TechFacts.">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+<link rel="canonical" href="https://walmartlabs.github.io/techfacts/bom-intake.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TechFacts">
+<meta property="og:title" content="TechFacts — SBOM Intake Supplement">
+<meta property="og:description" content="A minimal tested CycloneDX example and notes for preparing a useful SBOM for TechFacts.">
+<meta property="og:url" content="https://walmartlabs.github.io/techfacts/bom-intake.html">
+<meta property="og:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="TechFacts: a signed security label for a connected device">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://walmartlabs.github.io/techfacts/assets/social-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* ── One reading column ─── */
+  .intake {
+    max-width: calc(720px + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: 64px var(--gutter) 120px;
+  }
+
+  .intake-head {
+    border-top: 8px solid var(--ink);
+    padding-top: 28px;
+  }
+  .intake-head .page-overline { font-size: 15px; margin-bottom: 12px; }
+  .intake h1 {
+    margin-bottom: 24px;
+    font-size: clamp(34px, 5.2vw, 56px);
+    font-weight: 900; letter-spacing: -0.03em; line-height: 1.02;
+  }
+  .intake .intake-lead { font-size: 20px; line-height: 1.55; }
+
+  .intake h2 {
+    border-top: 3px solid var(--ink);
+    padding-top: 16px; margin: 64px 0 18px;
+    font-size: clamp(26px, 3vw, 32px);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  }
+
+  .intake p, .intake li { font-size: 17px; line-height: 1.7; color: var(--text); }
+  .intake p { max-width: 40rem; margin-bottom: 18px; }
+  .intake ul { max-width: calc(40rem + 22px); margin: 12px 0 22px; padding-left: 22px; }
+  .intake li { margin-bottom: 8px; }
+  .intake .intake-lead { max-width: 44rem; }
+
+  /* Inline flags and paths never break at their hyphens. */
+  .intake :is(p, li, .callout-tip) code { white-space: nowrap; }
+  .intake .callout-tip { max-width: calc(40rem + 46px); }
+
+  /* The shared sheet sets the mono face on the block, but <pre> brings its own */
+  .code-body pre { font: inherit; }
+
+  .intake-back {
+    margin-top: 72px; padding-top: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .intake .intake-back a { font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .intake { padding-top: 40px; padding-bottom: 80px; }
+    .intake h2 { margin-top: 48px; }
+  }
+
+  @media (max-width: 600px) {
+    /* A code span stays whole when it fits on a line and wraps anywhere only when it is longer than the line. */
+    .intake :is(p, li, .callout-tip) code {
+      display: inline-block; max-width: 100%; line-height: 1.45;
+      white-space: normal; overflow-wrap: anywhere;
+    }
+    .intake a code { text-decoration: inherit; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<nav class="site-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-spark"></div>
+      <span class="logo-name">Tech<em>Facts</em></span>
+    </a>
+    <div class="nav-items">
+      <a href="index.html"           class="nav-item">Overview</a>
+      <a href="for-vendors.html"    class="nav-item active">For Vendors</a>
+      <a href="for-procurement.html" class="nav-item">For Procurement</a>
+      <a href="documentation.html"  class="nav-item">Documentation</a>
+      <a href="schema.html"         class="nav-item">Schema</a>
+      <a href="wizard/index.html"   class="nav-item">Wizard</a>
+    </div>
+  </div>
+  <div class="nav-right">
+    <a href="documentation.html" class="nav-cta">Documentation</a>
+  </div>
+</nav>
+
+<main id="main" class="intake">
+  <header class="intake-head">
+    <p class="page-overline">Vendor supplement</p>
+    <h1>SBOM intake: a minimal CycloneDX example</h1>
+    <p class="intake-lead">This supplement explains the small CycloneDX document that TechFacts can load and check, and what additional detail helps buyers match components to vulnerability data.</p>
+  </header>
+
+  <section>
+    <h2>Generate a product SBOM</h2>
+    <p>The vendor tooling guide's Syft path is:</p>
+    <div class="code-block">
+      <div class="code-body"><pre><code>syft scan &lt;target&gt; -o cyclonedx-json &gt; product-sbom.json</code></pre></div>
+    </div>
+    <p>See the <a href="https://github.com/walmartlabs/techfacts/blob/main/examples/bom/minimal-cyclonedx-sbom.json">minimal CycloneDX 1.5 fixture</a>. The fixture is exercised through TechFacts' real loader and SBOM presence checker; it produces one parsed component and one license.</p>
+  </section>
+
+  <section>
+    <h2>Fields read for basic intake</h2>
+    <p>For the loader path shown here, TechFacts identifies CycloneDX using the top-level <code>bomFormat</code> value and reads the top-level <code>components</code> array to summarize the inventory. It also reads <code>specVersion</code> for the summary and counts top-level <code>vulnerabilities</code> if supplied. Component names, versions, types, and licenses are read when present; this small presence check does not validate that an inventory is complete.</p>
+    <p>The example includes <code>bomFormat</code>, <code>specVersion</code>, the CycloneDX document <code>version</code>, and one component with <code>type</code>, <code>name</code>, <code>version</code>, a MIT license, and a PURL. PURL and CPE are captured when present, but neither is parser-required.</p>
+    <div class="callout-tip"><strong>PASS does not mean complete.</strong> The example deliberately has only one component. The presence checker still returns PASS and reports low component count as a quality concern; this is not a complete or fully vulnerability-matchable product inventory.</div>
+  </section>
+
+  <section>
+    <h2>Improve vulnerability matching</h2>
+    <p>Include the strongest identifiers available for each real product component. A Package URL (PURL) identifies the package ecosystem and package/version; a CPE can support matching against vulnerability sources that use CPE identifiers. These fields improve vulnerability matching but are not required for TechFacts to parse a CycloneDX SBOM.</p>
+    <p>Where available, retain component version and useful enrichment such as external references, cryptographic hashes, and evidence. A minimal sample is suitable for confirming the intake path, not for determining that a product has no vulnerabilities.</p>
+  </section>
+
+  <section>
+    <h2>Current aggregation behavior</h2>
+    <p>These are current aggregation limitations, not restrictions on which component types CycloneDX or SPDX can represent:</p>
+    <ul>
+      <li>The <code>installed_packages</code> and <code>critical_components</code> aggregations both first include CycloneDX components of type <code>library</code>, <code>application</code>, and <code>framework</code>. SPDX packages are normalized to <code>library</code>.</li>
+      <li>From those components, <code>critical_components</code> selects entries with a CPE or PURL, or enrichment such as external references, hashes, or evidence. It is capped at 500 components.</li>
+    </ul>
+    <p>Both current aggregations omit other CycloneDX component types, including <code>firmware</code>, <code>operating-system</code>, and <code>device</code>. These types may still be present in a valid SBOM; they are simply not included in either aggregation output.</p>
+  </section>
+  <p class="intake-back"><a href="for-vendors.html">Back to the vendor guide</a></p>
+</main>
+
+<footer class="site-footer">
+  <div>
+    <div class="footer-brand">Tech<em>Facts</em></div>
+    <p class="footer-meta">Apache 2.0 · Format 1.0 · <a href="documentation.html#release-status">1.0.0-rc2</a></p>
+  </div>
+  <div class="footer-links">
+    <a href="index.html">Overview</a>
+    <a href="for-vendors.html">For Vendors</a>
+    <a href="schema.html">Schema</a>
+  </div>
+</footer>
+
+</body>
+</html>

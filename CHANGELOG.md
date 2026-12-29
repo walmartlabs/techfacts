@@ -21,6 +21,10 @@ a template that names two files of one type.
 - `examples/bom/minimal-cyclonedx-sbom.json`, the smallest CycloneDX 1.5 SBOM that passes the
   SBOM presence check: one component with a name, a version, a Package URL and a license. It
   belongs to none of the four example products.
+- `docs/bom-intake.html`, the SBOM intake guide linked from the vendor guide: the Syft command, the
+  fields TechFacts reads from a CycloneDX SBOM, why a one-component SBOM passes the presence
+  check without being complete, the identifiers that improve vulnerability matching, and the
+  component types the `installed_packages` and `critical_components` aggregations include.
 
 ### Changed
 
