@@ -75,6 +75,20 @@ _EDGE_CASES = {
         "components": [{"type": "file", "name": "firmware.bin"}],
     },
     "no components": {"bomFormat": "CycloneDX"},
+    "components and an empty vulnerabilities list": {
+        "bomFormat": "CycloneDX",
+        "components": [{"type": "library", "name": "demo-lib", "version": "1.0.0"}],
+        "vulnerabilities": [],
+    },
+    "components and one vulnerability": {
+        "bomFormat": "CycloneDX",
+        "components": [{"type": "library", "name": "demo-lib", "version": "1.0.0"}],
+        "vulnerabilities": [{"id": "CVE-2024-0001"}],
+    },
+    "an empty vulnerabilities list and no components": {
+        "bomFormat": "CycloneDX",
+        "vulnerabilities": [],
+    },
 }
 
 
